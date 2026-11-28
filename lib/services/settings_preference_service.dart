@@ -196,6 +196,24 @@ class SettingsPreferenceService {
     await prefs.setBool(_cloudServicesKey, value);
   }
 
+  /// Cloud model APIs (Zhipu, Moonshot, Gemini). Both switches must be on.
+  Future<bool> isCloudModelApiAllowed() async {
+    if (!await isCloudServicesEnabled()) return false;
+    return isCloudLlmProvidersEnabled();
+  }
+
+  /// Microsoft online speech. Both switches must be on.
+  Future<bool> isMicrosoftSpeechOutboundAllowed() async {
+    if (!await isCloudServicesEnabled()) return false;
+    return isMicrosoftSpeechEnabled();
+  }
+
+  /// Crash reports and the web diagnostic-log upload. Both switches must be on.
+  Future<bool> isTelemetryUploadAllowed() async {
+    if (!await isCloudServicesEnabled()) return false;
+    return isCrashReportingEnabled();
+  }
+
   /// Whether optional cloud LLM providers (Zhipu, Moonshot, Gemini) may run.
   ///
   /// Off unless the user turns it on: prompts leave the device only after

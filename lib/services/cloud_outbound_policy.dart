@@ -1,8 +1,9 @@
 /// Policy for optional third-party cloud LLM and speech outbound calls.
 ///
 /// Default product behaviour is local-only. Cloud adapters (Zhipu/GLM,
-/// Moonshot/Kimi, Google Gemini) and Microsoft online speech stay available
-/// in the codebase but must not run until the user grants explicit consent.
+/// Moonshot/Kimi, Google Gemini, and any OpenAI or Anthropic id in the
+/// model registry) stay in the codebase but must not run until Cloud
+/// services and the cloud-LLM switch are both on.
 class CloudOutboundPolicy {
   CloudOutboundPolicy._();
 
@@ -10,6 +11,8 @@ class CloudOutboundPolicy {
     'zhipu',
     'moonshot',
     'google',
+    'openai',
+    'anthropic',
   };
 
   static bool isCloudLlmProvider(String name) =>

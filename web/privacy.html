@@ -63,9 +63,8 @@
       <strong>Local-first summary.</strong> Your conversations, memory (&ldquo;local brain&rdquo;), and
       settings are stored in a database on your own machine. We do not sell your data, we do
       not use it for advertising, and we do not mine it to train models. When you choose to sign in or
-      turn on cloud sync, a limited set of information is processed as described below. The web app
-      is the exception for chat history: while you are signed in to it, your conversations are stored
-      on our server (section 2.2).
+      turn on cloud services, a limited set of information is processed as described below. Chat
+      history is uploaded only when Cloud services is on, including in the web app (section 2.2).
     </div>
 
     <h2>1. Who we are</h2>
@@ -96,7 +95,7 @@
       Signing in also creates session, security and activity records on our server (section 2.7).
     </p>
     <p>
-      When you use the web app while signed in, or turn on cloud services on desktop or mobile, we
+      When you are signed in and turn on cloud services, on the web app as well as on desktop or mobile, we
       also store your conversations (section 2.2).
     </p>
     <p>
@@ -118,8 +117,9 @@
       not saved until it is available again. A history file the app can no longer decrypt (for example
       after the keystore was reset) is kept aside under a new name instead of being overwritten, and is
       removed when you delete your local data. On web, settings are kept in the browser&rsquo;s
-      origin-scoped storage; chat history is not (see below). Turn on your operating system&rsquo;s
-      disk encryption (BitLocker, FileVault or LUKS) as well. Apart from web chat history, this content
+      origin-scoped storage. Chat history is not written to browser storage. With Cloud services off,
+      a web session keeps the conversation in memory only and does not upload it. Turn on your
+      operating system&rsquo;s disk encryption (BitLocker, FileVault or LUKS) as well. This content
       stays on your device unless you explicitly enable cloud services or connect a remote runtime, in
       which case it is transmitted only to the destination you have chosen. The avatar personality you set (agent name, tone settings and stage) is sent to the
       agent runtime you connected, on your machine by default, which includes it in the instructions
@@ -141,13 +141,13 @@
       Turning the switch off stops new uploads but does not delete data already on our server.
     </p>
     <p>
-      <strong>Chat history on our server.</strong> On desktop and mobile, the app sends your
-      conversations to our server only when you are signed in <strong>and</strong> the Cloud services
-      switch is on. The web app has no chat
-      store in the browser: while you are signed in to the web app, your conversations, including the
-      text of every message, are stored on our server so that you can see them again. Conversations
-      stored on our server are kept until they are deleted. The app does not yet offer a control to
-      delete them; to have them removed, contact us at the address in section 12.
+      <strong>Chat history on our server.</strong> The app sends your conversations to our server
+      only when you are signed in <strong>and</strong> the Cloud services switch is on. That includes
+      the web app. The web app has no chat store in the browser: with the switch off, the conversation
+      exists only until you leave the page. With the switch on, conversations, including the text of
+      every message, are stored on our server. Conversations stored on our server are kept until they
+      are deleted. The app does not yet offer a control to delete them; to have them removed, contact
+      us at the address in section 12.
     </p>
     <p>
       On desktop, the avatar personality, avatar memory entries and a short context summary are also
@@ -162,7 +162,8 @@
     <p>
       To keep the app reliable we may process limited technical information such as application version,
       operating system, and error/crash diagnostics. Crash reporting is <strong>off unless you turn it
-      on</strong> under Settings &rarr; General &rarr; &ldquo;Send crash reports&rdquo;. When it is on,
+      on</strong> under Settings &rarr; General &rarr; &ldquo;Send crash reports&rdquo; <strong>and</strong>
+      Cloud services is also on. Either switch off means nothing is sent. When both are on,
       crash reports (error message, stack trace, app version and operating system) are sent to Sentry
       (Functional Software, Inc.), whose servers may be outside your country. Reports are configured not
       to include your account details or a history of your activity; an error message can still contain
@@ -170,7 +171,7 @@
       Sentry&rsquo;s servers see the IP address the report comes from.
     </p>
     <p>
-      In the web app, while crash reporting is on, the app&rsquo;s own diagnostic log lines are also
+      In the web app, while crash reporting and Cloud services are both on, the app&rsquo;s own diagnostic log lines are also
       sent to our API server, each with its time, level, the page address without its query string or
       fragment, and your browser&rsquo;s user agent. When crash reporting is off, these lines stay in
       your browser and nothing is sent.
@@ -185,7 +186,7 @@
     <h3>2.4 Spoken replies</h3>
     <p>
       Microsoft online speech (through the <code>edge-tts</code> tool) is <strong>off by default</strong>.
-      When you enable <strong>Allow Microsoft online speech</strong> in Settings, the text being spoken
+      When you enable <strong>Allow Microsoft online speech</strong> and <strong>Cloud services</strong>, the text being spoken
       for an online-voice reply is sent to Microsoft&rsquo;s speech service to produce the audio. Local
       TTS remains available without this setting.
     </p>
@@ -193,11 +194,12 @@
     <h3>2.5 Optional cloud model providers</h3>
     <p>
       By default Pistisai does not call third-party cloud LLMs. Optional cloud model adapters
-      (Zhipu/GLM, Moonshot/Kimi, and Google Gemini) require <strong>both</strong> an explicit Settings
-      opt-in (<strong>Allow cloud LLM providers</strong>) and a build that supplies the matching API key
-      (<code>GLM_API_KEY</code>, <code>KIMI_API_KEY</code>, or <code>GEMINI_API_KEY</code>). Without
-      consent the adapters are not registered; without a key they cannot call the provider. When both
-      are present and you select that provider, the prompt and conversation content you send are
+      (Zhipu/GLM, Moonshot/Kimi, and Google Gemini) require the <strong>Cloud services</strong> switch,
+      an explicit Settings opt-in (<strong>Allow cloud LLM providers</strong>), and a build that supplies
+      the matching API key (<code>GLM_API_KEY</code>, <code>KIMI_API_KEY</code>, or
+      <code>GEMINI_API_KEY</code>). Without that consent the adapters are not registered; without a key
+      they cannot call the provider. The router does not substitute a cloud model when Cloud services is
+      off. When all of those are present and you select that provider, the prompt and conversation content you send are
       transmitted to that provider under their own terms. Local agent runtimes (for example Hermes)
       and local support model providers (Ollama, LM Studio) stay on your machine unless you point them
       elsewhere.
@@ -262,7 +264,7 @@
       <li>to authenticate you and secure your account;</li>
       <li>to provide, maintain, and improve the app&rsquo;s functionality;</li>
       <li>to synchronize your data across your devices when you enable cloud sync;</li>
-      <li>to keep your web chat history while you are signed in to the web app;</li>
+      <li>to keep your web chat history while you are signed in and Cloud services is on;</li>
       <li>to diagnose problems and improve reliability and security.</li>
     </ul>
     <p>We do not sell your personal information and we do not use it for advertising.</p>
@@ -286,7 +288,7 @@
     <ul>
       <li><strong>On-device:</strong> app content is stored locally on your machine. Desktop and mobile encrypt <code>local_brain.sqlite</code> with AES-256 (SQLCipher-compatible) and chat history (<code>conversations.json.enc</code>) with AES-256, with keys in the operating system keystore; also protect the volume with your operating system&rsquo;s disk encryption. The Android app opts out of Android system backup, so its data is not copied to cloud backups or to another device during transfer.</li>
       <li><strong>Authentication:</strong> sign-in is handled by Cloudflare Access; our service stores your email address, account identifier and the profile fields listed in section 2.1, plus the session records in section 2.7. Sign-in tokens copied to a session record are stored as sent, not encrypted in the database.</li>
-      <li><strong>Chat history on our server:</strong> conversations from the web app while you are signed in, and from desktop and mobile only with cloud services on, are stored in our database, including message text. They are not end-to-end encrypted.</li>
+      <li><strong>Chat history on our server:</strong> conversations are stored in our database, including message text, only when you are signed in and Cloud services is on (desktop, mobile and web). They are not end-to-end encrypted.</li>
       <li><strong>In transit:</strong> connections to first-party services use encrypted transport (HTTPS/TLS). Private device-to-device connectivity is available via Tailscale.</li>
       <li><strong>Local hub access:</strong> the desktop hub listens only on this computer by default. If you turn on &ldquo;Remote hub access&rdquo; in Settings &rarr; Connections, it also accepts devices on your local network or tailnet; that access is off until you enable it and requires a bearer token for every private endpoint.</li>
     </ul>
@@ -342,7 +344,7 @@
       <li>cloud model providers (Zhipu, Moonshot, Gemini) are absent unless a build includes their API keys; when present, only prompts you route to that provider are sent;</li>
       <li>if you signed in with Google, revoke that access at any time via your
         <a href="https://myaccount.google.com/permissions" rel="noopener noreferrer" target="_blank">Google Account permissions</a>;</li>
-      <li>choose whether to turn on cloud services (Settings &rarr; General &rarr; &ldquo;Cloud services&rdquo;, off by default) or keep Pistisai fully local.</li>
+      <li>choose whether to turn on cloud services (an optional setup step, or Settings &rarr; General &rarr; &ldquo;Cloud services&rdquo;, off by default) or keep Pistisai fully local. With it off there is no cloud model fallback, no cloud storage, no telemetry, no device registration and no billing call.</li>
     </ul>
 
     <h2>9. Children&rsquo;s privacy</h2>

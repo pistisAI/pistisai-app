@@ -13,11 +13,14 @@ client-facing consent controls (Loi 25 / privacy-by-default).
 
 | Setting | Default | What it unlocks |
 | --- | --- | --- |
-| Allow cloud LLM providers | Off | Zhipu/GLM, Moonshot/Kimi, Google Gemini adapters |
-| Allow Microsoft online speech | Off | `edge-tts` → Microsoft online speech |
+| Cloud services | Off | Master switch. Nothing below is sent while this is off. Also gates device registration, brain sync, chat-history sync, crash reports and billing. |
+| Allow cloud LLM providers | Off | Zhipu/GLM, Moonshot/Kimi, Google Gemini adapters, and only when Cloud services is also on |
+| Allow Microsoft online speech | Off | `edge-tts` → Microsoft online speech, and only when Cloud services is also on |
 
 Local agent runtimes (Hermes, OpenClaw) and local support providers (Ollama,
-LM Studio) are unchanged by these switches.
+LM Studio) are unchanged by these switches. The setup wizard offers Cloud
+services as an optional step that stays off unless the person turns it on and
+confirms.
 
 ## Data sent when enabled
 

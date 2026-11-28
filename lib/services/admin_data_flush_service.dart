@@ -4,6 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import 'auth_service.dart';
+import 'cloud_egress.dart';
 import 'conversation_storage_service.dart';
 import 'auth_logger.dart';
 
@@ -24,6 +25,7 @@ import '../utils/web_interop_stub.dart'
 class AdminDataFlushService extends ChangeNotifier {
   final Dio _dio;
   final AuthService _authService;
+  final Future<bool> Function()? _cloudAllowed;
   final FlutterSecureStorage _secureStorage;
   final ConversationStorageService? _conversationStorage;
 
@@ -42,10 +44,12 @@ class AdminDataFlushService extends ChangeNotifier {
     Dio? dio,
     FlutterSecureStorage? secureStorage,
     ConversationStorageService? conversationStorage,
+    Future<bool> Function()? cloudAllowed,
   })  : _authService = authService,
         _dio = dio ?? Dio(),
         _secureStorage = secureStorage ?? const FlutterSecureStorage(),
-        _conversationStorage = conversationStorage {
+        _conversationStorage = conversationStorage,
+        _cloudAllowed = cloudAllowed {
     _setupDio();
   }
 
@@ -69,6 +73,10 @@ class AdminDataFlushService extends ChangeNotifier {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          if (!await CloudEgress.consentAllows(_cloudAllowed)) {
+            handler.reject(CloudEgress.blocked(options));
+            return;
+          }
           final token = await _authService.getValidatedAccessToken();
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
