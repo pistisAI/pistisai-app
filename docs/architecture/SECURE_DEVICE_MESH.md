@@ -64,7 +64,9 @@ Constraints:
 - api-backend answers `allowed: true` only for an active `tailscale_device` row in `cloud_devices` whose `capabilities.tailscale_ip` equals the address and whose owner is the token subject. Registration (`POST /api/cloud/devices`) accepts `tailscale_ip` only inside `100.64.0.0/10`, and an active address can be registered to one device only (migration 030).
 - The relay fails closed. If `RELAY_INTERNAL_SECRET` is unset it still starts (it logs one error and `/health` reports `not_configured`) but closes every connection with 1008. Otherwise: any lookup error, timeout (3 s), non-200 answer or `allowed: false` closes the socket with code 1008 and the generic reason `Target not permitted`. Only positive answers are cached, for 30 seconds. The relay does not log user ids or addresses.
 
-Limits today: the address is declared by the registering client and is not verified against the Tailscale control plane, and the desktop app does not yet send `tailscale_ip` when it registers, so until it does the relay rejects every target.
+The desktop app declares its own address when it registers (only while the Cloud services switch is on): it reads `tailscale ip -4` (3 s timeout), falling back to a local interface in `100.64.0.0/10`, and sends the result as `capabilities.tailscale_ip`. A device with an address registers as `tailscale_device` (unless the caller chose another location). When no valid address is found, or the lookup fails, the field is omitted. The heartbeat repeats the lookup and registers again when the address differs from the one last sent. Web builds never send an address.
+
+Limits today: the address is declared by the registering client and is not verified against the Tailscale control plane.
 
 ## Device Nodes
 

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import 'auth_service.dart';
 import 'device_identity_service.dart';
+import 'tailscale_address.dart';
 
 /// Best-effort platform/device descriptors for cloud registration.
 class PlatformInfo {
@@ -82,7 +83,9 @@ class CloudConnectorService {
     http.Client? httpClient,
     String? baseUrl,
     Future<bool> Function()? cloudAllowed,
-  })  : _authService = authService,
+    TailscaleAddressLookup? tailscaleAddress,
+  })  : _tailscaleAddress = tailscaleAddress ?? detectLocalTailscaleAddress,
+        _authService = authService,
         _httpClient = httpClient ?? http.Client(),
         _baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
         _cloudAllowed = cloudAllowed;
@@ -100,6 +103,13 @@ class CloudConnectorService {
       return false;
     }
   }
+
+  /// Finds this device's Tailscale IPv4 address. Reads local state only.
+  final TailscaleAddressLookup _tailscaleAddress;
+
+  /// The address sent with the last successful registration (null: none sent).
+  String? _registeredTailscaleIp;
+  CloudRuntimeLocation _runtimeLocation = CloudRuntimeLocation.local;
 
   final AuthService _authService;
   final http.Client _httpClient;
@@ -132,6 +142,7 @@ class CloudConnectorService {
     try {
       await DeviceIdentityService.instance.initialize();
       final deviceId = DeviceIdentityService.instance.deviceId;
+      _runtimeLocation = runtimeLocation;
       final ok = await _register(deviceId, runtimeLocation);
       if (!ok) return false;
       _registered = true;
@@ -170,6 +181,12 @@ class CloudConnectorService {
   Future<void> _sendHeartbeat(String deviceId) async {
     if (!_registered) return;
     try {
+      // The Tailscale address can change (daemon restart, new login). The
+      // heartbeat carries no capabilities, so re-register when it differs.
+      final address = await _currentTailscaleAddress();
+      if (address != _registeredTailscaleIp) {
+        await _register(deviceId, _runtimeLocation);
+      }
       final response = await _post('/devices/heartbeat', body: {
         'device_id': deviceId,
         'runtime_available': false,
@@ -212,15 +229,37 @@ class CloudConnectorService {
     String deviceId,
     CloudRuntimeLocation runtimeLocation,
   ) async {
+    final tailscaleIp = await _currentTailscaleAddress();
+    // The relay only accepts a device registered as a tailscale_device, so a
+    // device that has a Tailscale address says so instead of "local".
+    final location =
+        tailscaleIp != null && runtimeLocation == CloudRuntimeLocation.local
+            ? CloudRuntimeLocation.tailscaleDevice
+            : runtimeLocation;
     final response = await _post('/devices', body: {
       'device_id': deviceId,
       'device_name': PlatformInfo.deviceName,
       'platform': PlatformInfo.platform,
       'app_version': AppConfig.appVersion,
-      'runtime_location': runtimeLocation.wireName,
-      'capabilities': <String, dynamic>{},
+      'runtime_location': location.wireName,
+      'capabilities': <String, dynamic>{
+        if (tailscaleIp != null) 'tailscale_ip': tailscaleIp,
+      },
     });
-    return response.statusCode == 201 || response.statusCode == 200;
+    final ok = response.statusCode == 201 || response.statusCode == 200;
+    if (ok) _registeredTailscaleIp = tailscaleIp;
+    return ok;
+  }
+
+  /// This device's Tailscale IPv4, or null. Anything outside 100.64.0.0/10,
+  /// and any lookup failure, counts as no address.
+  Future<String?> _currentTailscaleAddress() async {
+    try {
+      final address = (await _tailscaleAddress())?.trim();
+      return isTailscaleAddress(address) ? address : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<http.Response> _post(String path, {required Map<String, dynamic> body}) async {
