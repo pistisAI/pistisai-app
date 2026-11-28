@@ -6758,6 +6758,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Running a local model on the same computer needs about {recommendedGb} GB of memory. With less, the app can use a local machine we provide to run the model.'**
   String downloadLocalModelRequirement(int recommendedGb);
+
+  /// No description provided for @connectorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connectors'**
+  String get connectorsTitle;
+
+  /// No description provided for @connectorsNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Connectors'**
+  String get connectorsNav;
+
+  /// No description provided for @connectorsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search connectors'**
+  String get connectorsSearchHint;
+
+  /// No description provided for @connectorsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String connectorsFilterAll(int count);
+
+  /// No description provided for @connectorsFilterConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected ({count})'**
+  String connectorsFilterConnected(int count);
+
+  /// No description provided for @connectorsFilterAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available ({count})'**
+  String connectorsFilterAvailable(int count);
+
+  /// No description provided for @connectorsCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get connectorsCategoryAll;
+
+  /// No description provided for @connectorsCategoryProductivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity'**
+  String get connectorsCategoryProductivity;
+
+  /// No description provided for @connectorsCategoryEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get connectorsCategoryEmail;
+
+  /// No description provided for @connectorsSectionConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connectorsSectionConnected;
+
+  /// No description provided for @connectorsSectionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get connectorsSectionAvailable;
+
+  /// No description provided for @connectorsEmptyConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'No connected accounts'**
+  String get connectorsEmptyConnected;
+
+  /// No description provided for @connectorsEmptyAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No connectors match'**
+  String get connectorsEmptyAvailable;
+
+  /// No description provided for @connectorsConnectedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get connectorsConnectedBadge;
+
+  /// No description provided for @connectorsAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View connector'**
+  String get connectorsAddTooltip;
+
+  /// No description provided for @connectorsScopedTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoped tools'**
+  String get connectorsScopedTools;
+
+  /// No description provided for @connectorsNoTools.
+  ///
+  /// In en, this message translates to:
+  /// **'No tools are granted'**
+  String get connectorsNoTools;
+
+  /// No description provided for @connectorsToolsNotGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'These tools are not granted until an account is connected.'**
+  String get connectorsToolsNotGranted;
+
+  /// No description provided for @connectorsAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'Account alias'**
+  String get connectorsAlias;
+
+  /// No description provided for @connectorsLastSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful sync'**
+  String get connectorsLastSync;
+
+  /// No description provided for @connectorsLastSyncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No successful sync'**
+  String get connectorsLastSyncNever;
+
+  /// No description provided for @connectorsAliasEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No alias'**
+  String get connectorsAliasEmpty;
+
+  /// No description provided for @connectorsHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get connectorsHealth;
+
+  /// No description provided for @connectorsHealthHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy'**
+  String get connectorsHealthHealthy;
+
+  /// No description provided for @connectorsHealthDegraded.
+  ///
+  /// In en, this message translates to:
+  /// **'Degraded'**
+  String get connectorsHealthDegraded;
+
+  /// No description provided for @connectorsHealthUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get connectorsHealthUnknown;
+
+  /// No description provided for @connectorsRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get connectorsRevoke;
+
+  /// No description provided for @connectorsReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get connectorsReconnect;
+
+  /// No description provided for @connectorsActionNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get connectorsActionNotAvailable;
+
+  /// No description provided for @connectorsReadOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only. Nothing is sent.'**
+  String get connectorsReadOnlyNote;
 }
 
 class _AppLocalizationsDelegate

@@ -238,6 +238,14 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
+              title: AppLocalizations.of(context).connectorsNav,
+              branchIndex: 13,
+              navigationShell: widget.navigationShell,
+              icon: Icons.account_tree_outlined,
+              selected: widget.navigationShell.currentIndex == 13,
+            ),
+            AppNavItem(
+              collapsed: _sidebarCollapsed,
               title: 'Nodes',
               branchIndex: 9,
               navigationShell: widget.navigationShell,

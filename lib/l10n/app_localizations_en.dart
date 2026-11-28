@@ -3874,4 +3874,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String downloadLocalModelRequirement(int recommendedGb) {
     return 'Running a local model on the same computer needs about $recommendedGb GB of memory. With less, the app can use a local machine we provide to run the model.';
   }
+
+  @override
+  String get connectorsTitle => 'Connectors';
+
+  @override
+  String get connectorsNav => 'Connectors';
+
+  @override
+  String get connectorsSearchHint => 'Search connectors';
+
+  @override
+  String connectorsFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String connectorsFilterConnected(int count) {
+    return 'Connected ($count)';
+  }
+
+  @override
+  String connectorsFilterAvailable(int count) {
+    return 'Available ($count)';
+  }
+
+  @override
+  String get connectorsCategoryAll => 'All categories';
+
+  @override
+  String get connectorsCategoryProductivity => 'Productivity';
+
+  @override
+  String get connectorsCategoryEmail => 'Email';
+
+  @override
+  String get connectorsSectionConnected => 'Connected';
+
+  @override
+  String get connectorsSectionAvailable => 'Available';
+
+  @override
+  String get connectorsEmptyConnected => 'No connected accounts';
+
+  @override
+  String get connectorsEmptyAvailable => 'No connectors match';
+
+  @override
+  String get connectorsConnectedBadge => 'Connected';
+
+  @override
+  String get connectorsAddTooltip => 'View connector';
+
+  @override
+  String get connectorsScopedTools => 'Scoped tools';
+
+  @override
+  String get connectorsNoTools => 'No tools are granted';
+
+  @override
+  String get connectorsToolsNotGranted =>
+      'These tools are not granted until an account is connected.';
+
+  @override
+  String get connectorsAlias => 'Account alias';
+
+  @override
+  String get connectorsLastSync => 'Last successful sync';
+
+  @override
+  String get connectorsLastSyncNever => 'No successful sync';
+
+  @override
+  String get connectorsAliasEmpty => 'No alias';
+
+  @override
+  String get connectorsHealth => 'Health';
+
+  @override
+  String get connectorsHealthHealthy => 'Healthy';
+
+  @override
+  String get connectorsHealthDegraded => 'Degraded';
+
+  @override
+  String get connectorsHealthUnknown => 'Unknown';
+
+  @override
+  String get connectorsRevoke => 'Revoke';
+
+  @override
+  String get connectorsReconnect => 'Reconnect';
+
+  @override
+  String get connectorsActionNotAvailable => 'Not available yet';
+
+  @override
+  String get connectorsReadOnlyNote => 'Read-only. Nothing is sent.';
 }

@@ -2514,5 +2514,56 @@
         "type": "int"
       }
     }
-  }
+  },
+  "connectorsTitle": "Connectors",
+  "connectorsNav": "Connectors",
+  "connectorsSearchHint": "Search connectors",
+  "connectorsFilterAll": "All ({count})",
+  "@connectorsFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectorsFilterConnected": "Connected ({count})",
+  "@connectorsFilterConnected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectorsFilterAvailable": "Available ({count})",
+  "@connectorsFilterAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectorsCategoryAll": "All categories",
+  "connectorsCategoryProductivity": "Productivity",
+  "connectorsCategoryEmail": "Email",
+  "connectorsSectionConnected": "Connected",
+  "connectorsSectionAvailable": "Available",
+  "connectorsEmptyConnected": "No connected accounts",
+  "connectorsEmptyAvailable": "No connectors match",
+  "connectorsConnectedBadge": "Connected",
+  "connectorsAddTooltip": "View connector",
+  "connectorsScopedTools": "Scoped tools",
+  "connectorsNoTools": "No tools are granted",
+  "connectorsToolsNotGranted": "These tools are not granted until an account is connected.",
+  "connectorsAlias": "Account alias",
+  "connectorsLastSync": "Last successful sync",
+  "connectorsLastSyncNever": "No successful sync",
+  "connectorsAliasEmpty": "No alias",
+  "connectorsHealth": "Health",
+  "connectorsHealthHealthy": "Healthy",
+  "connectorsHealthDegraded": "Degraded",
+  "connectorsHealthUnknown": "Unknown",
+  "connectorsRevoke": "Revoke",
+  "connectorsReconnect": "Reconnect",
+  "connectorsActionNotAvailable": "Not available yet",
+  "connectorsReadOnlyNote": "Read-only. Nothing is sent."
 }

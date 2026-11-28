@@ -59,6 +59,9 @@ import '../screens/agents/agents_screen.dart';
 // Skills screen
 import '../screens/skills/skills_screen.dart';
 
+// Connector Center
+import '../screens/connectors/connector_catalog_screen.dart';
+
 // Nodes screen
 import '../screens/nodes/nodes_screen.dart';
 
@@ -379,6 +382,18 @@ class AppRouter {
                   pageBuilder: (context, state) => MaterialPage(
                     key: state.pageKey,
                     child: const LogsScreen(),
+                  ),
+                ),
+              ],
+            ),
+            // Connectors (branch index 13). Catalog only; no connect wizard.
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/connectors',
+                  pageBuilder: (context, state) => MaterialPage(
+                    key: state.pageKey,
+                    child: const ConnectorCatalogScreen(),
                   ),
                 ),
               ],
