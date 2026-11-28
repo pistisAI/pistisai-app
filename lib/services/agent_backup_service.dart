@@ -75,7 +75,7 @@ class AgentBackupKdfParams {
   /// make the app allocate gigabytes or spin for minutes.
   bool get withinReadLimits =>
       memoryKiB >= 8 &&
-      memoryKiB <= 1024 * 1024 &&
+      memoryKiB <= 256 * 1024 &&
       iterations >= 1 &&
       iterations <= 20 &&
       parallelism >= 1 &&

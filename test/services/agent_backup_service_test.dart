@@ -356,6 +356,13 @@ void main() {
       await expectLater(service.open(jsonEncode(huge), passphrase: kTestPass),
           throwsA(isA<AgentBackupException>()));
 
+      // 256 MiB is the cap; one KiB above it is refused before any key work.
+      final justOver = copy();
+      (justOver['kdf'] as Map)['memoryKiB'] = 256 * 1024 + 1;
+      await expectLater(
+          service.open(jsonEncode(justOver), passphrase: kTestPass),
+          throwsA(isA<AgentBackupException>()));
+
       // Not downgraded to the plain format by dropping the version marker.
       final downgraded = copy()..remove('formatVersion');
       await expectLater(
