@@ -62,7 +62,7 @@ Constraints:
 
 - The relay calls api-backend at `POST /internal/relay/device-owner` (outside `/api`, so the edge proxy does not forward it). The call carries the shared secret `RELAY_INTERNAL_SECRET` in `X-Relay-Internal-Secret`; api-backend refuses the route when the secret is unset or wrong.
 - api-backend answers `allowed: true` only for an active `tailscale_device` row in `cloud_devices` whose `capabilities.tailscale_ip` equals the address and whose owner is the token subject. Registration (`POST /api/cloud/devices`) accepts `tailscale_ip` only inside `100.64.0.0/10`, and an active address can be registered to one device only (migration 030).
-- The relay fails closed: any lookup error, timeout (3 s), non-200 answer or `allowed: false` closes the socket with code 1008 and the generic reason `Target not permitted`. Only positive answers are cached, for 30 seconds. The relay does not log user ids or addresses.
+- The relay fails closed. If `RELAY_INTERNAL_SECRET` is unset it still starts (it logs one error and `/health` reports `not_configured`) but closes every connection with 1008. Otherwise: any lookup error, timeout (3 s), non-200 answer or `allowed: false` closes the socket with code 1008 and the generic reason `Target not permitted`. Only positive answers are cached, for 30 seconds. The relay does not log user ids or addresses.
 
 Limits today: the address is declared by the registering client and is not verified against the Tailscale control plane, and the desktop app does not yet send `tailscale_ip` when it registers, so until it does the relay rejects every target.
 

@@ -16,13 +16,13 @@ const FORWARD_ERROR = 'Failed to forward to target device';
 /**
  * Creates the relay HTTP server (not yet listening).
  * `isDeviceOwner(userId, targetIp)` must resolve true only when the user owns
- * a registered device with that address (see ownership.js).
- * @param {{ jwtSecret: string, isDeviceOwner: (userId: string, targetIp: string) => Promise<boolean>, fetchImpl?: typeof fetch, logger?: Console }} options
+ * a registered device with that address (see ownership.js). When it is null
+ * (RELAY_INTERNAL_SECRET not set) the relay still starts, reports itself as
+ * not configured on /health and closes every connection with 1008.
+ * @param {{ jwtSecret: string, isDeviceOwner: ((userId: string, targetIp: string) => Promise<boolean>) | null, fetchImpl?: typeof fetch, logger?: Console }} options
  */
 export function createRelayServer({ jwtSecret, isDeviceOwner, fetchImpl = fetch, logger = console }) {
-  if (typeof isDeviceOwner !== 'function') {
-    throw new Error('isDeviceOwner is required');
-  }
+  const configured = typeof isDeviceOwner === 'function';
   const secretError = checkJwtSecret(jwtSecret);
   if (secretError) {
     throw new Error(secretError);
@@ -32,7 +32,11 @@ export function createRelayServer({ jwtSecret, isDeviceOwner, fetchImpl = fetch,
   const server = http.createServer(app);
 
   app.get('/health', (req, res) => {
-    res.send({ status: 'healthy', timestamp: new Date().toISOString() });
+    res.send({
+      status: configured ? 'healthy' : 'not_configured',
+      configured,
+      timestamp: new Date().toISOString(),
+    });
   });
 
   // WebSocket server for Tailscale connections
@@ -43,6 +47,10 @@ export function createRelayServer({ jwtSecret, isDeviceOwner, fetchImpl = fetch,
 
   wss.on('connection', (ws, req) => {
     const url = new URL(req.url, 'http://relay.invalid');
+    if (!configured) {
+      ws.close(1008, 'Relay not configured');
+      return;
+    }
     const token = url.searchParams.get('token');
     const rawTarget = url.searchParams.get('targetIp');
 
@@ -122,11 +130,14 @@ if (isMainModule()) {
   }
   const backendUrl = process.env.RELAY_BACKEND_URL || 'http://api-backend:8080';
   const internalSecret = process.env.RELAY_INTERNAL_SECRET;
-  if (!internalSecret) {
-    console.error('Tailscale Relay: RELAY_INTERNAL_SECRET is required. Refusing to start.');
-    process.exit(1);
+  let isDeviceOwner = null;
+  if (internalSecret) {
+    isDeviceOwner = createOwnershipChecker({ baseUrl: backendUrl, secret: internalSecret });
+  } else {
+    console.error(
+      'Tailscale Relay: RELAY_INTERNAL_SECRET is not set. Starting, but every relay connection will be rejected until it is set.'
+    );
   }
-  const isDeviceOwner = createOwnershipChecker({ baseUrl: backendUrl, secret: internalSecret });
   const PORT = process.env.PORT || 3002;
   createRelayServer({ jwtSecret, isDeviceOwner }).listen(PORT, () => {
     console.log(`Tailscale Relay listening on port ${PORT}`);

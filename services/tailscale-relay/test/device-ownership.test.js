@@ -172,6 +172,18 @@ test('only allowed answers are cached, and they expire', async () => {
   assert.equal(backendCalls - start, 4);
 });
 
-test('createRelayServer refuses to start without an ownership check', () => {
-  assert.throws(() => createRelayServer({ jwtSecret: SECRET, logger: quiet }));
+test('without an ownership check the relay starts, reports not configured and rejects every connection', async () => {
+  const { relay, forwarded } = await startRelay(null);
+  try {
+    const health = await (await fetch(`http://127.0.0.1:${relay.address().port}/health`)).json();
+    assert.equal(health.configured, false);
+    assert.equal(health.status, 'not_configured');
+    const result = await outcome(open(relay, 'user-a', '100.64.0.10'));
+    assert.equal(result.code, 1008);
+    assert.equal(result.reply, undefined);
+    assert.deepEqual(forwarded, []);
+  } finally {
+    relay.close();
+    relay.closeAllConnections?.();
+  }
 });
