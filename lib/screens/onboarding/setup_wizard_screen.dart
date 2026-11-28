@@ -13,7 +13,6 @@ import 'package:pistisai/screens/onboarding/steps/hermes_location_step.dart';
 import 'package:pistisai/screens/onboarding/steps/hermes_url_step.dart';
 import 'package:pistisai/screens/onboarding/steps/connection_test_step.dart';
 import 'package:pistisai/screens/onboarding/steps/hermes_bot_step.dart';
-import 'package:pistisai/screens/onboarding/steps/cloud_services_step.dart';
 import 'package:pistisai/screens/onboarding/steps/completion_step.dart';
 
 /// Setup Wizard Screen
@@ -177,7 +176,6 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     if (hermesLocation == HermesLocation.local) {
       steps.add(const HermesBotStep());
     }
-    steps.add(const CloudServicesStep());
     steps.add(const CompletionStep());
     return steps;
   }

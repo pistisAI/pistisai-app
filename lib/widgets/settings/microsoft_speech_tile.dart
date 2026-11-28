@@ -64,12 +64,10 @@ class _MicrosoftSpeechTileState extends State<MicrosoftSpeechTile> {
     }
     if (_changed) {
       return _enabled == true
-          ? '${AppLocalizations.of(context).cloudOutboundNeedsCloudServices} '
-              'On. Spoken reply text may be sent to Microsoft speech.'
+          ? 'On. Spoken reply text may be sent to Microsoft speech.'
           : 'Off. Online speech calls are blocked immediately.';
     }
-    return '${AppLocalizations.of(context).cloudOutboundNeedsCloudServices} '
-        'Off by default. When on, text read aloud with the online voice '
+    return 'Off by default. When on, text read aloud with the online voice '
         'is sent to Microsoft\'s speech service via edge-tts. Local TTS '
         'stays available either way.';
   }

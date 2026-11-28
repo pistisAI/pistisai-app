@@ -99,8 +99,9 @@ class WizardState {
       gatewayPassword: gatewayPassword ?? this.gatewayPassword,
       hermesUrl:
           identical(hermesUrl, _unset) ? this.hermesUrl : hermesUrl as String?,
-      hermesApiKey:
-          identical(hermesApiKey, _unset) ? this.hermesApiKey : hermesApiKey as String?,
+      hermesApiKey: identical(hermesApiKey, _unset)
+          ? this.hermesApiKey
+          : hermesApiKey as String?,
       detectedHermesKind: identical(detectedHermesKind, _unset)
           ? this.detectedHermesKind
           : detectedHermesKind as HermesEndpointKind?,
@@ -132,7 +133,6 @@ enum _HermesStepKind {
   hermesUrl,
   connectionTest,
   hermesBot,
-  cloudServices,
   completion,
 }
 
@@ -149,7 +149,8 @@ class SetupWizardService extends ChangeNotifier {
   final HermesLocalAgentApi? _localAgentApi;
   final HermesBotInstallService? _botInstaller;
 
-  WizardState _state = const WizardState(selectedMethod: ConnectionMethod.hermes);
+  WizardState _state =
+      const WizardState(selectedMethod: ConnectionMethod.hermes);
   Timer? _testTimeoutTimer;
   bool _setupCompleted = false; // Track if setup was completed this session
   bool _hermesAgentApiConnected = false;
@@ -203,16 +204,6 @@ class SetupWizardService extends ChangeNotifier {
   /// The package step is shown only for a Hermes install on this machine.
   bool get showsLocalHermesBotStep =>
       _state.hermesLocation == HermesLocation.local;
-
-  /// Optional Cloud services step. Continuing does not turn the switch on.
-  bool get isCloudServicesStep {
-    final steps = _hermesStepKinds();
-    final index = _state.currentStep;
-    if (index < 0 || index >= steps.length) {
-      return false;
-    }
-    return steps[index] == _HermesStepKind.cloudServices;
-  }
 
   /// Toggle loading state while the UI step runs the package install, so the
   /// wizard's Complete button stays disabled until it finishes (avoids a
@@ -347,9 +338,8 @@ class SetupWizardService extends ChangeNotifier {
           location == HermesLocation.local ? _state.hermesApiKey : null,
       selectedProvider:
           location == HermesLocation.local ? _state.selectedProvider : null,
-      tailscaleDevices: location == HermesLocation.local
-          ? const []
-          : _state.tailscaleDevices,
+      tailscaleDevices:
+          location == HermesLocation.local ? const [] : _state.tailscaleDevices,
       errorMessage: null,
       lastBotInstall: null,
     );
@@ -416,8 +406,6 @@ class SetupWizardService extends ChangeNotifier {
           return 'Choose Hermes Agent before continuing.';
         }
         return _state.errorMessage ?? hermesUnreachableMessage;
-      case _HermesStepKind.cloudServices:
-        return null;
       default:
         return null;
     }
@@ -533,7 +521,8 @@ class SetupWizardService extends ChangeNotifier {
           .get(Uri.parse('$baseUrl/health'))
           .timeout(const Duration(seconds: 5));
       if (response.statusCode == 200) {
-        appLogger.info('[SetupWizard] Direct health check found Hermes at $baseUrl');
+        appLogger
+            .info('[SetupWizard] Direct health check found Hermes at $baseUrl');
         return ProviderInfo(
           id: 'hermes_discovered',
           type: ProviderType.hermes,
@@ -617,7 +606,8 @@ class SetupWizardService extends ChangeNotifier {
           : null;
       final ConnectionTestResult result;
       if (_state.selectedMethod == ConnectionMethod.hermes) {
-        HermesEndpointResolution resolution = await _hermesResolver.classify(url);
+        HermesEndpointResolution resolution =
+            await _hermesResolver.classify(url);
         if (!resolution.isAgentApi &&
             _state.hermesLocation != HermesLocation.tailscale &&
             _localAgentApi != null) {
@@ -769,8 +759,8 @@ class SetupWizardService extends ChangeNotifier {
       return null;
     }
 
-    appLogger.info(
-        '[SetupWizard] No Hermes API key found — generating a new one');
+    appLogger
+        .info('[SetupWizard] No Hermes API key found — generating a new one');
     final generated = _generateApiKey();
     _state = _state.copyWith(hermesApiKey: generated);
     notifyListeners();
@@ -845,7 +835,6 @@ class SetupWizardService extends ChangeNotifier {
 
       await _persistRuntimeSelection(providerUrl);
 
-
       // Mark setup as complete
       // Hardcoded local_user as auth service is not currently integrated in wizard
       const userId = _localUserId;
@@ -903,7 +892,6 @@ class SetupWizardService extends ChangeNotifier {
     }
   }
 
-
   /// Clear error message
   void clearError() {
     _state = _state.copyWith(errorMessage: null);
@@ -952,7 +940,6 @@ class SetupWizardService extends ChangeNotifier {
     if (_state.hermesLocation == HermesLocation.local) {
       kinds.add(_HermesStepKind.hermesBot);
     }
-    kinds.add(_HermesStepKind.cloudServices);
     kinds.add(_HermesStepKind.completion);
     return kinds;
   }

@@ -6614,29 +6614,11 @@ abstract class AppLocalizations {
   /// **'In the web app, chat history is uploaded only while this is on. With it off, the current session stays in memory and is not stored in the browser or on the server.'**
   String get cloudServicesDialogWebNote;
 
-  /// No description provided for @wizardCloudServicesTitle.
+  /// No description provided for @wizardCloudServicesQuietNote.
   ///
   /// In en, this message translates to:
-  /// **'Cloud services'**
-  String get wizardCloudServicesTitle;
-
-  /// No description provided for @wizardCloudServicesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional. Leave this off to keep this device local: no cloud models, no cloud storage, no crash reports, no device registration and no billing calls. You can change it later in Settings.'**
-  String get wizardCloudServicesBody;
-
-  /// No description provided for @wizardCloudServicesSkipHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue leaves cloud services off.'**
-  String get wizardCloudServicesSkipHint;
-
-  /// No description provided for @cloudOutboundNeedsCloudServices.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is sent while Cloud services is off.'**
-  String get cloudOutboundNeedsCloudServices;
+  /// **'Cloud services are off. You can turn them on later in Settings.'**
+  String get wizardCloudServicesQuietNote;
 
   /// No description provided for @cloudServicesDialogOutro.
   ///

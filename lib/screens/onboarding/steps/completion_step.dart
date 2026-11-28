@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:pistisai/brand/brand.dart';
 import 'package:pistisai/services/hermes/hermes_bot_install_service.dart';
 import 'package:pistisai/services/onboarding/setup_wizard_service.dart';
+import 'package:pistisai/services/settings_preference_service.dart';
 import 'package:pistisai/models/provider_configuration.dart';
 import '../../../config/theme.dart';
 
@@ -133,6 +134,9 @@ class _CompletionStepState extends State<CompletionStep> {
 
                       if (!wizard.state.isLoading)
                         _buildBotInstallReport(context, wizard),
+
+                      if (!wizard.state.isLoading)
+                        const CloudServicesQuietNote(),
 
                       // Next steps info
                       if (!wizard.state.isLoading)
@@ -278,5 +282,56 @@ class _CompletionStepState extends State<CompletionStep> {
       case ProviderType.custom:
         return AppLocalizations.of(context).providerCustom;
     }
+  }
+}
+
+/// One quiet line on the last setup screen. It does not ask, and it does not
+/// change the switch. The full control stays in Settings.
+class CloudServicesQuietNote extends StatefulWidget {
+  const CloudServicesQuietNote(
+      {super.key, SettingsPreferenceService? preferences})
+      : _preferences = preferences;
+
+  final SettingsPreferenceService? _preferences;
+
+  @override
+  State<CloudServicesQuietNote> createState() => _CloudServicesQuietNoteState();
+}
+
+class _CloudServicesQuietNoteState extends State<CloudServicesQuietNote> {
+  bool _show = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    bool enabled;
+    try {
+      enabled = await (widget._preferences ?? SettingsPreferenceService())
+          .isCloudServicesEnabled();
+    } catch (_) {
+      enabled = false;
+    }
+    if (!mounted || enabled) return;
+    setState(() => _show = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_show) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Text(
+        AppLocalizations.of(context).wizardCloudServicesQuietNote,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        textAlign: TextAlign.center,
+      ),
+    );
   }
 }
