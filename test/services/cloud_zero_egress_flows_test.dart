@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:pistisai/database/local_brain_key_store.dart';
 import 'package:pistisai/l10n/app_localizations.dart';
-import 'package:pistisai/screens/onboarding/steps/cloud_services_step.dart';
+import 'package:pistisai/screens/onboarding/steps/completion_step.dart';
 import 'package:pistisai/screens/settings/general_settings_screen.dart';
 import 'package:pistisai/services/admin_center_service.dart';
 import 'package:pistisai/services/admin_data_flush_service.dart';
@@ -263,8 +263,8 @@ void main() {
     addTearDown(chat.dispose);
 
     final readyAt = DateTime.now().add(const Duration(seconds: 2));
-    while (chat.currentConversation == null &&
-        DateTime.now().isBefore(readyAt)) {
+    while (
+        chat.currentConversation == null && DateTime.now().isBefore(readyAt)) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     expect(chat.currentConversation, isNotNull);
@@ -313,26 +313,29 @@ void main() {
 
       expect(find.text('Cloud services'), findsWidgets);
       expect(
-        find.textContaining('Nothing is sent while Cloud services is off.'),
-        findsWidgets,
-      );
+          find.textContaining('Nothing is sent while Cloud services is off.'),
+          findsNothing);
       for (final control in tester.widgetList<Switch>(find.byType(Switch))) {
         expect(control.value, isFalse);
       }
-      expect(await SettingsPreferenceService().isCloudServicesEnabled(),
-          isFalse);
+      expect(
+          await SettingsPreferenceService().isCloudServicesEnabled(), isFalse);
 
       await tester.pumpWidget(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: CloudServicesStep()),
+        home: const Scaffold(body: CloudServicesQuietNote()),
       ));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Optional. Leave this off'), findsOneWidget);
-      expect(find.text('Continue leaves cloud services off.'), findsOneWidget);
-      for (final control in tester.widgetList<Switch>(find.byType(Switch))) {
-        expect(control.value, isFalse);
-      }
+      expect(
+        find.text(
+          'Cloud services are off. You can turn them on later in Settings.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(Switch), findsNothing);
+      expect(
+          await SettingsPreferenceService().isCloudServicesEnabled(), isFalse);
     }, () => client);
   });
 }

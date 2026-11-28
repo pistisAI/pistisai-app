@@ -318,7 +318,7 @@ expired sessions and the log size limits in section 2.7.
 - turn spoken replies off if you do not want text sent to Microsoft's speech service;
 - cloud model providers (Zhipu, Moonshot, Gemini) are absent unless a build includes
   their API keys; when present, only prompts you route to that provider are sent;
-- choose whether to turn on cloud services (an optional setup step, or Settings → General → "Cloud services", off
+- choose whether to turn on cloud services (Settings → General → "Cloud services", off
   by default) or keep Pistisai fully local. With it off there is no cloud model fallback, no cloud storage, no telemetry, no device registration and no billing call.
 
 ## 9. Children's privacy

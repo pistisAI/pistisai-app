@@ -3824,19 +3824,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Dans l\'application Web, l\'historique des conversations n\'est envoyé que lorsque ce réglage est activé. S\'il est désactivé, la session en cours reste en mémoire et n\'est pas enregistrée dans le navigateur ni sur le serveur.';
 
   @override
-  String get wizardCloudServicesTitle => 'Services infonuagiques';
-
-  @override
-  String get wizardCloudServicesBody =>
-      'Facultatif. Laissez ce réglage désactivé pour garder cet appareil local : aucun modèle infonuagique, aucun stockage infonuagique, aucun rapport d\'incident, aucun enregistrement d\'appareil et aucun appel de facturation. Vous pourrez le changer plus tard dans les réglages.';
-
-  @override
-  String get wizardCloudServicesSkipHint =>
-      'Continuer laisse les services infonuagiques désactivés.';
-
-  @override
-  String get cloudOutboundNeedsCloudServices =>
-      'Rien n\'est envoyé tant que Services infonuagiques est désactivé.';
+  String get wizardCloudServicesQuietNote =>
+      'Les Services infonuagiques sont désactivés. Vous pourrez les activer plus tard dans les réglages.';
 
   @override
   String get cloudServicesDialogOutro =>

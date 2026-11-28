@@ -18,9 +18,9 @@ client-facing consent controls (Loi 25 / privacy-by-default).
 | Allow Microsoft online speech | Off | `edge-tts` → Microsoft online speech, and only when Cloud services is also on |
 
 Local agent runtimes (Hermes, OpenClaw) and local support providers (Ollama,
-LM Studio) are unchanged by these switches. The setup wizard offers Cloud
-services as an optional step that stays off unless the person turns it on and
-confirms.
+LM Studio) are unchanged by these switches. The setup wizard does not ask
+about cloud services. The switch stays in Settings → General, off until the
+person turns it on and confirms.
 
 ## Data sent when enabled
 

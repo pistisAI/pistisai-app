@@ -3770,19 +3770,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'In the web app, chat history is uploaded only while this is on. With it off, the current session stays in memory and is not stored in the browser or on the server.';
 
   @override
-  String get wizardCloudServicesTitle => 'Cloud services';
-
-  @override
-  String get wizardCloudServicesBody =>
-      'Optional. Leave this off to keep this device local: no cloud models, no cloud storage, no crash reports, no device registration and no billing calls. You can change it later in Settings.';
-
-  @override
-  String get wizardCloudServicesSkipHint =>
-      'Continue leaves cloud services off.';
-
-  @override
-  String get cloudOutboundNeedsCloudServices =>
-      'Nothing is sent while Cloud services is off.';
+  String get wizardCloudServicesQuietNote =>
+      'Cloud services are off. You can turn them on later in Settings.';
 
   @override
   String get cloudServicesDialogOutro =>

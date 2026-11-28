@@ -82,12 +82,10 @@ class _CrashReportingTileState extends State<CrashReportingTile> {
     }
     if (_changed) {
       return _enabled == true
-          ? '${AppLocalizations.of(context).cloudOutboundNeedsCloudServices} '
-              'On. Reports start the next time the app starts.'
+          ? 'On. Reports start the next time the app starts.'
           : 'Off. Fully applied the next time the app starts.';
     }
-    return '${AppLocalizations.of(context).cloudOutboundNeedsCloudServices} '
-        'Off by default. When on, error details and stack traces are '
+    return 'Off by default. When on, error details and stack traces are '
         'sent to the developers when the app crashes.';
   }
 

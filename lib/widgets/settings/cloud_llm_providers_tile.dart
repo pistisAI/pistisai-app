@@ -68,14 +68,12 @@ class _CloudLlmProvidersTileState extends State<CloudLlmProvidersTile> {
     }
     if (_changed) {
       return _enabled == true
-          ? '${AppLocalizations.of(context).cloudOutboundNeedsCloudServices} '
-              'On. Cloud providers register the next time the app starts. '
+          ? 'On. Cloud providers register the next time the app starts. '
               'Prompts you send to them leave this device.'
           : 'Off. New cloud LLM calls are blocked immediately; fully '
               'unregistered the next time the app starts.';
     }
-    return '${AppLocalizations.of(context).cloudOutboundNeedsCloudServices} '
-        'Off by default. When on, and only if this build includes their '
+    return 'Off by default. When on, and only if this build includes their '
         'API keys, Zhipu/GLM, Moonshot/Kimi, and Google Gemini may receive '
         'the prompts you send them.';
   }
