@@ -112,6 +112,7 @@ export class BackupRecoveryService {
     // Outcome of the last backup run (success or failure); persisted.
     this.lastAttempt = null;
     this._metadataLoaded = false;
+    this._persistQueue = Promise.resolve();
   }
 
   /**
@@ -207,9 +208,18 @@ export class BackupRecoveryService {
    * the backup directory. Failure is logged and never breaks a backup run.
    * @private
    */
-  async _persist() {
+  _persist() {
+    // Serialized: each write runs after the previous one and saves the
+    // in-memory state as it is at that moment, so overlapping callers cannot
+    // interleave writes or leave a half-written file.
+    this._persistQueue = this._persistQueue.then(() => this._doPersist());
+    return this._persistQueue;
+  }
+
+  /** @private */
+  async _doPersist() {
     const target = this._metadataPath();
-    const tmp = `${target}.${process.pid}.tmp`;
+    const tmp = `${target}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
     try {
       const dirStat = await fsPromises.stat(this.backupDir);
       const mode = dirStat.mode & 0o666;

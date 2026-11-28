@@ -202,4 +202,21 @@ describe("backup status persistence", () => {
       expect(s).toHaveProperty(k);
     }
   });
+
+  it("serializes overlapping persists and ends with valid, latest state", async () => {
+    const svc = make();
+    await svc._ensureLoaded();
+    const writes = [];
+    for (let i = 0; i < 20; i++) {
+      addBackup(svc, `b${i}`);
+      writes.push(svc._persist());
+    }
+    await Promise.all(writes);
+    expect(fs.readdirSync(dir).filter((f) => f.endsWith(".tmp"))).toEqual([]);
+    const saved = JSON.parse(
+      fs.readFileSync(path.join(dir, "backup-metadata.json"), "utf8"),
+    );
+    expect(saved.backups).toHaveLength(20);
+    expect((await make().getStatus()).backupCount).toBe(20);
+  });
 });

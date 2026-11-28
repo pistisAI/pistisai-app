@@ -95,7 +95,10 @@ loaded and checked against the files on disk; a record whose backup file is
 gone is kept and shown with `backupFile: missing`. A corrupt metadata file
 gives an empty status and a log warning, not an error.
 
-Limits today: if the metadata file is lost or corrupt, backup files already on
+Limits today: the compose files define no volume for `BACKUP_DIR`, so in a
+container deployment both the backups and this metadata file live in the
+container filesystem and are lost when the container is recreated; the owner
+must mount a persistent volume for `BACKUP_DIR`. If the metadata file is lost or corrupt, backup files already on
 disk are not rediscovered, and the next backup run starts a fresh record. Only
 the reason code of a failed run is stored, not the error text. The response
 contains no file paths, hosts, ports, database names or credentials. Network and host identity are not included; that needs
