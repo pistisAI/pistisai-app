@@ -2400,6 +2400,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'Deletion finished but verification found remaining rows. Check Storage diagnostics.';
 
   @override
+  String get configAgentBackup => 'Agent backup';
+
+  @override
+  String get configAgentBackupSubtitle =>
+      'Saves the agent\'s own state to one file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). It never includes API keys, tokens or passwords, and it does not include business data or documents. The file is not encrypted: keep it somewhere private.';
+
+  @override
+  String get configAgentBackupNow => 'Back up agent';
+
+  @override
+  String get configAgentBackupRestore => 'Restore agent from file';
+
+  @override
+  String get configAgentBackupNever => 'No agent backup yet.';
+
+  @override
+  String configAgentBackupLastOk(String time) {
+    return 'Last successful agent backup: $time';
+  }
+
+  @override
+  String configAgentBackupLastFailed(String error) {
+    return 'Last attempt failed: $error';
+  }
+
+  @override
+  String configAgentBackupSaved(String filename) {
+    return 'Agent backup saved to $filename';
+  }
+
+  @override
+  String configAgentBackupFailed(String error) {
+    return 'Agent backup failed: $error';
+  }
+
+  @override
+  String get configAgentBackupRestoreTitle => 'Restore agent from backup?';
+
+  @override
+  String configAgentBackupRestoreConfirm(String date, int rows) {
+    return 'This backup was made on $date and holds $rows records. Restoring replaces this device\'s conversations, memories, personality and agent settings with the backup. Secrets are not part of a backup and are not changed. This cannot be undone.';
+  }
+
+  @override
+  String get configAgentBackupRestoreAction => 'Restore';
+
+  @override
+  String get configAgentBackupRestored =>
+      'Agent restored. Restart the app to apply it everywhere.';
+
+  @override
+  String configAgentBackupRestoreFailed(String error) {
+    return 'Agent restore failed: $error';
+  }
+
+  @override
   String get configUpdateMajor =>
       'Major version - may include breaking changes';
 

@@ -24,6 +24,7 @@ import '../../services/connection_manager_service.dart' as runtime;
 import '../../services/settings_preference_service.dart';
 import '../../services/approval_gate_service.dart';
 import '../../services/settings_import_export_service.dart';
+import '../../services/agent_backup_service.dart';
 import '../../services/local_agent_data_portability_service.dart';
 import '../../services/theme_provider.dart';
 import '../../utils/file_download_helper.dart';
@@ -160,6 +161,12 @@ class _ConfigScreenState extends State<ConfigScreen>
           ? serviceLocator<LocalAgentDataPortabilityService>()
           : null;
 
+  AgentBackupService? get _agentBackupService =>
+      serviceLocator.isRegistered<AgentBackupService>()
+          ? serviceLocator<AgentBackupService>()
+          : null;
+  AgentBackupStatus? _agentBackupStatus;
+
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
   /// Error raised while loading, formatted in build so the message follows
@@ -171,6 +178,7 @@ class _ConfigScreenState extends State<ConfigScreen>
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
     _loadSystemInfo();
+    _loadAgentBackupStatus();
     _loadActiveBackend();
     _loadData();
   }
@@ -588,6 +596,49 @@ class _ConfigScreenState extends State<ConfigScreen>
       padding: const EdgeInsets.all(16),
       children: [
         CardSection(
+          title: l10n.configAgentBackup,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Text(
+                l10n.configAgentBackupSubtitle,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+            if (!kIsWeb)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(_agentBackupStatusText(l10n)),
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _agentBackupService == null || kIsWeb
+                        ? null
+                        : _backupAgent,
+                    icon: const Icon(Icons.save_alt, size: 18),
+                    label: Text(l10n.configAgentBackupNow),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _agentBackupService == null || kIsWeb
+                        ? null
+                        : _restoreAgent,
+                    icon: const Icon(Icons.restore, size: 18),
+                    label: Text(l10n.configAgentBackupRestore),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        CardSection(
           title: l10n.configLocalAgentData,
           children: [
             Padding(
@@ -854,6 +905,102 @@ class _ConfigScreenState extends State<ConfigScreen>
         ),
       ],
     );
+  }
+
+  Future<void> _loadAgentBackupStatus() async {
+    final status = await _agentBackupService?.readStatus();
+    if (mounted) setState(() => _agentBackupStatus = status);
+  }
+
+  String _agentBackupStatusText(AppLocalizations l10n) {
+    final status = _agentBackupStatus;
+    if (status == null || status.lastResult == null) {
+      return l10n.configAgentBackupNever;
+    }
+    final ok = status.lastSuccessAt == null
+        ? ''
+        : l10n.configAgentBackupLastOk(
+            status.lastSuccessAt!.toLocal().toString().split('.').first);
+    if (!status.lastFailed) return ok;
+    final failed = l10n.configAgentBackupLastFailed(
+        status.lastResult!.replaceFirst('failed: ', ''));
+    return ok.isEmpty ? failed : '$ok\n$failed';
+  }
+
+  Future<void> _backupAgent() async {
+    final l10n = _l10n;
+    final service = _agentBackupService;
+    if (service == null) return;
+    try {
+      final content = await service.createSnapshot();
+      final filename = service.generateFilename();
+      final saveLocation = await file_selector.getSaveLocation(
+        acceptedTypeGroups: [
+          file_selector.XTypeGroup(label: 'JSON', extensions: ['json']),
+        ],
+        suggestedName: filename,
+      );
+      if (saveLocation == null) return;
+      await File(saveLocation.path).writeAsString(content);
+      await service.markBackupSaved();
+      await _loadAgentBackupStatus();
+      if (mounted) {
+        _showSnackBar(l10n.configAgentBackupSaved(filename), isError: false);
+      }
+    } catch (e) {
+      await service.markBackupFailed(e);
+      await _loadAgentBackupStatus();
+      if (mounted) {
+        _showSnackBar(l10n.configAgentBackupFailed('$e'), isError: true);
+      }
+    }
+  }
+
+  Future<void> _restoreAgent() async {
+    final l10n = _l10n;
+    final service = _agentBackupService;
+    if (service == null) return;
+    try {
+      final file = await file_selector.openFile(
+        acceptedTypeGroups: [
+          file_selector.XTypeGroup(label: 'JSON', extensions: ['json']),
+        ],
+      );
+      if (file == null) return;
+      final content = await file.readAsString();
+      // Validates format, version and checksum before anything is asked.
+      final manifest = service.inspect(content);
+      if (!mounted) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.configAgentBackupRestoreTitle),
+          content: Text(l10n.configAgentBackupRestoreConfirm(
+            manifest.createdAt.toLocal().toString().split('.').first,
+            manifest.totalRows,
+          )),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.commonCancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.configAgentBackupRestoreAction),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+      await service.restore(content, confirmed: true);
+      if (mounted) {
+        _showSnackBar(l10n.configAgentBackupRestored, isError: false);
+      }
+    } catch (e) {
+      if (mounted) {
+        _showSnackBar(l10n.configAgentBackupRestoreFailed('$e'), isError: true);
+      }
+    }
   }
 
   Future<void> _exportLocalAgentData() async {

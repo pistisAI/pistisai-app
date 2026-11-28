@@ -29,6 +29,7 @@ import 'package:pistisai/services/web_download_prompt_service.dart'
     if (dart.library.io) 'package:pistisai/services/web_download_prompt_service_stub.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
 import 'package:pistisai/services/settings_import_export_service.dart';
+import 'package:pistisai/services/agent_backup_service.dart';
 import 'package:pistisai/services/local_agent_data_portability_service.dart';
 import 'package:pistisai/services/local_conversation_storage.dart';
 import 'package:pistisai/services/agent_session/drift_channel_store.dart';
@@ -537,6 +538,9 @@ Future<void> setupCoreServices() async {
           }
         };
       }
+      serviceLocator.registerSingleton<AgentBackupService>(
+        AgentBackupService(brain: portabilityBrain),
+      );
       serviceLocator.registerSingleton<LocalAgentDataPortabilityService>(
         LocalAgentDataPortabilityService(
           brain: portabilityBrain,

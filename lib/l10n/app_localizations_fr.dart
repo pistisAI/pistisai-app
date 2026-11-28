@@ -2429,6 +2429,64 @@ class AppLocalizationsFr extends AppLocalizations {
       'La suppression s\'est terminée mais la vérification a trouvé des lignes restantes. Consultez les diagnostics de stockage.';
 
   @override
+  String get configAgentBackup => 'Sauvegarde de l\'agent';
+
+  @override
+  String get configAgentBackupSubtitle =>
+      'Enregistre l\'état propre de l\'agent dans un fichier pour le récupérer après une réinstallation ou un changement d\'ordinateur : conversations, mémoires, personnalité et identité, et réglages de reconnexion à Hermes (adresse seulement). Il n\'inclut jamais de clés d\'API, de jetons ni de mots de passe, ni les données d\'affaires ou les documents. Le fichier n\'est pas chiffré : conservez-le dans un endroit privé.';
+
+  @override
+  String get configAgentBackupNow => 'Sauvegarder l\'agent';
+
+  @override
+  String get configAgentBackupRestore => 'Restaurer l\'agent depuis un fichier';
+
+  @override
+  String get configAgentBackupNever =>
+      'Aucune sauvegarde de l\'agent pour l\'instant.';
+
+  @override
+  String configAgentBackupLastOk(String time) {
+    return 'Dernière sauvegarde réussie de l\'agent : $time';
+  }
+
+  @override
+  String configAgentBackupLastFailed(String error) {
+    return 'Dernière tentative échouée : $error';
+  }
+
+  @override
+  String configAgentBackupSaved(String filename) {
+    return 'Sauvegarde de l\'agent enregistrée dans $filename';
+  }
+
+  @override
+  String configAgentBackupFailed(String error) {
+    return 'Échec de la sauvegarde de l\'agent : $error';
+  }
+
+  @override
+  String get configAgentBackupRestoreTitle =>
+      'Restaurer l\'agent depuis une sauvegarde ?';
+
+  @override
+  String configAgentBackupRestoreConfirm(String date, int rows) {
+    return 'Cette sauvegarde a été faite le $date et contient $rows enregistrements. La restauration remplace les conversations, mémoires, la personnalité et les réglages de l\'agent de cet appareil par ceux de la sauvegarde. Les secrets ne font pas partie d\'une sauvegarde et ne sont pas modifiés. Cette action est irréversible.';
+  }
+
+  @override
+  String get configAgentBackupRestoreAction => 'Restaurer';
+
+  @override
+  String get configAgentBackupRestored =>
+      'Agent restauré. Redémarrez l\'application pour l\'appliquer partout.';
+
+  @override
+  String configAgentBackupRestoreFailed(String error) {
+    return 'Échec de la restauration de l\'agent : $error';
+  }
+
+  @override
   String get configUpdateMajor =>
       'Version majeure — peut comporter des changements incompatibles';
 

@@ -1467,6 +1467,65 @@
     }
   },
   "configLocalAgentDataDeleteIncomplete": "Deletion finished but verification found remaining rows. Check Storage diagnostics.",
+  "configAgentBackup": "Agent backup",
+  "configAgentBackupSubtitle": "Saves the agent's own state to one file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). It never includes API keys, tokens or passwords, and it does not include business data or documents. The file is not encrypted: keep it somewhere private.",
+  "configAgentBackupNow": "Back up agent",
+  "configAgentBackupRestore": "Restore agent from file",
+  "configAgentBackupNever": "No agent backup yet.",
+  "configAgentBackupLastOk": "Last successful agent backup: {time}",
+  "@configAgentBackupLastOk": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "configAgentBackupLastFailed": "Last attempt failed: {error}",
+  "@configAgentBackupLastFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "configAgentBackupSaved": "Agent backup saved to {filename}",
+  "@configAgentBackupSaved": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "configAgentBackupFailed": "Agent backup failed: {error}",
+  "@configAgentBackupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "configAgentBackupRestoreTitle": "Restore agent from backup?",
+  "configAgentBackupRestoreConfirm": "This backup was made on {date} and holds {rows} records. Restoring replaces this device's conversations, memories, personality and agent settings with the backup. Secrets are not part of a backup and are not changed. This cannot be undone.",
+  "@configAgentBackupRestoreConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "int"
+      }
+    }
+  },
+  "configAgentBackupRestoreAction": "Restore",
+  "configAgentBackupRestored": "Agent restored. Restart the app to apply it everywhere.",
+  "configAgentBackupRestoreFailed": "Agent restore failed: {error}",
+  "@configAgentBackupRestoreFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "configUpdateMajor": "Major version - may include breaking changes",
   "configUpdateMinor": "Minor version - new features and improvements",
   "configUpdatePatch": "Patch version - bug fixes and security updates",
