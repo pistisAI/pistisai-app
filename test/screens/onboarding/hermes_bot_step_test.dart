@@ -135,6 +135,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(installer.calls, 1);
 
+    await tester.ensureVisible(find.text('Retry'));
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 

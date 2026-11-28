@@ -51,7 +51,7 @@ const BrandConfig activeBrand = BrandConfig(
   artifactPrefix: "Pistisai",
   accentLabel: "Pistisai gold",
   packageTitle: "PistisAI package",
-  packageBlurb: "Finishing this first-time setup installs the pistisai package into the Hermes you just connected. That home comes from that Hermes, including when it is not the usual Windows location. The package adds the aigent-watch bot, the drift-scan skill, and a routine that runs every 6 hours.",
+  packageBlurb: "Finishing this first-time setup installs the pistisai package into the Hermes you just connected. That home comes from that Hermes, including when it is not the usual Windows location. The package adds four pillar skills plus one router skill (five files, four pillars): pistisai-pillars is the router skill, and aiman-face, aigent-engine, aidration-flow, and aimotions-heart are the four pillars. It also adds the aigent-watch bot, the drift-scan skill, and a routine that runs every 6 hours. That routine checks project state with no model call and stays quiet when the project is clear.",
   footerMotto: "PISTISAI — πίστις ἐστὶν ἡ τῶν ἀνθρώπων σωτηρία",
   webTitle: "Pistisai — Your Private AI Companion",
   webDescription: "Pistisai — Private AI companion. Local-first, four-pillar architecture. A portico for trustworthy AI.",

@@ -188,7 +188,13 @@ flutter:
     - brand/example/assets/
     - assets/pistisai/hermes/plugins/pistisai/
     - assets/pistisai/hermes/plugins/pistisai/desktop/
+    - assets/pistisai/hermes/skills/pistisai-pillars/
+    - assets/pistisai/hermes/skills/aiman-face/
+    - assets/pistisai/hermes/skills/aigent-engine/
+    - assets/pistisai/hermes/skills/aidration-flow/
+    - assets/pistisai/hermes/skills/aimotions-heart/
     - assets/pistisai/hermes/profiles/aigent-watch/
+    - assets/pistisai/hermes/profiles/aigent-watch/scripts/
     - assets/pistisai/hermes/profiles/aigent-watch/skills/drift-scan/
 
 # Bundle SQLite3MultipleCiphers (SQLCipher-compatible AES-256) instead of

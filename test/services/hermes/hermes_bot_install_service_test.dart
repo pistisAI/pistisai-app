@@ -38,6 +38,10 @@ void main() {
         HermesBotInstallStatus.installed,
       );
       expect(
+        report.stepNamed(HermesBotInstallService.skillsStep)!.status,
+        HermesBotInstallStatus.installed,
+      );
+      expect(
         report.stepNamed(HermesBotInstallService.profileStep)!.status,
         HermesBotInstallStatus.installed,
       );
@@ -49,8 +53,10 @@ void main() {
       final plugin = File(_join(home.path, 'plugins/pistisai/plugin.yaml'));
       final hook = File(_join(home.path, 'plugins/pistisai/__init__.py'));
       final soul = File(_join(home.path, 'profiles/aigent-watch/SOUL.md'));
-      final scanner =
-          File(_join(home.path, 'profiles/aigent-watch/drift_scanner.py'));
+      final scanner = File(_join(
+        home.path,
+        'profiles/aigent-watch/scripts/drift_scanner.py',
+      ));
       final skill = File(_join(
         home.path,
         'profiles/aigent-watch/skills/drift-scan/SKILL.md',
@@ -60,7 +66,34 @@ void main() {
       expect(soul.existsSync(), isTrue);
       expect(scanner.existsSync(), isTrue);
       expect(skill.existsSync(), isTrue);
+      expect(
+        File(_join(home.path, 'profiles/aigent-watch/drift_scanner.py'))
+            .existsSync(),
+        isFalse,
+      );
+      for (final relative in HermesBotInstallService.skillFiles) {
+        final installed = File(_join(home.path, relative));
+        expect(installed.existsSync(), isTrue, reason: relative);
+        expect(
+          installed.readAsBytesSync(),
+          HermesBotInstallService.brandInstallBytes(
+            relative,
+            File('assets/pistisai/hermes/$relative').readAsBytesSync(),
+          ),
+          reason: relative,
+        );
+      }
       expect(plugin.readAsStringSync(), contains('name: pistisai'));
+      expect(
+        File(_join(home.path, 'skills/pistisai-pillars/SKILL.md'))
+            .readAsStringSync(),
+        contains('Pistisai Pillars'),
+      );
+      expect(
+        File(_join(home.path, 'skills/pistisai-pillars/SKILL.md'))
+            .readAsStringSync(),
+        isNot(contains('{{product_name}}')),
+      );
       expect(
         File(_join(home.path, 'plugins/pistisai/desktop/plugin.js')).existsSync(),
         isTrue,
@@ -81,20 +114,35 @@ void main() {
         'pistisai',
         '--no-allow-tool-override',
       ]);
+      final listed = calls.singleWhere((call) => _cronVerb(call.args) == 'list');
+      expect(listed.args, <String>[
+        '--profile',
+        HermesBotInstallService.driftScanProfile,
+        'cron',
+        'list',
+      ]);
       final created = calls.singleWhere(
-        (call) => call.args.length > 1 && call.args[1] == 'create',
+        (call) => _cronVerb(call.args) == 'create',
       );
       expect(created.args, isNot(contains('--schedule')));
+      expect(created.args, isNot(contains('origin')));
       expect(created.args, <String>[
+        '--profile',
+        HermesBotInstallService.driftScanProfile,
         'cron',
         'create',
         '--name',
         HermesBotInstallService.driftScanCronName,
         '--deliver',
         HermesBotInstallService.driftScanDeliver,
+        '--no-agent',
+        '--script',
+        HermesBotInstallService.driftScanScript,
         HermesBotInstallService.driftScanSchedule,
-        HermesBotInstallService.driftScanPrompt,
       ]);
+      expect(HermesBotInstallService.driftScanCronName, 'drift-scan');
+      expect(HermesBotInstallService.driftScanSchedule, 'every 6h');
+      expect(HermesBotInstallService.driftScanDeliver, 'bot-chat');
     });
 
     test('a second install skips unchanged files and an existing routine',
@@ -102,6 +150,8 @@ void main() {
       final service = _service(home: home, calls: calls);
       await service.install();
       pluginFile(home).writeAsStringSync('name: local-edit\n');
+      final pillar = File(_join(home.path, 'skills/pistisai-pillars/SKILL.md'));
+      pillar.writeAsStringSync('name: local-edit\n');
 
       final again = await service.install();
 
@@ -112,6 +162,18 @@ void main() {
       expect(
         again.stepNamed(HermesBotInstallService.agentStep)!.detail,
         contains('left in place'),
+      );
+      expect(
+        again.stepNamed(HermesBotInstallService.skillsStep)!.status,
+        HermesBotInstallStatus.skipped,
+      );
+      expect(
+        again.stepNamed(HermesBotInstallService.skillsStep)!.detail,
+        contains('skills/pistisai-pillars/SKILL.md left in place'),
+      );
+      expect(
+        again.stepNamed(HermesBotInstallService.skillsStep)!.detail,
+        contains('skills/aiman-face/SKILL.md unchanged'),
       );
       expect(
         again.stepNamed(HermesBotInstallService.profileStep)!.status,
@@ -127,8 +189,17 @@ void main() {
       );
       expect(pluginFile(home).readAsStringSync(), 'name: local-edit\n');
       expect(
-        calls.where((call) => call.args.length > 1 && call.args[1] == 'create'),
+        File(_join(home.path, 'skills/pistisai-pillars/SKILL.md'))
+            .readAsStringSync(),
+        'name: local-edit\n',
+      );
+      expect(
+        calls.where((call) => _cronVerb(call.args) == 'create'),
         hasLength(1),
+      );
+      expect(
+        calls.where((call) => _cronVerb(call.args) == 'list'),
+        hasLength(2),
       );
     });
 
@@ -174,7 +245,7 @@ void main() {
       expect(ran, isFalse);
       expect(report.succeeded, isTrue);
       expect(report.hasFailures, isFalse);
-      expect(report.steps, hasLength(5));
+      expect(report.steps, hasLength(6));
       expect(
         report.steps.every(
           (step) => step.status == HermesBotInstallStatus.skipped,
@@ -287,10 +358,8 @@ HermesBotInstallService _service({
     loadAsset: _loadAsset,
     runHermes: (List<String> args, {required String hermesHome}) async {
       calls.add(_HermesCall(args, hermesHome));
-      if (args.length > 1 && args[1] == 'list') {
-        final created = calls.any(
-          (call) => call.args.length > 1 && call.args[1] == 'create',
-        );
+      if (_cronVerb(args) == 'list') {
+        final created = calls.any((call) => _cronVerb(call.args) == 'create');
         return HermesCommandResult(
           exitCode: 0,
           stdout: created ? HermesBotInstallService.driftScanCronName : '',
@@ -311,4 +380,12 @@ File pluginFile(Directory home) {
 
 String _join(String root, String relative) {
   return <String>[root, ...relative.split('/')].join(Platform.pathSeparator);
+}
+
+String? _cronVerb(List<String> args) {
+  final cron = args.indexOf('cron');
+  if (cron < 0 || cron + 1 >= args.length) {
+    return null;
+  }
+  return args[cron + 1];
 }
