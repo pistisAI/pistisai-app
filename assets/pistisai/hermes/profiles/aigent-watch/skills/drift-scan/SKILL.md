@@ -1,73 +1,33 @@
 ---
 name: drift-scan
-description: "Scan durable writes for unsourced or misattributed assertions (C1-C4)."
+description: "Report git drift in one project. Silent when the project is clear."
 ---
 
 # drift-scan
 
-Use when: the Bot's routine fires, or when checking the durable record for drift.
+Use when the aigent-watch routine runs, or when checking whether a project working tree has drifted.
 
-## What it does
+## Scope
 
-Scans the durable record (the notes folder, docs/personal, docs) for:
+The scanner reads `AIGENT_PROJECT_ROOT` only. It does not scan a vault, `docs/personal`, or the user home. If that variable is unset, the script prints nothing.
 
-- **C1** — findings-record prose assertion with no source marker
-- **C2** — memory write about a person/relationship with no source annotation
-- **C3** — cited path:line that does not resolve (decorative citation)
-- **C4** — a file written by a past agent cited as the person's own authority
+## How it runs
 
-## How to run
+The profile owns the cron job. Hermes runs the script with no model and delivers stdout to Bot Chat:
 
 ```bash
-python "$HERMES_HOME/profiles/aigent-watch/drift_scanner.py"
+hermes --profile aigent-watch cron create \
+  --name drift-scan \
+  --deliver bot-chat \
+  --no-agent \
+  --script drift_scanner.py \
+  "every 6h"
 ```
+
+The script file is `scripts/drift_scanner.py` in this profile. Hermes resolves `--script` inside that profile's `scripts/` directory.
 
 ## Output
 
-JSON array of findings: `[{"check": "C1|C2|C3|C4", "path": "...", "line": "..."}]`
+Stdout is the routine report. Empty stdout means the project is clear, and Bot Chat receives nothing.
 
-Every trigger also logs to the drift log (`AIGENT_DRIFT_LOG`, else `<HERMES_HOME>/logs/drift-log.md`).
-
-The notes folder is `AIGENT_WATCH_VAULT` (absolute, or relative to each root), else `vault`.
-
-## C2 — context filtering
-
-Person names are *expected* in identity/bio docs, so raw C2 checking there produces mostly noise.
-In high-person-density files the check requires meaningful context (relationship verbs, legal
-terminology, dates, roles) before flagging. Elsewhere C2 stays strict.
-
-## C4 — the misattribution check
-
-Signature: a self-authored filename **plus a line-number citation** (`IDENTITY_DOC L25`,
-`profile.md:8`). That is the shape of handing the agent's own writing
-back as the person's rule.
-
-In-scope filenames: `vault/Identity/*`, plus the names listed in
-`AIGENT_WATCH_SELF_AUTHORED` (comma separated). No file name is built in.
-
-**Pitfalls**
-
-- A ±N-line window test over-flags: a document that *explains* the provenance rule names
-  those files legitimately. Keep C4 narrow. Precision first.
-- Never let the scanner read its own `drift-log.md` — it quotes findings, re-flags every run,
-  and grows without bound (86 phantom hits observed).
-- `scan_file` uses `_person_names()` (a function), not `_PERSON_NAMES`. A fuzzy patch
-  once replaced the call with a bare name and broke the scanner with a `NameError` —
-  always re-run the scanner after editing it.
-
-## Scheduling — cron, not an invented heartbeat
-
-The scan is self-contained, so `hermes cron` is the right primitive (every 6h, delivered to origin).
-Hermes's real session heartbeat (`/heartbeat`) is a different feature: it fires inside the session
-that armed it, with that conversation's context. Do not describe this job as a "heartbeat" and do
-not write heartbeat prose as if it were a mechanism.
-
-## After scanning
-
-If findings exist and any are C3 or C4, message the main agent:
-- cite the file and line
-- state the check and what's wrong
-- for C4, name who actually wrote the cited file
-
-If only C1/C2 findings exist: stay quiet (they are logged).
-If no findings exist: remain silent.
+A report lists relative paths of tracked changes and ahead/behind counts. It does not include file contents.
