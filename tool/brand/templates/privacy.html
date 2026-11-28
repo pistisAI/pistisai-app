@@ -357,6 +357,16 @@
       happened, without your identity. Audit and security records are in any case deleted after
       90 days (section 2.7). No automatic deletion period is defined for other server records.
     </p>
+    <p>
+      Two rules apply to deletion on our server. First, self-service deletion is refused while a
+      paid subscription is still active (status active, trialing or past due, and not already set
+      to end at the period end): the server answers that you must cancel your paid plan first, the
+      app shows the same message, you stay signed in, and nothing is deleted. Once the plan is
+      cancelled (or you have none) the deletion goes ahead. Second, when our administrators delete
+      user accounts in bulk, the default is the same full (hard) deletion. A soft delete, which only
+      marks the account as deleted and keeps its data in place, runs only when an administrator
+      explicitly asks for it; it is not the default.
+    </p>
 
     <h2>8. Your rights and choices</h2>
     <ul>

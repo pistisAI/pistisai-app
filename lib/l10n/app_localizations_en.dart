@@ -4117,6 +4117,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your sign-in is no longer valid, so your account was not deleted. Sign in again and retry.';
 
   @override
+  String get accountDeletionErrorSubscriptionActive =>
+      'Cancel your paid plan first, then delete your account. Your account was not deleted and you are still signed in.';
+
+  @override
   String get accountDeletionErrorNetwork =>
       'Could not reach the server, so your account was not deleted. Check your connection and retry.';
 

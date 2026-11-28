@@ -153,6 +153,8 @@ class _AccountDeletionDialogState extends State<AccountDeletionDialog> {
         return l10n.accountDeletionErrorRateLimited;
       case AccountDeletionFailure.unauthorized:
         return l10n.accountDeletionErrorUnauthorized;
+      case AccountDeletionFailure.subscriptionActive:
+        return l10n.accountDeletionErrorSubscriptionActive;
       case AccountDeletionFailure.network:
         return l10n.accountDeletionErrorNetwork;
       case AccountDeletionFailure.server:

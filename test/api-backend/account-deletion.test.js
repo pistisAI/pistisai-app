@@ -71,11 +71,13 @@ jest.unstable_mockModule(
 const clientQueries = [];
 let userRow = [{ id: "user-uuid-1" }];
 let failDelete = false;
+let subscriptionRows = [];
 const client = {
   release: jest.fn(),
   query: async (sql, params) => {
     clientQueries.push({ sql, params });
     if (sql.includes("FROM users u")) return { rows: userRow };
+    if (sql.includes("FROM subscriptions")) return { rows: subscriptionRows };
     if (sql.startsWith("DELETE FROM users") && failDelete) {
       throw new Error("fk violation");
     }
@@ -107,6 +109,7 @@ describe("POST /account/delete", () => {
     authed = true;
     userRow = [{ id: "user-uuid-1" }];
     failDelete = false;
+    subscriptionRows = [];
   });
 
   it("is rate limited to a few attempts per hour", () => {
@@ -183,5 +186,42 @@ describe("POST /account/delete", () => {
     expect(res.body.success).toBeUndefined();
     expect(clientQueries.at(-1).sql).toBe("ROLLBACK");
     expect(JSON.stringify(res.body)).not.toContain("fk violation");
+  });
+
+  it("refuses with 409 subscription_active and deletes nothing", async () => {
+    subscriptionRows = [{ "?column?": 1 }];
+    const res = await request(app)
+      .post("/account/delete")
+      .send({ confirm: ACCOUNT_DELETION_CONFIRMATION });
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe("subscription_active");
+    expect(res.body.message).toMatch(/cancel your paid plan/i);
+    expect(mockPurge).not.toHaveBeenCalled();
+    const statements = clientQueries.map((q) => q.sql.trim());
+    expect(statements.some((s) => /^(DELETE|UPDATE|INSERT)/i.test(s))).toBe(
+      false,
+    );
+    expect(statements.at(-1)).toBe("ROLLBACK");
+    expect(client.release).toHaveBeenCalled();
+  });
+
+  it("only counts paid, still-billing subscriptions as active", async () => {
+    await request(app)
+      .post("/account/delete")
+      .send({ confirm: ACCOUNT_DELETION_CONFIRMATION });
+    const q = clientQueries.find((c) => c.sql.includes("FROM subscriptions"));
+    expect(q.params).toEqual(["user-uuid-1"]);
+    expect(q.sql).toContain("status IN ('active', 'trialing', 'past_due')");
+    expect(q.sql).toContain("tier <> 'free'");
+    expect(q.sql).toContain("cancel_at_period_end");
+  });
+
+  it("proceeds when the subscription is cancelled or there is none", async () => {
+    subscriptionRows = [];
+    const res = await request(app)
+      .post("/account/delete")
+      .send({ confirm: ACCOUNT_DELETION_CONFIRMATION });
+    expect(res.status).toBe(200);
+    expect(mockPurge).toHaveBeenCalledWith(client, "user-uuid-1");
   });
 });

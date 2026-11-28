@@ -15,6 +15,10 @@ enum AccountDeletionFailure {
   /// 429: the server's limit of a few attempts per hour was reached.
   rateLimited,
 
+  /// 409 `subscription_active`: a paid plan is still active, so the server
+  /// deleted nothing. The person cancels the plan first.
+  subscriptionActive,
+
   /// No response from the server (offline, DNS, timeout).
   network,
 
@@ -117,6 +121,15 @@ class AccountDeletionService {
       return AccountDeletionException(
         AccountDeletionFailure.unauthorized,
         detail: 'HTTP $status',
+      );
+    }
+    final errorBody = e.response?.data;
+    if (status == 409 &&
+        errorBody is Map &&
+        errorBody['code'] == 'subscription_active') {
+      return const AccountDeletionException(
+        AccountDeletionFailure.subscriptionActive,
+        detail: 'HTTP 409',
       );
     }
     if (status == null) {

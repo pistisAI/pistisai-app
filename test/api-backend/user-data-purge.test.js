@@ -294,7 +294,7 @@ describe("bulk hard delete", () => {
     expect(audit.params[5]).toBeNull();
   });
 
-  it("keeps soft delete as the default and does not purge", async () => {
+  it("hard deletes by default when softDelete is not sent", async () => {
     const client = makeClient();
     const pool = { connect: async () => client };
     const operation = {
@@ -309,6 +309,63 @@ describe("bulk hard delete", () => {
       operation,
       [USER_ID],
       {},
+      "admin-1",
+      "super_admin",
+      pool,
+    );
+
+    const sqls = client.calls.map((c) => c.sql);
+    expect(sqls.some((s) => s.startsWith("DELETE FROM users"))).toBe(true);
+    expect(sqls.some((s) => s.startsWith("DELETE FROM conversations"))).toBe(
+      true,
+    );
+    expect(sqls.some((s) => s.includes("deleted_at"))).toBe(false);
+    const audit = client.calls.find((c) =>
+      c.sql.startsWith("INSERT INTO admin_audit_logs"),
+    );
+    expect(audit.params[5]).toBeNull();
+  });
+
+  it.each([["true"], [1], [null], ["yes"]])(
+    "treats softDelete=%p as hard delete (only boolean true opts in)",
+    async (value) => {
+      const client = makeClient();
+      const pool = { connect: async () => client };
+      await bulkOperationsService._executeDelete(
+        {
+          id: "op-3",
+          type: "delete",
+          successCount: 0,
+          failureCount: 0,
+          processedUsers: 0,
+        },
+        [USER_ID],
+        { softDelete: value },
+        "admin-1",
+        "super_admin",
+        pool,
+      );
+      const sqls = client.calls.map((c) => c.sql);
+      expect(sqls.some((s) => s.startsWith("DELETE FROM users"))).toBe(true);
+      expect(sqls.some((s) => s.includes("deleted_at"))).toBe(false);
+    },
+  );
+
+  it("soft deletes only with an explicit softDelete: true and does not purge", async () => {
+    const client = makeClient();
+    const pool = { connect: async () => client };
+    const operation = {
+      id: "op-4",
+      type: "delete",
+      successCount: 0,
+      failureCount: 0,
+      processedUsers: 0,
+    };
+
+    await bulkOperationsService._executeDelete(
+      operation,
+      [USER_ID],
+      { softDelete: true },
       "admin-1",
       "super_admin",
       pool,

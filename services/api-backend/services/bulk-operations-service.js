@@ -501,7 +501,10 @@ class BulkOperationsService {
     adminRole,
     pool,
   ) {
-    const { softDelete = true } = operationData;
+    // Hard delete is the default (owner decision, matches the privacy
+    // policy). Soft delete only runs when the caller sends the explicit
+    // boolean `softDelete: true`; any other value, or none, hard-deletes.
+    const softDelete = operationData?.softDelete === true;
     const results = {
       operationId: operation.id,
       type: operation.type,
