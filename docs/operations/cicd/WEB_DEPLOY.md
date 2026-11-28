@@ -8,7 +8,7 @@ A second Dockerfile, [`config/docker/Dockerfile.web`](../../../config/docker/Doc
 
 The builder is `gmeligio/flutter-android:3.47.9` (match `environment.flutter` in `pubspec.yaml`). That image does not enable Flutter web on its own, so the Dockerfile runs `flutter config --enable-web` before `flutter build web`.
 
-The release build passes `--no-web-resources-cdn`. The site content policy blocks the Google-hosted CanvasKit script. With the CDN build, the Flutter view never paints and the splash clears to a white page. CanvasKit must be served from this origin.
+The release build passes `--no-web-resources-cdn` and `--csp`. The site content policy blocks the Google-hosted CanvasKit script. With the CDN build, the Flutter view never paints and the splash clears to a white page. CanvasKit must be served from this origin. `--csp` compiles dart2js without `eval`, which is what lets `web/index.html` omit `'unsafe-eval'`. See `docs/governance/security/WEB_CSP.md`.
 
 After the Flutter build, the Dockerfile reads `assets/version.json` and replaces the literal `$FLUTTER_BUILD_NUMBER` in `build/web/index.html` with `{version}.{build_number}`. The source file [`web/index.html`](../../../web/index.html) keeps the placeholder. A local `flutter build web` does not perform that replacement.
 
@@ -62,7 +62,7 @@ The `purge_cache` job runs after the image is published and purges the whole Clo
 docker build -f Dockerfile.web -t Pistisai-web .
 
 # Compose image (requires build/web first)
-flutter build web --release --no-web-resources-cdn
+flutter build web --release --no-web-resources-cdn --csp
 docker build -f config/docker/Dockerfile.web -t Pistisai-web-prebuilt .
 ```
 

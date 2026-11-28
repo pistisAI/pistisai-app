@@ -7,6 +7,7 @@ claim a certification, audit, or control that has not been verified here.
 ## Contents
 
 - [Permissions](permissions.json) — permission and access-control configuration
+- [Web Content-Security-Policy](WEB_CSP.md) — what the web policy allows, and why
 
 Related documentation: operations and deployment guides, and the legal/privacy
 documents under `docs/governance/legal/`.

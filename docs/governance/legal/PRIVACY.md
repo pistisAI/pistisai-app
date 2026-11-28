@@ -208,6 +208,17 @@ is collected while you use the app without signing in.
   email address placed in a report's user data is removed, and authorization
   errors and 401, 403 and 404 responses are not reported.
 
+### 2.8 Hosted website analytics
+
+The hosted website allows a script from `https://static.cloudflareinsights.com`
+(Cloudflare Web Analytics on Cloudflare's free plan). When that product is
+enabled for the zone, Cloudflare adds the script to pages and the browser loads
+it. The script is not part of the desktop or mobile apps. The request the script
+makes goes to Cloudflare, so Cloudflare sees the page address and the browser's
+IP address, as it does for any script loaded from that host. We keep this host
+because the free plan does not let us remove or rebrand the beacon; that needs
+a paid Cloudflare plan. It is separate from sign-in (section 2.1).
+
 ## 3. How we use information
 
 - to authenticate you and secure your account;
@@ -255,6 +266,7 @@ technical and organizational safeguards appropriate to the data involved.
 We share information only in these limited circumstances:
 
 - **Cloudflare** — to authenticate you when you sign in (Cloudflare Access);
+- **Cloudflare Web Analytics** — on the hosted website only, the browser may load `https://static.cloudflareinsights.com` when Web Analytics is enabled for the zone (section 2.8);
 - **Google or GitHub** — only if you choose to sign in with that account;
 - **Error diagnostics (Sentry)** — crash reports from the app, only if you turn crash reporting on; error reports from our servers when the server operator configures Sentry (section 2.7);
 - **Microsoft speech service** — only when you enable Microsoft online speech, the text of replies read aloud with that online voice;

@@ -37,7 +37,7 @@ RUN --mount=type=secret,id=brand_licence,required=false \
         dart run tool/brand_codegen.dart "$BRAND"; \
       fi; \
     fi
-RUN flutter build web --release --no-web-resources-cdn --dart-define=BRAND=$BRAND \
+RUN flutter build web --release --no-web-resources-cdn --csp --dart-define=BRAND=$BRAND \
  && python3 -c 'import json,pathlib; m=json.loads(pathlib.Path("assets/version.json").read_text()); p=pathlib.Path("build/web/index.html"); p.write_text(p.read_text().replace("$FLUTTER_BUILD_NUMBER", m["version"]+"."+str(m["build_number"])))'
 
 # ---- Serve stage: Nginx ----

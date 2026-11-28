@@ -218,7 +218,7 @@ jobs:
         run: bash tool/brand.sh pistisai
 
       - name: "🌐 flutter build web"
-        run: flutter build web --release --no-web-resources-cdn --dart-define=BRAND=pistisai
+        run: flutter build web --release --no-web-resources-cdn --csp --dart-define=BRAND=pistisai
 
       - name: "📦 Upload web build"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
@@ -263,7 +263,7 @@ jobs:
         run: bash tool/brand.sh example
 
       - name: "🌐 flutter build web (example brand)"
-        run: flutter build web --release --no-web-resources-cdn --dart-define=BRAND=example
+        run: flutter build web --release --no-web-resources-cdn --csp --dart-define=BRAND=example
 
       - name: "🏷️ No upstream hosts, links, schemes, or names"
         run: bash tool/brand_leak_check.sh build/web
