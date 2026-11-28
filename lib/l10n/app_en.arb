@@ -2627,5 +2627,48 @@
   "connectorsRevoke": "Revoke",
   "connectorsReconnect": "Reconnect",
   "connectorsActionNotAvailable": "Not available yet",
-  "connectorsReadOnlyNote": "Read-only. Nothing is sent."
+  "connectorsReadOnlyNote": "Read-only. Nothing is sent.",
+  "accountDeletionTitle": "Delete my account",
+  "accountDeletionSubtitle": "Permanently delete your {product} cloud account and its server data.",
+  "@accountDeletionSubtitle": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeletionDialogTitle": "Delete your account?",
+  "accountDeletionDialogBody": "This permanently deletes your {product} cloud account and the data stored for it on our server: sessions, subscriptions, conversations, preferences and usage records. It cannot be undone.",
+  "@accountDeletionDialogBody": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeletionLocalDataNote": "It does not delete data stored on this device. To remove that, use \"Delete all local data\" under Local agent data in Configuration.",
+  "accountDeletionTypePrompt": "To confirm, type {phrase} below, exactly as shown.",
+  "@accountDeletionTypePrompt": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeletionPhraseLabel": "Confirmation phrase",
+  "accountDeletionConfirmAction": "Delete my account",
+  "accountDeletionWorking": "Deleting your account...",
+  "accountDeletionDone": "Your account was deleted and you were signed out. Data on this device was not deleted.",
+  "accountDeletionErrorCloudOff": "Cloud services are off, so nothing was sent and your account was not deleted. Turn on Cloud services in General settings, then try again.",
+  "accountDeletionErrorRateLimited": "Too many deletion attempts. Your account was not deleted. Try again in an hour.",
+  "accountDeletionErrorUnauthorized": "Your sign-in is no longer valid, so your account was not deleted. Sign in again and retry.",
+  "accountDeletionErrorNetwork": "Could not reach the server, so your account was not deleted. Check your connection and retry.",
+  "accountDeletionErrorServer": "The server did not delete your account ({detail}). You are still signed in.",
+  "@accountDeletionErrorServer": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

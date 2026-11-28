@@ -7040,6 +7040,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read-only. Nothing is sent.'**
   String get connectorsReadOnlyNote;
+
+  /// No description provided for @accountDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get accountDeletionTitle;
+
+  /// No description provided for @accountDeletionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your {product} cloud account and its server data.'**
+  String accountDeletionSubtitle(String product);
+
+  /// No description provided for @accountDeletionDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeletionDialogTitle;
+
+  /// No description provided for @accountDeletionDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your {product} cloud account and the data stored for it on our server: sessions, subscriptions, conversations, preferences and usage records. It cannot be undone.'**
+  String accountDeletionDialogBody(String product);
+
+  /// No description provided for @accountDeletionLocalDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It does not delete data stored on this device. To remove that, use \"Delete all local data\" under Local agent data in Configuration.'**
+  String get accountDeletionLocalDataNote;
+
+  /// No description provided for @accountDeletionTypePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm, type {phrase} below, exactly as shown.'**
+  String accountDeletionTypePrompt(String phrase);
+
+  /// No description provided for @accountDeletionPhraseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmation phrase'**
+  String get accountDeletionPhraseLabel;
+
+  /// No description provided for @accountDeletionConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get accountDeletionConfirmAction;
+
+  /// No description provided for @accountDeletionWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account...'**
+  String get accountDeletionWorking;
+
+  /// No description provided for @accountDeletionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted and you were signed out. Data on this device was not deleted.'**
+  String get accountDeletionDone;
+
+  /// No description provided for @accountDeletionErrorCloudOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud services are off, so nothing was sent and your account was not deleted. Turn on Cloud services in General settings, then try again.'**
+  String get accountDeletionErrorCloudOff;
+
+  /// No description provided for @accountDeletionErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many deletion attempts. Your account was not deleted. Try again in an hour.'**
+  String get accountDeletionErrorRateLimited;
+
+  /// No description provided for @accountDeletionErrorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in is no longer valid, so your account was not deleted. Sign in again and retry.'**
+  String get accountDeletionErrorUnauthorized;
+
+  /// No description provided for @accountDeletionErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server, so your account was not deleted. Check your connection and retry.'**
+  String get accountDeletionErrorNetwork;
+
+  /// No description provided for @accountDeletionErrorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not delete your account ({detail}). You are still signed in.'**
+  String accountDeletionErrorServer(String detail);
 }
 
 class _AppLocalizationsDelegate

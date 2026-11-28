@@ -2,7 +2,7 @@
 
 Client-facing tools for on-device agent data. Use them from **Settings → Storage → Local agent data**.
 
-Local wipe completes in seconds on a typical install (well under the “few hours” compliance target). Cloud account deletion is a separate request to the authentication provider and is not part of this one-action local wipe.
+Local wipe completes in seconds on a typical install (well under the “few hours” compliance target). Cloud account deletion is separate and is not part of this one-action local wipe (see [Delete your cloud account](#delete-your-cloud-account)).
 
 ## What is included
 
@@ -87,13 +87,24 @@ A successful delete snackbar reports that data was deleted and verified empty, w
 
 `LocalAgentDataPortabilityService.verifyDeletion()` returns `isEmpty: true` when every user-content table has zero rows and no conversation files, avatar Markdown files or temporary captures remain (`remainingPlainFiles` lists any that do). System seed tables (`model_capacity`, `agent_identities`) may still have rows after a successful wipe.
 
+## Delete your cloud account
+
+If you are signed in to a cloud account, you can delete it yourself from **Settings → General → Delete my account**. The button is hidden when you are not signed in.
+
+1. Turn on **Cloud services** in **Settings → General**. While the switch is off the app sends nothing, so the deletion is not attempted and the app tells you to turn it on.
+2. Choose **Delete my account** and read the explanation: the server account and its data (sessions, subscriptions, conversations, preferences, usage records) are deleted permanently and this cannot be undone.
+3. Type `DELETE MY ACCOUNT` exactly as shown (the phrase stays in English in every language). The confirm button stays disabled until it matches.
+4. Confirm. Only when the server confirms the deletion does the app sign you out and tell you it is done. If the server refuses or cannot be reached (too many attempts in an hour, expired sign-in, no connection), the app shows the error and you stay signed in.
+
+This does **not** delete data stored on this device. Use **Delete all local data** (above) for that.
+
 ## Timing
 
 | Step | Typical duration |
 | --- | --- |
 | Local export | Seconds |
 | Local delete + verify | Seconds |
-| Cloud account deletion (separate) | Provider-dependent; target within a few hours after a verified request |
+| Cloud account deletion (separate) | Immediate once the server confirms; the app signs you out |
 
 ## Related
 

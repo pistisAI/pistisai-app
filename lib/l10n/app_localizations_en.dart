@@ -4040,4 +4040,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectorsReadOnlyNote => 'Read-only. Nothing is sent.';
+
+  @override
+  String get accountDeletionTitle => 'Delete my account';
+
+  @override
+  String accountDeletionSubtitle(String product) {
+    return 'Permanently delete your $product cloud account and its server data.';
+  }
+
+  @override
+  String get accountDeletionDialogTitle => 'Delete your account?';
+
+  @override
+  String accountDeletionDialogBody(String product) {
+    return 'This permanently deletes your $product cloud account and the data stored for it on our server: sessions, subscriptions, conversations, preferences and usage records. It cannot be undone.';
+  }
+
+  @override
+  String get accountDeletionLocalDataNote =>
+      'It does not delete data stored on this device. To remove that, use \"Delete all local data\" under Local agent data in Configuration.';
+
+  @override
+  String accountDeletionTypePrompt(String phrase) {
+    return 'To confirm, type $phrase below, exactly as shown.';
+  }
+
+  @override
+  String get accountDeletionPhraseLabel => 'Confirmation phrase';
+
+  @override
+  String get accountDeletionConfirmAction => 'Delete my account';
+
+  @override
+  String get accountDeletionWorking => 'Deleting your account...';
+
+  @override
+  String get accountDeletionDone =>
+      'Your account was deleted and you were signed out. Data on this device was not deleted.';
+
+  @override
+  String get accountDeletionErrorCloudOff =>
+      'Cloud services are off, so nothing was sent and your account was not deleted. Turn on Cloud services in General settings, then try again.';
+
+  @override
+  String get accountDeletionErrorRateLimited =>
+      'Too many deletion attempts. Your account was not deleted. Try again in an hour.';
+
+  @override
+  String get accountDeletionErrorUnauthorized =>
+      'Your sign-in is no longer valid, so your account was not deleted. Sign in again and retry.';
+
+  @override
+  String get accountDeletionErrorNetwork =>
+      'Could not reach the server, so your account was not deleted. Check your connection and retry.';
+
+  @override
+  String accountDeletionErrorServer(String detail) {
+    return 'The server did not delete your account ($detail). You are still signed in.';
+  }
 }

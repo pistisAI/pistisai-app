@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 
 import 'package:pistisai/config/app_config.dart';
 
+import 'package:pistisai/services/account_deletion_service.dart';
 import 'package:pistisai/services/admin_data_flush_service.dart';
 import 'package:pistisai/services/admin_service.dart';
 import 'package:pistisai/services/app_initialization_service.dart';
@@ -1102,6 +1103,14 @@ Future<void> setupAuthenticatedServices() async {
     );
     serviceLocator.registerSingleton<AdminDataFlushService>(
       adminDataFlushService,
+    );
+
+    // Self-service account deletion (gated by the Cloud services switch)
+    serviceLocator.registerSingleton<AccountDeletionService>(
+      AccountDeletionService(
+        authService: authService,
+        cloudAllowed: cloudAllowed,
+      ),
     );
 
     // Admin center service - requires authentication
