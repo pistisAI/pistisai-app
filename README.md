@@ -18,7 +18,7 @@ Your AI runs on your hardware. The app gives it voice, vision, desktop control, 
 
 📱 **Android** — APK builds from CI. Grab the latest from [Releases](https://github.com/pistisAI/pistisai-app/releases/latest).
 
-**You need an agent runtime.** Hermes is the primary test path. OpenClaw and compatible agent gateways also work. Your desktop hub connects to the runtime; your other Pistisai devices connect to the hub.
+**You need an agent runtime.** Hermes is the primary harness. The setup wizard connects to Hermes only. OpenClaw stays an optional harness (the skill package under `services/openclaw-skills/`); the app does not discover it or control its gateway. Your desktop hub connects to Hermes; your other Pistisai devices connect to the hub.
 
 > ℹ️ **Status: pre-launch.** No customers to date. The launch material is preparation, not a live public launch. Quick-start, supported runtimes, and self-hosting steps → [docs/LAUNCH.md](docs/LAUNCH.md).
 >
@@ -52,7 +52,7 @@ Your AI runs on your hardware. The app gives it voice, vision, desktop control, 
 │                      ▼                                   │
 │           ┌──────────────────────┐                       │
 │           │   Agent Adapter     │                        │
-│           │  Hermes / OpenClaw  │                        │
+│           │       Hermes        │                        │
 │           └──────────┬──────────┘                        │
 └──────────────────────┼───────────────────────────────────┘
                        │

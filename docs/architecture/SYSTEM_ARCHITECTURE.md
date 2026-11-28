@@ -66,7 +66,6 @@ The **primary Pistisai desktop install** (normally the first app installed) is t
 | `lib/services/providers/` | Support model and router provider adapters |
 | `lib/services/avatar/` | Personality, evolution, memory, avatar state |
 | `lib/services/voice/` | Avatar companion voice state, Hermes bridge status, TTS foundation |
-| `lib/services/openclaw_manager/` | Gateway control |
 | `lib/services/hermes_manager/` | Main-chat timeline record/sync trust helpers and Hermes gateway control |
 | `lib/services/desktop_control/` | Clipboard and desktop window control |
 | `lib/services/vision/` | Region capture, camera capture, OCR, vision orchestration |
@@ -78,7 +77,7 @@ The **primary Pistisai desktop install** (normally the first app installed) is t
 `lib/di/locator.dart` owns service registration.
 
 1. `setupCoreServices()` registers pre-auth services: settings, session/auth support, local brain, router, provider discovery, platform detection, setup wizard, and tier services.
-2. `setupAuthenticatedServices()` calls core setup first, then registers auth-dependent services: tunnel, streaming proxy, LLM provider manager, LangChain, gateway control, agent lifecycle, admin, desktop control, vision, and popout services.
+2. `setupAuthenticatedServices()` calls core setup first, then registers auth-dependent services: tunnel, streaming proxy, LLM provider manager, LangChain, agent lifecycle, admin, desktop control, vision, and popout services. OpenClaw CLI control is not registered.
 
 Use `di.serviceLocator<T>()` or `serviceLocator.get<T>()` for registered services. Do not instantiate long-lived services directly unless the file already follows that pattern for a local helper.
 
@@ -99,9 +98,8 @@ Use `di.serviceLocator<T>()` or `serviceLocator.get<T>()` for registered service
 | `ConnectionManagerService` | `lib/services/connection_manager_service.dart` |
 | `AgentStatusService` | `lib/services/agent_status_service.dart` |
 | `AgentLifecycleService` | `lib/services/agent_lifecycle_service.dart` |
-| `GatewayControlService` | `lib/services/openclaw_manager/gateway_control_service.dart` |
 
-`ProviderDiscoveryService.scanForAgentRuntimes()` currently auto-scans **Hermes only** (`lib/services/provider_discovery_service.dart:44-46,40-63`); OpenClaw Gateway's `localhost:18789` default is a configuration target, not an auto-discovered runtime. Support-provider scanning covers LM Studio on `localhost:1234` and Ollama on `localhost:11434` for memory/background features only (`provider_discovery_service.dart:66-89,92-117`).
+`ProviderDiscoveryService.scanForAgentRuntimes()` currently auto-scans **Hermes only** (`lib/services/provider_discovery_service.dart`). `AppConfig.gatewayUrl` still defaults to `127.0.0.1:18789` and `GuiAutomationService` posts screenshots there; that port is not an auto-discovered runtime and not a wizard choice. Support-provider scanning covers LM Studio on `localhost:1234` and Ollama on `localhost:11434` for memory/background features only.
 
 ### Avatar
 
@@ -198,7 +196,7 @@ Minimum runtime capabilities include health, session lifecycle, chat streaming, 
 | Drift/SQLite | Local brain, conversations, avatar state, memories, rate-limit data |
 | IndexedDB/web storage | Web-safe client storage paths |
 | PostgreSQL | Optional backend persistence for authenticated cloud features |
-| Markdown sync | Avatar/personality backup and OpenClaw skill integration |
+| Markdown sync | Avatar/personality backup. Hermes receives the personality over HTTP. Startup does not create an OpenClaw skill folder |
 
 ## Secure Device Mesh
 
@@ -233,7 +231,7 @@ dart run build_runner build --delete-conflicting-outputs
 | Tailscale relay | `services/tailscale-relay/` | Relay service using Express 4 |
 | Auth backend | `backend/auth/` | Quarantined. `handlers.js` fails closed and does not validate Auth0 tokens |
 | SDK | `services/sdk/` | TypeScript SDK published from `dist/` |
-| OpenClaw skills | `services/openclaw-skills/pistisai/` | Avatar personality/evolution skill package |
+| OpenClaw skills | `services/openclaw-skills/pistisai/` | Optional harness. Avatar personality skill. The Hermes path does not load it |
 
 ## Platform Boundaries
 

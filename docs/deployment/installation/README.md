@@ -2,7 +2,7 @@
 
 This directory contains platform-specific installation guides for Pistisai.
 
-Pistisai does not require one default runtime. During first launch, the setup wizard connects the app to an agent runtime such as Hermes, OpenClaw, or a compatible custom agent gateway. Hermes is the first agent runtime path for current testing.
+During first launch, the setup wizard connects the app to Hermes. OpenClaw is an optional harness (skill package). The app does not discover it or control its gateway.
 
 Ollama, LM Studio, and similar model servers are optional support model providers for memory and background app features. They are not primary app runtimes.
 
@@ -25,7 +25,7 @@ Install or prepare at least one agent runtime before completing setup:
 | Runtime | Typical Endpoint | Notes |
 | --- | --- | --- |
 | Hermes | Configured in wizard | First agent runtime path for current testing |
-| OpenClaw Gateway | `http://localhost:18789` | Supported original integration |
+| OpenClaw | `http://localhost:18789` | Optional harness. Not a wizard choice and not auto-discovered |
 | Custom agent gateway | User supplied | Private server, VPS, or compatible agent runtime API |
 | Hosted agent runtime | Pistisai managed | Optional hosted compute |
 
@@ -69,7 +69,7 @@ The cloud connector, when enabled, should join the user's tailnet as an isolated
 
 ### 1. Prepare An Agent Runtime
 
-Start Hermes, OpenClaw, or another compatible agent gateway on this device or a reachable tailnet device.
+Start Hermes on this device or a reachable tailnet device. OpenClaw is an optional harness and is not a wizard choice.
 
 ### 2. Optionally Prepare A Support Model Provider
 

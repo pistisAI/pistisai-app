@@ -19,11 +19,11 @@ Pistisai does not require one default runtime. Confirm which agent runtime the s
 3. Test the endpoint directly when possible.
 
 ```bash
-# OpenClaw Gateway
-curl http://localhost:18789/health
+# Hermes (the runtime the wizard connects to)
+curl http://127.0.0.1:8642/health
 ```
 
-For Hermes and custom agent gateways, use the health route exposed by that runtime and the setup wizard connection test.
+OpenClaw is an optional harness, not a wizard choice. If you run it yourself, its health route is `http://localhost:18789/health`. The app does not discover that port and has no gateway control screen for it.
 
 Do not enter raw Ollama or LM Studio endpoints as the agent runtime. They do not manage agents, tools, sessions, or desktop action requests by themselves.
 
@@ -32,7 +32,7 @@ Do not enter raw Ollama or LM Studio endpoints as the agent runtime. They do not
 1. Open agent runtime settings.
 2. Review the active agent runtime and endpoint.
 3. Re-run the setup wizard connection test.
-4. Switch to Hermes, OpenClaw, or a compatible custom agent gateway as needed.
+4. Re-run the setup wizard and connect to Hermes. OpenClaw is not a selectable backend.
 
 ### Remote Agent Runtime Not Connecting
 

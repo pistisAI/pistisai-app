@@ -2,7 +2,7 @@
 
 Product description: [README](../../README.md).
 
-Pistisai is a local-first companion shell and desktop capability layer for user-selected agent runtimes. It gives your chosen agent runtime (Hermes, OpenClaw, or custom compatible gateways) a secure connection channel to your desktop, combined with structured permissions for GUI automation, voice conversation, vision capabilities, and multi-device Tailscale mesh coordination.
+Pistisai is a local-first companion shell and desktop capability layer for a user-selected agent runtime. The setup wizard connects to Hermes. OpenClaw stays an optional harness (skill package) and is not a wizard choice. The app gives Hermes a secure connection channel to your desktop, combined with structured permissions for GUI automation, voice conversation, vision capabilities, and multi-device Tailscale mesh coordination.
 
 ---
 
@@ -47,7 +47,7 @@ Pistisai App Shell
 │   └── Usage (Token Utilization, System Resources & Request Counters)
 ├── ⚙️ Management Panels
 │   ├── Agents (List & Toggle Active Run Configurations)
-│   ├── Skills (OpenClaw Skill Registry, Usage Logs & Settings)
+│   ├── Skills (Hermes skill folders read from disk)
 │   ├── Nodes (Mesh Connection Nodes & Tailscale Peers)
 │   └── Cron Jobs (Scheduled Background Agent Workflows)
 ├── 🛡️ Admin Center (Authorized Access Only)
@@ -69,7 +69,7 @@ The primary interface is a direct, secure line of communication to your active a
 
 *   **Streaming Responses:** Direct token-by-token message rendering with real-time stream state tracking.
 *   **Thinking Artifact Previews:** Shows model "thinking" timelines and artifact states inline before output generation (for supported reasoning runtimes).
-*   **Model Selection:** Dynamic model switching based on models exposed by the active agent gateway (e.g. Hermes or OpenClaw models).
+*   **Model Selection:** Dynamic model switching based on models exposed by the connected Hermes runtime.
 *   **Session Management:** Create, delete, search, and toggle sessions directly from the sidebar.
 *   **Local Storage:** All conversations are persisted locally in your encrypted [LocalBrain SQLite](../../lib/database/drift_local_brain.dart) database (SQLCipher-compatible AES-256 on desktop/mobile; see [LOCAL_BRAIN_ENCRYPTION.md](../governance/security/LOCAL_BRAIN_ENCRYPTION.md)).
 
@@ -153,7 +153,7 @@ Define and monitor where the active agent computing actually takes place.
 
 *   **Tailscale Integration:** Connect securely to agent runtimes running on other computers, home servers, or VPS instances inside your private Tailscale network mesh.
 *   **Hermes Gateway:** Configures custom endpoint connections for the Hermes agent runtime.
-*   **OpenClaw Gateway:** Default integration to `http://localhost:18789` for running local OpenClaw skills.
+*   **OpenClaw:** Optional harness. Not the default, not discovered, and not selected in the setup wizard. The skill package lives in `services/openclaw-skills/pistisai/`. `http://localhost:18789` is not an app backend.
 *   **Health & Latency Checkers:** Monitor gateway status, latency, available system tools, and connection availability.
 
 ---
