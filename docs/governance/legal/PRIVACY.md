@@ -194,10 +194,13 @@ is collected while you use the app without signing in.
   administration and email sending mask email addresses. In production these log
   files are rotated by size (at most five files of 10 MB each). Web-app log lines
   (section 2.3) go to a separate file capped at 10 MB, with one older file kept.
-- **No automatic purge period yet.** Apart from expired sessions and the log size
-  limits above, no automatic deletion period is set for these records. They are
-  kept until they are deleted on request or when your account is deleted
-  (section 7).
+- **Retention of audit and security records.** The server deletes general
+  audit log, sign-in audit log, security event and administrator audit log
+  records older than 90 days (the operator can change this period; 90 days is
+  the default). The purge runs automatically every 15 minutes, together with the
+  session cleanup. Other server records, such as conversations and usage
+  records, have no automatic deletion period; they are kept until they are
+  deleted on request or when your account is deleted (section 7).
 - **Server error reporting.** Separately from the app's "Send crash reports"
   switch, our servers send their own error reports to Sentry when the operator
   of the server configures a Sentry key (`SENTRY_DSN`). Your crash-report switch
@@ -296,17 +299,21 @@ deletion of your account and associated authentication records by contacting us
 at the address below; we will delete such data unless we are required to retain
 it by law (provider processing target: within a few hours of a verified request).
 
-Account data on our server is deleted by us on request; the app does not yet
-offer a self-service control. For a deletion request we use the server's full
-deletion, which in one step removes your account record, your sessions
-(including any stored sign-in tokens), subscriptions, conversations and their
-messages, preferences, usage and activity records, and tunnel records and their
-access logs. Security audit records (the general audit log and the sign-in audit
-log) are kept for abuse investigation, but the link to you is removed: the user
-identifier, IP address, user agent and details are cleared. Security events that
-name your account identifier or email address keep only the event type and time.
-No automatic retention period is defined yet for server records other than
-expired sessions and the log size limits in section 2.7.
+You can delete your account on our server yourself: a signed-in account can call
+the server's account deletion endpoint, which requires you to send an explicit
+confirmation phrase and is limited to a few attempts per hour. The app does not
+yet have a button for it, so until it does, you can also ask us to delete your
+account (see below). Both routes use the server's full deletion, which in one
+step removes your account record, your sessions (including any stored sign-in
+tokens), subscriptions, conversations and their messages, preferences, usage and
+activity records, and tunnel records and their access logs. Security audit
+records (the general audit log and the sign-in audit log) are kept for abuse
+investigation, but the link to you is removed: the user identifier, IP address,
+user agent and details are cleared. Security events that name your account
+identifier or email address keep only the event type and time. A deletion you
+make yourself leaves one audit record that it happened, without your identity.
+Audit and security records are in any case deleted after 90 days (section 2.7).
+No automatic deletion period is defined for other server records.
 
 ## 8. Your rights and choices
 

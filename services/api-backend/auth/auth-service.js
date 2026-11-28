@@ -11,6 +11,7 @@ import { TunnelLogger } from '../utils/logger.js';
 import { DatabaseMigratorPG } from '../database/migrate-pg.js';
 import { maskEmail, redactSensitiveText } from '../utils/mask-email.js';
 import { sanitizeSecurityEventDetails } from '../utils/security-event-details.js';
+import { purgeExpiredRecords } from '../services/retention-purge.js';
 
 // Signing keys rotate rarely; keep them long enough that normal traffic
 // never waits on a refetch.
@@ -832,9 +833,31 @@ export class AuthService {
             error: redactSensitiveText(error.message),
           });
         }
+        await this.purgeExpiredAuditRecords();
       },
       15 * 60 * 1000,
     ); // Every 15 minutes
+  }
+
+  /**
+   * Delete audit-log and security-event rows past the retention period
+   * (AUDIT_RETENTION_DAYS, default 90). Runs on the session cleanup timer
+   * against the auth database and, when it is a separate database, the main
+   * one. Only counts are logged.
+   */
+  async purgeExpiredAuditRecords() {
+    const pools = new Set(
+      [this.db?.pool, this.mainDbMigrator?.pool].filter(Boolean),
+    );
+    for (const pool of pools) {
+      try {
+        await purgeExpiredRecords(pool, { logger: this.logger });
+      } catch (error) {
+        this.logger.error('Retention purge failed', {
+          error: redactSensitiveText(error.message),
+        });
+      }
+    }
   }
 
   /**
