@@ -29,6 +29,7 @@ services:
       - DB_PATH=/data/pistisai.db
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - AGENT_WEBHOOK_SECRET=${AGENT_WEBHOOK_SECRET}
       - OPENCLAW_WEBHOOK_SECRET=${OPENCLAW_WEBHOOK_SECRET}
     volumes:
       - api-data:/data

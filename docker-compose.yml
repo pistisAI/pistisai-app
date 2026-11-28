@@ -135,6 +135,7 @@ services:
       - PGDATABASE=pistisai
       - PGUSER=postgres
       - PGPASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD (see config/docker-compose.env.example)}
+      - AGENT_WEBHOOK_SECRET=${AGENT_WEBHOOK_SECRET}
       - OPENCLAW_WEBHOOK_SECRET=${OPENCLAW_WEBHOOK_SECRET}
     restart: unless-stopped
     depends_on:
