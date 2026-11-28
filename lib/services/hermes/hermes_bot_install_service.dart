@@ -63,9 +63,13 @@ typedef HermesAssetLoader = Future<List<int>> Function(String relativePath);
 
 typedef HermesProcessHome = Future<String?> Function(int port);
 
-/// Copies the pistisai package, the pillar skills, and the aigent-watch
-/// profile into a Hermes home, enables the plugin, and creates the
-/// profile-owned drift-scan routine once.
+/// Copies the pistisai package, four pillar skills plus one router skill
+/// (five files, four pillars), and the aigent-watch profile into a Hermes
+/// home, enables the plugin, and creates the profile-owned drift-scan
+/// routine once.
+///
+/// `pistisai-pillars` is the router skill. `aiman-face`, `aigent-engine`,
+/// `aidration-flow`, and `aimotions-heart` are the four pillars.
 ///
 /// The home is the Hermes the wizard connected to. A directory that merely
 /// matches a Windows default install is not used in its place. [install]
@@ -108,6 +112,8 @@ class HermesBotInstallService {
     'plugins/pistisai/desktop/plugin.js',
   ];
 
+  /// Four pillar skills plus one router skill (five files, four pillars).
+  /// `pistisai-pillars` is the router skill. The other four are the pillars.
   static const List<String> skillFiles = <String>[
     'skills/pistisai-pillars/SKILL.md',
     'skills/aiman-face/SKILL.md',
