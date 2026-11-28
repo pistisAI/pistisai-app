@@ -172,6 +172,7 @@ class HardwareSnapshot {
     this.availableMemoryBytes,
     this.gpuName,
     this.gpuMemoryBytes,
+    this.gpuSharesSystemMemory = false,
   });
 
   /// Normalised to lower case, e.g. `x86_64`, `arm64`.
@@ -180,13 +181,22 @@ class HardwareSnapshot {
   final int? availableMemoryBytes;
   final String? gpuName;
 
-  /// Dedicated video memory, when cheaply detectable (NVIDIA only today).
+  /// Dedicated video memory, when the platform reports it: NVIDIA
+  /// (`nvidia-smi`), AMD on Linux (`rocm-smi` or sysfs) and AMD on Windows
+  /// (registry). Null when unknown. Never set for [gpuSharesSystemMemory].
   final int? gpuMemoryBytes;
+
+  /// True for a GPU that uses system memory (Apple Silicon unified memory).
+  /// It has no dedicated video memory to compare against
+  /// [LocalModelThresholds.middleZoneMinimumGpuMemoryGiB], so the inference
+  /// decision stays on total memory.
+  final bool gpuSharesSystemMemory;
 
   @override
   String toString() => 'HardwareSnapshot(arch: $architecture, '
       'total: $totalMemoryBytes, available: $availableMemoryBytes, '
-      'gpu: $gpuName, gpuMemory: $gpuMemoryBytes)';
+      'gpu: $gpuName, gpuMemory: $gpuMemoryBytes, '
+      'gpuShared: $gpuSharesSystemMemory)';
 }
 
 /// The answer of the capability check, with the signals that produced it.

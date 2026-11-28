@@ -50,6 +50,25 @@ class PlatformHardwareProbe {
     '--format=csv,noheader,nounits',
   ];
 
+  /// Fixed PowerShell script: one `DriverDesc|bytes` line per display adapter.
+  /// Reads the 64-bit `HardwareInformation.qwMemorySize` registry value, not
+  /// `Win32_VideoController.AdapterRAM` (a 32-bit field that is wrong above
+  /// 4 GB).
+  static const String windowsGpuScript =
+      r"Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\"
+      r"{4d36e968-e325-11ce-bfc1-08002be10318}\0*' -ErrorAction "
+      r"SilentlyContinue | ForEach-Object { $_.DriverDesc + '|' + "
+      r"$_.'HardwareInformation.qwMemorySize' }";
+
+  static const List<String> rocmSmiArguments = [
+    '--showmeminfo',
+    'vram',
+    '--json',
+  ];
+
+  /// Card indices read under `/sys/class/drm` (`card0` .. `card7`).
+  static const int sysfsCardCount = 8;
+
   /// As reported by `Platform.operatingSystem` (`linux`, `macos`, `windows`).
   final String operatingSystem;
   final Duration probeTimeout;
@@ -100,17 +119,76 @@ class PlatformHardwareProbe {
     return parseNvidiaSmi(out);
   }
 
+  /// AMD on Linux: `rocm-smi` when installed, else the amdgpu sysfs files.
+  Future<({String? name, int? memoryBytes})> _amdLinux() async {
+    final out = await _stdout('rocm-smi', rocmSmiArguments);
+    if (out != null) {
+      final parsed = parseRocmSmiVram(out);
+      if (parsed.memoryBytes != null) return parsed;
+    }
+    final sizes = await Future.wait<int?>([
+      for (var i = 0; i < sysfsCardCount; i++)
+        _sysfsVram('/sys/class/drm/card$i/device'),
+    ]);
+    int? best;
+    for (final bytes in sizes) {
+      if (bytes != null && (best == null || bytes > best)) best = bytes;
+    }
+    return (name: best == null ? null : 'AMD GPU', memoryBytes: best);
+  }
+
+  Future<int?> _sysfsVram(String deviceDir) async {
+    final vendor = await _file('$deviceDir/vendor');
+    if (vendor == null) return null;
+    return parseAmdSysfsVramTotal(
+      vendor: vendor,
+      vramTotal: await _file('$deviceDir/mem_info_vram_total'),
+    );
+  }
+
+  Future<({String? name, int? memoryBytes})> _amdWindows() async {
+    final out = await _stdout('powershell', const [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      windowsGpuScript,
+    ]);
+    if (out == null) return (name: null, memoryBytes: null);
+    return parseWindowsAmdAdapters(out);
+  }
+
+  /// The detected GPU with the most memory; a named GPU with unknown memory
+  /// is kept only when none reports memory.
+  ({String? name, int? memoryBytes}) _bestGpu(
+    List<({String? name, int? memoryBytes})> candidates,
+  ) {
+    ({String? name, int? memoryBytes})? best;
+    for (final c in candidates) {
+      if (c.name == null) continue;
+      final current = best;
+      if (current == null ||
+          (c.memoryBytes ?? -1) > (current.memoryBytes ?? -1)) {
+        best = c;
+      }
+    }
+    return best ?? (name: null, memoryBytes: null);
+  }
+
   Future<HardwareSnapshot> _readLinux() async {
     final results = await Future.wait<Object?>([
       _file('/proc/meminfo'),
       _stdout('uname', const ['-m']),
       _nvidia(),
+      _amdLinux(),
     ]);
     final meminfo = results[0] as String?;
     final memory = meminfo == null
         ? (total: null, available: null)
         : parseLinuxMeminfo(meminfo);
-    final gpu = results[2] as ({String? name, int? memoryBytes});
+    final gpu = _bestGpu([
+      results[2] as ({String? name, int? memoryBytes}),
+      results[3] as ({String? name, int? memoryBytes}),
+    ]);
     return HardwareSnapshot(
       architecture: normalizeArchitecture(results[1] as String?),
       totalMemoryBytes: memory.total,
@@ -125,9 +203,20 @@ class PlatformHardwareProbe {
       _stdout('sysctl', const ['-n', 'hw.memsize']),
       _stdout('uname', const ['-m']),
       _stdout('vm_stat', const []),
+      _stdout('sysctl', const ['-n', 'machdep.cpu.brand_string']),
     ]);
+    final architecture = normalizeArchitecture(results[1]);
+    // Apple Silicon has an integrated GPU on unified memory: present, but no
+    // dedicated video memory figure (the owner decision keeps the inference
+    // decision on total memory).
+    final appleSilicon = architecture == 'arm64';
+    final brand = results[3]?.trim();
     return HardwareSnapshot(
-      architecture: normalizeArchitecture(results[1]),
+      architecture: architecture,
+      gpuName: appleSilicon
+          ? (brand != null && brand.isNotEmpty ? brand : 'Apple Silicon')
+          : null,
+      gpuSharesSystemMemory: appleSilicon,
       totalMemoryBytes:
           results[0] == null ? null : parseSingleInteger(results[0]!),
       availableMemoryBytes:
@@ -144,6 +233,7 @@ class PlatformHardwareProbe {
         windowsMemoryScript,
       ]),
       _nvidia(),
+      _amdWindows(),
     ]);
     final cim = results[0] as String?;
     var memory = cim == null
@@ -160,7 +250,10 @@ class PlatformHardwareProbe {
         memory = (total: parseWmicTotalMemory(wmic), available: null);
       }
     }
-    final gpu = results[1] as ({String? name, int? memoryBytes});
+    final gpu = _bestGpu([
+      results[1] as ({String? name, int? memoryBytes}),
+      results[2] as ({String? name, int? memoryBytes}),
+    ]);
     // PROCESSOR_ARCHITEW6432 is set for 32-bit processes on 64-bit Windows.
     final arch = _environment['PROCESSOR_ARCHITEW6432'] ??
         _environment['PROCESSOR_ARCHITECTURE'];
