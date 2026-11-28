@@ -2478,7 +2478,7 @@
   "appRuntimeCheckUnknownTitle": "Could not check whether the app can run here",
   "appRuntimeCheckUnknownBody": "Hardware detection did not return a result. This does not mean the app cannot run on this computer: no hardware minimum is defined for the app itself yet.",
   "localModelCheckSectionLabel": "Local model (separate from running the app)",
-  "localModelGpuNote": "GPU detection currently covers NVIDIA graphics cards only. AMD and Apple GPUs are not detected yet.",
+  "localModelGpuNote": "GPU memory is detected for NVIDIA and AMD graphics cards. Apple Silicon GPUs share system memory, so for them only total memory counts. Intel and other GPUs are not detected.",
   "localModelCheckSufficientTitle": "This computer can host a local model",
   "localModelCheckSufficientBody": "Your agent runtime and its local model can run here.",
   "localModelCheckInsufficientTitle": "This computer may not have enough hardware for a local model",

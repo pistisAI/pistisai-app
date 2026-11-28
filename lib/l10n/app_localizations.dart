@@ -6755,7 +6755,7 @@ abstract class AppLocalizations {
   /// No description provided for @localModelGpuNote.
   ///
   /// In en, this message translates to:
-  /// **'GPU detection currently covers NVIDIA graphics cards only. AMD and Apple GPUs are not detected yet.'**
+  /// **'GPU memory is detected for NVIDIA and AMD graphics cards. Apple Silicon GPUs share system memory, so for them only total memory counts. Intel and other GPUs are not detected.'**
   String get localModelGpuNote;
 
   /// No description provided for @localModelCheckSufficientTitle.

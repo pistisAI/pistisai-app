@@ -1130,7 +1130,7 @@
   "appRuntimeCheckUnknownTitle": "Impossible de vérifier si l'application peut fonctionner ici",
   "appRuntimeCheckUnknownBody": "La détection du matériel n'a pas donné de résultat. Cela ne veut pas dire que l'application ne peut pas fonctionner sur cet ordinateur : aucun minimum matériel n'est encore défini pour l'application elle-même.",
   "localModelCheckSectionLabel": "Modèle local (distinct du fonctionnement de l'application)",
-  "localModelGpuNote": "La détection des GPU ne couvre pour l'instant que les cartes graphiques NVIDIA. Les GPU AMD et Apple ne sont pas encore détectés.",
+  "localModelGpuNote": "La mémoire GPU est détectée pour les cartes graphiques NVIDIA et AMD. Les GPU Apple Silicon partagent la mémoire système : seule la mémoire totale compte pour eux. Les GPU Intel et autres ne sont pas détectés.",
   "localModelCheckSufficientTitle": "Cet ordinateur peut héberger un modèle local",
   "localModelCheckSufficientBody": "Votre runtime d'agent et son modèle local peuvent fonctionner ici.",
   "localModelCheckInsufficientTitle": "Cet ordinateur n'a peut-être pas le matériel nécessaire pour un modèle local",

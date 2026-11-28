@@ -3921,7 +3921,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get localModelGpuNote =>
-      'La détection des GPU ne couvre pour l\'instant que les cartes graphiques NVIDIA. Les GPU AMD et Apple ne sont pas encore détectés.';
+      'La mémoire GPU est détectée pour les cartes graphiques NVIDIA et AMD. Les GPU Apple Silicon partagent la mémoire système : seule la mémoire totale compte pour eux. Les GPU Intel et autres ne sont pas détectés.';
 
   @override
   String get localModelCheckSufficientTitle =>

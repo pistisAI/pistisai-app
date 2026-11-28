@@ -4,6 +4,8 @@
 /// surprising output degrades to `unknown` instead of throwing.
 library;
 
+import 'dart:convert';
+
 final RegExp _whitespace = RegExp(r'\s+');
 
 /// Normalises an architecture name (`uname -m`, `PROCESSOR_ARCHITECTURE`).
@@ -96,4 +98,77 @@ int? parseWmicTotalMemory(String text) {
     }
   }
   return (name: bestName, memoryBytes: bestBytes);
+}
+
+/// `rocm-smi --showmeminfo vram --json`: one object per card, with the total
+/// in bytes under a key such as `VRAM Total Memory (B)` (a string number).
+///
+/// Returns the card with the most memory, or null memory when the output
+/// carries no such key.
+({String? name, int? memoryBytes}) parseRocmSmiVram(String text) {
+  Object? decoded;
+  try {
+    decoded = jsonDecode(text);
+  } catch (_) {
+    return (name: null, memoryBytes: null);
+  }
+  if (decoded is! Map) return (name: null, memoryBytes: null);
+  int? best;
+  for (final card in decoded.values) {
+    if (card is! Map) continue;
+    for (final entry in card.entries) {
+      final key = entry.key.toString();
+      if (!key.startsWith('VRAM Total Memory')) continue;
+      final bytes = int.tryParse(entry.value.toString().trim());
+      if (bytes != null && bytes > 0 && (best == null || bytes > best)) {
+        best = bytes;
+      }
+    }
+  }
+  return (name: best == null ? null : 'AMD GPU', memoryBytes: best);
+}
+
+/// Linux sysfs `mem_info_vram_total` (bytes), only for a card whose
+/// `device/vendor` file says AMD (`0x1002`). Null for any other vendor.
+int? parseAmdSysfsVramTotal({
+  required String? vendor,
+  required String? vramTotal,
+}) {
+  if (vendor == null || vramTotal == null) return null;
+  if (vendor.trim().toLowerCase() != '0x1002') return null;
+  final bytes = parseSingleInteger(vramTotal);
+  return bytes != null && bytes > 0 ? bytes : null;
+}
+
+final RegExp _amdAdapterName =
+    RegExp(r'\b(AMD|Radeon|ATI)\b', caseSensitive: false);
+
+/// Windows PowerShell registry probe: one `DriverDesc|bytes` line per display
+/// adapter, where `bytes` is `HardwareInformation.qwMemorySize` (a 64-bit
+/// value, unlike `Win32_VideoController.AdapterRAM`, which wraps at 4 GB) and
+/// is empty when the driver does not publish it.
+///
+/// Only AMD adapters are considered. The adapter with the most memory wins;
+/// an AMD adapter without a usable size gives a name and null memory.
+({String? name, int? memoryBytes}) parseWindowsAmdAdapters(String text) {
+  String? bestName;
+  int? bestBytes;
+  String? namedOnly;
+  for (final line in text.split('\n')) {
+    final cut = line.lastIndexOf('|');
+    if (cut < 0) continue;
+    final name = line.substring(0, cut).trim();
+    if (name.isEmpty || !_amdAdapterName.hasMatch(name)) continue;
+    final bytes = int.tryParse(line.substring(cut + 1).trim());
+    if (bytes == null || bytes <= 0) {
+      namedOnly ??= name;
+      continue;
+    }
+    if (bestBytes == null || bytes > bestBytes) {
+      bestBytes = bytes;
+      bestName = name;
+    }
+  }
+  if (bestBytes != null) return (name: bestName, memoryBytes: bestBytes);
+  return (name: namedOnly, memoryBytes: null);
 }

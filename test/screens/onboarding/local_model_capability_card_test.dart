@@ -136,13 +136,15 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('middle zone mentions NVIDIA-only GPU detection',
-      (tester) async {
+  testWidgets('middle zone states which GPUs are detected', (tester) async {
     await tester.pumpWidget(_app(LocalModelCapabilityCard(
       service: _FixedService.value(_evaluate(12)),
     )));
     await tester.pumpAndSettle();
-    expect(find.textContaining('NVIDIA graphics cards only'), findsOneWidget);
+    expect(
+        find.textContaining('NVIDIA and AMD graphics cards'), findsOneWidget);
+    expect(find.textContaining('Apple Silicon GPUs share system memory'),
+        findsOneWidget);
   });
 
   testWidgets('French copy for the insufficient state', (tester) async {
