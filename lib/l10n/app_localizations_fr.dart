@@ -4241,6 +4241,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre connexion n\'est plus valide : votre compte n\'a pas été supprimé. Reconnectez-vous puis réessayez.';
 
   @override
+  String get accountDeletionErrorSubscriptionActive =>
+      'Annulez d\'abord votre forfait payant, puis supprimez votre compte. Votre compte n\'a pas été supprimé et vous êtes toujours connecté.';
+
+  @override
   String get accountDeletionErrorNetwork =>
       'Impossible de joindre le serveur : votre compte n\'a pas été supprimé. Vérifiez votre connexion et réessayez.';
 

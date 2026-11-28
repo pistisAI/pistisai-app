@@ -122,6 +122,7 @@ void main() {
   for (final entry in {
     AccountDeletionFailure.rateLimited: 'Too many deletion attempts',
     AccountDeletionFailure.unauthorized: 'sign-in is no longer valid',
+    AccountDeletionFailure.subscriptionActive: 'Cancel your paid plan first',
     AccountDeletionFailure.network: 'Could not reach the server',
     AccountDeletionFailure.cloudOff: 'Cloud services are off',
     AccountDeletionFailure.server: 'HTTP 500',
@@ -184,6 +185,19 @@ void main() {
       await expectLater(
         build(_Adapter(200, {'ok': 1})).deleteAccount(),
         throwsA(isA<AccountDeletionException>()),
+      );
+    });
+
+    test('maps 409 subscription_active, other 409s stay generic', () async {
+      await expectLater(
+        build(_Adapter(409, {'code': 'subscription_active'})).deleteAccount(),
+        throwsA(isA<AccountDeletionException>().having((e) => e.failure,
+            'failure', AccountDeletionFailure.subscriptionActive)),
+      );
+      await expectLater(
+        build(_Adapter(409, {'code': 'other'})).deleteAccount(),
+        throwsA(isA<AccountDeletionException>()
+            .having((e) => e.failure, 'failure', AccountDeletionFailure.server)),
       );
     });
 

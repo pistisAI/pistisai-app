@@ -1216,6 +1216,7 @@
   "accountDeletionErrorCloudOff": "Les services cloud sont désactivés : rien n'a été envoyé et votre compte n'a pas été supprimé. Activez les services cloud dans les réglages généraux, puis réessayez.",
   "accountDeletionErrorRateLimited": "Trop de tentatives de suppression. Votre compte n'a pas été supprimé. Réessayez dans une heure.",
   "accountDeletionErrorUnauthorized": "Votre connexion n'est plus valide : votre compte n'a pas été supprimé. Reconnectez-vous puis réessayez.",
+  "accountDeletionErrorSubscriptionActive": "Annulez d'abord votre forfait payant, puis supprimez votre compte. Votre compte n'a pas été supprimé et vous êtes toujours connecté.",
   "accountDeletionErrorNetwork": "Impossible de joindre le serveur : votre compte n'a pas été supprimé. Vérifiez votre connexion et réessayez.",
   "accountDeletionErrorServer": "Le serveur n'a pas supprimé votre compte ({detail}). Vous êtes toujours connecté.",
   "adminBackupsTitle": "Sauvegardes",

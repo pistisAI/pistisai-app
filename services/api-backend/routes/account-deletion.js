@@ -8,6 +8,10 @@
  * deletion by sending the exact confirmation phrase; nothing is deleted
  * without it.
  *
+ * Owner decision: an account with a paid subscription that is still billing
+ * cannot be deleted. The request is refused with 409 `subscription_active`
+ * and nothing is deleted; the person cancels the plan first.
+ *
  * The audit record written for the deletion carries no personal data: no
  * user id, email, IP address or user agent.
  */
@@ -22,6 +26,25 @@ import { purgeUserData } from '../services/user-data-purge.js';
 import { validateBody } from './misc-body-schemas.js';
 
 export const ACCOUNT_DELETION_CONFIRMATION = 'DELETE MY ACCOUNT';
+
+export const SUBSCRIPTION_ACTIVE_CODE = 'subscription_active';
+
+// Statuses allowed by the subscriptions table (migration 001) that still
+// bill or can still bill the customer: `active`; `trialing` (the plan
+// converts to a charge when the trial ends); `past_due`, which also holds
+// Stripe `unpaid` (see SubscriptionService._mapSubscriptionStatus), because
+// the debt and the Stripe subscription still exist. `canceled` and
+// `incomplete` (never paid, or expired) do not block. A subscription already
+// set to end at the period end (cancel_at_period_end) will not bill again,
+// so it does not block either, and neither does the free tier.
+const ACTIVE_PAID_SUBSCRIPTION_SQL = `
+  SELECT 1
+    FROM subscriptions
+   WHERE user_id::text = $1
+     AND tier <> 'free'
+     AND status IN ('active', 'trialing', 'past_due')
+     AND COALESCE(cancel_at_period_end, false) = false
+   LIMIT 1`;
 
 export const accountDeletionBody = z.object({
   confirm: z.string().max(100),
@@ -100,6 +123,17 @@ router.post(
         return res.status(404).json({
           error: 'User not found',
           code: 'USER_NOT_FOUND',
+        });
+      }
+
+      const paid = await client.query(ACTIVE_PAID_SUBSCRIPTION_SQL, [userId]);
+      if (paid.rows?.length) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({
+          error: 'Active subscription',
+          code: SUBSCRIPTION_ACTIVE_CODE,
+          message:
+            'Cancel your paid plan first, then delete your account. Nothing was deleted.',
         });
       }
 

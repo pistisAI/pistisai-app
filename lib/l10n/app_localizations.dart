@@ -7269,6 +7269,12 @@ abstract class AppLocalizations {
   /// **'Your sign-in is no longer valid, so your account was not deleted. Sign in again and retry.'**
   String get accountDeletionErrorUnauthorized;
 
+  /// No description provided for @accountDeletionErrorSubscriptionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your paid plan first, then delete your account. Your account was not deleted and you are still signed in.'**
+  String get accountDeletionErrorSubscriptionActive;
+
   /// No description provided for @accountDeletionErrorNetwork.
   ///
   /// In en, this message translates to:

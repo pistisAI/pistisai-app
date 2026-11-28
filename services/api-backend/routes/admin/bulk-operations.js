@@ -36,7 +36,9 @@ const router = express.Router();
  * - operationData: Operation-specific data
  *   - For tier_update: { tier: 'free|premium|enterprise' }
  *   - For suspend: { reason: 'string' }
- *   - For delete: { softDelete: boolean }
+ *   - For delete: hard delete by default (all personal data purged).
+ *     { softDelete: true } is the only way to keep the row (marks it
+ *     deleted_at and leaves the data in place)
  */
 router.post(
   '/create',
