@@ -4,11 +4,13 @@ import '../../../config/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/hardware/hardware_capability_service.dart';
 
-/// Shows whether this computer can host a local model (#1077).
+/// Shows the two hardware results (#1077, #1127): whether the app can run on
+/// this computer (no threshold defined yet) and, separately, whether it can
+/// host a local model (the memory and GPU thresholds).
 ///
-/// Runs [HardwareCapabilityService.check] once and renders the answer. Each
-/// state says what it means; `insufficient` points to a local machine we
-/// provide, never to a cloud service.
+/// Runs [HardwareCapabilityService.checkReport] once and renders both. The
+/// local-model `insufficient` state points to a local machine we provide,
+/// never to a cloud service, and never says the app cannot run here.
 class LocalModelCapabilityCard extends StatefulWidget {
   const LocalModelCapabilityCard({super.key, required this.service});
 
@@ -20,29 +22,29 @@ class LocalModelCapabilityCard extends StatefulWidget {
 }
 
 class _LocalModelCapabilityCardState extends State<LocalModelCapabilityCard> {
-  late Future<LocalModelCapabilityResult> _future;
+  late Future<HardwareReport> _future;
 
   @override
   void initState() {
     super.initState();
-    _future = widget.service.check();
+    _future = widget.service.checkReport();
   }
 
   @override
   void didUpdateWidget(covariant LocalModelCapabilityCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.service, widget.service)) {
-      _future = widget.service.check();
+      _future = widget.service.checkReport();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<LocalModelCapabilityResult>(
+    return FutureBuilder<HardwareReport>(
       future: _future,
       builder: (context, snapshot) {
-        final result = snapshot.data;
-        if (result == null) {
+        final report = snapshot.data;
+        if (report == null) {
           return _Frame(
             key: const Key('local_model_capability_checking'),
             icon: Icons.memory,
@@ -50,8 +52,51 @@ class _LocalModelCapabilityCardState extends State<LocalModelCapabilityCard> {
             title: AppLocalizations.of(context).localModelCheckChecking,
           );
         }
-        return _ResultView(result: result);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _AppRuntimeView(result: report.appRuntime),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 4),
+              child: Text(
+                AppLocalizations.of(context).localModelCheckSectionLabel,
+                key: const Key('local_model_capability_section'),
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+            ),
+            _ResultView(result: report.localInference),
+          ],
+        );
       },
+    );
+  }
+}
+
+class _AppRuntimeView extends StatelessWidget {
+  const _AppRuntimeView({required this.result});
+
+  final AppRuntimeCapabilityResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = AppTheme.colorsOf(context);
+    if (result.isSupported) {
+      return _Frame(
+        key: const Key('app_runtime_capability_supported'),
+        icon: Icons.check_circle_outline,
+        color: colors.success,
+        title: l10n.appRuntimeCheckSupportedTitle,
+        body: l10n.appRuntimeCheckSupportedBody,
+      );
+    }
+    return _Frame(
+      key: const Key('app_runtime_capability_unknown'),
+      icon: Icons.help_outline,
+      color: colors.info,
+      title: l10n.appRuntimeCheckUnknownTitle,
+      body: l10n.appRuntimeCheckUnknownBody,
     );
   }
 }
@@ -65,7 +110,10 @@ class _ResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = AppTheme.colorsOf(context);
-    final detail = localModelCapabilityDetail(l10n, result);
+    var detail = localModelCapabilityDetail(l10n, result);
+    if (result.reason == LocalModelCapabilityReason.middleZoneMemory) {
+      detail = '$detail ${l10n.localModelGpuNote}';
+    }
     switch (result.capability) {
       case LocalModelCapability.sufficient:
         return _Frame(

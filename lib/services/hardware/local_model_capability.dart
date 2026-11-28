@@ -1,12 +1,69 @@
 /// Whether the computer the app runs on can host a local model (#1077).
 ///
+/// Two separate results come out of hardware detection (owner decision):
+/// [AppRuntimeCapabilityResult] says whether the app itself can run here (no
+/// threshold is defined yet), and [LocalModelCapabilityResult] says whether a
+/// local model can be hosted here. The thresholds below describe local model
+/// inference only; they are never a requirement to run the app.
+///
 /// AGENTS.md wording: the app runs on the client's computer if it has enough
 /// hardware; otherwise on a local machine we provide. This file holds the
 /// result type, the thresholds and the pure decision rule. Detection lives in
 /// `hardware_probe.dart`; nothing here touches the network or the platform.
 library;
 
-/// The three answers the capability check can give.
+/// The answers of the app-runtime check. There is deliberately no
+/// "unsupported" value: no hardware minimum is defined for the app itself.
+enum AppRuntimeCapability {
+  /// Reported as supported: an ordinary desktop or laptop is expected to run
+  /// the app. This is an assumption, not a measured threshold.
+  supported,
+
+  /// Detection failed or is not available on this platform. This does not
+  /// mean the app cannot run here.
+  unknown,
+}
+
+/// The answer of the app-runtime check.
+class AppRuntimeCapabilityResult {
+  const AppRuntimeCapabilityResult(this.capability);
+
+  final AppRuntimeCapability capability;
+
+  bool get isSupported => capability == AppRuntimeCapability.supported;
+
+  @override
+  String toString() => 'AppRuntimeCapabilityResult(${capability.name})';
+}
+
+/// The app-runtime rule: supported unless detection fails. Pure. The memory
+/// and GPU thresholds of [LocalModelThresholds] play no part here.
+///
+/// [snapshot] is null when the platform has no probe; a snapshot with no
+/// signal at all means the probe ran but returned nothing.
+AppRuntimeCapabilityResult evaluateAppRuntimeCapability({
+  required HardwareSnapshot? snapshot,
+}) {
+  final detected = snapshot != null &&
+      (snapshot.architecture != null || (snapshot.totalMemoryBytes ?? 0) > 0);
+  return AppRuntimeCapabilityResult(
+    detected ? AppRuntimeCapability.supported : AppRuntimeCapability.unknown,
+  );
+}
+
+/// Both hardware results, produced from one probe.
+class HardwareReport {
+  const HardwareReport(
+      {required this.appRuntime, required this.localInference});
+
+  /// Whether the app itself can run on this computer.
+  final AppRuntimeCapabilityResult appRuntime;
+
+  /// Whether this computer can host a local model.
+  final LocalModelCapabilityResult localInference;
+}
+
+/// The three answers the local-inference capability check can give.
 enum LocalModelCapability {
   /// This machine can host a local model.
   sufficient,
@@ -50,6 +107,9 @@ enum LocalModelCapabilityReason {
 }
 
 /// Thresholds for the capability check, kept in one place.
+///
+/// These values describe LOCAL MODEL INFERENCE only, not the requirement to
+/// run the app (see [evaluateAppRuntimeCapability]).
 ///
 /// These values are provisional and conservative; the product owner has to
 /// confirm them (#1077). They target a small quantised chat model (about

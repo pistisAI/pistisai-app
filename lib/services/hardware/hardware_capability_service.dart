@@ -13,7 +13,12 @@ export 'local_model_capability.dart';
 /// Lists local model providers (Ollama / LM Studio) reachable on loopback.
 typedef LocalProviderScan = Future<List<String>> Function();
 
-/// Answers whether this computer can host a local model (#1077).
+/// Answers whether this computer can host a local model (#1077) and, as a
+/// separate result, whether it can run the app.
+///
+/// The memory and GPU thresholds apply to local model inference only
+/// ([check]); [checkAppRuntime] has no threshold and reports supported unless
+/// detection fails.
 ///
 /// Combines the hardware probe with a loopback scan for a local model
 /// provider through [ProviderDiscoveryService]. No cloud call is made. The
@@ -65,14 +70,23 @@ class HardwareCapabilityService {
   /// answer (the discovery scan itself gives up after 10 seconds).
   final Duration providerScanTimeout;
 
-  Future<LocalModelCapabilityResult>? _pending;
+  Future<HardwareReport>? _pending;
   LocalModelCapabilityResult? _last;
 
-  /// The last answer, or null before the first [check] finished.
+  /// The last local-inference answer, or null before the first check
+  /// finished.
   LocalModelCapabilityResult? get lastResult => _last;
 
-  /// The cached answer, computing it on first use.
-  Future<LocalModelCapabilityResult> check() => _pending ??= _compute();
+  /// Both results, computing them on first use (cached until [refresh]).
+  Future<HardwareReport> checkReport() => _pending ??= _compute();
+
+  /// Local-inference result only (the memory and GPU thresholds).
+  Future<LocalModelCapabilityResult> check() async =>
+      (await checkReport()).localInference;
+
+  /// App-runtime result only: supported unless detection fails.
+  Future<AppRuntimeCapabilityResult> checkAppRuntime() async =>
+      (await checkReport()).appRuntime;
 
   /// Discards the cached answer and probes again.
   Future<LocalModelCapabilityResult> refresh() {
@@ -80,36 +94,51 @@ class HardwareCapabilityService {
     return check();
   }
 
-  Future<LocalModelCapabilityResult> _compute() async {
+  Future<HardwareReport> _compute() async {
+    final report = await _computeUncached();
+    _last = report.localInference;
+    return report;
+  }
+
+  Future<HardwareReport> _computeUncached() async {
     final probe = _probe;
     if (probe == null || !probe.isSupported) {
-      return _last = LocalModelCapabilityResult.unsupportedPlatform;
+      return const HardwareReport(
+        appRuntime: AppRuntimeCapabilityResult(AppRuntimeCapability.unknown),
+        localInference: LocalModelCapabilityResult.unsupportedPlatform,
+      );
     }
     try {
-      final result = await _probeAndEvaluate(probe).timeout(overallTimeout);
-      return _last = result;
+      return await _probeAndEvaluate(probe).timeout(overallTimeout);
     } catch (e) {
       debugPrint('[HardwareCapability] check failed: $e');
-      return _last = const LocalModelCapabilityResult(
-        capability: LocalModelCapability.unknown,
-        reason: LocalModelCapabilityReason.probeFailed,
+      return const HardwareReport(
+        appRuntime: AppRuntimeCapabilityResult(AppRuntimeCapability.unknown),
+        localInference: LocalModelCapabilityResult(
+          capability: LocalModelCapability.unknown,
+          reason: LocalModelCapabilityReason.probeFailed,
+        ),
       );
     }
   }
 
-  Future<LocalModelCapabilityResult> _probeAndEvaluate(
+  Future<HardwareReport> _probeAndEvaluate(
     PlatformHardwareProbe probe,
   ) async {
     final results = await Future.wait<Object?>([
       _safeRead(probe),
       _safeScan(),
     ]);
+    final snapshot = results[0] as HardwareSnapshot?;
     final result = evaluateLocalModelCapability(
-      snapshot: results[0] as HardwareSnapshot?,
+      snapshot: snapshot,
       localProviderNames: results[1] as List<String>,
     );
     debugPrint('[HardwareCapability] $result');
-    return result;
+    return HardwareReport(
+      appRuntime: evaluateAppRuntimeCapability(snapshot: snapshot),
+      localInference: result,
+    );
   }
 
   Future<HardwareSnapshot?> _safeRead(PlatformHardwareProbe probe) async {

@@ -11,12 +11,15 @@ Ollama, LM Studio, and similar local model servers are optional support model pr
 | Requirement | Minimum | Recommended |
 | --- | --- | --- |
 | OS | Windows 10+, Ubuntu 20.04+ | Windows 11, Ubuntu 22.04+ |
-| RAM | 8 GB | 16 GB+ |
-| GPU | None | GPU for local agent runtime or support model acceleration |
+| App hardware | No minimum defined yet; an ordinary desktop or laptop is expected to work | Same |
+| RAM for a local model (optional) | 8 GB (16 GB with no local model provider or GPU) | 16 GB+ |
+| GPU for a local model (optional) | None | NVIDIA GPU (AMD and Apple GPUs are not detected yet) |
 | Storage | 500 MB app space | 2 GB+ plus model/agent runtime storage |
 | Agent runtime | Hermes | Hermes is the only runtime the wizard connects to |
 | Support model provider | Optional | Ollama or LM Studio for memory/background features |
 | Secure mesh | Optional | Tailscale for multi-device and remote agent runtime paths |
+
+Hardware detection reports two separate results. "App runtime" is reported as supported unless detection fails, because no hardware minimum is defined for the app itself yet. "Local model" uses the RAM and GPU rows above and applies only to hosting a model on this computer, never to running the app. If this computer is below them, a local machine we provide can host the model. The setup wizard shows both results.
 
 Cloud features are optional. Local agent runtime use does not depend on the `pistisai_hosted` model value.
 

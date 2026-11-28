@@ -6722,6 +6722,42 @@ abstract class AppLocalizations {
   /// **'Checking whether this computer can host a local model...'**
   String get localModelCheckChecking;
 
+  /// No description provided for @appRuntimeCheckSupportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app can run on this computer'**
+  String get appRuntimeCheckSupportedTitle;
+
+  /// No description provided for @appRuntimeCheckSupportedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No hardware minimum is defined for the app itself yet, so an ordinary desktop or laptop is reported as supported unless detection fails. This is separate from the local model check below.'**
+  String get appRuntimeCheckSupportedBody;
+
+  /// No description provided for @appRuntimeCheckUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check whether the app can run here'**
+  String get appRuntimeCheckUnknownTitle;
+
+  /// No description provided for @appRuntimeCheckUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardware detection did not return a result. This does not mean the app cannot run on this computer: no hardware minimum is defined for the app itself yet.'**
+  String get appRuntimeCheckUnknownBody;
+
+  /// No description provided for @localModelCheckSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model (separate from running the app)'**
+  String get localModelCheckSectionLabel;
+
+  /// No description provided for @localModelGpuNote.
+  ///
+  /// In en, this message translates to:
+  /// **'GPU detection currently covers NVIDIA graphics cards only. AMD and Apple GPUs are not detected yet.'**
+  String get localModelGpuNote;
+
   /// No description provided for @localModelCheckSufficientTitle.
   ///
   /// In en, this message translates to:

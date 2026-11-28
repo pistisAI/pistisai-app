@@ -18,7 +18,13 @@ class _FixedService extends HardwareCapabilityService {
   final Future<LocalModelCapabilityResult> _future;
 
   @override
-  Future<LocalModelCapabilityResult> check() => _future;
+  Future<HardwareReport> checkReport() async {
+    final result = await _future;
+    return HardwareReport(
+      appRuntime: evaluateAppRuntimeCapability(snapshot: result.snapshot),
+      localInference: result,
+    );
+  }
 }
 
 Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
@@ -100,6 +106,43 @@ void main() {
     expect(find.textContaining('needs about 16 GB of memory'), findsOneWidget);
     expect(
         find.textContaining('not available on this platform'), findsOneWidget);
+  });
+
+  testWidgets('insufficient inference never says the app cannot run',
+      (tester) async {
+    await tester.pumpWidget(_app(LocalModelCapabilityCard(
+      service: _FixedService.value(_evaluate(4)),
+    )));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app_runtime_capability_supported')),
+        findsOneWidget);
+    expect(find.byKey(const Key('local_model_capability_insufficient')),
+        findsOneWidget);
+    expect(find.text('The app can run on this computer'), findsOneWidget);
+    expect(find.textContaining('No hardware minimum is defined'),
+        findsOneWidget);
+  });
+
+  testWidgets('unknown detection is not reported as unsupported',
+      (tester) async {
+    await tester.pumpWidget(_app(LocalModelCapabilityCard(
+      service:
+          _FixedService.value(LocalModelCapabilityResult.unsupportedPlatform),
+    )));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app_runtime_capability_unknown')),
+        findsOneWidget);
+    expect(find.textContaining('does not mean the app cannot run'),
+        findsOneWidget);
+  });
+
+  testWidgets('middle zone mentions NVIDIA-only GPU detection',
+      (tester) async {
+    await tester.pumpWidget(_app(LocalModelCapabilityCard(
+      service: _FixedService.value(_evaluate(12)),
+    )));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('NVIDIA graphics cards only'), findsOneWidget);
   });
 
   testWidgets('French copy for the insufficient state', (tester) async {
