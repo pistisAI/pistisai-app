@@ -82,7 +82,8 @@ sync with our cloud service happen only after you turn on **Settings → General
 app sends:
 
 - device registration and a heartbeat every 2 minutes: this device's ID, name,
-  platform and app version;
+  platform and app version, and, when Tailscale is running on this device, its
+  Tailscale address;
 - brain sync every 5 minutes: agent activity events and pending record changes
   stored on this device are uploaded, and recent events are downloaded;
 - chat history, while you are signed in: your conversations and their messages

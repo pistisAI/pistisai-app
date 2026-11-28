@@ -56,6 +56,7 @@ flutter test \
   test/screens/nodes_screen_test.dart \
   test/services/subagent_registry_service_test.dart \
   test/services/cloud_zero_egress_test.dart \
+  test/services/cloud_connector_tailscale_address_test.dart \
   test/widgets/settings/cloud_services_tile_test.dart \
   test/widgets/settings/account_deletion_tile_test.dart \
   test/services/avatar/avatar_progress_test.dart \
