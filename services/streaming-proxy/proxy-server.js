@@ -4,6 +4,11 @@ import winston from 'winston';
 import * as Sentry from '@sentry/node';
 import { isProxyStatsAuthorized } from './stats-auth.js';
 import { scrubSentryEvent } from './sentry-scrub.js';
+import {
+  authorizeRequest,
+  createCfAccessVerifier,
+  resolveCfAccessConfig,
+} from './cf-access-auth.js';
 
 Sentry.init({
   dsn: process.env.SENTRY_DSN,
@@ -227,9 +232,40 @@ if (OLLAMA_BASE_URL) {
   logger.warn('OLLAMA_BASE_URL not configured - tunnel client disabled');
 }
 
+// Cloudflare Access token validation (defense in depth, see cf-access-auth.js).
+// Enforced when CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD are both set.
+let cfAccess;
+try {
+  cfAccess = resolveCfAccessConfig();
+} catch (error) {
+  logger.error(error.message);
+  process.exit(1);
+}
+const verifyCfAccess = cfAccess.enforced
+  ? createCfAccessVerifier(cfAccess)
+  : null;
+if (cfAccess.enforced) {
+  logger.info('Cloudflare Access token validation enabled', {
+    issuer: cfAccess.issuer,
+  });
+} else {
+  logger.warn(cfAccess.warning);
+}
+
 // HTTP server for health checks and tunnel testing
 const server = http.createServer(async(req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
+
+  const access = await authorizeRequest({
+    pathname: url.pathname,
+    headers: req.headers,
+    verify: verifyCfAccess,
+  });
+  if (!access.allowed) {
+    res.writeHead(access.status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: access.error }));
+    return;
+  }
 
   switch (url.pathname) {
   case '/health':

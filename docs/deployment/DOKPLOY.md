@@ -63,13 +63,13 @@ Set these in the Dokploy environment for the Compose service. They are interpola
 | `DB_PASSWORD` | api-backend pool | Yes |
 | `DB_SSL` | api-backend pool | No. Set to `true` to verify the server certificate. |
 | `DATABASE_URL` | webhook route and seeds | No |
-| `CF_ACCESS_TEAM_DOMAIN` | api-backend auth | Yes for any route that checks Cloudflare Access |
-| `CF_ACCESS_AUD` | api-backend auth | Yes for any route that checks Cloudflare Access |
+| `CF_ACCESS_TEAM_DOMAIN` | api-backend auth, streaming-proxy | Yes for any route that checks Cloudflare Access |
+| `CF_ACCESS_AUD` | api-backend auth, streaming-proxy | Yes for any route that checks Cloudflare Access |
 | `SENTRY_DSN` | both | No |
 | `PROXY_STATS_TOKEN` | streaming-proxy `/stats` | Yes if anything calls `/stats`. Empty token fail-closes that route with 401. |
 | `OPENCLAW_WEBHOOK_SECRET` | api-backend OpenClaw webhook route | No. The route reads it when present. |
 
-The streaming-proxy image does not verify a Cloudflare Access token itself. Put Access in front of that hostname if the route must be authenticated.
+The streaming-proxy verifies the Cloudflare Access token itself (in addition to Access in front of the hostname) when `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are both set. If both are empty it does not validate and logs a startup warning; if only one is set the container exits at startup.
 
 Validate the file locally before changing it:
 

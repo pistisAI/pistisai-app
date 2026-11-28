@@ -1,6 +1,8 @@
 # Authentication and Authorization Middleware
 
 > **Wiring note:** `JWTValidationMiddleware` exists in `src/middleware/jwt-validation-middleware.ts` (using `jsonwebtoken`), but the live `services/streaming-proxy/proxy-server.js` entry point does not wire it in. The integration snippets below describe `src/server.ts`, not the current runtime path.
+>
+> **What the running proxy validates today:** `proxy-server.js` uses `services/streaming-proxy/cf-access-auth.js`. When `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are both set, every request except `/health` and `/stats` must carry a Cloudflare Access JWT (`Cf-Access-Jwt-Assertion` header, or `Authorization: Bearer`). The token is checked for an RS256 signature against the team JWKS (`https://<team domain>/cdn-cgi/access/certs`, override with `CF_ACCESS_JWKS_URI`), issuer `https://<team domain>`, audience `CF_ACCESS_AUD` and expiry; failures answer 401. `/stats` keeps its own `PROXY_STATS_TOKEN` bearer check. If both variables are empty the proxy does not validate tokens and logs a startup warning; if only one is set it exits at startup. Cloudflare Access stays in front of the route as well.
 
 This directory contains the server-side authentication and authorization middleware for the SSH WebSocket tunnel enhancement.
 
