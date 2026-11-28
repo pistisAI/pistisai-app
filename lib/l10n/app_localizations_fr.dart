@@ -4181,4 +4181,150 @@ class AppLocalizationsFr extends AppLocalizations {
   String accountDeletionErrorServer(String detail) {
     return 'Le serveur n\'a pas supprimé votre compte ($detail). Vous êtes toujours connecté.';
   }
+
+  @override
+  String get adminBackupsTitle => 'Sauvegardes';
+
+  @override
+  String get adminBackupsRefresh => 'Actualiser l\'état des sauvegardes';
+
+  @override
+  String get adminBackupRestoreReady => 'Restauration prête';
+
+  @override
+  String get adminBackupYes => 'Oui';
+
+  @override
+  String get adminBackupNo => 'Non';
+
+  @override
+  String get adminBackupLastBackup => 'Dernière sauvegarde';
+
+  @override
+  String get adminBackupNone => 'Aucune sauvegarde pour l\'instant';
+
+  @override
+  String get adminBackupAgeNow => 'À l\'instant';
+
+  @override
+  String adminBackupAgeMinutes(int count) {
+    return 'il y a $count min';
+  }
+
+  @override
+  String adminBackupAgeHours(int count) {
+    return 'il y a $count h';
+  }
+
+  @override
+  String adminBackupAgeDays(int count) {
+    return 'il y a $count j';
+  }
+
+  @override
+  String get adminBackupLastVerification => 'Dernière vérification';
+
+  @override
+  String get adminBackupVerifyPassed => 'Réussie';
+
+  @override
+  String get adminBackupVerifyNotRun => 'Pas encore vérifiée';
+
+  @override
+  String adminBackupVerifyFailed(String reason) {
+    return 'Échec : $reason';
+  }
+
+  @override
+  String get adminBackupReasonChecksumMismatch =>
+      'le fichier de sauvegarde ne correspond pas à sa somme de contrôle';
+
+  @override
+  String get adminBackupReasonFileMissing =>
+      'le fichier de sauvegarde est introuvable';
+
+  @override
+  String get adminBackupReasonEmptyFile => 'le fichier de sauvegarde est vide';
+
+  @override
+  String get adminBackupReasonError =>
+      'la vérification s\'est arrêtée à cause d\'une erreur';
+
+  @override
+  String get adminBackupReasonUnknown => 'raison inconnue';
+
+  @override
+  String get adminBackupNotReadyNoBackup =>
+      'Il n\'y a aucune sauvegarde à partir de laquelle restaurer.';
+
+  @override
+  String get adminBackupNotReadyNotVerified =>
+      'La dernière sauvegarde n\'a pas été vérifiée.';
+
+  @override
+  String get adminBackupNotReadyVerificationFailed =>
+      'La dernière sauvegarde a échoué à la vérification.';
+
+  @override
+  String get adminBackupNotReadyFileMissing =>
+      'Le fichier de la dernière sauvegarde est introuvable.';
+
+  @override
+  String get adminBackupShowDetails => 'Afficher les détails';
+
+  @override
+  String get adminBackupHideDetails => 'Masquer les détails';
+
+  @override
+  String get adminBackupRetention => 'Conservation';
+
+  @override
+  String adminBackupRetentionValue(int days, int max) {
+    return '$days jours, jusqu\'à $max sauvegardes';
+  }
+
+  @override
+  String get adminBackupAppVersion => 'Version de l\'application';
+
+  @override
+  String get adminBackupEnvironment => 'Environnement';
+
+  @override
+  String get adminBackupDatabaseReachable => 'Base de données joignable';
+
+  @override
+  String get adminBackupLastAttempt => 'Dernière tentative de sauvegarde';
+
+  @override
+  String get adminBackupAttemptNotRecorded => 'Non enregistrée';
+
+  @override
+  String adminBackupAttemptOk(String when) {
+    return 'Réussie $when';
+  }
+
+  @override
+  String adminBackupAttemptFailed(String when, String reason) {
+    return 'Échec $when : $reason';
+  }
+
+  @override
+  String get adminBackupNoRestoreTest =>
+      'La vérification contrôle seulement le fichier de sauvegarde. Aucune restauration d\'essai n\'a été faite.';
+
+  @override
+  String get adminBackupErrorUnauthorized =>
+      'Votre session a expiré. Reconnectez-vous pour voir l\'état des sauvegardes.';
+
+  @override
+  String get adminBackupErrorForbidden =>
+      'Votre compte n\'est pas autorisé à voir l\'état des sauvegardes.';
+
+  @override
+  String get adminBackupErrorCloudOff =>
+      'Les services cloud sont désactivés, l\'état des sauvegardes n\'a donc pas été demandé. Activez-les dans les Paramètres pour le voir.';
+
+  @override
+  String get adminBackupErrorNetwork =>
+      'Impossible de charger l\'état des sauvegardes. Vérifiez la connexion et réessayez.';
 }

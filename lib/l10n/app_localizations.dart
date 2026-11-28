@@ -7172,6 +7172,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server did not delete your account ({detail}). You are still signed in.'**
   String accountDeletionErrorServer(String detail);
+
+  /// No description provided for @adminBackupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups'**
+  String get adminBackupsTitle;
+
+  /// No description provided for @adminBackupsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh backup status'**
+  String get adminBackupsRefresh;
+
+  /// No description provided for @adminBackupRestoreReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore ready'**
+  String get adminBackupRestoreReady;
+
+  /// No description provided for @adminBackupYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get adminBackupYes;
+
+  /// No description provided for @adminBackupNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get adminBackupNo;
+
+  /// No description provided for @adminBackupLastBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup'**
+  String get adminBackupLastBackup;
+
+  /// No description provided for @adminBackupNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get adminBackupNone;
+
+  /// No description provided for @adminBackupAgeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get adminBackupAgeNow;
+
+  /// No description provided for @adminBackupAgeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String adminBackupAgeMinutes(int count);
+
+  /// No description provided for @adminBackupAgeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String adminBackupAgeHours(int count);
+
+  /// No description provided for @adminBackupAgeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d ago'**
+  String adminBackupAgeDays(int count);
+
+  /// No description provided for @adminBackupLastVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Last verification'**
+  String get adminBackupLastVerification;
+
+  /// No description provided for @adminBackupVerifyPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get adminBackupVerifyPassed;
+
+  /// No description provided for @adminBackupVerifyNotRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified yet'**
+  String get adminBackupVerifyNotRun;
+
+  /// No description provided for @adminBackupVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {reason}'**
+  String adminBackupVerifyFailed(String reason);
+
+  /// No description provided for @adminBackupReasonChecksumMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'the backup file does not match its checksum'**
+  String get adminBackupReasonChecksumMismatch;
+
+  /// No description provided for @adminBackupReasonFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'the backup file is missing'**
+  String get adminBackupReasonFileMissing;
+
+  /// No description provided for @adminBackupReasonEmptyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'the backup file is empty'**
+  String get adminBackupReasonEmptyFile;
+
+  /// No description provided for @adminBackupReasonError.
+  ///
+  /// In en, this message translates to:
+  /// **'verification stopped because of an error'**
+  String get adminBackupReasonError;
+
+  /// No description provided for @adminBackupReasonUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown reason'**
+  String get adminBackupReasonUnknown;
+
+  /// No description provided for @adminBackupNotReadyNoBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no backup to restore from.'**
+  String get adminBackupNotReadyNoBackup;
+
+  /// No description provided for @adminBackupNotReadyNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest backup has not been verified.'**
+  String get adminBackupNotReadyNotVerified;
+
+  /// No description provided for @adminBackupNotReadyVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest backup failed verification.'**
+  String get adminBackupNotReadyVerificationFailed;
+
+  /// No description provided for @adminBackupNotReadyFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest backup file is missing.'**
+  String get adminBackupNotReadyFileMissing;
+
+  /// No description provided for @adminBackupShowDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Show details'**
+  String get adminBackupShowDetails;
+
+  /// No description provided for @adminBackupHideDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get adminBackupHideDetails;
+
+  /// No description provided for @adminBackupRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention'**
+  String get adminBackupRetention;
+
+  /// No description provided for @adminBackupRetentionValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days, up to {max} backups'**
+  String adminBackupRetentionValue(int days, int max);
+
+  /// No description provided for @adminBackupAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App version'**
+  String get adminBackupAppVersion;
+
+  /// No description provided for @adminBackupEnvironment.
+  ///
+  /// In en, this message translates to:
+  /// **'Environment'**
+  String get adminBackupEnvironment;
+
+  /// No description provided for @adminBackupDatabaseReachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Database reachable'**
+  String get adminBackupDatabaseReachable;
+
+  /// No description provided for @adminBackupLastAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup attempt'**
+  String get adminBackupLastAttempt;
+
+  /// No description provided for @adminBackupAttemptNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get adminBackupAttemptNotRecorded;
+
+  /// No description provided for @adminBackupAttemptOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded {when}'**
+  String adminBackupAttemptOk(String when);
+
+  /// No description provided for @adminBackupAttemptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed {when}: {reason}'**
+  String adminBackupAttemptFailed(String when, String reason);
+
+  /// No description provided for @adminBackupNoRestoreTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification checks the backup file only. No trial restore has been run.'**
+  String get adminBackupNoRestoreTest;
+
+  /// No description provided for @adminBackupErrorUnauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Sign in again to see backup status.'**
+  String get adminBackupErrorUnauthorized;
+
+  /// No description provided for @adminBackupErrorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not allowed to see backup status.'**
+  String get adminBackupErrorForbidden;
+
+  /// No description provided for @adminBackupErrorCloudOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud services are off, so backup status was not requested. Turn them on in Settings to see it.'**
+  String get adminBackupErrorCloudOff;
+
+  /// No description provided for @adminBackupErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup status could not be loaded. Check the connection and try again.'**
+  String get adminBackupErrorNetwork;
 }
 
 class _AppLocalizationsDelegate

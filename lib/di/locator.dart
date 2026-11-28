@@ -38,6 +38,7 @@ import 'package:pistisai/services/agent_session/drift_channel_store.dart';
 import 'package:pistisai/models/conversation.dart' as models;
 import 'package:pistisai/services/provider_configuration_manager.dart';
 import 'package:pistisai/services/admin_center_service.dart';
+import 'package:pistisai/services/backup_status_service.dart';
 import 'package:pistisai/services/theme_provider.dart';
 import 'package:pistisai/services/platform_detection_service.dart';
 import 'package:pistisai/services/platform_adapter.dart';
@@ -1133,6 +1134,11 @@ Future<void> setupAuthenticatedServices() async {
       cloudAllowed: cloudAllowed,
     );
     serviceLocator.registerSingleton<AdminCenterService>(adminCenterService);
+
+    // Read-only backup status for the Admin Center (#1122)
+    serviceLocator.registerSingleton<BackupStatusService>(
+      BackupStatusService(authService: authService, cloudAllowed: cloudAllowed),
+    );
 
     // Vision services - screen capture, camera input, and OCR
     AppConfig.verboseLog('[ServiceLocator] Initializing Vision services...');
