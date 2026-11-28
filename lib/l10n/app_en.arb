@@ -1527,6 +1527,7 @@
       }
     }
   },
+  "configAgentBackupChatNotSaved": "Until you restart, new chat messages are not saved.",
   "configAgentBackupPartChat": "conversations",
   "configAgentBackupPartPersonality": "personality",
   "configAgentBackupPartTheme": "theme",

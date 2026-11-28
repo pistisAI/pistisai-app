@@ -2491,6 +2491,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get configAgentBackupChatNotSaved =>
+      'Tant que vous n\'avez pas redémarré, les nouveaux messages du chat ne sont pas enregistrés.';
+
+  @override
   String get configAgentBackupPartChat => 'conversations';
 
   @override

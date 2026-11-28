@@ -1009,7 +1009,11 @@ class _ConfigScreenState extends State<ConfigScreen>
         final parts = refresh.failed.keys
             .map((part) => _agentBackupPartLabel(l10n, part))
             .join(', ');
-        _showSnackBar(l10n.configAgentBackupRestoredPartial(parts),
+        final chatNote = refresh.failed.containsKey(AgentBackupParts.chat)
+            ? ' ${l10n.configAgentBackupChatNotSaved}'
+            : '';
+        _showSnackBar(
+            '${l10n.configAgentBackupRestoredPartial(parts)}$chatNote',
             isError: true);
       } else if (refresh.reloaded.isEmpty) {
         _showSnackBar(l10n.configAgentBackupRestoredRestart, isError: false);

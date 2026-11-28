@@ -729,6 +729,7 @@
   "configAgentBackupRestored": "Agent restauré et rechargé. Vos conversations, la personnalité, le thème et la connexion à l'agent affichent maintenant la sauvegarde.",
   "configAgentBackupRestoredRestart": "Agent restauré. Redémarrez l'application pour l'appliquer partout.",
   "configAgentBackupRestoredPartial": "Agent restauré, mais ces éléments n'ont pas pu être rechargés et affichent encore l'état précédent : {parts}. Redémarrez l'application pour les appliquer.",
+  "configAgentBackupChatNotSaved": "Tant que vous n'avez pas redémarré, les nouveaux messages du chat ne sont pas enregistrés.",
   "configAgentBackupPartChat": "conversations",
   "configAgentBackupPartPersonality": "personnalité",
   "configAgentBackupPartTheme": "thème",

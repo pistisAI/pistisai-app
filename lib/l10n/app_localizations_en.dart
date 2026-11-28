@@ -2460,6 +2460,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get configAgentBackupChatNotSaved =>
+      'Until you restart, new chat messages are not saved.';
+
+  @override
   String get configAgentBackupPartChat => 'conversations';
 
   @override

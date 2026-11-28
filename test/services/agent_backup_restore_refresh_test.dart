@@ -346,5 +346,19 @@ void main() {
       expect(chat.currentConversation!.messages.map((m) => m.content),
           contains('old chat'));
     });
+
+    test('restore OK but chat reload fails: saves stay paused', () async {
+      final service = serviceFor(target);
+      await service.restore(snapshot, confirmed: true);
+      // Make the reload read fail.
+      await target.customStatement('DROP TABLE hub_channel_messages');
+      final result = await service.refreshRunningApp();
+      expect(result.failed.keys, contains(AgentBackupParts.chat));
+
+      final before = store.writes;
+      chat.updateConversationTitle(chat.currentConversation!, 'must not save');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(store.writes, before);
+    });
   });
 }

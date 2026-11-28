@@ -1404,13 +1404,14 @@ class StreamingChatService extends ChangeNotifier {
   /// through the same load path as startup and notifies listeners.
   ///
   /// Throws when the store cannot be read; the previous in-memory chat is
-  /// then left untouched and the caller reports that it was not refreshed.
+  /// then left untouched, chat saves stay paused so it cannot overwrite the
+  /// restored rows, and the caller reports that a restart is needed.
   Future<void> reloadAfterRestore() async {
-    try {
-      await _reloadAfterRestore();
-    } finally {
-      _savesPaused = false;
-    }
+    await _reloadAfterRestore();
+    // Only after a successful reload. If it failed, the restored rows on disk
+    // are the truth and the in-memory chat is stale, so saves stay paused
+    // until the app restarts (the flag is in memory only, never persisted).
+    _savesPaused = false;
   }
 
   /// Call before an agent restore writes anything: stops the running stream,

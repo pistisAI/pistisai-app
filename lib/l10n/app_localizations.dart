@@ -4346,6 +4346,12 @@ abstract class AppLocalizations {
   /// **'Agent restored, but these parts could not be reloaded and still show the previous state: {parts}. Restart the app to apply them.'**
   String configAgentBackupRestoredPartial(String parts);
 
+  /// No description provided for @configAgentBackupChatNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you restart, new chat messages are not saved.'**
+  String get configAgentBackupChatNotSaved;
+
   /// No description provided for @configAgentBackupPartChat.
   ///
   /// In en, this message translates to:
