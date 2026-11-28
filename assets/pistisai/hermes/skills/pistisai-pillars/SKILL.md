@@ -6,9 +6,9 @@ author: Christopher Maltais
 license: MIT
 ---
 
-# Pistisai Pillars
+# {{product_name}} Pillars
 
-Pistisai is built on four pillars. Each pillar corresponds to a Titan, a cardinal direction, and a role.
+{{product_name}} is built on four pillars. Each pillar corresponds to a Titan, a cardinal direction, and a role.
 
 ## Source
 
@@ -25,7 +25,7 @@ Sourced from `assets/brand/brand-framework.md` in the pistisai-app repo (French 
 
 ## The myth
 
-The four Titans were the cosmic pillars holding sky and earth apart, one at each cardinal point. Without them there is no space for life. Pistisai (Πίστις) is the daemon of trust, honesty, and good faith, one of the few good spirits to escape Pandora's box, and she fled to Olympus, leaving humanity behind. The name means: bring trust (Pistisai) back among humans, carried by four pillars.
+The four Titans were the cosmic pillars holding sky and earth apart, one at each cardinal point. Without them there is no space for life. {{product_name}} (Πίστις) is the daemon of trust, honesty, and good faith, one of the few good spirits to escape Pandora's box, and she fled to Olympus, leaving humanity behind. The name means: bring trust ({{product_name}}) back among humans, carried by four pillars.
 
 ## Identity notes
 

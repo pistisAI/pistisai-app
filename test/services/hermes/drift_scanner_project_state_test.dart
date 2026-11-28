@@ -130,8 +130,12 @@ void main() {
       File(_join(dir.path, 'README.md')).writeAsStringSync('drifted\n');
     }
 
-    final vaultScan = _scan(python!, projectRoot: vaultRoot.path);
-    final notesScan = _scan(python!, projectRoot: notes.path);
+    final py = python;
+    if (py == null) {
+      return;
+    }
+    final vaultScan = _scan(py, projectRoot: vaultRoot.path);
+    final notesScan = _scan(py, projectRoot: notes.path);
 
     expect((vaultScan.stdout as String).trim(), isEmpty);
     expect((notesScan.stdout as String).trim(), isEmpty);

@@ -76,11 +76,24 @@ void main() {
         expect(installed.existsSync(), isTrue, reason: relative);
         expect(
           installed.readAsBytesSync(),
-          File('assets/pistisai/hermes/$relative').readAsBytesSync(),
+          HermesBotInstallService.brandInstallBytes(
+            relative,
+            File('assets/pistisai/hermes/$relative').readAsBytesSync(),
+          ),
           reason: relative,
         );
       }
       expect(plugin.readAsStringSync(), contains('name: pistisai'));
+      expect(
+        File(_join(home.path, 'skills/pistisai-pillars/SKILL.md'))
+            .readAsStringSync(),
+        contains('Pistisai Pillars'),
+      );
+      expect(
+        File(_join(home.path, 'skills/pistisai-pillars/SKILL.md'))
+            .readAsStringSync(),
+        isNot(contains('{{product_name}}')),
+      );
       expect(
         File(_join(home.path, 'plugins/pistisai/desktop/plugin.js')).existsSync(),
         isTrue,

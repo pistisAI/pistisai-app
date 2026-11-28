@@ -203,7 +203,7 @@ class HermesBotInstallService {
     final notes = <String>[];
     for (final relative in files) {
       try {
-        final bytes = await _loadAsset(relative);
+        final bytes = _brandInstallBytes(relative, await _loadAsset(relative));
         final dest = File(_join(home, relative));
         if (await dest.exists()) {
           final existing = await dest.readAsBytes();
@@ -354,20 +354,51 @@ class HermesBotInstallService {
     final data = await rootBundle.load('assets/pistisai/hermes/$relativePath');
     final bytes =
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-    if (!relativePath.endsWith('.js')) {
+    return _brandInstallBytes(relativePath, bytes);
+  }
+
+  /// Fills `{{product_name}}` and `{{app_url}}` in bundled plugin and skill text.
+  ///
+  /// JavaScript sources escape the values for a single-quoted string. Skill
+  /// markdown does not, so a pistisai install still receives the canonical
+  /// wording while a white-label build does not ship the upstream name.
+  @visibleForTesting
+  static List<int> brandInstallBytes(String relativePath, List<int> bytes) {
+    return _brandInstallBytes(relativePath, bytes);
+  }
+
+  static List<int> _brandInstallBytes(String relativePath, List<int> bytes) {
+    final javascript = relativePath.endsWith('.js');
+    final skill = relativePath.endsWith('SKILL.md');
+    if (!javascript && !skill) {
       return bytes;
     }
-    return utf8.encode(brandPluginSource(utf8.decode(bytes), Brand.current));
+    final source = utf8.decode(bytes);
+    if (!source.contains('{{')) {
+      return bytes;
+    }
+    return utf8.encode(
+      brandPluginSource(source, Brand.current, escapeForJavascript: javascript),
+    );
   }
 
   /// Fills the brand tokens in the bundled desktop plugin source.
   @visibleForTesting
-  static String brandPluginSource(String source, BrandConfig brand) {
-    String js(String value) =>
-        value.replaceAll(r'\', r'\\').replaceAll("'", r"\'");
+  static String brandPluginSource(
+    String source,
+    BrandConfig brand, {
+    bool escapeForJavascript = true,
+  }) {
+    String fill(String value) {
+      if (!escapeForJavascript) {
+        return value;
+      }
+      return value.replaceAll(r'\', r'\\').replaceAll("'", r"\'");
+    }
+
     return source
-        .replaceAll('{{app_url}}', js(brand.appUrl))
-        .replaceAll('{{product_name}}', js(brand.productName));
+        .replaceAll('{{app_url}}', fill(brand.appUrl))
+        .replaceAll('{{product_name}}', fill(brand.productName));
   }
 
   static Future<HermesCommandResult> _runHermesProcess(
