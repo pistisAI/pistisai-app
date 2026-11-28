@@ -66,10 +66,10 @@ class GoogleWorkspaceConnectorAdapter implements ConnectorProviderAdapter {
               id: accountId,
               providerId: providerId,
               alias: alias,
-              status: ConnectorAccountStatus.unlinked,
+              status: ConnectionStatus.inactive,
             ),
         applied: false,
-        error: ConnectorWireError.scopeDenied,
+        errorCode: 'TOOL_NOT_ALLOWED',
       );
     }
     return machine.issueLink(

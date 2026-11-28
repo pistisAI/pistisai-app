@@ -358,7 +358,7 @@ class _ConnectorCatalogScreenState extends State<ConnectorCatalogScreen> {
   ConnectorAccount? _connectedAccount(ConnectorCatalogItem item) {
     for (final account in widget.snapshot.accounts) {
       if (account.providerId == item.providerId &&
-          account.status == ConnectorAccountStatus.connected &&
+          account.status == ConnectionStatus.active &&
           account.grantedTools.isNotEmpty) {
         return account;
       }

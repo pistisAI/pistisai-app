@@ -13,7 +13,7 @@ void main() {
           id: 'acct-work',
           providerId: 'google-workspace',
           alias: 'Work mailbox',
-          status: ConnectorAccountStatus.connected,
+          status: ConnectionStatus.active,
           grantedTools: [readMail],
           lastSuccessfulSync: null,
         ),
@@ -21,7 +21,7 @@ void main() {
           id: 'acct-old',
           providerId: 'imap',
           alias: 'Old mailbox',
-          status: ConnectorAccountStatus.revoked,
+          status: ConnectionStatus.revoked,
         ),
       ],
     );

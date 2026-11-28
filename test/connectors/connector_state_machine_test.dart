@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/connectors/connector_models.dart';
 import 'package:pistisai/connectors/connector_state_machine.dart';
+import 'package:pistisai/connectors/connector_wire.dart';
 
 void main() {
   const machine = ConnectorStateMachine();
@@ -26,7 +27,7 @@ void main() {
       id: 'acct-1',
       providerId: 'google-workspace',
       alias: '',
-      status: ConnectorAccountStatus.unlinked,
+      status: ConnectionStatus.inactive,
     );
   }
 
@@ -44,66 +45,85 @@ void main() {
       expiresAt: issued.add(ConnectorStateMachine.connectLinkTtl),
       requestedScopes: scopes,
       link: Uri.parse('pistisai-local://connector/google-workspace/op-1'),
-      status: ConnectorAccountStatus.linkPending,
+      status: ConnectionStatus.pending,
     );
   }
 
   group('wire status', () {
-    test('recognizes the six account states and fails closed otherwise', () {
+    test('recognizes the six account states and breaks on anything else', () {
       expect(
-        machine.parseStatus(ConnectorWireStatus.unlinked),
-        ConnectorAccountStatus.unlinked,
+        machine.parseStatus('pending').status,
+        ConnectionStatus.pending,
       );
       expect(
-        machine.parseStatus(ConnectorWireStatus.linkPending),
-        ConnectorAccountStatus.linkPending,
+        machine.parseStatus(vendorStatusInitializing).status,
+        ConnectionStatus.pending,
       );
       expect(
-        machine.parseStatus(ConnectorWireStatus.connected),
-        ConnectorAccountStatus.connected,
+        machine.parseStatus(vendorStatusInitiated).status,
+        ConnectionStatus.pending,
       );
-      expect(
-        machine.parseStatus(ConnectorWireStatus.degraded),
-        ConnectorAccountStatus.degraded,
-      );
-      expect(
-        machine.parseStatus(ConnectorWireStatus.expired),
-        ConnectorAccountStatus.expired,
-      );
-      expect(
-        machine.parseStatus(ConnectorWireStatus.revoked),
-        ConnectorAccountStatus.revoked,
-      );
+      expect(machine.parseStatus('active').status, ConnectionStatus.active);
+      expect(machine.parseStatus('failed').status, ConnectionStatus.failed);
+      expect(machine.parseStatus('expired').status, ConnectionStatus.expired);
+      expect(machine.parseStatus('revoked').status, ConnectionStatus.revoked);
+      expect(machine.parseStatus('inactive').status, ConnectionStatus.inactive);
 
-      for (final unknown in [null, '', 'active', 'CONNECTED', 'error']) {
-        final status = machine.parseStatus(unknown);
-        expect(status, ConnectorAccountStatus.unlinked, reason: '$unknown');
+      for (final unknown in [
+        null,
+        '',
+        'connected',
+        'unlinked',
+        'degraded',
+        'ACTIVE',
+        'error',
+      ]) {
+        final parsed = machine.parseStatus(unknown);
+        expect(parsed.contractBreak, isTrue, reason: '$unknown');
+        expect(parsed.status, isNull, reason: '$unknown');
         expect(
-            machine.toolsAuthorizedFor(status, const ['gmail.list_messages']),
-            isFalse);
+          machine
+              .toolsAuthorizedFor(parsed.status, const ['gmail.list_messages']),
+          isFalse,
+          reason: '$unknown',
+        );
       }
     });
 
-    test('tools stay closed unless the account is connected with scopes', () {
+    test('tools stay closed unless the account is active with scopes', () {
       expect(
         machine.toolsAuthorizedFor(
-          ConnectorAccountStatus.connected,
+          ConnectionStatus.active,
           const ['gmail.list_messages'],
         ),
         isTrue,
       );
       expect(
-        machine.toolsAuthorizedFor(ConnectorAccountStatus.connected, const []),
+        machine.toolsAuthorizedFor(ConnectionStatus.active, const []),
         isFalse,
       );
-      for (final status in ConnectorAccountStatus.values) {
-        if (status == ConnectorAccountStatus.connected) continue;
+      for (final status in ConnectionStatus.values) {
+        if (status == ConnectionStatus.active) continue;
         expect(
           machine.toolsAuthorizedFor(status, const ['gmail.list_messages']),
           isFalse,
           reason: status.name,
         );
       }
+    });
+
+    test('the connect link lives 600 seconds and ignores config', () {
+      expect(OPERATION_DEADLINE_SECONDS, 600.0);
+      expect(
+        ConnectorStateMachine.connectLinkTtl.inSeconds.toDouble(),
+        OPERATION_DEADLINE_SECONDS,
+      );
+      expect(
+        operationDeadlineSeconds(
+          <String, Object?>{'OPERATION_DEADLINE_SECONDS': 1, 'wait': 5},
+        ),
+        600.0,
+      );
     });
   });
 
@@ -121,8 +141,8 @@ void main() {
       );
 
       expect(step.applied, isTrue);
-      expect(step.error, isNull);
-      expect(step.account.status, ConnectorAccountStatus.linkPending);
+      expect(step.errorCode, isNull);
+      expect(step.account.status, ConnectionStatus.pending);
       expect(step.account.alias, 'Work mailbox');
       expect(step.account.grantedTools, isEmpty);
       expect(step.account.health, ConnectorHealth.unknown);
@@ -149,8 +169,8 @@ void main() {
         now: issuedAt,
       );
       expect(blank.applied, isFalse);
-      expect(blank.error, ConnectorWireError.invalidTransition);
-      expect(blank.account.status, ConnectorAccountStatus.unlinked);
+      expect(blank.errorCode, 'ALIAS_REQUIRED');
+      expect(blank.account.status, ConnectionStatus.inactive);
       expect(machine.toolsAuthorized(blank.account), isFalse);
 
       final first = machine.issueLink(
@@ -174,14 +194,14 @@ void main() {
         now: issuedAt.add(const Duration(minutes: 1)),
       );
       expect(second.applied, isFalse);
-      expect(second.error, ConnectorWireError.alreadyPending);
+      expect(second.errorCode, isNull);
       expect(second.account.pendingOperationId, 'op-1');
       expect(second.account.alias, 'Work mailbox');
     });
 
     test('a new link replaces one that has already expired', () {
       final pending = unlinked().copyWith(
-        status: ConnectorAccountStatus.linkPending,
+        status: ConnectionStatus.pending,
         alias: 'Work mailbox',
         pendingOperationId: 'op-old',
         pendingLinkExpiresAt: issuedAt.subtract(const Duration(seconds: 1)),
@@ -199,7 +219,7 @@ void main() {
 
       expect(step.applied, isTrue);
       expect(step.account.pendingOperationId, 'op-new');
-      expect(step.account.status, ConnectorAccountStatus.linkPending);
+      expect(step.account.status, ConnectionStatus.pending);
       expect(machine.toolsAuthorized(step.account), isFalse);
     });
   });
@@ -229,7 +249,7 @@ void main() {
       );
 
       expect(done.applied, isTrue);
-      expect(done.account.status, ConnectorAccountStatus.connected);
+      expect(done.account.status, ConnectionStatus.active);
       expect(done.account.grantedTools, [readMail.tool]);
       expect(done.account.pendingOperationId, isNull);
       expect(done.account.health, ConnectorHealth.unknown);
@@ -265,8 +285,8 @@ void main() {
         now: pending.operation!.expiresAt,
       );
       expect(expired.applied, isFalse);
-      expect(expired.error, ConnectorWireError.linkExpired);
-      expect(expired.account.status, ConnectorAccountStatus.expired);
+      expect(expired.errorCode, 'CONNECTION_EXPIRED');
+      expect(expired.account.status, ConnectionStatus.expired);
       expect(expired.account.grantedTools, isEmpty);
       expect(machine.toolsAuthorized(expired.account), isFalse);
 
@@ -278,8 +298,8 @@ void main() {
         now: issuedAt.add(const Duration(minutes: 1)),
       );
       expect(denied.applied, isFalse);
-      expect(denied.error, ConnectorWireError.scopeDenied);
-      expect(denied.account.status, ConnectorAccountStatus.unlinked);
+      expect(denied.errorCode, 'TOOL_NOT_ALLOWED');
+      expect(denied.account.status, ConnectionStatus.failed);
       expect(machine.toolsAuthorized(denied.account), isFalse);
 
       final emptyGrant = machine.complete(
@@ -289,7 +309,7 @@ void main() {
         offeredScopes: const [readMail],
         now: issuedAt.add(const Duration(minutes: 1)),
       );
-      expect(emptyGrant.error, ConnectorWireError.scopeDenied);
+      expect(emptyGrant.errorCode, 'INVALID_ARGUMENTS');
       expect(machine.toolsAuthorized(emptyGrant.account), isFalse);
     });
 
@@ -298,41 +318,43 @@ void main() {
         id: 'acct-1',
         providerId: 'google-workspace',
         alias: 'Work mailbox',
-        status: ConnectorAccountStatus.connected,
+        status: ConnectionStatus.active,
         grantedTools: [
           ConnectorTool(id: 'gmail.list_messages', label: 'Read mail'),
         ],
         lastSuccessfulSync: null,
       ).copyWith(lastSuccessfulSync: issuedAt);
 
-      final degraded = machine.markDegraded(account: connected, now: issuedAt);
-      expect(degraded.applied, isTrue);
-      expect(degraded.account.status, ConnectorAccountStatus.degraded);
-      expect(degraded.account.health, ConnectorHealth.degraded);
-      expect(machine.toolsAuthorized(degraded.account), isFalse);
+      final inactive = machine.markInactive(account: connected, now: issuedAt);
+      expect(inactive.applied, isTrue);
+      expect(inactive.account.status, ConnectionStatus.inactive);
+      expect(inactive.account.health, ConnectorHealth.unknown);
+      expect(machine.toolsAuthorized(inactive.account), isFalse);
 
       final blockedSync = machine.recordSuccessfulSync(
-        account: degraded.account,
+        account: inactive.account,
         at: issuedAt,
       );
       expect(blockedSync.applied, isFalse);
-      expect(blockedSync.error, ConnectorWireError.failClosed);
+      expect(blockedSync.errorCode, 'CONNECTION_REQUIRED');
       expect(
           blockedSync.account.lastSuccessfulSync, connected.lastSuccessfulSync);
 
       final revoked = machine.revoke(account: connected, now: issuedAt);
       expect(revoked.applied, isTrue);
-      expect(revoked.account.status, ConnectorAccountStatus.revoked);
+      expect(revoked.account.status, ConnectionStatus.revoked);
       expect(revoked.account.grantedTools, isEmpty);
       expect(machine.toolsAuthorized(revoked.account), isFalse);
 
       final again = machine.revoke(account: revoked.account, now: issuedAt);
       expect(again.applied, isTrue);
-      expect(again.account.status, ConnectorAccountStatus.revoked);
+      expect(again.account.status, ConnectionStatus.revoked);
 
-      final nothing = machine.revoke(account: unlinked(), now: issuedAt);
-      expect(nothing.applied, isFalse);
-      expect(nothing.error, ConnectorWireError.invalidTransition);
+      final revokedInactive =
+          machine.revoke(account: unlinked(), now: issuedAt);
+      expect(revokedInactive.applied, isTrue);
+      expect(revokedInactive.account.status, ConnectionStatus.revoked);
+      expect(machine.toolsAuthorized(revokedInactive.account), isFalse);
     });
 
     test('reconnect from a connected account closes tools until complete', () {
@@ -340,7 +362,7 @@ void main() {
         id: 'acct-1',
         providerId: 'google-workspace',
         alias: 'Work mailbox',
-        status: ConnectorAccountStatus.connected,
+        status: ConnectionStatus.active,
         grantedTools: const [
           ConnectorTool(id: 'gmail.list_messages', label: 'Read mail'),
         ],
@@ -355,7 +377,7 @@ void main() {
       );
 
       expect(step.applied, isTrue);
-      expect(step.account.status, ConnectorAccountStatus.linkPending);
+      expect(step.account.status, ConnectionStatus.pending);
       expect(step.account.grantedTools, isEmpty);
       expect(step.account.health, ConnectorHealth.unknown);
       expect(machine.toolsAuthorized(step.account), isFalse);
@@ -379,22 +401,30 @@ void main() {
       final failed = machine.fail(
         account: pending.account,
         operation: pending.operation!,
-        error: ConnectorWireError.providerUnavailable,
+        errorCode: 'PROVIDER_ERROR',
         now: issuedAt.add(const Duration(minutes: 1)),
       );
       expect(failed.applied, isTrue);
-      expect(failed.account.status, ConnectorAccountStatus.unlinked);
-      expect(failed.account.error, ConnectorWireError.providerUnavailable);
+      expect(failed.account.status, ConnectionStatus.failed);
+      expect(failed.account.errorCode, 'PROVIDER_ERROR');
+      expect(renderConnectorErrorCode(failed.account.errorCode!),
+          'PROVIDER_ERROR');
       expect(machine.toolsAuthorized(failed.account), isFalse);
 
-      final unauthorized = machine.fail(
+      final unknown = machine.fail(
         account: pending.account,
         operation: operation(),
-        error: ConnectorWireError.unauthorized,
+        errorCode: 'FUTURE_GATEWAY_CODE',
         now: issuedAt,
       );
-      expect(unauthorized.account.status, ConnectorAccountStatus.unlinked);
-      expect(unauthorized.account.error, ConnectorWireError.unauthorized);
+      expect(unknown.account.status, ConnectionStatus.failed);
+      expect(unknown.account.errorCode, 'FUTURE_GATEWAY_CODE');
+      expect(
+        renderConnectorErrorCode(unknown.account.errorCode!),
+        'FUTURE_GATEWAY_CODE',
+      );
+      expect(singleCallExecuteFailures.containsKey('FUTURE_GATEWAY_CODE'),
+          isFalse);
     });
   });
 }

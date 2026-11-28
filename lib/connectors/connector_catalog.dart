@@ -36,7 +36,7 @@ class ConnectorCatalogView {
       return snapshot.accounts.any(
         (account) =>
             account.providerId == item.providerId &&
-            account.status == ConnectorAccountStatus.connected &&
+            account.status == ConnectionStatus.active &&
             account.grantedTools.isNotEmpty,
       );
     }

@@ -1,39 +1,26 @@
 import 'connector_models.dart';
+import 'connector_wire.dart';
 
 /// Pure account lifecycle for Connector Center.
 ///
-/// Tools are authorized only for [ConnectorAccountStatus.connected] with at
-/// least one granted scope. Every other state, including an unrecognized wire
-/// value, stays closed.
+/// Tools are authorized only for [ConnectionStatus.active] with at least one
+/// granted scope. A value outside the six wire states is a contract break and
+/// stays closed. The connect link lives [OPERATION_DEADLINE_SECONDS], which
+/// is not a config key, so a slow authorization inside that window settles
+/// active rather than failed.
 class ConnectorStateMachine {
-  static const Duration connectLinkTtl = Duration(minutes: 10);
+  static const Duration connectLinkTtl = Duration(seconds: 600);
 
   const ConnectorStateMachine();
 
-  ConnectorAccountStatus parseStatus(String? wire) {
-    switch (wire) {
-      case ConnectorWireStatus.unlinked:
-        return ConnectorAccountStatus.unlinked;
-      case ConnectorWireStatus.linkPending:
-        return ConnectorAccountStatus.linkPending;
-      case ConnectorWireStatus.connected:
-        return ConnectorAccountStatus.connected;
-      case ConnectorWireStatus.degraded:
-        return ConnectorAccountStatus.degraded;
-      case ConnectorWireStatus.expired:
-        return ConnectorAccountStatus.expired;
-      case ConnectorWireStatus.revoked:
-        return ConnectorAccountStatus.revoked;
-      default:
-        return ConnectorAccountStatus.unlinked;
-    }
-  }
+  ConnectionStatusParse parseStatus(String? wire) =>
+      parseConnectionStatus(wire);
 
   bool toolsAuthorizedFor(
-    ConnectorAccountStatus status,
+    ConnectionStatus? status,
     List<String> toolIds,
   ) {
-    return status == ConnectorAccountStatus.connected && toolIds.isNotEmpty;
+    return status == ConnectionStatus.active && toolIds.isNotEmpty;
   }
 
   bool toolsAuthorized(ConnectorAccount account) {
@@ -58,37 +45,27 @@ class ConnectorStateMachine {
           id: accountId,
           providerId: providerId,
           alias: '',
-          status: ConnectorAccountStatus.unlinked,
+          status: ConnectionStatus.inactive,
         );
     if (alias.trim().isEmpty || requestedScopes.isEmpty) {
       return ConnectorStep(
         account: current,
         applied: false,
-        error: alias.trim().isEmpty
-            ? ConnectorWireError.invalidTransition
-            : ConnectorWireError.scopeDenied,
+        errorCode: alias.trim().isEmpty ? 'ALIAS_REQUIRED' : 'TOOL_NOT_ALLOWED',
       );
     }
     if (_linkStillLive(current, now)) {
-      return ConnectorStep(
-        account: current,
-        applied: false,
-        error: ConnectorWireError.alreadyPending,
-      );
+      return ConnectorStep(account: current, applied: false);
     }
     const openable = {
-      ConnectorAccountStatus.unlinked,
-      ConnectorAccountStatus.linkPending,
-      ConnectorAccountStatus.expired,
-      ConnectorAccountStatus.revoked,
-      ConnectorAccountStatus.degraded,
+      ConnectionStatus.inactive,
+      ConnectionStatus.pending,
+      ConnectionStatus.expired,
+      ConnectionStatus.revoked,
+      ConnectionStatus.failed,
     };
     if (!openable.contains(current.status)) {
-      return ConnectorStep(
-        account: current,
-        applied: false,
-        error: ConnectorWireError.invalidTransition,
-      );
+      return ConnectorStep(account: current, applied: false);
     }
 
     final expiresAt = now.add(connectLinkTtl);
@@ -96,7 +73,7 @@ class ConnectorStateMachine {
     return ConnectorStep(
       account: current.copyWith(
         alias: trimmed,
-        status: ConnectorAccountStatus.linkPending,
+        status: ConnectionStatus.pending,
         grantedTools: const [],
         clearSync: true,
         pendingOperationId: operationId,
@@ -113,7 +90,7 @@ class ConnectorStateMachine {
         expiresAt: expiresAt,
         requestedScopes: List<ConnectorScope>.unmodifiable(requestedScopes),
         link: link,
-        status: ConnectorAccountStatus.linkPending,
+        status: ConnectionStatus.pending,
       ),
     );
   }
@@ -125,37 +102,31 @@ class ConnectorStateMachine {
     required List<ConnectorScope> offeredScopes,
     required DateTime now,
   }) {
-    if (account.status != ConnectorAccountStatus.linkPending ||
+    if (account.status != ConnectionStatus.pending ||
         account.pendingOperationId != operation.id) {
-      return ConnectorStep(
-        account: account,
-        applied: false,
-        error: ConnectorWireError.invalidTransition,
-      );
+      return ConnectorStep(account: account, applied: false);
     }
     if (!now.isBefore(operation.expiresAt)) {
       return _close(
         account,
-        ConnectorAccountStatus.expired,
-        ConnectorWireError.linkExpired,
+        ConnectionStatus.expired,
+        'CONNECTION_EXPIRED',
       );
     }
     final offered = {for (final scope in offeredScopes) scope.id};
     final requested = {for (final scope in operation.requestedScopes) scope.id};
-    final allowed = grantedScopes.isNotEmpty &&
-        grantedScopes.every(
-          (scope) => offered.contains(scope.id) && requested.contains(scope.id),
-        );
+    if (grantedScopes.isEmpty) {
+      return _close(account, ConnectionStatus.failed, 'INVALID_ARGUMENTS');
+    }
+    final allowed = grantedScopes.every(
+      (scope) => offered.contains(scope.id) && requested.contains(scope.id),
+    );
     if (!allowed) {
-      return _close(
-        account,
-        ConnectorAccountStatus.unlinked,
-        ConnectorWireError.scopeDenied,
-      );
+      return _close(account, ConnectionStatus.failed, 'TOOL_NOT_ALLOWED');
     }
     return ConnectorStep(
       account: account.copyWith(
-        status: ConnectorAccountStatus.connected,
+        status: ConnectionStatus.active,
         grantedTools: [for (final scope in grantedScopes) scope.tool],
         clearPending: true,
         clearPendingExpiry: true,
@@ -173,7 +144,7 @@ class ConnectorStateMachine {
       return ConnectorStep(
         account: account,
         applied: false,
-        error: ConnectorWireError.failClosed,
+        errorCode: 'CONNECTION_REQUIRED',
       );
     }
     return ConnectorStep(
@@ -182,20 +153,16 @@ class ConnectorStateMachine {
     );
   }
 
-  ConnectorStep markDegraded({
+  ConnectorStep markInactive({
     required ConnectorAccount account,
     required DateTime now,
   }) {
-    if (account.status != ConnectorAccountStatus.connected) {
-      return ConnectorStep(
-        account: account,
-        applied: false,
-        error: ConnectorWireError.invalidTransition,
-      );
+    if (account.status != ConnectionStatus.active) {
+      return ConnectorStep(account: account, applied: false);
     }
     return ConnectorStep(
       account: account.copyWith(
-        status: ConnectorAccountStatus.degraded,
+        status: ConnectionStatus.inactive,
         grantedTools: const [],
         clearPending: true,
         clearPendingExpiry: true,
@@ -208,7 +175,7 @@ class ConnectorStateMachine {
     required ConnectorAccount account,
     required DateTime now,
   }) {
-    if (account.status == ConnectorAccountStatus.revoked) {
+    if (account.status == ConnectionStatus.revoked) {
       return ConnectorStep(
         account: account.copyWith(
           grantedTools: const [],
@@ -218,22 +185,9 @@ class ConnectorStateMachine {
         applied: true,
       );
     }
-    const revocable = {
-      ConnectorAccountStatus.connected,
-      ConnectorAccountStatus.degraded,
-      ConnectorAccountStatus.linkPending,
-      ConnectorAccountStatus.expired,
-    };
-    if (!revocable.contains(account.status)) {
-      return ConnectorStep(
-        account: account,
-        applied: false,
-        error: ConnectorWireError.invalidTransition,
-      );
-    }
     return ConnectorStep(
       account: account.copyWith(
-        status: ConnectorAccountStatus.revoked,
+        status: ConnectionStatus.revoked,
         grantedTools: const [],
         clearPending: true,
         clearPendingExpiry: true,
@@ -250,25 +204,21 @@ class ConnectorStateMachine {
     required Uri link,
     required DateTime now,
   }) {
-    if (account.status != ConnectorAccountStatus.connected &&
-        account.status != ConnectorAccountStatus.degraded) {
-      return ConnectorStep(
-        account: account,
-        applied: false,
-        error: ConnectorWireError.invalidTransition,
-      );
+    if (account.status != ConnectionStatus.active &&
+        account.status != ConnectionStatus.inactive) {
+      return ConnectorStep(account: account, applied: false);
     }
     if (requestedScopes.isEmpty) {
       return ConnectorStep(
         account: account,
         applied: false,
-        error: ConnectorWireError.scopeDenied,
+        errorCode: 'TOOL_NOT_ALLOWED',
       );
     }
     final expiresAt = now.add(connectLinkTtl);
     return ConnectorStep(
       account: account.copyWith(
-        status: ConnectorAccountStatus.linkPending,
+        status: ConnectionStatus.pending,
         grantedTools: const [],
         clearSync: true,
         pendingOperationId: operationId,
@@ -285,7 +235,7 @@ class ConnectorStateMachine {
         expiresAt: expiresAt,
         requestedScopes: List<ConnectorScope>.unmodifiable(requestedScopes),
         link: link,
-        status: ConnectorAccountStatus.linkPending,
+        status: ConnectionStatus.pending,
       ),
     );
   }
@@ -293,38 +243,26 @@ class ConnectorStateMachine {
   ConnectorStep fail({
     required ConnectorAccount account,
     required ConnectOperation operation,
-    required ConnectorWireError error,
+    required String errorCode,
     required DateTime now,
   }) {
-    if (account.status != ConnectorAccountStatus.linkPending ||
+    if (account.status != ConnectionStatus.pending ||
         account.pendingOperationId != operation.id) {
-      return ConnectorStep(
-        account: account,
-        applied: false,
-        error: ConnectorWireError.invalidTransition,
-      );
+      return ConnectorStep(account: account, applied: false);
     }
-    if (error == ConnectorWireError.alreadyPending ||
-        error == ConnectorWireError.invalidTransition) {
-      return ConnectorStep(
-        account: account,
-        applied: false,
-        error: ConnectorWireError.invalidTransition,
-      );
-    }
-    final status = error == ConnectorWireError.linkExpired
-        ? ConnectorAccountStatus.expired
-        : ConnectorAccountStatus.unlinked;
-    final closed = _close(account, status, error);
+    final status = errorCode == 'CONNECTION_EXPIRED'
+        ? ConnectionStatus.expired
+        : ConnectionStatus.failed;
+    final closed = _close(account, status, errorCode);
     return ConnectorStep(
       account: closed.account,
       applied: true,
-      error: error,
+      errorCode: errorCode,
     );
   }
 
   bool _linkStillLive(ConnectorAccount account, DateTime now) {
-    if (account.status != ConnectorAccountStatus.linkPending) return false;
+    if (account.status != ConnectionStatus.pending) return false;
     final expiresAt = account.pendingLinkExpiresAt;
     if (expiresAt == null) return true;
     return now.isBefore(expiresAt);
@@ -332,8 +270,8 @@ class ConnectorStateMachine {
 
   ConnectorStep _close(
     ConnectorAccount account,
-    ConnectorAccountStatus status,
-    ConnectorWireError error,
+    ConnectionStatus status,
+    String errorCode,
   ) {
     return ConnectorStep(
       account: account.copyWith(
@@ -341,10 +279,10 @@ class ConnectorStateMachine {
         grantedTools: const [],
         clearPending: true,
         clearPendingExpiry: true,
-        error: error,
+        errorCode: errorCode,
       ),
       applied: false,
-      error: error,
+      errorCode: errorCode,
     );
   }
 }

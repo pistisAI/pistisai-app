@@ -36,7 +36,7 @@ void main() {
     );
 
     expect(step.applied, isTrue);
-    expect(step.account.status, ConnectorAccountStatus.linkPending);
+    expect(step.account.status, ConnectionStatus.pending);
     expect(machine.toolsAuthorized(step.account), isFalse);
     final link = step.operation!.link;
     expect(link.scheme, 'pistisai-local');
@@ -65,7 +65,7 @@ void main() {
       scopes: {send},
     );
     expect(refused.applied, isFalse);
-    expect(refused.error, ConnectorWireError.scopeDenied);
+    expect(refused.errorCode, 'TOOL_NOT_ALLOWED');
     expect(refused.operation, isNull);
     expect(machine.toolsAuthorized(refused.account), isFalse);
 
@@ -73,7 +73,7 @@ void main() {
       id: 'acct-1',
       providerId: adapter.providerId,
       alias: 'Work mailbox',
-      status: ConnectorAccountStatus.connected,
+      status: ConnectionStatus.active,
       grantedTools: [adapter.offeredScopes.first.tool],
       lastSuccessfulSync: now,
     );
@@ -82,7 +82,7 @@ void main() {
       account: connected,
       now: now,
     );
-    expect(revoked.account.status, ConnectorAccountStatus.revoked);
+    expect(revoked.account.status, ConnectionStatus.revoked);
     expect(machine.toolsAuthorized(revoked.account), isFalse);
   });
 }

@@ -25,7 +25,7 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
   bool get _granted {
     final current = account;
     return current != null &&
-        current.status == ConnectorAccountStatus.connected &&
+        current.status == ConnectionStatus.active &&
         current.grantedTools.isNotEmpty;
   }
 

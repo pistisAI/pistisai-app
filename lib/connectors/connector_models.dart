@@ -1,47 +1,13 @@
 /// Local connector models for Connector Center.
 ///
-/// Wire names are an assumption. The public MIT gateway files
-/// (`wire.py`, `config.py`, `operation.py`) were not in this environment.
-/// Six account states, a fail-closed default, a ten-minute connect link,
-/// and a closed set of error codes follow that contract's shape:
-///
-/// * `unlinked` — no authorization. Also the default for an unknown value.
-/// * `link_pending` — a connect link is inside its ten-minute window.
-/// * `connected` — scoped tools may be used.
-/// * `degraded` — the account is linked, but tools stay closed.
-/// * `expired` — the connect link or authorization timed out.
-/// * `revoked` — a person revoked the account.
+/// Account status uses the six wire literals in [ConnectionStatus]. Error
+/// codes are strings so a code from a newer gateway still renders.
 library;
 
-/// Snake-case status values assumed for the connector wire.
-abstract final class ConnectorWireStatus {
-  static const String unlinked = 'unlinked';
-  static const String linkPending = 'link_pending';
-  static const String connected = 'connected';
-  static const String degraded = 'degraded';
-  static const String expired = 'expired';
-  static const String revoked = 'revoked';
-}
+import 'connector_wire.dart';
 
-enum ConnectorAccountStatus {
-  unlinked,
-  linkPending,
-  connected,
-  degraded,
-  expired,
-  revoked,
-}
-
-/// Closed error set assumed for the wire. Unknown failures use [failClosed].
-enum ConnectorWireError {
-  failClosed,
-  linkExpired,
-  scopeDenied,
-  unauthorized,
-  providerUnavailable,
-  alreadyPending,
-  invalidTransition,
-}
+export 'connector_wire.dart'
+    show ConnectionStatus, ConnectionStatusParse, parseConnectionStatus;
 
 enum ConnectorHealth { healthy, degraded, unknown }
 
@@ -85,12 +51,12 @@ class ConnectorAccount {
   final String id;
   final String providerId;
   final String alias;
-  final ConnectorAccountStatus status;
+  final ConnectionStatus status;
   final List<ConnectorTool> grantedTools;
   final DateTime? lastSuccessfulSync;
   final String? pendingOperationId;
   final DateTime? pendingLinkExpiresAt;
-  final ConnectorWireError? error;
+  final String? errorCode;
 
   const ConnectorAccount({
     required this.id,
@@ -101,16 +67,13 @@ class ConnectorAccount {
     this.lastSuccessfulSync,
     this.pendingOperationId,
     this.pendingLinkExpiresAt,
-    this.error,
+    this.errorCode,
   });
 
-  /// Healthy only after a connected account records a sync. A degraded
-  /// account stays degraded even if an older sync is still stored.
+  /// Healthy only for an active account that has granted tools and a sync.
+  /// Every other wire status, including inactive and failed, stays unknown.
   ConnectorHealth get health {
-    if (status == ConnectorAccountStatus.degraded) {
-      return ConnectorHealth.degraded;
-    }
-    if (status == ConnectorAccountStatus.connected &&
+    if (status == ConnectionStatus.active &&
         grantedTools.isNotEmpty &&
         lastSuccessfulSync != null) {
       return ConnectorHealth.healthy;
@@ -120,7 +83,7 @@ class ConnectorAccount {
 
   ConnectorAccount copyWith({
     String? alias,
-    ConnectorAccountStatus? status,
+    ConnectionStatus? status,
     List<ConnectorTool>? grantedTools,
     DateTime? lastSuccessfulSync,
     bool clearSync = false,
@@ -128,7 +91,7 @@ class ConnectorAccount {
     bool clearPending = false,
     DateTime? pendingLinkExpiresAt,
     bool clearPendingExpiry = false,
-    ConnectorWireError? error,
+    String? errorCode,
     bool clearError = false,
   }) {
     return ConnectorAccount(
@@ -144,7 +107,7 @@ class ConnectorAccount {
       pendingLinkExpiresAt: clearPendingExpiry
           ? null
           : (pendingLinkExpiresAt ?? this.pendingLinkExpiresAt),
-      error: clearError ? null : (error ?? this.error),
+      errorCode: clearError ? null : (errorCode ?? this.errorCode),
     );
   }
 }
@@ -158,8 +121,8 @@ class ConnectOperation {
   final DateTime expiresAt;
   final List<ConnectorScope> requestedScopes;
   final Uri link;
-  final ConnectorAccountStatus status;
-  final ConnectorWireError? error;
+  final ConnectionStatus status;
+  final String? errorCode;
 
   const ConnectOperation({
     required this.id,
@@ -171,20 +134,20 @@ class ConnectOperation {
     required this.requestedScopes,
     required this.link,
     required this.status,
-    this.error,
+    this.errorCode,
   });
 }
 
 class ConnectorStep {
   final ConnectorAccount account;
   final ConnectOperation? operation;
-  final ConnectorWireError? error;
+  final String? errorCode;
   final bool applied;
 
   const ConnectorStep({
     required this.account,
     this.operation,
-    this.error,
+    this.errorCode,
     required this.applied,
   });
 }
