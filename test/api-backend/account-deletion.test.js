@@ -3,10 +3,26 @@
  * confirmation phrase, hard-purges through purgeUserData, and writes an audit
  * record with no personal data.
  */
+import { createRequire } from "node:module";
+import path from "node:path";
 import { describe, expect, it, beforeEach, jest } from "@jest/globals";
 
+// Mock the express-rate-limit copy the route actually loads. A bare specifier
+// resolves from this test's folder and can bind to a different copy (the repo
+// root node_modules) than the one under services/api-backend.
+// The package exports no package.json, so take the folder of its CJS entry
+// and point at the ESM build the route's `import` loads.
+const rateLimitPath = path.join(
+  path.dirname(
+    createRequire(
+      new URL("../../services/api-backend/routes/account-deletion.js", import.meta.url),
+    ).resolve("express-rate-limit"),
+  ),
+  "index.mjs",
+);
+
 const limiterOptions = [];
-jest.unstable_mockModule("express-rate-limit", () => ({
+jest.unstable_mockModule(rateLimitPath, () => ({
   default: (opts) => {
     limiterOptions.push(opts);
     return (_req, _res, next) => next();
