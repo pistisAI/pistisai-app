@@ -51,6 +51,25 @@ export const RecoveryStatus = {
 };
 
 /**
+ * Map a verification error to a fixed code that is safe to expose.
+ * @param {Error} error
+ * @returns {string}
+ */
+function classifyVerificationFailure(error) {
+  const message = String(error?.message || '');
+  if (message.startsWith('Backup file not found')) {
+return 'file_missing';
+}
+  if (message.includes('checksum mismatch')) {
+return 'checksum_mismatch';
+}
+  if (message.includes('empty')) {
+return 'empty_file';
+}
+  return 'error';
+}
+
+/**
  * Backup and Recovery Service
  */
 export class BackupRecoveryService {
@@ -202,8 +221,9 @@ export class BackupRecoveryService {
    * @returns {Promise<Object>} Verification result
    */
   async verifyBackup(backupId) {
+    let metadata;
     try {
-      const metadata = this.backupMetadata.get(backupId);
+      metadata = this.backupMetadata.get(backupId);
 
       if (!metadata) {
         throw new Error(`Backup not found: ${backupId}`);
@@ -236,6 +256,12 @@ export class BackupRecoveryService {
 
       metadata.verified = true;
       metadata.status = BackupStatus.VERIFIED;
+      // Recorded so the read-only status can report the last outcome.
+      metadata.lastVerification = {
+        ok: true,
+        at: new Date().toISOString(),
+        reason: null,
+      };
 
       logger.info('✅ [BackupRecovery] Backup verification completed', {
         backupId,
@@ -249,6 +275,15 @@ export class BackupRecoveryService {
         timestamp: new Date().toISOString(),
       };
     } catch (error) {
+      if (metadata) {
+        // Reason is a fixed code, never the error text (which has a path).
+        metadata.lastVerification = {
+          ok: false,
+          at: new Date().toISOString(),
+          reason: classifyVerificationFailure(error),
+        };
+      }
+
       logger.error('🔴 [BackupRecovery] Backup verification failed', {
         backupId,
         error: error.message,
@@ -256,6 +291,99 @@ export class BackupRecoveryService {
 
       throw error;
     }
+  }
+
+  /**
+   * Read-only backup status. Reads the stored metadata and checks that the
+   * latest backup file still exists. It never creates, verifies, restores or
+   * deletes anything, and it never returns file paths or connection details.
+   * @param {Object} [options]
+   * @param {number} [options.now] - Current time in ms (for tests)
+   * @returns {Promise<Object>} Status summary
+   */
+  async getStatus({ now = Date.now() } = {}) {
+    const all = Array.from(this.backupMetadata.values()).sort(
+      (a, b) => new Date(b.startTime) - new Date(a.startTime),
+    );
+    const successful = all.filter(
+      (b) =>
+        b.status === BackupStatus.COMPLETED ||
+        b.status === BackupStatus.VERIFIED,
+    );
+    const latest = successful[0] || null;
+
+    let lastSuccessfulBackup = null;
+    let verification = { result: 'not_run', at: null, reason: null };
+    let fileCheck = 'not_checked';
+
+    if (latest) {
+      const completedAt = latest.endTime || latest.startTime;
+      lastSuccessfulBackup = {
+        backupId: latest.backupId,
+        type: latest.type,
+        completedAt,
+        ageSeconds: Math.max(
+          0,
+          Math.floor((now - new Date(completedAt).getTime()) / 1000),
+        ),
+        sizeBytes: latest.size ?? null,
+        compressed:
+          typeof latest.filePath === 'string' && latest.filePath.endsWith('.gz'),
+      };
+
+      const lv = latest.lastVerification;
+      if (lv) {
+        verification = {
+          result: lv.ok ? 'passed' : 'failed',
+          at: lv.at,
+          reason: lv.reason || null,
+        };
+      }
+
+      try {
+        await fsPromises.access(latest.filePath);
+        fileCheck = 'present';
+      } catch {
+        fileCheck = 'missing';
+      }
+    }
+
+    const reasons = [];
+    if (!latest) {
+      reasons.push('no_backup');
+    } else {
+      if (verification.result === 'not_run') {
+reasons.push('not_verified');
+}
+      if (verification.result === 'failed') {
+reasons.push('verification_failed');
+}
+      if (fileCheck === 'missing') {
+reasons.push('file_missing');
+}
+    }
+
+    return {
+      lastSuccessfulBackup,
+      lastVerification: verification,
+      backupFile: fileCheck,
+      backupCount: successful.length,
+      retention: {
+        retentionDays: this.retentionDays,
+        maxBackups: this.maxBackups,
+      },
+      verificationMethod: this.verificationEnabled
+        ? 'checksum_and_non_empty_file'
+        : 'checksum',
+      restoreReadiness: {
+        ready: reasons.length === 0,
+        reasons,
+        // Verification does not run a trial restore into a scratch database.
+        restoreTested: false,
+      },
+      // Backup records live in memory and are empty after a restart.
+      metadataSource: 'in_memory',
+    };
   }
 
   /**

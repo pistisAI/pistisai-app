@@ -13,6 +13,8 @@ import logger from '../logger.js';
 import { getBackupRecoveryService } from '../services/backup-recovery-service.js';
 import { authenticateJWT, requireAdmin } from '../middleware/auth.js';
 import { validateSchema } from '../middleware/schema-validation.js';
+import { healthCheck } from '../database/db-pool.js';
+import { readFileSync } from 'fs';
 
 const router = express.Router();
 const backupService = getBackupRecoveryService();
@@ -31,6 +33,66 @@ const restoreBackupBodySchema = {
     confirmed: z.boolean({ required_error: 'confirmed is required' }),
   }),
 };
+
+const APP_VERSION = (() => {
+  try {
+    const pkgUrl = new URL('../package.json', import.meta.url);
+    return JSON.parse(readFileSync(pkgUrl, 'utf8')).version || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+})();
+
+/**
+ * GET /backup/status
+ * Read-only backup status and restore readiness. Does not run, verify or
+ * restore anything. Returns no file paths, hosts, ports or credentials.
+ * Admin only
+ */
+router.get(
+  '/backup/status',
+  authenticateJWT,
+  requireAdmin,
+  async (req, res) => {
+    const correlationId = req.correlationId || 'unknown';
+
+    try {
+      const status = await backupService.getStatus();
+
+      let databaseReachable = false;
+      try {
+        databaseReachable = (await healthCheck()).healthy === true;
+      } catch {
+        databaseReachable = false;
+      }
+
+      res.status(200).json({
+        success: true,
+        status: {
+          ...status,
+          instance: {
+            appVersion: APP_VERSION,
+            environment: process.env.NODE_ENV || 'production',
+            databaseReachable,
+            services: ['api-backend'],
+          },
+          generatedAt: new Date().toISOString(),
+        },
+      });
+    } catch (error) {
+      logger.error('🔴 [BackupRecovery] Failed to read backup status', {
+        correlationId,
+        error: error.message,
+      });
+
+      res.status(500).json({
+        success: false,
+        error: 'Failed to read backup status',
+        correlationId,
+      });
+    }
+  },
+);
 
 /**
  * POST /backup/create
