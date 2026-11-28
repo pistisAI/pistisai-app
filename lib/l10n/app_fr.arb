@@ -1177,5 +1177,20 @@
   "connectorsRevoke": "Révoquer",
   "connectorsReconnect": "Reconnecter",
   "connectorsActionNotAvailable": "Pas encore disponible",
-  "connectorsReadOnlyNote": "Lecture seule. Rien n'est envoyé."
+  "connectorsReadOnlyNote": "Lecture seule. Rien n'est envoyé.",
+  "accountDeletionTitle": "Supprimer mon compte",
+  "accountDeletionSubtitle": "Supprimer définitivement votre compte cloud {product} et ses données sur le serveur.",
+  "accountDeletionDialogTitle": "Supprimer votre compte ?",
+  "accountDeletionDialogBody": "Cette action supprime définitivement votre compte cloud {product} et les données conservées pour lui sur notre serveur : sessions, abonnements, conversations, préférences et historiques d'utilisation. Elle est irréversible.",
+  "accountDeletionLocalDataNote": "Elle ne supprime pas les données stockées sur cet appareil. Pour les effacer, utilisez « Supprimer toutes les données locales » sous Données locales de l'agent dans Configuration.",
+  "accountDeletionTypePrompt": "Pour confirmer, saisissez {phrase} ci-dessous, exactement comme affiché (en anglais).",
+  "accountDeletionPhraseLabel": "Phrase de confirmation",
+  "accountDeletionConfirmAction": "Supprimer mon compte",
+  "accountDeletionWorking": "Suppression de votre compte...",
+  "accountDeletionDone": "Votre compte a été supprimé et vous avez été déconnecté. Les données sur cet appareil n'ont pas été supprimées.",
+  "accountDeletionErrorCloudOff": "Les services cloud sont désactivés : rien n'a été envoyé et votre compte n'a pas été supprimé. Activez les services cloud dans les réglages généraux, puis réessayez.",
+  "accountDeletionErrorRateLimited": "Trop de tentatives de suppression. Votre compte n'a pas été supprimé. Réessayez dans une heure.",
+  "accountDeletionErrorUnauthorized": "Votre connexion n'est plus valide : votre compte n'a pas été supprimé. Reconnectez-vous puis réessayez.",
+  "accountDeletionErrorNetwork": "Impossible de joindre le serveur : votre compte n'a pas été supprimé. Vérifiez votre connexion et réessayez.",
+  "accountDeletionErrorServer": "Le serveur n'a pas supprimé votre compte ({detail}). Vous êtes toujours connecté."
 }

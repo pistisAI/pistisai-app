@@ -4097,4 +4097,63 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connectorsReadOnlyNote => 'Lecture seule. Rien n\'est envoyé.';
+
+  @override
+  String get accountDeletionTitle => 'Supprimer mon compte';
+
+  @override
+  String accountDeletionSubtitle(String product) {
+    return 'Supprimer définitivement votre compte cloud $product et ses données sur le serveur.';
+  }
+
+  @override
+  String get accountDeletionDialogTitle => 'Supprimer votre compte ?';
+
+  @override
+  String accountDeletionDialogBody(String product) {
+    return 'Cette action supprime définitivement votre compte cloud $product et les données conservées pour lui sur notre serveur : sessions, abonnements, conversations, préférences et historiques d\'utilisation. Elle est irréversible.';
+  }
+
+  @override
+  String get accountDeletionLocalDataNote =>
+      'Elle ne supprime pas les données stockées sur cet appareil. Pour les effacer, utilisez « Supprimer toutes les données locales » sous Données locales de l\'agent dans Configuration.';
+
+  @override
+  String accountDeletionTypePrompt(String phrase) {
+    return 'Pour confirmer, saisissez $phrase ci-dessous, exactement comme affiché (en anglais).';
+  }
+
+  @override
+  String get accountDeletionPhraseLabel => 'Phrase de confirmation';
+
+  @override
+  String get accountDeletionConfirmAction => 'Supprimer mon compte';
+
+  @override
+  String get accountDeletionWorking => 'Suppression de votre compte...';
+
+  @override
+  String get accountDeletionDone =>
+      'Votre compte a été supprimé et vous avez été déconnecté. Les données sur cet appareil n\'ont pas été supprimées.';
+
+  @override
+  String get accountDeletionErrorCloudOff =>
+      'Les services cloud sont désactivés : rien n\'a été envoyé et votre compte n\'a pas été supprimé. Activez les services cloud dans les réglages généraux, puis réessayez.';
+
+  @override
+  String get accountDeletionErrorRateLimited =>
+      'Trop de tentatives de suppression. Votre compte n\'a pas été supprimé. Réessayez dans une heure.';
+
+  @override
+  String get accountDeletionErrorUnauthorized =>
+      'Votre connexion n\'est plus valide : votre compte n\'a pas été supprimé. Reconnectez-vous puis réessayez.';
+
+  @override
+  String get accountDeletionErrorNetwork =>
+      'Impossible de joindre le serveur : votre compte n\'a pas été supprimé. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String accountDeletionErrorServer(String detail) {
+    return 'Le serveur n\'a pas supprimé votre compte ($detail). Vous êtes toujours connecté.';
+  }
 }

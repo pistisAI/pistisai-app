@@ -341,8 +341,12 @@
     <p>
       You can delete your account on our server yourself: a signed-in account can call the
       server&rsquo;s account deletion endpoint, which requires you to send an explicit confirmation
-      phrase and is limited to a few attempts per hour. The app does not yet have a button for it, so
-      until it does, you can also ask us to delete your account (see below). Both routes use the
+      phrase and is limited to a few attempts per hour. The app has a &ldquo;Delete my account&rdquo;
+      button for it in General settings, shown only while you are signed in to a cloud account; it
+      asks you to type the confirmation phrase, needs Cloud services to be on (it sends nothing
+      while the switch is off), and signs you out only after the server confirms the deletion. It
+      does not delete data stored on your device (use &ldquo;Delete all local data&rdquo; for that).
+      You can also ask us to delete your account (see below). Both routes use the
       server&rsquo;s full deletion, which in one step removes your account record, your sessions
       (including any stored sign-in tokens), subscriptions, conversations and their messages,
       preferences, usage and activity records, and tunnel records and their access logs. Security
