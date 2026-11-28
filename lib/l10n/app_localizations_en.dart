@@ -2448,7 +2448,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configAgentBackupRestored =>
+      'Agent restored and reloaded. Your conversations, personality, theme and agent connection now show the backup.';
+
+  @override
+  String get configAgentBackupRestoredRestart =>
       'Agent restored. Restart the app to apply it everywhere.';
+
+  @override
+  String configAgentBackupRestoredPartial(String parts) {
+    return 'Agent restored, but these parts could not be reloaded and still show the previous state: $parts. Restart the app to apply them.';
+  }
+
+  @override
+  String get configAgentBackupChatNotSaved =>
+      'Until you restart, new chat messages are not saved.';
+
+  @override
+  String get configAgentBackupPartChat => 'conversations';
+
+  @override
+  String get configAgentBackupPartPersonality => 'personality';
+
+  @override
+  String get configAgentBackupPartTheme => 'theme';
+
+  @override
+  String get configAgentBackupPartRuntime => 'agent connection';
 
   @override
   String configAgentBackupRestoreFailed(String error) {

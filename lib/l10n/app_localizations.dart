@@ -4331,8 +4331,50 @@ abstract class AppLocalizations {
   /// No description provided for @configAgentBackupRestored.
   ///
   /// In en, this message translates to:
-  /// **'Agent restored. Restart the app to apply it everywhere.'**
+  /// **'Agent restored and reloaded. Your conversations, personality, theme and agent connection now show the backup.'**
   String get configAgentBackupRestored;
+
+  /// No description provided for @configAgentBackupRestoredRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent restored. Restart the app to apply it everywhere.'**
+  String get configAgentBackupRestoredRestart;
+
+  /// No description provided for @configAgentBackupRestoredPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent restored, but these parts could not be reloaded and still show the previous state: {parts}. Restart the app to apply them.'**
+  String configAgentBackupRestoredPartial(String parts);
+
+  /// No description provided for @configAgentBackupChatNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Until you restart, new chat messages are not saved.'**
+  String get configAgentBackupChatNotSaved;
+
+  /// No description provided for @configAgentBackupPartChat.
+  ///
+  /// In en, this message translates to:
+  /// **'conversations'**
+  String get configAgentBackupPartChat;
+
+  /// No description provided for @configAgentBackupPartPersonality.
+  ///
+  /// In en, this message translates to:
+  /// **'personality'**
+  String get configAgentBackupPartPersonality;
+
+  /// No description provided for @configAgentBackupPartTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'theme'**
+  String get configAgentBackupPartTheme;
+
+  /// No description provided for @configAgentBackupPartRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'agent connection'**
+  String get configAgentBackupPartRuntime;
 
   /// No description provided for @configAgentBackupRestoreFailed.
   ///

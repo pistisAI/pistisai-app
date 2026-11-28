@@ -352,7 +352,11 @@ class StreamingChatService extends ChangeNotifier {
   }
 
   /// Load the main channel from storage
-  Future<void> _loadConversations() async {
+  ///
+  /// With [rethrowErrors] a failed read throws and leaves the in-memory chat
+  /// as it was, instead of replacing it with a fresh welcome conversation
+  /// (which the next save would write over the stored history).
+  Future<void> _loadConversations({bool rethrowErrors = false}) async {
     try {
       final loaded = await _storageService.loadConversations();
 
@@ -389,6 +393,7 @@ class StreamingChatService extends ChangeNotifier {
       }
     } catch (e) {
       appLogger.error('[StreamingChat] Error loading conversations', error: e);
+      if (rethrowErrors) rethrow;
       _createWelcomeConversation();
     }
 
@@ -571,7 +576,23 @@ class StreamingChatService extends ChangeNotifier {
     });
   }
 
-  Future<void> _saveConversationsAsync() async {
+  /// True between [prepareForRestore] and the end of the reload that follows
+  /// a restore: the store is being replaced, so the in-memory chat must not
+  /// be written over it.
+  bool _savesPaused = false;
+  final Set<Future<void>> _pendingSaves = {};
+
+  Future<void> _saveConversationsAsync() {
+    if (_savesPaused) {
+      appLogger.info('[StreamingChat] Save skipped: a restore is in progress');
+      return Future<void>.value();
+    }
+    final save = _writeConversations();
+    _pendingSaves.add(save);
+    return save.whenComplete(() => _pendingSaves.remove(save));
+  }
+
+  Future<void> _writeConversations() async {
     if (_mainChannel == null) return;
     _rememberChannel(_mainChannel!);
     try {
@@ -1374,6 +1395,55 @@ class StreamingChatService extends ChangeNotifier {
       }
       _createWelcomeConversation();
     }());
+    notifyListeners();
+  }
+
+  /// Reload every channel from the local store after an agent backup was
+  /// restored, without a restart. Stops a running stream first (its partial
+  /// answer belongs to the replaced conversation), then reads the store
+  /// through the same load path as startup and notifies listeners.
+  ///
+  /// Throws when the store cannot be read; the previous in-memory chat is
+  /// then left untouched, chat saves stay paused so it cannot overwrite the
+  /// restored rows, and the caller reports that a restart is needed.
+  Future<void> reloadAfterRestore() async {
+    await _reloadAfterRestore();
+    // Only after a successful reload. If it failed, the restored rows on disk
+    // are the truth and the in-memory chat is stale, so saves stay paused
+    // until the app restarts (the flag is in memory only, never persisted).
+    _savesPaused = false;
+  }
+
+  /// Call before an agent restore writes anything: stops the running stream,
+  /// pauses every chat save and waits for saves already in flight, so the old
+  /// in-memory chat cannot overwrite restored data. Pairs with
+  /// [reloadAfterRestore], or [cancelRestore] when the restore fails.
+  Future<void> prepareForRestore() async {
+    _savesPaused = true;
+    _cancelCurrentStream();
+    while (_pendingSaves.isNotEmpty) {
+      await Future.wait(List.of(_pendingSaves).map(
+        (save) => save.catchError((Object _) {}),
+      ));
+    }
+  }
+
+  /// The restore failed: keep the in-memory chat and allow saves again.
+  void cancelRestore() {
+    _savesPaused = false;
+  }
+
+  Future<void> _reloadAfterRestore() async {
+    _cancelCurrentStream();
+    _runCompletedOutput = '';
+    _currentStreamingMessageId = '';
+    _isLoading = false;
+    _channelSyncError = null;
+    // The restore may have moved the import floor forward.
+    _transcriptImportFloor = null;
+    _transcriptImportFloorLoaded = false;
+    await _loadConversations(rethrowErrors: true);
+    _historyNotSaved = false;
     notifyListeners();
   }
 

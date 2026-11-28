@@ -2479,7 +2479,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get configAgentBackupRestored =>
+      'Agent restauré et rechargé. Vos conversations, la personnalité, le thème et la connexion à l\'agent affichent maintenant la sauvegarde.';
+
+  @override
+  String get configAgentBackupRestoredRestart =>
       'Agent restauré. Redémarrez l\'application pour l\'appliquer partout.';
+
+  @override
+  String configAgentBackupRestoredPartial(String parts) {
+    return 'Agent restauré, mais ces éléments n\'ont pas pu être rechargés et affichent encore l\'état précédent : $parts. Redémarrez l\'application pour les appliquer.';
+  }
+
+  @override
+  String get configAgentBackupChatNotSaved =>
+      'Tant que vous n\'avez pas redémarré, les nouveaux messages du chat ne sont pas enregistrés.';
+
+  @override
+  String get configAgentBackupPartChat => 'conversations';
+
+  @override
+  String get configAgentBackupPartPersonality => 'personnalité';
+
+  @override
+  String get configAgentBackupPartTheme => 'thème';
+
+  @override
+  String get configAgentBackupPartRuntime => 'connexion à l\'agent';
 
   @override
   String configAgentBackupRestoreFailed(String error) {

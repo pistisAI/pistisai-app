@@ -9,6 +9,7 @@ import 'package:pistisai/config/app_config.dart';
 import 'package:pistisai/services/account_deletion_service.dart';
 import 'package:pistisai/services/admin_data_flush_service.dart';
 import 'package:pistisai/services/admin_service.dart';
+import 'package:pistisai/services/agent_backup_reload.dart';
 import 'package:pistisai/services/app_initialization_service.dart';
 import 'package:pistisai/services/auth_service.dart';
 import 'package:pistisai/services/session_storage_service.dart';
@@ -540,7 +541,20 @@ Future<void> setupCoreServices() async {
         };
       }
       serviceLocator.registerSingleton<AgentBackupService>(
-        AgentBackupService(brain: portabilityBrain),
+        AgentBackupService(
+          brain: portabilityBrain,
+          reloadSteps: buildAgentBackupReloadSteps(serviceLocator),
+          beforeRestore: () async {
+            if (serviceLocator.isRegistered<StreamingChatService>()) {
+              await serviceLocator<StreamingChatService>().prepareForRestore();
+            }
+          },
+          onRestoreFailed: () {
+            if (serviceLocator.isRegistered<StreamingChatService>()) {
+              serviceLocator<StreamingChatService>().cancelRestore();
+            }
+          },
+        ),
       );
       serviceLocator.registerSingleton<LocalAgentDataPortabilityService>(
         LocalAgentDataPortabilityService(

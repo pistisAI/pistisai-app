@@ -141,6 +141,15 @@ The backup is one JSON file with a versioned manifest (`manifestVersion`, creati
 1. Choose **Restore agent from file** and pick a backup.
 2. The app checks the format, version and checksum, then shows the backup date and record count.
 3. Restoring **replaces** this device's conversations, memories, personality and agent settings with the backup. It only runs after you confirm.
-4. Restart the app afterwards.
+4. The app then reloads the restored data in place, without a restart:
+   - **Conversations and channels**: any answer being streamed is stopped, then every channel is read again from the local database. Open chat screens update.
+   - **Personality**: the avatar profile (name, traits, evolution stage) is read again.
+   - **Theme**: the restored light, dark or system choice is applied.
+   - **Agent connection**: the restored Hermes URL, enabled flag and active backend are applied the same way the setup wizard applies them (the old connection is closed, the saved runtime is read again and tested). The connection test can still fail if the runtime at that URL is not running; the settings are applied either way.
+
+   Memories, conversation depth, achievements and the other restored tables are not held in memory by the app; they are read from the database when needed, so they show the restored state without a reload.
+5. The result message says what happened. It reports "restored and reloaded" only when every part above was reloaded. If a part could not be reloaded, the message names it and says it still shows the previous state until you restart the app; the restored data is already in the database, so a restart loads it. If no part could be reloaded at all, the message only asks for a restart.
+
+Settings that nothing in the app reads today (for example the saved language) are restored to storage but have no running effect to refresh. The embedded router keeps the runtime address it was started with; it is not changed by a restore.
 
 The last successful backup time and the result of the last attempt are shown in the same section.

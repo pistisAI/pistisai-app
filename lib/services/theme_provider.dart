@@ -157,6 +157,14 @@ class ThemeProvider extends ChangeNotifier {
     }
   }
 
+  /// Re-read the saved theme, ignoring the in-memory cache. Used after the
+  /// stored preference was replaced from outside (agent backup restore).
+  Future<void> reload() {
+    _cachedThemeMode = null;
+    _cacheTimestamp = null;
+    return _loadThemePreference();
+  }
+
   /// Load theme preference from storage with caching
   /// Completes within 1 second as per requirements
   /// Implements error recovery as per Requirement 17.3
