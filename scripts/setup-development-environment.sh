@@ -156,19 +156,12 @@ check_command "Helm installed"
 log_info "Phase 15: Installing MCP server packages..."
 mkdir -p "$HOME/.config/opencode"
 cd "$HOME/.config/opencode"
-npm install @modelcontextprotocol/server-sequential-thinking @upstash/context7-mcp @modelcontextprotocol/server-memory
+npm install @upstash/context7-mcp @modelcontextprotocol/server-memory
 check_command "MCP packages installed"
 
 # Phase 16: Create MCP wrapper scripts
 log_info "Phase 16: Creating MCP wrapper scripts..."
 mkdir -p "$HOME/.local/bin"
-
-cat > "$HOME/.local/bin/mcp-sequentialthinking" << 'EOF'
-#!/bin/bash
-cd "$HOME/.config/opencode"
-exec npx -y @modelcontextprotocol/server-sequential-thinking "$@"
-EOF
-chmod +x "$HOME/.local/bin/mcp-sequentialthinking"
 
 cat > "$HOME/.local/bin/mcp-context7" << 'EOF'
 #!/bin/bash
@@ -196,13 +189,6 @@ export PATH="$HOME/.local/bin:$PATH"
 log_info "Phase 18: Configuring MCP tools..."
 mkdir -p "$HOME/.config/opencode/mcp"
 
-cat > "$HOME/.config/opencode/mcp/sequentialthinking.json" << 'EOF'
-{
-  "command": "mcp-sequentialthinking",
-  "args": []
-}
-EOF
-
 cat > "$HOME/.config/opencode/mcp/context7.json" << 'EOF'
 {
   "command": "mcp-context7",
@@ -228,14 +214,6 @@ cat > "$HOME/.gemini/antigravity/mcp_config.json" << 'EOF'
       "command": "dart",
       "args": [
         "mcp-server"
-      ],
-      "env": {}
-    },
-    "sequential-thinking": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
       ],
       "env": {}
     },

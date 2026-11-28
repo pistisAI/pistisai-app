@@ -1,10 +1,5 @@
 {
   "mcpServers": {
-    "sequentialthinking": {
-      "command": "mcp-server-sequential-thinking",
-      "args": [],
-      "description": "Multi-step problem-solving and planning tool for complex implementations"
-    },
     "memory": {
       "command": "mcp-server-memory",
       "args": [],
