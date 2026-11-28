@@ -55,6 +55,8 @@ export const authenticateJWT = async (req, res, next) => {
           sub: '00000000-0000-0000-0000-000000000000',
           aud: 'authenticated',
           email: 'dev@example.com',
+          // Development stand-in for a checked Access identity (#895).
+          email_verified: true,
           name: 'Dev User',
           nickname: 'dev-user',
           exp: Math.floor(Date.now() / 1000) + 3600 * 24 * 365,
@@ -254,6 +256,8 @@ export const optionalAuth = async (req, res, next) => {
           sub: '00000000-0000-0000-0000-000000000000',
           aud: 'authenticated',
           email: 'dev@example.com',
+          // Development stand-in for a checked Access identity (#895).
+          email_verified: true,
           name: 'Dev User',
           nickname: 'dev-user',
           exp: Math.floor(Date.now() / 1000) + 3600 * 24 * 365,
