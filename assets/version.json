@@ -1,7 +1,7 @@
 {
-  "version": "1.6.2",
-  "build_number": "210",
-  "build_date": "2026-11-28T18:16:39Z",
-  "git_commit": "11ddce9",
-  "buildTimestamp": "2026-11-28 18:16:39"
+  "version": "1.6.3",
+  "build_number": "211",
+  "build_date": "2026-11-28T20:18:52Z",
+  "git_commit": "ba11014",
+  "buildTimestamp": "2026-11-28 20:18:52"
 }

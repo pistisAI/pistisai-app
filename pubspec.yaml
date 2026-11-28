@@ -3,7 +3,7 @@ description: Local-first agent companion for Hermes and compatible agent runtime
 publish_to: none
 homepage: https://pistisai.app
 repository: https://github.com/pistisAI/pistisai-app
-version: 1.6.2+210
+version: 1.6.3+211
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
