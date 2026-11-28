@@ -2357,10 +2357,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configLocalAgentDataSubtitle =>
-      'Export or permanently delete on-device agent data (conversations, memories, logs). Local wipe finishes in seconds; cloud account deletion is separate.';
+      'Export or permanently delete on-device agent data (conversations, memories, logs). The export is a plain, unencrypted JSON file: keep it private, or use the encrypted Agent backup above. Local wipe finishes in seconds; cloud account deletion is separate.';
 
   @override
-  String get configExportLocalAgentData => 'Export all local data';
+  String get configExportLocalAgentData =>
+      'Export all local data (unencrypted JSON)';
 
   @override
   String get configDeleteLocalAgentData => 'Delete all local data';
@@ -2404,7 +2405,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configAgentBackupSubtitle =>
-      'Saves the agent\'s own state to one file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). It never includes API keys, tokens or passwords, and it does not include business data or documents. The file is not encrypted: keep it somewhere private.';
+      'Saves the agent\'s own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.';
+
+  @override
+  String get configAgentBackupPassphraseTitle =>
+      'Protect this backup with a passphrase';
+
+  @override
+  String get configAgentBackupPassphraseIntro =>
+      'The backup file is encrypted with a key made from your passphrase. The passphrase is not saved anywhere and is not written in the file.';
+
+  @override
+  String get configAgentBackupPassphraseWarning =>
+      'If you lose this passphrase, this backup cannot be restored. It cannot be recovered or reset, by you or by anyone else.';
+
+  @override
+  String get configAgentBackupPassphraseLabel => 'Passphrase';
+
+  @override
+  String get configAgentBackupPassphraseConfirmLabel => 'Confirm passphrase';
+
+  @override
+  String configAgentBackupPassphraseTooShort(int min) {
+    return 'Use at least $min characters.';
+  }
+
+  @override
+  String get configAgentBackupPassphraseMismatch =>
+      'The two passphrases do not match.';
+
+  @override
+  String get configAgentBackupPassphraseShow => 'Show passphrase';
+
+  @override
+  String get configAgentBackupPassphraseHide => 'Hide passphrase';
+
+  @override
+  String get configAgentBackupCreateAction => 'Create encrypted backup';
+
+  @override
+  String get configAgentBackupRestorePassphraseTitle =>
+      'Enter the backup passphrase';
+
+  @override
+  String get configAgentBackupRestorePassphraseHelp =>
+      'Enter the passphrase you chose when you made this backup. If it is lost, the backup cannot be restored.';
+
+  @override
+  String get configAgentBackupUnlockAction => 'Unlock';
+
+  @override
+  String get configAgentBackupWrongPassphrase =>
+      'Wrong passphrase, or the backup file was changed or damaged. Nothing was restored.';
+
+  @override
+  String get configAgentBackupWorking => 'Working... this takes a few seconds.';
+
+  @override
+  String get configAgentBackupLegacyTitle => 'This backup is not encrypted';
+
+  @override
+  String get configAgentBackupLegacyWarning =>
+      'This file was made by an older version of the app and is not encrypted: anyone who gets a copy can read your conversations and memories. You can still restore it so you do not lose your data. Afterwards, create a new encrypted backup and delete this file. New backups are always encrypted.';
+
+  @override
+  String get configAgentBackupLegacyAction => 'Restore anyway';
 
   @override
   String get configAgentBackupNow => 'Back up agent';
@@ -2427,7 +2492,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String configAgentBackupSaved(String filename) {
-    return 'Agent backup saved to $filename';
+    return 'Encrypted agent backup saved to $filename';
   }
 
   @override

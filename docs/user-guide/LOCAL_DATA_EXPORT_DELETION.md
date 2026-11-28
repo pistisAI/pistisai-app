@@ -36,7 +36,7 @@ After wipe, non-user infrastructure seeds are recreated (model capacity rate-lim
 ## How to export
 
 1. Open **Settings → Storage**.
-2. Under **Local agent data**, choose **Export all local data**.
+2. Under **Local agent data**, choose **Export all local data (unencrypted JSON)**. The export is a plain JSON file that anyone with a copy can read; for an encrypted copy of the agent use the Agent backup below.
 3. Save the JSON file when prompted (or download it on web).
 
 ### Export format
@@ -114,7 +114,7 @@ This does **not** delete data stored on this device. Use **Delete all local data
 
 ## Agent backup (agent state only)
 
-**Settings → Storage → Agent backup** saves the agent's own state to one file, so the same agent can be recovered after a reinstall or a machine change. It is separate from business-data backup: an agent backup never contains business data, and restoring one does not restore business data.
+**Settings → Storage → Agent backup** saves the agent's own state to one encrypted file, so the same agent can be recovered after a reinstall or a machine change. It is separate from business-data backup: an agent backup never contains business data, and restoring one does not restore business data.
 
 ### In an agent backup
 
@@ -134,12 +134,27 @@ This does **not** delete data stored on this device. Use **Delete all local data
 
 ### File format and protection
 
-The backup is one JSON file with a versioned manifest (`manifestVersion`, creation time, row counts, preference keys) and a SHA-256 checksum of the payload. **The file is not encrypted** (like the local data export), so keep it somewhere private. A file whose checksum does not match, or that comes from a newer app version, is refused.
+An agent backup is always encrypted; the app cannot create an unencrypted one.
+
+- **Passphrase.** When you create a backup you choose a passphrase (at least 12 characters, entered twice, with a show/hide toggle). The app never saves, logs or writes the passphrase anywhere, including inside the file.
+- **If you lose the passphrase, the backup cannot be restored.** There is no reset and no recovery, for you or for anyone else. The dialog says so before the backup is created.
+- **Encryption.** The content (manifest, row counts, conversations, memories, preferences) is encrypted with AES-256-GCM. The key is derived from the passphrase with Argon2id (64 MiB of memory, 3 passes, 2 lanes) and a random 16-byte salt; each backup also uses a random 12-byte nonce, so two backups of the same data differ.
+- **What stays readable in the file.** Only a small header: the file format name and version (2), the key-derivation name and parameters, the salt and the nonce. The header is authenticated as AES-GCM associated data, so changing any part of it makes the backup fail to open. The file name and size are visible to anyone who has the file.
+- **Inside the encrypted content** the backup keeps its versioned manifest (`manifestVersion`, creation time, row counts, preference keys) and a SHA-256 checksum of the payload, which are checked again after decryption.
+- A file from a newer app version is refused.
+
+The passphrase is held in memory only while the dialog is open and while the key is derived. The app cannot wipe a text string from memory on demand, so this is not a guarantee against a memory dump of a running app.
+
+The **Export all local data** button in the section above is a different feature: it writes a plain, **unencrypted** JSON file, and its label says so. Keep that file private, or use the encrypted agent backup.
+
+### Older, unencrypted backups
+
+Backups made by earlier versions (format version 1) are plain JSON and are not encrypted. Creating new ones is no longer possible. So that nobody loses data saved that way, such a file can still be restored: the app detects it, shows a warning that it is unencrypted and readable by anyone who has a copy, and restores it only after you confirm **Restore anyway**. After restoring, create a new encrypted backup and delete the old file.
 
 ### Restore
 
 1. Choose **Restore agent from file** and pick a backup.
-2. The app checks the format, version and checksum, then shows the backup date and record count.
+2. For an encrypted backup the app asks for its passphrase. A wrong passphrase, or a file that was changed or damaged, shows an error and nothing on this device is changed (the two cases cannot be told apart). Then the app checks the format, version and checksum and shows the backup date and record count.
 3. Restoring **replaces** this device's conversations, memories, personality and agent settings with the backup. It only runs after you confirm.
 4. The app then reloads the restored data in place, without a restart:
    - **Conversations and channels**: any answer being streamed is stopped, then every channel is read again from the local database. Open chat screens update.

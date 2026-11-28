@@ -25,6 +25,7 @@ import '../../services/settings_preference_service.dart';
 import '../../services/approval_gate_service.dart';
 import '../../services/settings_import_export_service.dart';
 import '../../services/agent_backup_service.dart';
+import '../../widgets/agent_backup_dialogs.dart';
 import '../../services/local_agent_data_portability_service.dart';
 import '../../services/theme_provider.dart';
 import '../../utils/file_download_helper.dart';
@@ -932,7 +933,11 @@ class _ConfigScreenState extends State<ConfigScreen>
     final service = _agentBackupService;
     if (service == null) return;
     try {
-      final content = await service.createSnapshot();
+      final content = await showAgentBackupCreateDialog(
+        context,
+        create: (passphrase) => service.createSnapshot(passphrase: passphrase),
+      );
+      if (content == null) return;
       final filename = service.generateFilename();
       final saveLocation = await file_selector.getSaveLocation(
         acceptedTypeGroups: [
@@ -977,17 +982,31 @@ class _ConfigScreenState extends State<ConfigScreen>
       );
       if (file == null) return;
       final content = await file.readAsString();
-      // Validates format, version and checksum before anything is asked.
-      final manifest = service.inspect(content);
-      if (!mounted) return;
+      final legacy = AgentBackupService.isLegacyPlain(content);
+      // Validates format, version and checksum (and decrypts) before
+      // anything is confirmed. A wrong passphrase writes nothing.
+      AgentBackupOpened? opened;
+      if (legacy) {
+        opened = await service.open(content);
+      } else {
+        if (!mounted) return;
+        opened = await showAgentBackupUnlockDialog(
+          context,
+          open: (passphrase) => service.open(content, passphrase: passphrase),
+        );
+      }
+      if (opened == null || !mounted) return;
+      final manifest = opened.manifest;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text(l10n.configAgentBackupRestoreTitle),
-          content: Text(l10n.configAgentBackupRestoreConfirm(
-            manifest.createdAt.toLocal().toString().split('.').first,
-            manifest.totalRows,
-          )),
+          title: Text(legacy
+              ? l10n.configAgentBackupLegacyTitle
+              : l10n.configAgentBackupRestoreTitle),
+          content: Text(
+            '${legacy ? '${l10n.configAgentBackupLegacyWarning}\n\n' : ''}'
+            '${l10n.configAgentBackupRestoreConfirm(manifest.createdAt.toLocal().toString().split('.').first, manifest.totalRows)}',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -995,13 +1014,16 @@ class _ConfigScreenState extends State<ConfigScreen>
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.configAgentBackupRestoreAction),
+              child: Text(legacy
+                  ? l10n.configAgentBackupLegacyAction
+                  : l10n.configAgentBackupRestoreAction),
             ),
           ],
         ),
       );
       if (confirmed != true) return;
-      await service.restore(content, confirmed: true);
+      await service.restoreOpened(opened,
+          confirmed: true, acceptUnencrypted: legacy);
       // The data is on disk; now make the running app show it.
       final refresh = await service.refreshRunningApp();
       if (!mounted) return;

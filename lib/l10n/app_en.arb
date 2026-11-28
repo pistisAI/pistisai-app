@@ -1428,8 +1428,8 @@
     }
   },
   "configLocalAgentData": "Local agent data",
-  "configLocalAgentDataSubtitle": "Export or permanently delete on-device agent data (conversations, memories, logs). Local wipe finishes in seconds; cloud account deletion is separate.",
-  "configExportLocalAgentData": "Export all local data",
+  "configLocalAgentDataSubtitle": "Export or permanently delete on-device agent data (conversations, memories, logs). The export is a plain, unencrypted JSON file: keep it private, or use the encrypted Agent backup above. Local wipe finishes in seconds; cloud account deletion is separate.",
+  "configExportLocalAgentData": "Export all local data (unencrypted JSON)",
   "configDeleteLocalAgentData": "Delete all local data",
   "configDeleteLocalAgentDataTitle": "Delete all local agent data?",
   "configDeleteLocalAgentDataConfirm": "This permanently deletes on-device agent data: the local database, the encrypted conversation store, the avatar Markdown files in the agent skill folder and the app's temporary captures. Your agent runtime keeps its own copy of the chat; this app will not import messages from before the wipe again, but it cannot delete them from the runtime. Cloud account data is not removed. This cannot be undone.",
@@ -1468,7 +1468,32 @@
   },
   "configLocalAgentDataDeleteIncomplete": "Deletion finished but verification found remaining rows. Check Storage diagnostics.",
   "configAgentBackup": "Agent backup",
-  "configAgentBackupSubtitle": "Saves the agent's own state to one file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). It never includes API keys, tokens or passwords, and it does not include business data or documents. The file is not encrypted: keep it somewhere private.",
+  "configAgentBackupSubtitle": "Saves the agent's own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.",
+  "configAgentBackupPassphraseTitle": "Protect this backup with a passphrase",
+  "configAgentBackupPassphraseIntro": "The backup file is encrypted with a key made from your passphrase. The passphrase is not saved anywhere and is not written in the file.",
+  "configAgentBackupPassphraseWarning": "If you lose this passphrase, this backup cannot be restored. It cannot be recovered or reset, by you or by anyone else.",
+  "configAgentBackupPassphraseLabel": "Passphrase",
+  "configAgentBackupPassphraseConfirmLabel": "Confirm passphrase",
+  "configAgentBackupPassphraseTooShort": "Use at least {min} characters.",
+  "@configAgentBackupPassphraseTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "configAgentBackupPassphraseMismatch": "The two passphrases do not match.",
+  "configAgentBackupPassphraseShow": "Show passphrase",
+  "configAgentBackupPassphraseHide": "Hide passphrase",
+  "configAgentBackupCreateAction": "Create encrypted backup",
+  "configAgentBackupRestorePassphraseTitle": "Enter the backup passphrase",
+  "configAgentBackupRestorePassphraseHelp": "Enter the passphrase you chose when you made this backup. If it is lost, the backup cannot be restored.",
+  "configAgentBackupUnlockAction": "Unlock",
+  "configAgentBackupWrongPassphrase": "Wrong passphrase, or the backup file was changed or damaged. Nothing was restored.",
+  "configAgentBackupWorking": "Working... this takes a few seconds.",
+  "configAgentBackupLegacyTitle": "This backup is not encrypted",
+  "configAgentBackupLegacyWarning": "This file was made by an older version of the app and is not encrypted: anyone who gets a copy can read your conversations and memories. You can still restore it so you do not lose your data. Afterwards, create a new encrypted backup and delete this file. New backups are always encrypted.",
+  "configAgentBackupLegacyAction": "Restore anyway",
   "configAgentBackupNow": "Back up agent",
   "configAgentBackupRestore": "Restore agent from file",
   "configAgentBackupNever": "No agent backup yet.",
@@ -1488,7 +1513,7 @@
       }
     }
   },
-  "configAgentBackupSaved": "Agent backup saved to {filename}",
+  "configAgentBackupSaved": "Encrypted agent backup saved to {filename}",
   "@configAgentBackupSaved": {
     "placeholders": {
       "filename": {
