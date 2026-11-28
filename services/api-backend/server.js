@@ -80,6 +80,7 @@ import clientLogRoutes from './routes/client-logs.js';
 import webhookRoutes from './routes/webhooks.js';
 import authRoutes from './routes/auth.js';
 import apiKeysRouter from './routes/api-keys.js';
+import accountDeletionRouter from './routes/account-deletion.js';
 import tunnelRoutes, { initializeTunnelService } from './routes/tunnels.js';
 import adminMetricsRoutes from './routes/admin-metrics.js';
 import alertConfigurationRoutes from './routes/alert-configuration.js';
@@ -321,6 +322,9 @@ registerRoutes('/cloud', cloudConnectorRoutes);
 
 // API Key management routes (for service-to-service authentication)
 registerRoutes('/api-keys', apiKeysRouter);
+
+// Self-service account deletion (authenticated, confirmation required)
+registerRoutes('/account', accountDeletionRouter);
 
 if (LEGACY_TUNNEL_ROUTES_ENABLED) {
   registerRoutes('/tunnels', tunnelRoutes);
