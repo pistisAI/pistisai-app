@@ -3788,6 +3788,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Checking whether this computer can host a local model...';
 
   @override
+  String get appRuntimeCheckSupportedTitle =>
+      'The app can run on this computer';
+
+  @override
+  String get appRuntimeCheckSupportedBody =>
+      'No hardware minimum is defined for the app itself yet, so an ordinary desktop or laptop is reported as supported unless detection fails. This is separate from the local model check below.';
+
+  @override
+  String get appRuntimeCheckUnknownTitle =>
+      'Could not check whether the app can run here';
+
+  @override
+  String get appRuntimeCheckUnknownBody =>
+      'Hardware detection did not return a result. This does not mean the app cannot run on this computer: no hardware minimum is defined for the app itself yet.';
+
+  @override
+  String get localModelCheckSectionLabel =>
+      'Local model (separate from running the app)';
+
+  @override
+  String get localModelGpuNote =>
+      'GPU detection currently covers NVIDIA graphics cards only. AMD and Apple GPUs are not detected yet.';
+
+  @override
   String get localModelCheckSufficientTitle =>
       'This computer can host a local model';
 

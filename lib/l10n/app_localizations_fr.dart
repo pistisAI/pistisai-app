@@ -3842,6 +3842,30 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vérification de la capacité de cet ordinateur à héberger un modèle local...';
 
   @override
+  String get appRuntimeCheckSupportedTitle =>
+      'L\'application peut fonctionner sur cet ordinateur';
+
+  @override
+  String get appRuntimeCheckSupportedBody =>
+      'Aucun minimum matériel n\'est encore défini pour l\'application elle-même : un ordinateur de bureau ou portable ordinaire est donc indiqué comme pris en charge, sauf si la détection échoue. Ceci est distinct de la vérification du modèle local ci-dessous.';
+
+  @override
+  String get appRuntimeCheckUnknownTitle =>
+      'Impossible de vérifier si l\'application peut fonctionner ici';
+
+  @override
+  String get appRuntimeCheckUnknownBody =>
+      'La détection du matériel n\'a pas donné de résultat. Cela ne veut pas dire que l\'application ne peut pas fonctionner sur cet ordinateur : aucun minimum matériel n\'est encore défini pour l\'application elle-même.';
+
+  @override
+  String get localModelCheckSectionLabel =>
+      'Modèle local (distinct du fonctionnement de l\'application)';
+
+  @override
+  String get localModelGpuNote =>
+      'La détection des GPU ne couvre pour l\'instant que les cartes graphiques NVIDIA. Les GPU AMD et Apple ne sont pas encore détectés.';
+
+  @override
   String get localModelCheckSufficientTitle =>
       'Cet ordinateur peut héberger un modèle local';
 

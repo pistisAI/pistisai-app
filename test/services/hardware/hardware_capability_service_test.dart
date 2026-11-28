@@ -17,6 +17,54 @@ PlatformHardwareProbe _linuxProbe(int totalKiB, {void Function()? onRun}) {
 }
 
 void main() {
+  group('app runtime result is separate from local inference', () {
+    test('4 GiB: inference insufficient, app runtime still supported',
+        () async {
+      final service = HardwareCapabilityService(
+        probe: _linuxProbe(4 * 1024 * 1024),
+        scanLocalProviders: () async => const [],
+      );
+      final report = await service.checkReport();
+      expect(report.localInference.capability,
+          LocalModelCapability.insufficient);
+      expect(report.appRuntime.capability, AppRuntimeCapability.supported);
+      expect((await service.checkAppRuntime()).isSupported, isTrue);
+    });
+
+    test('32 GiB: both supported', () async {
+      final service = HardwareCapabilityService(
+        probe: _linuxProbe(32 * 1024 * 1024),
+        scanLocalProviders: () async => const [],
+      );
+      final report = await service.checkReport();
+      expect(report.localInference.capability, LocalModelCapability.sufficient);
+      expect(report.appRuntime.capability, AppRuntimeCapability.supported);
+    });
+
+    test('no probe: app runtime unknown, never unsupported', () async {
+      final service = HardwareCapabilityService(useDefaultProbe: false);
+      final report = await service.checkReport();
+      expect(report.appRuntime.capability, AppRuntimeCapability.unknown);
+      expect(report.localInference.capability, LocalModelCapability.unknown);
+    });
+
+    test('probe returning nothing: app runtime unknown', () {
+      expect(
+        evaluateAppRuntimeCapability(snapshot: const HardwareSnapshot())
+            .capability,
+        AppRuntimeCapability.unknown,
+      );
+    });
+
+    test('inference tiers unchanged by the app runtime rule', () {
+      const tiny = HardwareSnapshot(
+          architecture: 'x86_64', totalMemoryBytes: 1024 * 1024 * 1024);
+      expect(evaluateLocalModelCapability(snapshot: tiny).capability,
+          LocalModelCapability.insufficient);
+      expect(evaluateAppRuntimeCapability(snapshot: tiny).isSupported, isTrue);
+    });
+  });
+
   test('no probe (web) answers unknown without scanning', () async {
     var scanned = false;
     final service = HardwareCapabilityService(
