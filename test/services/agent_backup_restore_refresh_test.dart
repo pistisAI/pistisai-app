@@ -25,6 +25,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/mock_services.dart';
 
+const kTestKdf =
+    AgentBackupKdfParams(memoryKiB: 8, iterations: 1, parallelism: 1);
+const kTestPass = 'correct horse battery';
+
 Future<LocalBrain> _newBrain() async {
   final brain = LocalBrain.withExecutor(NativeDatabase.memory());
   await brain.customSelect('SELECT 1').get();
@@ -121,7 +125,9 @@ void main() {
     addTearDown(source.close);
     await DriftChannelStore(source)
         .replaceAll([_chatWith('question from the backup')]);
-    final snapshot = await AgentBackupService(brain: source).createSnapshot();
+    final snapshot =
+        await AgentBackupService(kdfParams: kTestKdf, brain: source)
+            .createSnapshot(passphrase: kTestPass);
 
     // The running app has different history in memory.
     final target = await _newBrain();
@@ -139,6 +145,7 @@ void main() {
     chat.addListener(() => notified++);
 
     final service = AgentBackupService(
+      kdfParams: kTestKdf,
       brain: target,
       reloadSteps: [
         AgentBackupReloadStep(
@@ -147,7 +154,7 @@ void main() {
         ),
       ],
     );
-    await service.restore(snapshot, confirmed: true);
+    await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
     final result = await service.refreshRunningApp();
 
     expect(result.complete, isTrue);
@@ -163,7 +170,9 @@ void main() {
     final source = await _newBrain();
     addTearDown(source.close);
     await DriftChannelStore(source).replaceAll([_chatWith('from the backup')]);
-    final snapshot = await AgentBackupService(brain: source).createSnapshot();
+    final snapshot =
+        await AgentBackupService(kdfParams: kTestKdf, brain: source)
+            .createSnapshot(passphrase: kTestPass);
 
     final target = await _newBrain();
     addTearDown(target.close);
@@ -174,14 +183,14 @@ void main() {
 
     store.failReads = true;
     final service = AgentBackupService(
+      kdfParams: kTestKdf,
       brain: target,
       reloadSteps: [
-        AgentBackupReloadStep(
-            AgentBackupParts.chat, chat.reloadAfterRestore),
+        AgentBackupReloadStep(AgentBackupParts.chat, chat.reloadAfterRestore),
         AgentBackupReloadStep(AgentBackupParts.theme, () async {}),
       ],
     );
-    await service.restore(snapshot, confirmed: true);
+    await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
     final result = await service.refreshRunningApp();
 
     expect(result.complete, isFalse);
@@ -200,7 +209,8 @@ void main() {
     final brain = await _newBrain();
     addTearDown(brain.close);
     final order = <String>[];
-    final service = AgentBackupService(brain: brain, reloadSteps: [
+    final service =
+        AgentBackupService(kdfParams: kTestKdf, brain: brain, reloadSteps: [
       AgentBackupReloadStep('a', () async => order.add('a')),
       AgentBackupReloadStep('b', () async => throw StateError('boom')),
       AgentBackupReloadStep('c', () async => order.add('c')),
@@ -249,6 +259,7 @@ void main() {
     final brain = await _newBrain();
     addTearDown(brain.close);
     final service = AgentBackupService(
+      kdfParams: kTestKdf,
       brain: brain,
       reloadSteps: buildAgentBackupReloadSteps(locator),
     );
@@ -268,6 +279,7 @@ void main() {
     late String snapshot;
 
     AgentBackupService serviceFor(LocalBrain brain) => AgentBackupService(
+          kdfParams: kTestKdf,
           brain: brain,
           reloadSteps: [
             AgentBackupReloadStep(
@@ -285,8 +297,10 @@ void main() {
     setUp(() async {
       final source = await _newBrain();
       addTearDown(source.close);
-      await DriftChannelStore(source).replaceAll([_chatWith('from the backup')]);
-      snapshot = await AgentBackupService(brain: source).createSnapshot();
+      await DriftChannelStore(source)
+          .replaceAll([_chatWith('from the backup')]);
+      snapshot = await AgentBackupService(kdfParams: kTestKdf, brain: source)
+          .createSnapshot(passphrase: kTestPass);
 
       target = await _newBrain();
       addTearDown(target.close);
@@ -300,7 +314,8 @@ void main() {
         () async {
       store.gate = Completer<void>();
       chat.updateConversationTitle(chat.currentConversation!, 'renamed');
-      final restoring = serviceFor(target).restore(snapshot, confirmed: true);
+      final restoring = serviceFor(target)
+          .restore(snapshot, passphrase: kTestPass, confirmed: true);
       await Future<void>.delayed(const Duration(milliseconds: 50));
       store.gate!.complete();
       store.gate = null;
@@ -314,7 +329,7 @@ void main() {
     test('a chat change between restore and reload does not overwrite it',
         () async {
       final service = serviceFor(target);
-      await service.restore(snapshot, confirmed: true);
+      await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
       final before = store.writes;
       chat.updateConversationTitle(chat.currentConversation!, 'late rename');
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -335,7 +350,8 @@ void main() {
       final broken = await _newBrain();
       await broken.close();
       await expectLater(
-        serviceFor(broken).restore(snapshot, confirmed: true),
+        serviceFor(broken)
+            .restore(snapshot, passphrase: kTestPass, confirmed: true),
         throwsA(anything),
       );
       final before = store.writes;
@@ -349,7 +365,7 @@ void main() {
 
     test('restore OK but chat reload fails: saves stay paused', () async {
       final service = serviceFor(target);
-      await service.restore(snapshot, confirmed: true);
+      await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
       // Make the reload read fail.
       await target.customStatement('DROP TABLE hub_channel_messages');
       final result = await service.refreshRunningApp();

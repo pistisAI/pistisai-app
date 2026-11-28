@@ -4193,13 +4193,13 @@ abstract class AppLocalizations {
   /// No description provided for @configLocalAgentDataSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Export or permanently delete on-device agent data (conversations, memories, logs). Local wipe finishes in seconds; cloud account deletion is separate.'**
+  /// **'Export or permanently delete on-device agent data (conversations, memories, logs). The export is a plain, unencrypted JSON file: keep it private, or use the encrypted Agent backup above. Local wipe finishes in seconds; cloud account deletion is separate.'**
   String get configLocalAgentDataSubtitle;
 
   /// No description provided for @configExportLocalAgentData.
   ///
   /// In en, this message translates to:
-  /// **'Export all local data'**
+  /// **'Export all local data (unencrypted JSON)'**
   String get configExportLocalAgentData;
 
   /// No description provided for @configDeleteLocalAgentData.
@@ -4265,8 +4265,116 @@ abstract class AppLocalizations {
   /// No description provided for @configAgentBackupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Saves the agent\'s own state to one file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). It never includes API keys, tokens or passwords, and it does not include business data or documents. The file is not encrypted: keep it somewhere private.'**
+  /// **'Saves the agent\'s own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.'**
   String get configAgentBackupSubtitle;
+
+  /// No description provided for @configAgentBackupPassphraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect this backup with a passphrase'**
+  String get configAgentBackupPassphraseTitle;
+
+  /// No description provided for @configAgentBackupPassphraseIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file is encrypted with a key made from your passphrase. The passphrase is not saved anywhere and is not written in the file.'**
+  String get configAgentBackupPassphraseIntro;
+
+  /// No description provided for @configAgentBackupPassphraseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose this passphrase, this backup cannot be restored. It cannot be recovered or reset, by you or by anyone else.'**
+  String get configAgentBackupPassphraseWarning;
+
+  /// No description provided for @configAgentBackupPassphraseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get configAgentBackupPassphraseLabel;
+
+  /// No description provided for @configAgentBackupPassphraseConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm passphrase'**
+  String get configAgentBackupPassphraseConfirmLabel;
+
+  /// No description provided for @configAgentBackupPassphraseTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} characters.'**
+  String configAgentBackupPassphraseTooShort(int min);
+
+  /// No description provided for @configAgentBackupPassphraseMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passphrases do not match.'**
+  String get configAgentBackupPassphraseMismatch;
+
+  /// No description provided for @configAgentBackupPassphraseShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show passphrase'**
+  String get configAgentBackupPassphraseShow;
+
+  /// No description provided for @configAgentBackupPassphraseHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide passphrase'**
+  String get configAgentBackupPassphraseHide;
+
+  /// No description provided for @configAgentBackupCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create encrypted backup'**
+  String get configAgentBackupCreateAction;
+
+  /// No description provided for @configAgentBackupRestorePassphraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the backup passphrase'**
+  String get configAgentBackupRestorePassphraseTitle;
+
+  /// No description provided for @configAgentBackupRestorePassphraseHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the passphrase you chose when you made this backup. If it is lost, the backup cannot be restored.'**
+  String get configAgentBackupRestorePassphraseHelp;
+
+  /// No description provided for @configAgentBackupUnlockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get configAgentBackupUnlockAction;
+
+  /// No description provided for @configAgentBackupWrongPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong passphrase, or the backup file was changed or damaged. Nothing was restored.'**
+  String get configAgentBackupWrongPassphrase;
+
+  /// No description provided for @configAgentBackupWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Working... this takes a few seconds.'**
+  String get configAgentBackupWorking;
+
+  /// No description provided for @configAgentBackupLegacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is not encrypted'**
+  String get configAgentBackupLegacyTitle;
+
+  /// No description provided for @configAgentBackupLegacyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was made by an older version of the app and is not encrypted: anyone who gets a copy can read your conversations and memories. You can still restore it so you do not lose your data. Afterwards, create a new encrypted backup and delete this file. New backups are always encrypted.'**
+  String get configAgentBackupLegacyWarning;
+
+  /// No description provided for @configAgentBackupLegacyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore anyway'**
+  String get configAgentBackupLegacyAction;
 
   /// No description provided for @configAgentBackupNow.
   ///
@@ -4301,7 +4409,7 @@ abstract class AppLocalizations {
   /// No description provided for @configAgentBackupSaved.
   ///
   /// In en, this message translates to:
-  /// **'Agent backup saved to {filename}'**
+  /// **'Encrypted agent backup saved to {filename}'**
   String configAgentBackupSaved(String filename);
 
   /// No description provided for @configAgentBackupFailed.

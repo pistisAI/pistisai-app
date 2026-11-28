@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,11 +9,32 @@ import 'package:pistisai/database/drift_local_brain.dart';
 import 'package:pistisai/services/agent_backup_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const kTestKdf =
+    AgentBackupKdfParams(memoryKiB: 8, iterations: 1, parallelism: 1);
+const kTestPass = 'correct horse battery';
+
 Future<LocalBrain> _newBrain() async {
   final brain = LocalBrain.withExecutor(NativeDatabase.memory());
   await brain.customSelect('SELECT 1').get();
   await brain.ensureHubChannelTables();
   return brain;
+}
+
+AgentBackupService _service(LocalBrain brain) =>
+    AgentBackupService(kdfParams: kTestKdf, brain: brain);
+
+bool _containsBytes(List<int> haystack, List<int> needle) {
+  for (var i = 0; i + needle.length <= haystack.length; i++) {
+    var ok = true;
+    for (var j = 0; j < needle.length; j++) {
+      if (haystack[i + j] != needle[j]) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
 }
 
 Future<int> _count(LocalBrain brain, String table) async {
@@ -72,7 +94,8 @@ void main() {
             name: 'Provider',
             type: 'openai_compatible',
             url: 'http://localhost:1234',
-            config: const Value('{"headers":{"Authorization":"Bearer LEAKED"}}'),
+            config:
+                const Value('{"headers":{"Authorization":"Bearer LEAKED"}}'),
           ),
         );
     await source.into(source.fileIndex).insert(FileIndexCompanion.insert(
@@ -88,7 +111,9 @@ void main() {
 
   test('round trip: snapshot file restores agent state on a fresh install',
       () async {
-    final snapshot = await AgentBackupService(brain: source).createSnapshot();
+    final snapshot =
+        await AgentBackupService(kdfParams: kTestKdf, brain: source)
+            .createSnapshot(passphrase: kTestPass);
     final file = File('${tempDir.path}/agent-backup.json');
     await file.writeAsString(snapshot);
 
@@ -96,13 +121,15 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final target = await _newBrain();
     addTearDown(target.close);
-    final service = AgentBackupService(brain: target);
+    final service = AgentBackupService(kdfParams: kTestKdf, brain: target);
 
-    final manifest = service.inspect(await file.readAsString());
+    final manifest =
+        await service.inspect(await file.readAsString(), passphrase: kTestPass);
     expect(manifest.tableRowCounts['conversations'], 1);
     expect(manifest.tableRowCounts['hub_channel_messages'], 1);
 
-    await service.restore(await file.readAsString(), confirmed: true);
+    await service.restore(await file.readAsString(),
+        passphrase: kTestPass, confirmed: true);
 
     final conv = await target.select(target.conversations).get();
     expect(conv.single.title, 'Plan the week');
@@ -123,7 +150,9 @@ void main() {
   });
 
   test('restore replaces existing agent state', () async {
-    final snapshot = await AgentBackupService(brain: source).createSnapshot();
+    final snapshot =
+        await AgentBackupService(kdfParams: kTestKdf, brain: source)
+            .createSnapshot(passphrase: kTestPass);
     final target = await _newBrain();
     addTearDown(target.close);
     await target.into(target.conversations).insert(
@@ -135,28 +164,25 @@ void main() {
           ),
         );
 
-    await AgentBackupService(brain: target).restore(snapshot, confirmed: true);
+    await AgentBackupService(kdfParams: kTestKdf, brain: target)
+        .restore(snapshot, passphrase: kTestPass, confirmed: true);
 
     final ids =
         (await target.select(target.conversations).get()).map((c) => c.id);
     expect(ids, ['conv-1']);
   });
 
-  test('secrets, accounts and business data are not in the snapshot',
-      () async {
-    final snapshot = await AgentBackupService(brain: source).createSnapshot();
+  test('secrets, accounts and business data are not in the snapshot', () async {
+    final snapshot =
+        await _service(source).createSnapshot(passphrase: kTestPass);
+    expect(AgentBackupService.isEncrypted(snapshot), isTrue);
 
-    for (final forbidden in [
-      'SECRET-API-KEY-123',
-      'SECRET-HUB-TOKEN-456',
-      'LEAKED',
-      'person@example.com',
-      'business-plan.pdf',
-      'settings_cloud_services_enabled',
-    ]) {
-      expect(snapshot.contains(forbidden), isFalse, reason: forbidden);
-    }
-    final manifest = AgentBackupService(brain: source).inspect(snapshot);
+    // The file is encrypted, so check what restoring it brings back.
+    SharedPreferences.setMockInitialValues({});
+    final target = await _newBrain();
+    addTearDown(target.close);
+    final service = _service(target);
+    final manifest = await service.inspect(snapshot, passphrase: kTestPass);
     for (final table in [
       'users',
       'llm_providers',
@@ -165,52 +191,297 @@ void main() {
     ]) {
       expect(manifest.tableRowCounts.containsKey(table), isFalse);
     }
+    await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
+    expect(await _count(target, 'users'), 0);
+    expect(await _count(target, 'llm_providers'), 0);
+    expect(await _count(target, 'file_index'), 0);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('settings_hermes_api_key'), isNull);
+    expect(prefs.getString('settings_remote_hub_token'), isNull);
+    expect(prefs.getBool('settings_cloud_services_enabled'), isNull);
   });
 
   test('reconnect URL carrying credentials is dropped', () async {
     SharedPreferences.setMockInitialValues({
       'settings_hermes_url': 'http://user:hunter2@127.0.0.1:8642',
     });
-    final snapshot = await AgentBackupService(brain: source).createSnapshot();
-    expect(snapshot.contains('hunter2'), isFalse);
-    expect(
-      AgentBackupService(brain: source).inspect(snapshot).preferenceKeys,
-      isNot(contains('settings_hermes_url')),
-    );
+    final snapshot =
+        await _service(source).createSnapshot(passphrase: kTestPass);
+    final manifest =
+        await _service(source).inspect(snapshot, passphrase: kTestPass);
+    expect(manifest.preferenceKeys, isNot(contains('settings_hermes_url')));
   });
 
-  test('corrupted checksum or edited payload is rejected, state untouched',
-      () async {
-    final service = AgentBackupService(brain: source);
-    final snapshot = await service.createSnapshot();
-    final envelope = jsonDecode(snapshot) as Map<String, dynamic>;
+  group('encryption', () {
+    test('file holds no plaintext conversation, memory or preference text',
+        () async {
+      final snapshot =
+          await _service(source).createSnapshot(passphrase: kTestPass);
+      final bytes = utf8.encode(snapshot);
+      for (final needle in [
+        'Plan the week',
+        'remember that I prefer short answers',
+        'hello hub',
+        'conv-1',
+        'conversations',
+        'settings_hermes_url',
+        '127.0.0.1',
+        'payloadSha256',
+        'tableRowCounts',
+        kTestPass,
+      ]) {
+        expect(_containsBytes(bytes, utf8.encode(needle)), isFalse,
+            reason: needle);
+        expect(
+            _containsBytes(
+                bytes, utf8.encode(base64Encode(utf8.encode(needle)))),
+            isFalse,
+            reason: 'base64 of $needle');
+      }
+      final file = jsonDecode(snapshot) as Map<String, dynamic>;
+      expect(file['formatVersion'], 2);
+      expect(file['encrypted'], isTrue);
+      expect(file.containsKey('payload'), isFalse);
+      expect((file['kdf'] as Map)['name'], 'argon2id');
+      expect((file['cipher'] as Map)['name'], 'aes-256-gcm');
+      expect(base64Decode((file['kdf'] as Map)['salt'] as String).length, 16);
+      expect(
+          base64Decode((file['cipher'] as Map)['nonce'] as String).length, 12);
+    });
 
-    final badSum = Map<String, dynamic>.from(envelope);
-    final manifest = Map<String, dynamic>.from(envelope['manifest'] as Map);
-    manifest['payloadSha256'] = '0' * 64;
-    badSum['manifest'] = manifest;
+    test('round trip with the passphrase restores the agent', () async {
+      final snapshot =
+          await _service(source).createSnapshot(passphrase: kTestPass);
+      SharedPreferences.setMockInitialValues({});
+      final target = await _newBrain();
+      addTearDown(target.close);
+      final manifest = await _service(target)
+          .restore(snapshot, passphrase: kTestPass, confirmed: true);
+      expect(manifest.encrypted, isTrue);
+      expect((await target.select(target.messages).get()).single.content,
+          'remember that I prefer short answers');
+    });
 
-    final edited = Map<String, dynamic>.from(envelope);
-    edited['payload'] =
-        (envelope['payload'] as String).replaceFirst('Plan the week', 'Pwned');
+    test('a passphrase shorter than 12 characters is refused', () async {
+      await expectLater(
+        _service(source)
+            .createSnapshot(passphrase: 'short-11-chr'.substring(0, 11)),
+        throwsA(isA<AgentBackupException>()),
+      );
+    });
 
-    for (final bad in [badSum, edited]) {
-      expect(() => service.inspect(jsonEncode(bad)),
+    test('wrong passphrase is rejected and nothing is written', () async {
+      final snapshot =
+          await _service(source).createSnapshot(passphrase: kTestPass);
+      final target = await _newBrain();
+      addTearDown(target.close);
+      await target.into(target.conversations).insert(
+            ConversationsCompanion.insert(
+                id: 'keep', userId: 'u', title: 'Keep me', model: 'm'),
+          );
+      var beforeRestoreCalls = 0;
+      final service = AgentBackupService(
+        kdfParams: kTestKdf,
+        brain: target,
+        beforeRestore: () async => beforeRestoreCalls++,
+      );
+      await expectLater(
+        service.restore(snapshot,
+            passphrase: 'not the passphrase', confirmed: true),
+        throwsA(isA<AgentBackupWrongPassphraseException>()),
+      );
+      await expectLater(
+        service.restore(snapshot, confirmed: true),
+        throwsA(isA<AgentBackupException>()),
+      );
+      expect(beforeRestoreCalls, 0);
+      expect((await target.select(target.conversations).get()).map((c) => c.id),
+          ['keep']);
+    });
+
+    test('tampered ciphertext, header or kdf parameters are rejected',
+        () async {
+      final service = _service(source);
+      final snapshot = await service.createSnapshot(passphrase: kTestPass);
+      final original = jsonDecode(snapshot) as Map<String, dynamic>;
+
+      Map<String, dynamic> copy() =>
+          jsonDecode(snapshot) as Map<String, dynamic>;
+
+      final variants = <String, Map<String, dynamic>>{};
+
+      final flipped = copy();
+      final ct = base64Decode(original['ciphertext'] as String);
+      ct[ct.length ~/ 2] ^= 0x01;
+      flipped['ciphertext'] = base64Encode(ct);
+      variants['ciphertext bit flip'] = flipped;
+
+      final badTag = copy();
+      final ct2 = base64Decode(original['ciphertext'] as String);
+      ct2[ct2.length - 1] ^= 0x01;
+      badTag['ciphertext'] = base64Encode(ct2);
+      variants['tag bit flip'] = badTag;
+
+      final truncated = copy();
+      truncated['ciphertext'] = base64Encode(
+          base64Decode(original['ciphertext'] as String).sublist(0, 10));
+      variants['truncated'] = truncated;
+
+      final nonce = copy();
+      (nonce['cipher'] as Map)['nonce'] = base64Encode(List.filled(12, 7));
+      variants['nonce'] = nonce;
+
+      final salt = copy();
+      (salt['kdf'] as Map)['salt'] = base64Encode(List.filled(16, 7));
+      variants['salt'] = salt;
+
+      final iterations = copy();
+      (iterations['kdf'] as Map)['iterations'] = 2;
+      variants['kdf iterations'] = iterations;
+
+      final memory = copy();
+      (memory['kdf'] as Map)['memoryKiB'] = 16;
+      variants['kdf memory'] = memory;
+
+      for (final e in variants.entries) {
+        await expectLater(
+            service.open(jsonEncode(e.value), passphrase: kTestPass),
+            throwsA(isA<AgentBackupException>()),
+            reason: e.key);
+      }
+
+      // Parameters beyond the read limits are refused without deriving a key.
+      final huge = copy();
+      (huge['kdf'] as Map)['memoryKiB'] = 4 * 1024 * 1024;
+      await expectLater(service.open(jsonEncode(huge), passphrase: kTestPass),
           throwsA(isA<AgentBackupException>()));
-      await expectLater(service.restore(jsonEncode(bad), confirmed: true),
+
+      // 256 MiB is the cap; one KiB above it is refused before any key work.
+      final justOver = copy();
+      (justOver['kdf'] as Map)['memoryKiB'] = 256 * 1024 + 1;
+      await expectLater(
+          service.open(jsonEncode(justOver), passphrase: kTestPass),
           throwsA(isA<AgentBackupException>()));
+
+      // Not downgraded to the plain format by dropping the version marker.
+      final downgraded = copy()..remove('formatVersion');
+      await expectLater(
+          service.open(jsonEncode(downgraded), passphrase: kTestPass),
+          throwsA(isA<AgentBackupException>()));
+
+      // The untouched file still opens.
+      await service.open(snapshot, passphrase: kTestPass);
+      expect(await _count(source, 'conversations'), 1);
+      await expectLater(service.open('not json', passphrase: kTestPass),
+          throwsA(isA<AgentBackupException>()));
+    });
+
+    test('two backups of the same data use different salt, nonce and bytes',
+        () async {
+      final service = _service(source);
+      final a = jsonDecode(await service.createSnapshot(passphrase: kTestPass))
+          as Map<String, dynamic>;
+      final b = jsonDecode(await service.createSnapshot(passphrase: kTestPass))
+          as Map<String, dynamic>;
+      expect((a['kdf'] as Map)['salt'], isNot((b['kdf'] as Map)['salt']));
+      expect(
+          (a['cipher'] as Map)['nonce'], isNot((b['cipher'] as Map)['nonce']));
+      expect(a['ciphertext'], isNot(b['ciphertext']));
+    });
+
+    test('newer file format version is refused', () async {
+      final service = _service(source);
+      final file =
+          jsonDecode(await service.createSnapshot(passphrase: kTestPass))
+              as Map<String, dynamic>;
+      file['formatVersion'] = 3;
+      await expectLater(service.open(jsonEncode(file), passphrase: kTestPass),
+          throwsA(isA<AgentBackupException>()));
+    });
+  });
+
+  group('legacy plain snapshot (format version 1)', () {
+    String legacyFile() {
+      final payload = jsonEncode({
+        'tables': {
+          'conversations': [
+            {
+              'id': 'old-1',
+              'user_id': 'u',
+              'title': 'From v1',
+              'model': 'm',
+            },
+          ],
+        },
+        'preferences': <String, Object?>{},
+      });
+      return jsonEncode({
+        'format': 'pistisai-agent-backup',
+        'manifest': {
+          'manifestVersion': 1,
+          'createdAt': '2026-11-01T00:00:00.000Z',
+          'dbSchemaVersion': 1,
+          'tableRowCounts': {'conversations': 1},
+          'preferenceKeys': <String>[],
+          'payloadSha256': sha256.convert(utf8.encode(payload)).toString(),
+        },
+        'payload': payload,
+      });
     }
-    expect(await _count(source, 'conversations'), 1);
-    expect(() => service.inspect('not json'),
-        throwsA(isA<AgentBackupException>()));
+
+    test('is detected and reported as unencrypted', () async {
+      final legacy = legacyFile();
+      expect(AgentBackupService.isLegacyPlain(legacy), isTrue);
+      expect(AgentBackupService.isEncrypted(legacy), isFalse);
+      final manifest = await _service(source).inspect(legacy);
+      expect(manifest.encrypted, isFalse);
+      expect(manifest.totalRows, 1);
+    });
+
+    test('restores only with explicit acceptance of the warning', () async {
+      final target = await _newBrain();
+      addTearDown(target.close);
+      final service = _service(target);
+      await expectLater(
+        service.restore(legacyFile(), confirmed: true),
+        throwsA(isA<AgentBackupException>()),
+      );
+      expect(await _count(target, 'conversations'), 0);
+
+      await service.restore(legacyFile(),
+          confirmed: true, acceptUnencrypted: true);
+      expect((await target.select(target.conversations).get()).single.title,
+          'From v1');
+    });
+
+    test('a damaged legacy file is still rejected', () async {
+      final file = jsonDecode(legacyFile()) as Map<String, dynamic>;
+      file['payload'] =
+          (file['payload'] as String).replaceFirst('From v1', 'Pwned');
+      await expectLater(
+        _service(source).open(jsonEncode(file)),
+        throwsA(isA<AgentBackupException>()),
+      );
+    });
+
+    test('new backups can no longer be created without a passphrase', () {
+      // createSnapshot requires a passphrase and always encrypts.
+      expect(
+        () => _service(source).createSnapshot(passphrase: ''),
+        throwsA(isA<AgentBackupException>()),
+      );
+    });
   });
 
   test('restore without confirmation does nothing', () async {
-    final snapshot = await AgentBackupService(brain: source).createSnapshot();
+    final snapshot =
+        await AgentBackupService(kdfParams: kTestKdf, brain: source)
+            .createSnapshot(passphrase: kTestPass);
     final target = await _newBrain();
     addTearDown(target.close);
     await expectLater(
-      AgentBackupService(brain: target).restore(snapshot, confirmed: false),
+      AgentBackupService(kdfParams: kTestKdf, brain: target)
+          .restore(snapshot, passphrase: kTestPass, confirmed: false),
       throwsA(isA<AgentBackupException>()),
     );
     expect(await _count(target, 'conversations'), 0);
@@ -218,10 +489,10 @@ void main() {
 
   test('status records success only when marked and keeps failures visible',
       () async {
-    final service = AgentBackupService(brain: source);
+    final service = AgentBackupService(kdfParams: kTestKdf, brain: source);
     expect((await service.readStatus()).lastResult, isNull);
 
-    await service.createSnapshot();
+    await service.createSnapshot(passphrase: kTestPass);
     expect((await service.readStatus()).lastSuccessAt, isNull);
 
     await service.markBackupSaved();
@@ -240,7 +511,9 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'chat_transcript_import_floor': '2026-11-10T00:00:00.000Z',
     });
-    final snapshot = await AgentBackupService(brain: source).createSnapshot();
+    final snapshot =
+        await AgentBackupService(kdfParams: kTestKdf, brain: source)
+            .createSnapshot(passphrase: kTestPass);
 
     // Device wiped later than the snapshot: its floor must stay.
     SharedPreferences.setMockInitialValues({
@@ -248,14 +521,16 @@ void main() {
     });
     final target = await _newBrain();
     addTearDown(target.close);
-    await AgentBackupService(brain: target).restore(snapshot, confirmed: true);
+    await AgentBackupService(kdfParams: kTestKdf, brain: target)
+        .restore(snapshot, passphrase: kTestPass, confirmed: true);
     var prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('chat_transcript_import_floor'),
         '2026-11-20T00:00:00.000Z');
 
     // Fresh device: the snapshot's floor is applied.
     SharedPreferences.setMockInitialValues({});
-    await AgentBackupService(brain: target).restore(snapshot, confirmed: true);
+    await AgentBackupService(kdfParams: kTestKdf, brain: target)
+        .restore(snapshot, passphrase: kTestPass, confirmed: true);
     prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('chat_transcript_import_floor'),
         '2026-11-10T00:00:00.000Z');

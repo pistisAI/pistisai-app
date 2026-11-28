@@ -9,15 +9,26 @@
 ///    business data and documents (file index/content cache), clipboard and
 ///    action history, logs, and cloud-consent switches.
 ///
-/// The snapshot is one JSON file with a versioned manifest and a SHA-256
-/// checksum of the payload. It is NOT encrypted in v1 (the existing local data
-/// export is plain JSON too); the UI and docs say so.
+/// A backup is always encrypted (format version 2). The inner document is the
+/// versioned manifest plus the payload with a SHA-256 checksum; it is sealed
+/// with AES-256-GCM under a key derived from a user passphrase with Argon2id.
+/// The file keeps only a small header in the clear (format version, KDF name
+/// and parameters, salt, nonce), and that header is authenticated as AES-GCM
+/// associated data, so changing any of it makes decryption fail. The
+/// passphrase is never stored, logged or written to the file; a lost
+/// passphrase makes the backup unrecoverable.
+///
+/// Files from format version 1 were plain JSON. New ones can no longer be
+/// created; an old one can still be restored, but only when the caller says it
+/// accepts restoring an unencrypted file ([AgentBackupService.restore]).
 library;
 
 import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:pistisai/brand/brand.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
 import 'package:pistisai/services/hermes/transcript_import_floor.dart';
@@ -32,6 +43,45 @@ class AgentBackupException implements Exception {
   String toString() => message;
 }
 
+/// Thrown when the passphrase does not open the backup, or when the file was
+/// changed or damaged (AES-GCM cannot tell the two apart, by design).
+class AgentBackupWrongPassphraseException extends AgentBackupException {
+  const AgentBackupWrongPassphraseException()
+      : super('Wrong passphrase, or the backup file was changed or damaged. '
+            'Nothing was restored.');
+}
+
+/// Argon2id cost parameters stored in the backup header.
+class AgentBackupKdfParams {
+  const AgentBackupKdfParams({
+    required this.memoryKiB,
+    required this.iterations,
+    required this.parallelism,
+  });
+
+  /// Memory in KiB.
+  final int memoryKiB;
+  final int iterations;
+  final int parallelism;
+
+  /// What new backups use. Tests inject smaller values.
+  static const AgentBackupKdfParams production = AgentBackupKdfParams(
+    memoryKiB: 65536,
+    iterations: 3,
+    parallelism: 2,
+  );
+
+  /// Upper bounds accepted when reading a header, so a crafted file cannot
+  /// make the app allocate gigabytes or spin for minutes.
+  bool get withinReadLimits =>
+      memoryKiB >= 8 &&
+      memoryKiB <= 256 * 1024 &&
+      iterations >= 1 &&
+      iterations <= 20 &&
+      parallelism >= 1 &&
+      parallelism <= 16;
+}
+
 /// Manifest summary shown to the person before they confirm a restore.
 class AgentBackupManifest {
   const AgentBackupManifest({
@@ -41,7 +91,11 @@ class AgentBackupManifest {
     required this.preferenceKeys,
     required this.payloadSha256,
     required this.dbSchemaVersion,
+    this.encrypted = true,
   });
+
+  /// False only for an old plain-JSON (format version 1) snapshot.
+  final bool encrypted;
 
   final int manifestVersion;
   final DateTime createdAt;
@@ -117,7 +171,9 @@ class AgentBackupService {
     List<AgentBackupReloadStep> reloadSteps = const [],
     Future<void> Function()? beforeRestore,
     void Function()? onRestoreFailed,
-  })  : _brain = brain,
+    AgentBackupKdfParams kdfParams = AgentBackupKdfParams.production,
+  })  : _kdfParams = kdfParams,
+        _brain = brain,
         _reloadSteps = reloadSteps,
         _beforeRestore = beforeRestore,
         _onRestoreFailed = onRestoreFailed;
@@ -131,9 +187,20 @@ class AgentBackupService {
 
   final LocalBrain _brain;
   final List<AgentBackupReloadStep> _reloadSteps;
+  final AgentBackupKdfParams _kdfParams;
 
   static const String format = 'pistisai-agent-backup';
+
+  /// Version of the inner manifest (unchanged since v1).
   static const int manifestVersion = 1;
+
+  /// Version of the file. 1 was plain JSON (read-only now); 2 is encrypted.
+  static const int fileFormatVersion = 2;
+  static const int minPassphraseLength = 12;
+  static const String _kdfName = 'argon2id';
+  static const String _cipherName = 'aes-256-gcm';
+  static const int _saltLength = 16;
+  static const int _nonceLength = 12;
   static const String fileExtension = '.json';
 
   static const String _lastSuccessKey = 'agent_backup_last_success_at';
@@ -217,9 +284,21 @@ class AgentBackupService {
         '$fileExtension';
   }
 
-  /// Build the snapshot file content. Does not touch the status; the caller
-  /// reports [markBackupSaved] once the file is on disk.
-  Future<String> createSnapshot() async {
+  /// Build the encrypted backup file content. Does not touch the status; the
+  /// caller reports [markBackupSaved] once the file is on disk. There is no
+  /// way to create an unencrypted backup.
+  Future<String> createSnapshot({required String passphrase}) async {
+    if (passphrase.length < minPassphraseLength) {
+      throw const AgentBackupException(
+          'The passphrase must be at least $minPassphraseLength characters.');
+    }
+    final inner = await _buildInnerDocument();
+    return _seal(inner, passphrase);
+  }
+
+  /// The inner document: manifest, payload and checksum (the same layout
+  /// format version 1 wrote as the whole file).
+  Future<String> _buildInnerDocument() async {
     await _brain.ensureHubChannelTables();
     final tables = <String, List<Map<String, dynamic>>>{};
     for (final name in agentTables) {
@@ -256,33 +335,247 @@ class AgentBackupService {
       'preferenceKeys': preferences.keys.toList()..sort(),
       'payloadSha256': _sha256(payloadJson),
     };
-    return const JsonEncoder.withIndent('  ').convert(<String, Object?>{
+    return jsonEncode(<String, Object?>{
       'format': format,
       'manifest': manifest,
       'payload': payloadJson,
     });
   }
 
+  // ------------------------------------------------------------ encryption
+
+  static final Random _random = Random.secure();
+
+  static Uint8List _randomBytes(int n) =>
+      Uint8List.fromList(List<int>.generate(n, (_) => _random.nextInt(256)));
+
+  /// The header bytes bound to the ciphertext as AES-GCM associated data.
+  /// Built from the parsed values, never from the raw file text.
+  static List<int> _associatedData(
+    int version,
+    String kdf,
+    AgentBackupKdfParams params,
+    String saltB64,
+    String cipher,
+    String nonceB64,
+  ) =>
+      utf8.encode('$format|v$version|$kdf|m=${params.memoryKiB}'
+          '|t=${params.iterations}|p=${params.parallelism}|salt=$saltB64'
+          '|$cipher|nonce=$nonceB64');
+
+  static Future<SecretKey> _deriveKey(
+    String passphrase,
+    AgentBackupKdfParams params,
+    List<int> salt,
+  ) {
+    final kdf = Argon2id(
+      memory: params.memoryKiB,
+      parallelism: params.parallelism,
+      iterations: params.iterations,
+      hashLength: 32,
+    );
+    return kdf.deriveKeyFromPassword(password: passphrase, nonce: salt);
+  }
+
+  Future<String> _seal(String inner, String passphrase) async {
+    final salt = _randomBytes(_saltLength);
+    final nonce = _randomBytes(_nonceLength);
+    final key = await _deriveKey(passphrase, _kdfParams, salt);
+    final saltB64 = base64Encode(salt);
+    final nonceB64 = base64Encode(nonce);
+    final box = await AesGcm.with256bits().encrypt(
+      utf8.encode(inner),
+      secretKey: key,
+      nonce: nonce,
+      aad: _associatedData(fileFormatVersion, _kdfName, _kdfParams, saltB64,
+          _cipherName, nonceB64),
+    );
+    return const JsonEncoder.withIndent('  ').convert(<String, Object?>{
+      'format': format,
+      'formatVersion': fileFormatVersion,
+      'encrypted': true,
+      'kdf': {
+        'name': _kdfName,
+        'memoryKiB': _kdfParams.memoryKiB,
+        'iterations': _kdfParams.iterations,
+        'parallelism': _kdfParams.parallelism,
+        'salt': saltB64,
+      },
+      'cipher': {'name': _cipherName, 'nonce': nonceB64},
+      'ciphertext': base64Encode([...box.cipherText, ...box.mac.bytes]),
+    });
+  }
+
+  Future<String> _unseal(Map<dynamic, dynamic> file, String passphrase) async {
+    final kdf = file['kdf'];
+    final cipher = file['cipher'];
+    final ct = file['ciphertext'];
+    if (kdf is! Map || cipher is! Map || ct is! String) {
+      throw const AgentBackupException('Not a valid agent backup file.');
+    }
+    final memory = kdf['memoryKiB'];
+    final iterations = kdf['iterations'];
+    final parallelism = kdf['parallelism'];
+    final saltB64 = kdf['salt'];
+    final nonceB64 = cipher['nonce'];
+    if (kdf['name'] != _kdfName ||
+        cipher['name'] != _cipherName ||
+        memory is! int ||
+        iterations is! int ||
+        parallelism is! int ||
+        saltB64 is! String ||
+        nonceB64 is! String) {
+      throw const AgentBackupException(
+          'This backup uses an unsupported encryption format.');
+    }
+    final params = AgentBackupKdfParams(
+      memoryKiB: memory,
+      iterations: iterations,
+      parallelism: parallelism,
+    );
+    final Uint8List salt;
+    final Uint8List nonce;
+    final Uint8List bytes;
+    try {
+      salt = base64Decode(saltB64);
+      nonce = base64Decode(nonceB64);
+      bytes = base64Decode(ct);
+    } catch (_) {
+      throw const AgentBackupException('Not a valid agent backup file.');
+    }
+    if (!params.withinReadLimits ||
+        salt.length != _saltLength ||
+        nonce.length != _nonceLength ||
+        bytes.length < 16) {
+      throw const AgentBackupException('Not a valid agent backup file.');
+    }
+    final key = await _deriveKey(passphrase, params, salt);
+    try {
+      final clear = await AesGcm.with256bits().decrypt(
+        SecretBox(
+          bytes.sublist(0, bytes.length - 16),
+          nonce: nonce,
+          mac: Mac(bytes.sublist(bytes.length - 16)),
+        ),
+        secretKey: key,
+        aad: _associatedData(fileFormatVersion, _kdfName, params, saltB64,
+            _cipherName, nonceB64),
+      );
+      return utf8.decode(clear);
+    } on SecretBoxAuthenticationError {
+      throw const AgentBackupWrongPassphraseException();
+    } on FormatException {
+      throw const AgentBackupWrongPassphraseException();
+    }
+  }
+
   // --------------------------------------------------------------- restore
 
-  /// Validate a snapshot (format, version, checksum, allowlists) and return
-  /// its manifest. Throws [AgentBackupException] when anything is wrong.
-  AgentBackupManifest inspect(String content) => _parse(content).manifest;
+  /// True when [content] is an old plain-JSON (format version 1) snapshot.
+  /// Such a file holds readable conversations; see [restore].
+  static bool isLegacyPlain(String content) {
+    final decoded = _tryDecode(content);
+    return decoded != null &&
+        decoded['format'] == format &&
+        decoded['formatVersion'] == null &&
+        decoded['payload'] is String;
+  }
 
-  /// Replace the local agent state with the snapshot. Restoring overwrites
+  /// True when [content] is an encrypted (format version 2) backup.
+  static bool isEncrypted(String content) {
+    final decoded = _tryDecode(content);
+    return decoded != null &&
+        decoded['format'] == format &&
+        decoded['formatVersion'] == fileFormatVersion &&
+        decoded['encrypted'] == true;
+  }
+
+  static Map<dynamic, dynamic>? _tryDecode(String content) {
+    try {
+      final d = jsonDecode(content);
+      return d is Map ? d : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Decrypt and validate a backup (format, version, checksum, allowlists)
+  /// and return it, ready for [restoreOpened]. Writes nothing. Throws
+  /// [AgentBackupWrongPassphraseException] for a wrong passphrase or a changed
+  /// file, [AgentBackupException] for anything else that is wrong.
+  ///
+  /// A legacy plain snapshot needs no passphrase; check
+  /// [AgentBackupManifest.encrypted] and warn before restoring it.
+  Future<AgentBackupOpened> open(String content, {String? passphrase}) async {
+    final decoded = _tryDecode(content);
+    if (decoded == null || decoded['format'] != format) {
+      throw const AgentBackupException('Not a valid agent backup file.');
+    }
+    final fileVersion = decoded['formatVersion'];
+    if (fileVersion == null) {
+      return AgentBackupOpened._(_parse(content, encrypted: false));
+    }
+    if (fileVersion is! int || fileVersion > fileFormatVersion) {
+      throw const AgentBackupException(
+          'This backup was made by a newer version of the app.');
+    }
+    if (fileVersion != fileFormatVersion || decoded['encrypted'] != true) {
+      throw const AgentBackupException('Not a valid agent backup file.');
+    }
+    if (passphrase == null || passphrase.isEmpty) {
+      throw const AgentBackupException('This backup needs its passphrase.');
+    }
+    final inner = await _unseal(decoded, passphrase);
+    return AgentBackupOpened._(_parse(inner, encrypted: true));
+  }
+
+  /// [open] and return only the manifest.
+  Future<AgentBackupManifest> inspect(String content,
+          {String? passphrase}) async =>
+      (await open(content, passphrase: passphrase)).manifest;
+
+  /// Replace the local agent state with the backup. Restoring overwrites
   /// existing conversations, memories and agent preferences, so [confirmed]
   /// must be true: the caller sets it only after a person approved.
+  ///
+  /// An old unencrypted snapshot is restored only when
+  /// [acceptUnencrypted] is true (the person was warned that the file is
+  /// readable by anyone); users keep the data they saved with v1 rather than
+  /// losing it. Nothing is written when the passphrase is wrong.
   Future<AgentBackupManifest> restore(
     String content, {
+    String? passphrase,
     required bool confirmed,
+    bool acceptUnencrypted = false,
   }) async {
     if (!confirmed) {
       throw const AgentBackupException('Restore was not confirmed.');
     }
-    final parsed = _parse(content);
+    return restoreOpened(
+      await open(content, passphrase: passphrase),
+      confirmed: confirmed,
+      acceptUnencrypted: acceptUnencrypted,
+    );
+  }
+
+  /// Restore a backup already returned by [open], without a second key
+  /// derivation.
+  Future<AgentBackupManifest> restoreOpened(
+    AgentBackupOpened opened, {
+    required bool confirmed,
+    bool acceptUnencrypted = false,
+  }) async {
+    if (!confirmed) {
+      throw const AgentBackupException('Restore was not confirmed.');
+    }
+    if (!opened.manifest.encrypted && !acceptUnencrypted) {
+      throw const AgentBackupException(
+          'This backup is not encrypted. Restoring it needs explicit '
+          'approval.');
+    }
     await _beforeRestore?.call();
     try {
-      return await _restoreParsed(parsed);
+      return await _restoreParsed(opened._parsed);
     } catch (_) {
       _onRestoreFailed?.call();
       rethrow;
@@ -376,7 +669,7 @@ class AgentBackupService {
 
   // --------------------------------------------------------------- helpers
 
-  _ParsedSnapshot _parse(String content) {
+  _ParsedSnapshot _parse(String content, {required bool encrypted}) {
     final Object? decoded;
     try {
       decoded = jsonDecode(content);
@@ -450,6 +743,7 @@ class AgentBackupService {
         preferenceKeys: preferences.keys.toList()..sort(),
         payloadSha256: expected,
         dbSchemaVersion: dbVersion,
+        encrypted: encrypted,
       ),
       tables: tables,
       preferences: preferences,
@@ -478,6 +772,14 @@ class AgentBackupService {
     }
     return v;
   }
+}
+
+/// A decrypted, validated backup that has not been restored yet.
+class AgentBackupOpened {
+  AgentBackupOpened._(this._parsed);
+  final _ParsedSnapshot _parsed;
+
+  AgentBackupManifest get manifest => _parsed.manifest;
 }
 
 class _ParsedSnapshot {

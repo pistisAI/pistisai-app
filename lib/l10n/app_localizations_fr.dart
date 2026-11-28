@@ -2383,11 +2383,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get configLocalAgentDataSubtitle =>
-      'Exporter ou supprimer définitivement les données de l\'agent sur cet appareil (conversations, mémoires, journaux). L\'effacement local prend quelques secondes ; la suppression du compte cloud est séparée.';
+      'Exporter ou supprimer définitivement les données de l\'agent sur cet appareil (conversations, mémoires, journaux). L\'exportation est un fichier JSON simple, non chiffré : gardez-le privé, ou utilisez la sauvegarde chiffrée de l\'agent ci-dessus. L\'effacement local prend quelques secondes ; la suppression du compte cloud est séparée.';
 
   @override
   String get configExportLocalAgentData =>
-      'Exporter toutes les données locales';
+      'Exporter toutes les données locales (JSON non chiffré)';
 
   @override
   String get configDeleteLocalAgentData =>
@@ -2433,7 +2433,74 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get configAgentBackupSubtitle =>
-      'Enregistre l\'état propre de l\'agent dans un fichier pour le récupérer après une réinstallation ou un changement d\'ordinateur : conversations, mémoires, personnalité et identité, et réglages de reconnexion à Hermes (adresse seulement). Il n\'inclut jamais de clés d\'API, de jetons ni de mots de passe, ni les données d\'affaires ou les documents. Le fichier n\'est pas chiffré : conservez-le dans un endroit privé.';
+      'Enregistre l\'état propre de l\'agent dans un fichier chiffré pour le récupérer après une réinstallation ou un changement d\'ordinateur : conversations, mémoires, personnalité et identité, et réglages de reconnexion à Hermes (adresse seulement). Le fichier est chiffré avec une phrase secrète que vous choisissez ; si vous la perdez, la sauvegarde ne peut pas être restaurée. Il n\'inclut jamais de clés d\'API, de jetons ni de mots de passe, ni les données d\'affaires ou les documents.';
+
+  @override
+  String get configAgentBackupPassphraseTitle =>
+      'Protéger cette sauvegarde par une phrase secrète';
+
+  @override
+  String get configAgentBackupPassphraseIntro =>
+      'Le fichier de sauvegarde est chiffré avec une clé dérivée de votre phrase secrète. La phrase secrète n\'est enregistrée nulle part et n\'est pas écrite dans le fichier.';
+
+  @override
+  String get configAgentBackupPassphraseWarning =>
+      'Si vous perdez cette phrase secrète, cette sauvegarde ne pourra pas être restaurée. Elle ne peut être ni récupérée ni réinitialisée, ni par vous ni par personne d\'autre.';
+
+  @override
+  String get configAgentBackupPassphraseLabel => 'Phrase secrète';
+
+  @override
+  String get configAgentBackupPassphraseConfirmLabel =>
+      'Confirmer la phrase secrète';
+
+  @override
+  String configAgentBackupPassphraseTooShort(int min) {
+    return 'Utilisez au moins $min caractères.';
+  }
+
+  @override
+  String get configAgentBackupPassphraseMismatch =>
+      'Les deux phrases secrètes ne correspondent pas.';
+
+  @override
+  String get configAgentBackupPassphraseShow => 'Afficher la phrase secrète';
+
+  @override
+  String get configAgentBackupPassphraseHide => 'Masquer la phrase secrète';
+
+  @override
+  String get configAgentBackupCreateAction => 'Créer la sauvegarde chiffrée';
+
+  @override
+  String get configAgentBackupRestorePassphraseTitle =>
+      'Saisissez la phrase secrète de la sauvegarde';
+
+  @override
+  String get configAgentBackupRestorePassphraseHelp =>
+      'Saisissez la phrase secrète choisie lors de la création de cette sauvegarde. Si elle est perdue, la sauvegarde ne peut pas être restaurée.';
+
+  @override
+  String get configAgentBackupUnlockAction => 'Déverrouiller';
+
+  @override
+  String get configAgentBackupWrongPassphrase =>
+      'Phrase secrète incorrecte, ou fichier de sauvegarde modifié ou endommagé. Rien n\'a été restauré.';
+
+  @override
+  String get configAgentBackupWorking =>
+      'En cours... cela prend quelques secondes.';
+
+  @override
+  String get configAgentBackupLegacyTitle =>
+      'Cette sauvegarde n\'est pas chiffrée';
+
+  @override
+  String get configAgentBackupLegacyWarning =>
+      'Ce fichier a été créé par une version plus ancienne de l\'application et n\'est pas chiffré : quiconque en obtient une copie peut lire vos conversations et vos mémoires. Vous pouvez quand même le restaurer pour ne pas perdre vos données. Ensuite, créez une nouvelle sauvegarde chiffrée et supprimez ce fichier. Les nouvelles sauvegardes sont toujours chiffrées.';
+
+  @override
+  String get configAgentBackupLegacyAction => 'Restaurer quand même';
 
   @override
   String get configAgentBackupNow => 'Sauvegarder l\'agent';
@@ -2457,7 +2524,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String configAgentBackupSaved(String filename) {
-    return 'Sauvegarde de l\'agent enregistrée dans $filename';
+    return 'Sauvegarde chiffrée de l\'agent enregistrée dans $filename';
   }
 
   @override
