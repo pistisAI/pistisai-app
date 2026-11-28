@@ -214,6 +214,7 @@ cat > "$HOME/.config/opencode/mcp/memory.json" << 'EOF'
 {
   "command": "mcp-memory",
   "args": []
+}
 EOF
 check_command "MCP tools configured"
 
