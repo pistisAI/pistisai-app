@@ -86,11 +86,12 @@ services:
       - SENTRY_DSN=${SENTRY_DSN}
       - SENTRY_ENVIRONMENT=production
       - OTLP_ENDPOINT=http://jaeger:4318
-      # The image runs proxy-server.js (`npm start`), which verifies no JWT and
-      # no Cloudflare Access token itself, so JWT_SECRET, CF_ACCESS_TEAM_DOMAIN
-      # and CF_ACCESS_AUD are not passed here. Enforce Cloudflare Access in
-      # front of this route. The TypeScript server under src/ (not run by this
-      # image) would require CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD.
+      # proxy-server.js validates the Cloudflare Access token when both
+      # CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD are set (401 otherwise;
+      # /health and /stats stay open). Both empty = not enforced, with a
+      # startup warning; only one set = the container exits at startup.
+      - CF_ACCESS_TEAM_DOMAIN=${CF_ACCESS_TEAM_DOMAIN:-}
+      - CF_ACCESS_AUD=${CF_ACCESS_AUD:-}
       # Required: without it /stats answers 401 to every caller.
       - PROXY_STATS_TOKEN=${PROXY_STATS_TOKEN}
       - WS_HEARTBEAT_INTERVAL=30000

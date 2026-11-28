@@ -62,6 +62,12 @@ services:
       PORT: "3001"
       # /stats answers 401 to every caller when this is empty.
       PROXY_STATS_TOKEN: ${PROXY_STATS_TOKEN:-}
+      # Cloudflare Access token validation in the proxy. Set BOTH to enforce
+      # (401 without a valid token; /health and /stats stay open). Leave both
+      # empty to keep the previous behaviour (startup warning). Setting only
+      # one makes the container exit at startup.
+      CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN:-}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: production
     networks:
