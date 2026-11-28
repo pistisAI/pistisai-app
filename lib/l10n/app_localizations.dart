@@ -4256,6 +4256,90 @@ abstract class AppLocalizations {
   /// **'Deletion finished but verification found remaining rows. Check Storage diagnostics.'**
   String get configLocalAgentDataDeleteIncomplete;
 
+  /// No description provided for @configAgentBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent backup'**
+  String get configAgentBackup;
+
+  /// No description provided for @configAgentBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves the agent\'s own state to one file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). It never includes API keys, tokens or passwords, and it does not include business data or documents. The file is not encrypted: keep it somewhere private.'**
+  String get configAgentBackupSubtitle;
+
+  /// No description provided for @configAgentBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up agent'**
+  String get configAgentBackupNow;
+
+  /// No description provided for @configAgentBackupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore agent from file'**
+  String get configAgentBackupRestore;
+
+  /// No description provided for @configAgentBackupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No agent backup yet.'**
+  String get configAgentBackupNever;
+
+  /// No description provided for @configAgentBackupLastOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful agent backup: {time}'**
+  String configAgentBackupLastOk(String time);
+
+  /// No description provided for @configAgentBackupLastFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last attempt failed: {error}'**
+  String configAgentBackupLastFailed(String error);
+
+  /// No description provided for @configAgentBackupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent backup saved to {filename}'**
+  String configAgentBackupSaved(String filename);
+
+  /// No description provided for @configAgentBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent backup failed: {error}'**
+  String configAgentBackupFailed(String error);
+
+  /// No description provided for @configAgentBackupRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore agent from backup?'**
+  String get configAgentBackupRestoreTitle;
+
+  /// No description provided for @configAgentBackupRestoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made on {date} and holds {rows} records. Restoring replaces this device\'s conversations, memories, personality and agent settings with the backup. Secrets are not part of a backup and are not changed. This cannot be undone.'**
+  String configAgentBackupRestoreConfirm(String date, int rows);
+
+  /// No description provided for @configAgentBackupRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get configAgentBackupRestoreAction;
+
+  /// No description provided for @configAgentBackupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent restored. Restart the app to apply it everywhere.'**
+  String get configAgentBackupRestored;
+
+  /// No description provided for @configAgentBackupRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent restore failed: {error}'**
+  String configAgentBackupRestoreFailed(String error);
+
   /// No description provided for @configUpdateMajor.
   ///
   /// In en, this message translates to:

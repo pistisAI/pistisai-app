@@ -100,3 +100,36 @@ A successful delete snackbar reports that data was deleted and verified empty, w
 - Privacy policy: `docs/governance/legal/PRIVACY.md` §7–8
 - Settings-only export/import: Settings → System
 - Admin cloud flush (operators only): admin data flush screen — not the client tool above
+
+## Agent backup (agent state only)
+
+**Settings → Storage → Agent backup** saves the agent's own state to one file, so the same agent can be recovered after a reinstall or a machine change. It is separate from business-data backup: an agent backup never contains business data, and restoring one does not restore business data.
+
+### In an agent backup
+
+- Conversations, the main chat timeline and the hub conversation channels (from `local_brain.sqlite`)
+- Memories (conversation memories, avatar memory entries, conversation depth metrics)
+- Personality and identity configuration (avatar profiles, personality profiles, evolution history, achievements, agent identities, agent thoughts and conscience decisions)
+- A short list of agent preferences: language, theme, pro mode, active backend, support provider, maximum conversation history, and the Hermes and gateway reconnect settings (enabled flag and URL; a URL that contains a user name, password, query or fragment is left out)
+- The time of the last local data wipe, so history you deleted is not re-imported from the agent runtime after a restore. A restore never moves this time earlier than the one already on the device.
+
+### Not in an agent backup
+
+- Secrets: API keys, tokens and passwords (the Hermes API key and the remote hub token stay in the secure store and are not backed up; enter them again after a restore)
+- Business data and documents (file index and content cache, accounting records, server data)
+- The account row, clipboard history, action history, macros, logs, the audit journal and the LLM provider list
+- Cloud-consent and telemetry switches, proxy and window settings
+- The agent runtime's own transcript (kept by the runtime, for example Hermes)
+
+### File format and protection
+
+The backup is one JSON file with a versioned manifest (`manifestVersion`, creation time, row counts, preference keys) and a SHA-256 checksum of the payload. **The file is not encrypted** (like the local data export), so keep it somewhere private. A file whose checksum does not match, or that comes from a newer app version, is refused.
+
+### Restore
+
+1. Choose **Restore agent from file** and pick a backup.
+2. The app checks the format, version and checksum, then shows the backup date and record count.
+3. Restoring **replaces** this device's conversations, memories, personality and agent settings with the backup. It only runs after you confirm.
+4. Restart the app afterwards.
+
+The last successful backup time and the result of the last attempt are shown in the same section.
