@@ -60,6 +60,8 @@ export default {
     '**/test/api-backend/sentry-scrub.test.js',
     // #1122: read-only backup status, admin only, no paths or credentials.
     '**/test/api-backend/backup-status-1122.test.js',
+    // #1122: backup status persists across restarts and records failures.
+    '**/test/api-backend/backup-status-persistence-1122.test.js',
   ],
   testPathIgnorePatterns: [
     ...base.testPathIgnorePatterns,

@@ -70,6 +70,32 @@ return 'empty_file';
 }
 
 /**
+ * Map a backup run error to a fixed code that is safe to expose.
+ * @param {Error} error
+ * @returns {string}
+ */
+function classifyBackupFailure(error) {
+  const code = String(error?.code || '');
+  const message = String(error?.message || '');
+  if (code === 'ENOENT' && String(error?.syscall || '').startsWith('spawn')) {
+    return 'tool_missing';
+  }
+  if (['ENOSPC', 'EACCES', 'EPERM', 'EROFS', 'EDQUOT'].includes(code)) {
+    return 'storage_error';
+  }
+  if (message.includes('timed out')) {
+    return 'timeout';
+  }
+  if (message.includes('exited with code')) {
+    return 'dump_failed';
+  }
+  return 'error';
+}
+
+const METADATA_FILE = 'backup-metadata.json';
+const METADATA_VERSION = 1;
+
+/**
  * Backup and Recovery Service
  */
 export class BackupRecoveryService {
@@ -83,6 +109,139 @@ export class BackupRecoveryService {
     this.compressionEnabled = options.compressionEnabled !== false;
     this.verificationEnabled = options.verificationEnabled !== false;
     this.backupMetadata = new Map();
+    // Outcome of the last backup run (success or failure); persisted.
+    this.lastAttempt = null;
+    this._metadataLoaded = false;
+    this._persistQueue = Promise.resolve();
+  }
+
+  /**
+   * Path of the metadata file. It sits next to the backups, so it follows the
+   * same volume and the same directory permissions as the backup files.
+   * @private
+   */
+  _metadataPath() {
+    return path.join(this.backupDir, METADATA_FILE);
+  }
+
+  /**
+   * Load persisted metadata once and reconcile it with the files on disk.
+   * A missing or corrupt metadata file gives an empty state and a warning;
+   * it never throws. A record whose backup file is gone is kept and flagged
+   * (`fileMissing`), never dropped silently.
+   * @private
+   */
+  async _ensureLoaded() {
+    if (this._metadataLoaded) {
+      return;
+    }
+    this._metadataLoaded = true;
+
+    let raw;
+    try {
+      raw = await fsPromises.readFile(this._metadataPath(), 'utf8');
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        logger.warn('⚠️ [BackupRecovery] Could not read backup metadata file', {
+          code: error.code,
+        });
+      }
+      return;
+    }
+
+    let data;
+    try {
+      data = JSON.parse(raw);
+      if (
+        !data ||
+        typeof data !== 'object' ||
+        !Array.isArray(data.backups)
+      ) {
+        throw new Error('unexpected shape');
+      }
+    } catch {
+      logger.warn(
+        '⚠️ [BackupRecovery] Backup metadata file is corrupt; starting with empty status',
+      );
+      return;
+    }
+
+    for (const record of data.backups) {
+      if (
+        !record ||
+        typeof record.backupId !== 'string' ||
+        typeof record.filePath !== 'string' ||
+        typeof record.startTime !== 'string' ||
+        this.backupMetadata.has(record.backupId)
+      ) {
+        continue;
+      }
+      try {
+        await fsPromises.access(record.filePath);
+        record.fileMissing = false;
+      } catch {
+        record.fileMissing = true;
+        logger.warn('⚠️ [BackupRecovery] Backup file listed in metadata is missing', {
+          backupId: record.backupId,
+        });
+      }
+      this.backupMetadata.set(record.backupId, record);
+    }
+
+    const la = data.lastAttempt;
+    if (
+      !this.lastAttempt &&
+      la &&
+      typeof la.at === 'string' &&
+      typeof la.ok === 'boolean'
+    ) {
+      this.lastAttempt = {
+        at: la.at,
+        ok: la.ok,
+        reason: typeof la.reason === 'string' ? la.reason : null,
+      };
+    }
+  }
+
+  /**
+   * Persist metadata atomically (temp file + rename) with the permissions of
+   * the backup directory. Failure is logged and never breaks a backup run.
+   * @private
+   */
+  _persist() {
+    // Serialized: each write runs after the previous one and saves the
+    // in-memory state as it is at that moment, so overlapping callers cannot
+    // interleave writes or leave a half-written file.
+    this._persistQueue = this._persistQueue.then(() => this._doPersist());
+    return this._persistQueue;
+  }
+
+  /** @private */
+  async _doPersist() {
+    const target = this._metadataPath();
+    const tmp = `${target}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+    try {
+      const dirStat = await fsPromises.stat(this.backupDir);
+      const mode = dirStat.mode & 0o666;
+      const payload = {
+        version: METADATA_VERSION,
+        savedAt: new Date().toISOString(),
+        lastAttempt: this.lastAttempt,
+        backups: Array.from(this.backupMetadata.values()),
+      };
+      await fsPromises.writeFile(tmp, JSON.stringify(payload), { mode });
+      await fsPromises.chmod(tmp, mode);
+      await fsPromises.rename(tmp, target);
+    } catch (error) {
+      logger.warn('⚠️ [BackupRecovery] Could not persist backup metadata', {
+        code: error.code,
+      });
+      try {
+        await fsPromises.unlink(tmp);
+      } catch {
+        // ignore
+      }
+    }
   }
 
   /**
@@ -114,6 +273,7 @@ export class BackupRecoveryService {
    * @returns {Promise<Object>} Backup metadata
    */
   async createFullBackup(_options = {}) {
+    await this._ensureLoaded();
     const backupId = this._generateBackupId();
     const timestamp = new Date().toISOString();
 
@@ -189,6 +349,12 @@ export class BackupRecoveryService {
 
       // Store metadata
       this.backupMetadata.set(backupId, backupMetadata);
+      this.lastAttempt = {
+        at: backupMetadata.endTime,
+        ok: true,
+        reason: null,
+      };
+      await this._persist();
 
       logger.info('✅ [BackupRecovery] Full backup completed successfully', {
         backupId,
@@ -205,6 +371,14 @@ export class BackupRecoveryService {
       backupMetadata.status = BackupStatus.FAILED;
       backupMetadata.error = error.message;
       backupMetadata.endTime = new Date().toISOString();
+
+      // Reason is a fixed code, never the error text (paths, connection data).
+      this.lastAttempt = {
+        at: backupMetadata.endTime,
+        ok: false,
+        reason: classifyBackupFailure(error),
+      };
+      await this._persist();
 
       logger.error('🔴 [BackupRecovery] Full backup failed', {
         backupId,
@@ -223,6 +397,7 @@ export class BackupRecoveryService {
   async verifyBackup(backupId) {
     let metadata;
     try {
+      await this._ensureLoaded();
       metadata = this.backupMetadata.get(backupId);
 
       if (!metadata) {
@@ -262,6 +437,7 @@ export class BackupRecoveryService {
         at: new Date().toISOString(),
         reason: null,
       };
+      await this._persist();
 
       logger.info('✅ [BackupRecovery] Backup verification completed', {
         backupId,
@@ -282,6 +458,7 @@ export class BackupRecoveryService {
           at: new Date().toISOString(),
           reason: classifyVerificationFailure(error),
         };
+        await this._persist();
       }
 
       logger.error('🔴 [BackupRecovery] Backup verification failed', {
@@ -302,6 +479,7 @@ export class BackupRecoveryService {
    * @returns {Promise<Object>} Status summary
    */
   async getStatus({ now = Date.now() } = {}) {
+    await this._ensureLoaded();
     const all = Array.from(this.backupMetadata.values()).sort(
       (a, b) => new Date(b.startTime) - new Date(a.startTime),
     );
@@ -381,8 +559,16 @@ reasons.push('file_missing');
         // Verification does not run a trial restore into a scratch database.
         restoreTested: false,
       },
-      // Backup records live in memory and are empty after a restart.
-      metadataSource: 'in_memory',
+      // Outcome of the last backup run; null if none was recorded.
+      lastAttempt: this.lastAttempt
+        ? {
+            at: this.lastAttempt.at,
+            ok: this.lastAttempt.ok,
+            reason: this.lastAttempt.reason || null,
+          }
+        : null,
+      // Records are saved to a metadata file next to the backups.
+      metadataSource: 'file',
     };
   }
 
@@ -411,6 +597,7 @@ reasons.push('file_missing');
     const client = await getClient();
 
     try {
+      await this._ensureLoaded();
       const metadata = this.backupMetadata.get(backupId);
 
       if (!metadata) {
@@ -501,6 +688,7 @@ reasons.push('file_missing');
    */
   async listBackups() {
     try {
+      await this._ensureLoaded();
       const backups = Array.from(this.backupMetadata.values()).sort(
         (a, b) => new Date(b.startTime) - new Date(a.startTime),
       );
@@ -525,6 +713,7 @@ reasons.push('file_missing');
    * @returns {Promise<Object>} Backup metadata
    */
   async getBackupMetadata(backupId) {
+    await this._ensureLoaded();
     const metadata = this.backupMetadata.get(backupId);
 
     if (!metadata) {
@@ -541,6 +730,7 @@ reasons.push('file_missing');
    */
   async deleteBackup(backupId) {
     try {
+      await this._ensureLoaded();
       const metadata = this.backupMetadata.get(backupId);
 
       if (!metadata) {
@@ -561,6 +751,7 @@ reasons.push('file_missing');
 
       // Remove metadata
       this.backupMetadata.delete(backupId);
+      await this._persist();
 
       logger.info('✅ [BackupRecovery] Backup deleted', {
         backupId,

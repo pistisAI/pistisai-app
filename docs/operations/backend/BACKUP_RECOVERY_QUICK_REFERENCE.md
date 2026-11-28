@@ -82,12 +82,26 @@ deletes anything. Response fields (under `status`):
   `restoreTested` is always `false`: verification does not run a trial restore.
 - `instance`: `appVersion`, `environment` (`NODE_ENV`), `databaseReachable`
   (a `SELECT 1` on the existing pool, no new outbound call) and `services`.
-- `metadataSource`: `in_memory`.
+- `lastAttempt`: `at`, `ok` and a fixed `reason` code (`dump_failed`,
+  `timeout`, `tool_missing`, `storage_error`, `error`) for the last backup run,
+  successful or failed, or `null` if none was recorded.
+- `metadataSource`: `file`.
 
-Limits today: backup records are held in memory, so the status is empty after
-an API restart even if backup files remain on disk, and a failed backup run is
-not recorded. The response contains no file paths, hosts, ports, database
-names or credentials. Network and host identity are not included; that needs
+Persistence: backup records, verification results and the last attempt are
+saved to `backup-metadata.json` in `BACKUP_DIR`, next to the backups (atomic
+write via temp file and rename, same permissions as the backup directory), so
+no new volume or migration is needed. On first use after a restart the file is
+loaded and checked against the files on disk; a record whose backup file is
+gone is kept and shown with `backupFile: missing`. A corrupt metadata file
+gives an empty status and a log warning, not an error.
+
+Limits today: the compose files define no volume for `BACKUP_DIR`, so in a
+container deployment both the backups and this metadata file live in the
+container filesystem and are lost when the container is recreated; the owner
+must mount a persistent volume for `BACKUP_DIR`. If the metadata file is lost or corrupt, backup files already on
+disk are not rediscovered, and the next backup run starts a fresh record. Only
+the reason code of a failed run is stored, not the error text. The response
+contains no file paths, hosts, ports, database names or credentials. Network and host identity are not included; that needs
 an owner decision on what may be shown.
 
 ### Create Backup
