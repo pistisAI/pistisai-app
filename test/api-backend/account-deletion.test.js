@@ -3,10 +3,29 @@
  * confirmation phrase, hard-purges through purgeUserData, and writes an audit
  * record with no personal data.
  */
+import { createRequire } from "node:module";
+import path from "node:path";
 import { describe, expect, it, beforeEach, jest } from "@jest/globals";
 
+// Mock the express-rate-limit copy the route actually loads. A bare specifier
+// resolves from this test's folder and can bind to a different copy (the repo
+// root node_modules) than the one under services/api-backend.
+// The package exports no package.json, so take the folder of its CJS entry
+// and point at the ESM build the route's `import` loads.
+const rateLimitPath = path.join(
+  path.dirname(
+    createRequire(
+      new URL(
+        "../../services/api-backend/routes/account-deletion.js",
+        import.meta.url,
+      ),
+    ).resolve("express-rate-limit"),
+  ),
+  "index.mjs",
+);
+
 const limiterOptions = [];
-jest.unstable_mockModule("express-rate-limit", () => ({
+jest.unstable_mockModule(rateLimitPath, () => ({
   default: (opts) => {
     limiterOptions.push(opts);
     return (_req, _res, next) => next();
@@ -14,17 +33,20 @@ jest.unstable_mockModule("express-rate-limit", () => ({
 }));
 
 let authed = true;
-jest.unstable_mockModule("../../services/api-backend/middleware/auth.js", () => ({
-  authenticateJWT: (req, res, next) => {
-    if (!authed) return res.status(401).json({ error: "no auth" });
-    req.auth = { payload: { sub: "subject-1" } };
-    next();
-  },
-  extractUserId: (req, _res, next) => {
-    req.userId = req.auth.payload.sub;
-    next();
-  },
-}));
+jest.unstable_mockModule(
+  "../../services/api-backend/middleware/auth.js",
+  () => ({
+    authenticateJWT: (req, res, next) => {
+      if (!authed) return res.status(401).json({ error: "no auth" });
+      req.auth = { payload: { sub: "subject-1" } };
+      next();
+    },
+    extractUserId: (req, _res, next) => {
+      req.userId = req.auth.payload.sub;
+      next();
+    },
+  }),
+);
 
 jest.unstable_mockModule(
   "../../services/api-backend/middleware/schema-validation.js",
@@ -60,15 +82,17 @@ const client = {
     return { rows: [] };
   },
 };
-jest.unstable_mockModule("../../services/api-backend/database/db-pool.js", () => ({
-  getPool: () => ({ connect: async () => client }),
-}));
+jest.unstable_mockModule(
+  "../../services/api-backend/database/db-pool.js",
+  () => ({
+    getPool: () => ({ connect: async () => client }),
+  }),
+);
 
 const request = (await import("supertest")).default;
 const express = (await import("express")).default;
-const accountModule = await import(
-  "../../services/api-backend/routes/account-deletion.js"
-);
+const accountModule =
+  await import("../../services/api-backend/routes/account-deletion.js");
 const router = accountModule.default;
 const { ACCOUNT_DELETION_CONFIRMATION } = accountModule;
 
@@ -99,15 +123,17 @@ describe("POST /account/delete", () => {
     expect(mockPurge).not.toHaveBeenCalled();
   });
 
-  it.each([{}, { confirm: "yes" }, { confirm: "delete my account" }, { confirm: 1 }])(
-    "refuses without the exact confirmation (%j)",
-    async (body) => {
-      const res = await request(app).post("/account/delete").send(body);
-      expect(res.status).toBe(400);
-      expect(mockPurge).not.toHaveBeenCalled();
-      expect(clientQueries).toHaveLength(0);
-    },
-  );
+  it.each([
+    {},
+    { confirm: "yes" },
+    { confirm: "delete my account" },
+    { confirm: 1 },
+  ])("refuses without the exact confirmation (%j)", async (body) => {
+    const res = await request(app).post("/account/delete").send(body);
+    expect(res.status).toBe(400);
+    expect(mockPurge).not.toHaveBeenCalled();
+    expect(clientQueries).toHaveLength(0);
+  });
 
   it("hard-purges the user and commits with the confirmation", async () => {
     const res = await request(app)
@@ -118,7 +144,9 @@ describe("POST /account/delete", () => {
     expect(mockPurge).toHaveBeenCalledWith(client, "user-uuid-1");
     const statements = clientQueries.map((q) => q.sql.trim());
     expect(statements[0]).toBe("BEGIN");
-    expect(statements.some((s) => s.startsWith("DELETE FROM users"))).toBe(true);
+    expect(statements.some((s) => s.startsWith("DELETE FROM users"))).toBe(
+      true,
+    );
     expect(statements.at(-1)).toBe("COMMIT");
     expect(statements.some((s) => /UPDATE users/i.test(s))).toBe(false);
     expect(client.release).toHaveBeenCalled();
@@ -128,7 +156,9 @@ describe("POST /account/delete", () => {
     await request(app)
       .post("/account/delete")
       .send({ confirm: ACCOUNT_DELETION_CONFIRMATION });
-    const audit = clientQueries.find((q) => q.sql.includes("INSERT INTO audit_logs"));
+    const audit = clientQueries.find((q) =>
+      q.sql.includes("INSERT INTO audit_logs"),
+    );
     expect(audit).toBeDefined();
     expect(audit.sql).not.toMatch(/user_id|ip_address|user_agent|details/);
     expect(audit.params ?? []).toEqual([]);
