@@ -47,6 +47,8 @@ flutter test \
   test/widgets/navigation/popout_button_test.dart \
   test/screens/usage_screen_test.dart \
   test/screens/skills_screen_test.dart \
+  test/connectors/ \
+  test/screens/connectors/ \
   test/screens/nodes_screen_test.dart \
   test/services/subagent_registry_service_test.dart \
   test/services/cloud_zero_egress_test.dart \

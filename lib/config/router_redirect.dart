@@ -52,7 +52,8 @@ bool isAppShellRoute(String location) {
       location.startsWith('/nodes') ||
       location.startsWith('/config') ||
       location.startsWith('/debug') ||
-      location.startsWith('/logs');
+      location.startsWith('/logs') ||
+      location.startsWith('/connectors');
 }
 
 bool isAdminRoute(String location) {

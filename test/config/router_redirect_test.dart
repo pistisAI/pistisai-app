@@ -150,5 +150,17 @@ void main() {
         AppRoutePaths.login,
       );
     });
+
+    test('connector catalog is an app shell route', () {
+      expect(isAppShellRoute('/connectors'), isTrue);
+      expect(
+        resolveAppRedirect(_input(
+          location: '/connectors',
+          isWeb: true,
+          isAppSubdomain: true,
+        )),
+        AppRoutePaths.login,
+      );
+    });
   });
 }
