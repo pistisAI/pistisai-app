@@ -1517,7 +1517,20 @@
     }
   },
   "configAgentBackupRestoreAction": "Restore",
-  "configAgentBackupRestored": "Agent restored. Restart the app to apply it everywhere.",
+  "configAgentBackupRestored": "Agent restored and reloaded. Your conversations, personality, theme and agent connection now show the backup.",
+  "configAgentBackupRestoredRestart": "Agent restored. Restart the app to apply it everywhere.",
+  "configAgentBackupRestoredPartial": "Agent restored, but these parts could not be reloaded and still show the previous state: {parts}. Restart the app to apply them.",
+  "@configAgentBackupRestoredPartial": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "configAgentBackupPartChat": "conversations",
+  "configAgentBackupPartPersonality": "personality",
+  "configAgentBackupPartTheme": "theme",
+  "configAgentBackupPartRuntime": "agent connection",
   "configAgentBackupRestoreFailed": "Agent restore failed: {error}",
   "@configAgentBackupRestoreFailed": {
     "placeholders": {

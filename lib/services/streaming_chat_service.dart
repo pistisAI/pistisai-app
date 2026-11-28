@@ -352,7 +352,11 @@ class StreamingChatService extends ChangeNotifier {
   }
 
   /// Load the main channel from storage
-  Future<void> _loadConversations() async {
+  ///
+  /// With [rethrowErrors] a failed read throws and leaves the in-memory chat
+  /// as it was, instead of replacing it with a fresh welcome conversation
+  /// (which the next save would write over the stored history).
+  Future<void> _loadConversations({bool rethrowErrors = false}) async {
     try {
       final loaded = await _storageService.loadConversations();
 
@@ -389,6 +393,7 @@ class StreamingChatService extends ChangeNotifier {
       }
     } catch (e) {
       appLogger.error('[StreamingChat] Error loading conversations', error: e);
+      if (rethrowErrors) rethrow;
       _createWelcomeConversation();
     }
 
@@ -1374,6 +1379,27 @@ class StreamingChatService extends ChangeNotifier {
       }
       _createWelcomeConversation();
     }());
+    notifyListeners();
+  }
+
+  /// Reload every channel from the local store after an agent backup was
+  /// restored, without a restart. Stops a running stream first (its partial
+  /// answer belongs to the replaced conversation), then reads the store
+  /// through the same load path as startup and notifies listeners.
+  ///
+  /// Throws when the store cannot be read; the previous in-memory chat is
+  /// then left untouched and the caller reports that it was not refreshed.
+  Future<void> reloadAfterRestore() async {
+    _cancelCurrentStream();
+    _runCompletedOutput = '';
+    _currentStreamingMessageId = '';
+    _isLoading = false;
+    _channelSyncError = null;
+    // The restore may have moved the import floor forward.
+    _transcriptImportFloor = null;
+    _transcriptImportFloorLoaded = false;
+    await _loadConversations(rethrowErrors: true);
+    _historyNotSaved = false;
     notifyListeners();
   }
 

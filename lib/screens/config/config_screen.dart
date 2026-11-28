@@ -956,6 +956,15 @@ class _ConfigScreenState extends State<ConfigScreen>
     }
   }
 
+  String _agentBackupPartLabel(AppLocalizations l10n, String part) =>
+      switch (part) {
+        AgentBackupParts.chat => l10n.configAgentBackupPartChat,
+        AgentBackupParts.personality => l10n.configAgentBackupPartPersonality,
+        AgentBackupParts.theme => l10n.configAgentBackupPartTheme,
+        AgentBackupParts.runtime => l10n.configAgentBackupPartRuntime,
+        _ => part,
+      };
+
   Future<void> _restoreAgent() async {
     final l10n = _l10n;
     final service = _agentBackupService;
@@ -993,9 +1002,21 @@ class _ConfigScreenState extends State<ConfigScreen>
       );
       if (confirmed != true) return;
       await service.restore(content, confirmed: true);
-      if (mounted) {
+      // The data is on disk; now make the running app show it.
+      final refresh = await service.refreshRunningApp();
+      if (!mounted) return;
+      if (refresh.failed.isNotEmpty) {
+        final parts = refresh.failed.keys
+            .map((part) => _agentBackupPartLabel(l10n, part))
+            .join(', ');
+        _showSnackBar(l10n.configAgentBackupRestoredPartial(parts),
+            isError: true);
+      } else if (refresh.reloaded.isEmpty) {
+        _showSnackBar(l10n.configAgentBackupRestoredRestart, isError: false);
+      } else {
         _showSnackBar(l10n.configAgentBackupRestored, isError: false);
       }
+      await _loadActiveBackend();
     } catch (e) {
       if (mounted) {
         _showSnackBar(l10n.configAgentBackupRestoreFailed('$e'), isError: true);

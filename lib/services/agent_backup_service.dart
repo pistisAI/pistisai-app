@@ -66,10 +66,60 @@ class AgentBackupStatus {
   bool get lastFailed => lastResult != null && lastResult != 'ok';
 }
 
+/// Parts of the running app that hold agent state in memory. Used in
+/// [AgentBackupRefreshResult] so the UI can name what was not refreshed.
+class AgentBackupParts {
+  const AgentBackupParts._();
+
+  /// Conversations, channels and the chat timeline.
+  static const String chat = 'chat';
+
+  /// Name, traits and evolution stage.
+  static const String personality = 'personality';
+
+  /// Light / dark / system theme.
+  static const String theme = 'theme';
+
+  /// Hermes URL, enabled flag and active backend.
+  static const String runtime = 'runtime';
+}
+
+/// One in-memory part to reload after a restore. [run] reads the restored
+/// state through the part's own load path and throws when that fails.
+class AgentBackupReloadStep {
+  const AgentBackupReloadStep(this.part, this.run);
+
+  final String part;
+  final Future<void> Function() run;
+}
+
+/// What a restore changed in the running app.
+class AgentBackupRefreshResult {
+  const AgentBackupRefreshResult({
+    this.reloaded = const [],
+    this.failed = const {},
+  });
+
+  /// Parts that were reloaded and now show the restored state.
+  final List<String> reloaded;
+
+  /// Parts whose reload threw, with the error text. The restored data is in
+  /// the database; these parts show the previous state until a restart.
+  final Map<String, String> failed;
+
+  /// True only when every part is showing the restored state.
+  bool get complete => failed.isEmpty;
+}
+
 class AgentBackupService {
-  AgentBackupService({required LocalBrain brain}) : _brain = brain;
+  AgentBackupService({
+    required LocalBrain brain,
+    List<AgentBackupReloadStep> reloadSteps = const [],
+  })  : _brain = brain,
+        _reloadSteps = reloadSteps;
 
   final LocalBrain _brain;
+  final List<AgentBackupReloadStep> _reloadSteps;
 
   static const String format = 'pistisai-agent-backup';
   static const int manifestVersion = 1;
@@ -283,6 +333,24 @@ class AgentBackupService {
       }
     }
     return parsed.manifest;
+  }
+
+  /// Reload the running app's in-memory state from what [restore] just wrote,
+  /// one step at a time in the order the steps were given. A step that throws
+  /// is reported in [AgentBackupRefreshResult.failed] and the next step still
+  /// runs; nothing is reported as reloaded unless its step finished.
+  Future<AgentBackupRefreshResult> refreshRunningApp() async {
+    final reloaded = <String>[];
+    final failed = <String, String>{};
+    for (final step in _reloadSteps) {
+      try {
+        await step.run();
+        reloaded.add(step.part);
+      } catch (e) {
+        failed[step.part] = '$e';
+      }
+    }
+    return AgentBackupRefreshResult(reloaded: reloaded, failed: failed);
   }
 
   // --------------------------------------------------------------- helpers
