@@ -188,6 +188,7 @@ A centralized workspace for project owners and system administrators. On the web
 *   **Audit Logs Viewer:** Real-time log of administrative actions.
 *   **Email Setup:** Configure custom SMTP, SendGrid, or mail relay hosts, edit templates, and track delivery metrics.
 *   **DNS Configuration:** Manage domains, records, and hostname redirects.
+*   **Backups (read-only):** Shows whether the server can be restored, how old the last backup is and the result of the last verification. It only reads the status; it does not start, restore or delete backups.
 
 ---
 

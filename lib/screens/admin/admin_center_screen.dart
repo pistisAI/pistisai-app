@@ -15,6 +15,7 @@ import 'admin_management_tab.dart';
 import 'email_provider_config_tab.dart';
 import 'email_metrics_tab.dart';
 import 'dns_config_tab.dart';
+import 'backups_tab.dart';
 
 /// Admin Center main screen for managing users, payments, and subscriptions.
 /// This is separate from the AdminPanelScreen which handles system administration
@@ -136,6 +137,13 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
         icon: Icons.dns,
         builder: () => const DnsConfigTab(),
         requiredPermissions: [AdminPermission.viewConfiguration],
+      ),
+      _NavigationItem(
+        id: 'backups',
+        label: 'Backups',
+        icon: Icons.backup,
+        builder: () => const BackupsTab(),
+        requiredPermissions: [], // The server enforces the admin role
       ),
     ];
   }

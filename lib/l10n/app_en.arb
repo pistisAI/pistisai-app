@@ -2709,5 +2709,82 @@
         "type": "String"
       }
     }
-  }
+  },
+  "adminBackupsTitle": "Backups",
+  "adminBackupsRefresh": "Refresh backup status",
+  "adminBackupRestoreReady": "Restore ready",
+  "adminBackupYes": "Yes",
+  "adminBackupNo": "No",
+  "adminBackupLastBackup": "Last backup",
+  "adminBackupNone": "No backup yet",
+  "adminBackupAgeNow": "Just now",
+  "adminBackupAgeMinutes": "{count} min ago",
+  "@adminBackupAgeMinutes": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminBackupAgeHours": "{count} h ago",
+  "@adminBackupAgeHours": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminBackupAgeDays": "{count} d ago",
+  "@adminBackupAgeDays": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "adminBackupLastVerification": "Last verification",
+  "adminBackupVerifyPassed": "Passed",
+  "adminBackupVerifyNotRun": "Not verified yet",
+  "adminBackupVerifyFailed": "Failed: {reason}",
+  "@adminBackupVerifyFailed": {
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "adminBackupReasonChecksumMismatch": "the backup file does not match its checksum",
+  "adminBackupReasonFileMissing": "the backup file is missing",
+  "adminBackupReasonEmptyFile": "the backup file is empty",
+  "adminBackupReasonError": "verification stopped because of an error",
+  "adminBackupReasonUnknown": "unknown reason",
+  "adminBackupNotReadyNoBackup": "There is no backup to restore from.",
+  "adminBackupNotReadyNotVerified": "The latest backup has not been verified.",
+  "adminBackupNotReadyVerificationFailed": "The latest backup failed verification.",
+  "adminBackupNotReadyFileMissing": "The latest backup file is missing.",
+  "adminBackupShowDetails": "Show details",
+  "adminBackupHideDetails": "Hide details",
+  "adminBackupRetention": "Retention",
+  "adminBackupRetentionValue": "{days} days, up to {max} backups",
+  "@adminBackupRetentionValue": {
+    "placeholders": {
+      "days": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "adminBackupAppVersion": "App version",
+  "adminBackupEnvironment": "Environment",
+  "adminBackupDatabaseReachable": "Database reachable",
+  "adminBackupLastAttempt": "Last backup attempt",
+  "adminBackupAttemptNotRecorded": "Not recorded",
+  "adminBackupAttemptOk": "Succeeded {when}",
+  "@adminBackupAttemptOk": {
+    "placeholders": {
+      "when": {"type": "String"}
+    }
+  },
+  "adminBackupAttemptFailed": "Failed {when}: {reason}",
+  "@adminBackupAttemptFailed": {
+    "placeholders": {
+      "when": {"type": "String"},
+      "reason": {"type": "String"}
+    }
+  },
+  "adminBackupNoRestoreTest": "Verification checks the backup file only. No trial restore has been run.",
+  "adminBackupErrorUnauthorized": "Your session has expired. Sign in again to see backup status.",
+  "adminBackupErrorForbidden": "Your account is not allowed to see backup status.",
+  "adminBackupErrorCloudOff": "Cloud services are off, so backup status was not requested. Turn them on in Settings to see it.",
+  "adminBackupErrorNetwork": "Backup status could not be loaded. Check the connection and try again."
 }

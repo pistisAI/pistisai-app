@@ -4189,4 +4189,149 @@ class AppLocalizationsEn extends AppLocalizations {
   String accountDeletionErrorServer(String detail) {
     return 'The server did not delete your account ($detail). You are still signed in.';
   }
+
+  @override
+  String get adminBackupsTitle => 'Backups';
+
+  @override
+  String get adminBackupsRefresh => 'Refresh backup status';
+
+  @override
+  String get adminBackupRestoreReady => 'Restore ready';
+
+  @override
+  String get adminBackupYes => 'Yes';
+
+  @override
+  String get adminBackupNo => 'No';
+
+  @override
+  String get adminBackupLastBackup => 'Last backup';
+
+  @override
+  String get adminBackupNone => 'No backup yet';
+
+  @override
+  String get adminBackupAgeNow => 'Just now';
+
+  @override
+  String adminBackupAgeMinutes(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String adminBackupAgeHours(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String adminBackupAgeDays(int count) {
+    return '$count d ago';
+  }
+
+  @override
+  String get adminBackupLastVerification => 'Last verification';
+
+  @override
+  String get adminBackupVerifyPassed => 'Passed';
+
+  @override
+  String get adminBackupVerifyNotRun => 'Not verified yet';
+
+  @override
+  String adminBackupVerifyFailed(String reason) {
+    return 'Failed: $reason';
+  }
+
+  @override
+  String get adminBackupReasonChecksumMismatch =>
+      'the backup file does not match its checksum';
+
+  @override
+  String get adminBackupReasonFileMissing => 'the backup file is missing';
+
+  @override
+  String get adminBackupReasonEmptyFile => 'the backup file is empty';
+
+  @override
+  String get adminBackupReasonError =>
+      'verification stopped because of an error';
+
+  @override
+  String get adminBackupReasonUnknown => 'unknown reason';
+
+  @override
+  String get adminBackupNotReadyNoBackup =>
+      'There is no backup to restore from.';
+
+  @override
+  String get adminBackupNotReadyNotVerified =>
+      'The latest backup has not been verified.';
+
+  @override
+  String get adminBackupNotReadyVerificationFailed =>
+      'The latest backup failed verification.';
+
+  @override
+  String get adminBackupNotReadyFileMissing =>
+      'The latest backup file is missing.';
+
+  @override
+  String get adminBackupShowDetails => 'Show details';
+
+  @override
+  String get adminBackupHideDetails => 'Hide details';
+
+  @override
+  String get adminBackupRetention => 'Retention';
+
+  @override
+  String adminBackupRetentionValue(int days, int max) {
+    return '$days days, up to $max backups';
+  }
+
+  @override
+  String get adminBackupAppVersion => 'App version';
+
+  @override
+  String get adminBackupEnvironment => 'Environment';
+
+  @override
+  String get adminBackupDatabaseReachable => 'Database reachable';
+
+  @override
+  String get adminBackupLastAttempt => 'Last backup attempt';
+
+  @override
+  String get adminBackupAttemptNotRecorded => 'Not recorded';
+
+  @override
+  String adminBackupAttemptOk(String when) {
+    return 'Succeeded $when';
+  }
+
+  @override
+  String adminBackupAttemptFailed(String when, String reason) {
+    return 'Failed $when: $reason';
+  }
+
+  @override
+  String get adminBackupNoRestoreTest =>
+      'Verification checks the backup file only. No trial restore has been run.';
+
+  @override
+  String get adminBackupErrorUnauthorized =>
+      'Your session has expired. Sign in again to see backup status.';
+
+  @override
+  String get adminBackupErrorForbidden =>
+      'Your account is not allowed to see backup status.';
+
+  @override
+  String get adminBackupErrorCloudOff =>
+      'Cloud services are off, so backup status was not requested. Turn them on in Settings to see it.';
+
+  @override
+  String get adminBackupErrorNetwork =>
+      'Backup status could not be loaded. Check the connection and try again.';
 }
