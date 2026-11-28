@@ -220,7 +220,7 @@ For web/mobile access or cloud coordination, Pistisai should add an isolated per
 2. Confirm the main channel shows a connected agent runtime.
 3. Send a short test message.
 4. Open the avatar/voice companion sidecar.
-5. If using desktop control, run a low-risk permission test such as screenshot or notification.
+5. If the runtime plugin offers GUI control, allow it in GUI Automation. The app records that choice and does not capture the screen itself.
 6. If using Tailscale, test from a second device.
 7. If using a local model provider, run a memory/support-model health check from settings.
 

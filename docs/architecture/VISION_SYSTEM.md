@@ -14,8 +14,8 @@ The service layer exists for region capture, camera capture, OCR, and vision orc
 | Region capture | Implemented | `lib/services/vision/region_capture_service.dart` |
 | Camera capture | Implemented | `lib/services/vision/camera_capture_service.dart` |
 | OCR engine | Implemented | `lib/services/vision/ocr_engine_service.dart` |
-| Screenshot support | Implemented through GUI automation | `lib/services/gui_automation_service.dart` (`takeScreenshot()`, lines 48-60); no `system_control_service.dart` exists |
-| Screenshot analysis | Implemented through GUI automation | `lib/services/gui_automation_service.dart` |
+| Screenshot support | Region capture, not GUI automation | `lib/services/vision/region_capture_service.dart`. GUI control is a harness plugin and does not capture the screen. |
+| Screenshot analysis | Not an app GUI path | The app does not post screenshots for GUI automation. |
 | Continuous screen monitor | Planned | Not present |
 | Dedicated privacy indicator widgets | Planned | Not present |
 

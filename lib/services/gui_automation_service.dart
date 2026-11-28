@@ -1,197 +1,98 @@
-import 'package:pistisai/config/app_config.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'dart:io';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:pistisai/services/app_temp_files.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// GUI Automation Service
-/// Screenshots → Vision Model → Actions
+import 'package:pistisai/services/agent_runtime/agent_runtime_client.dart';
+
+/// Records that the user allowed or withdrew GUI control for a harness plugin.
+typedef GuiConsentAudit = Future<void> Function({
+  required bool granted,
+  required String harnessName,
+});
+
+/// GUI control belongs to the selected harness plugin.
+///
+/// Hermes provides it through its computer-use tools. Any other harness stays
+/// off until its own plugin reports the capability. This service does not
+/// capture the screen and does not post screenshots.
 class GuiAutomationService extends ChangeNotifier {
-  static const MethodChannel _channel =
-      MethodChannel('pistisai/gui_automation');
+  GuiAutomationService({
+    AgentRuntimeKind? harness,
+    GuiConsentAudit? recordAudit,
+    SharedPreferences? preferences,
+  })  : _harness = harness,
+        _recordAudit = recordAudit,
+        _preferences = preferences;
 
-  bool _isInitialized = false;
-  bool _isProcessing = false;
-  String _status = 'Ready';
-  String _lastResult = '';
-  String _modelEndpoint = AppConfig.gatewayUrl; // OpenClaw Gateway endpoint
-  final String _localEndpoint = 'http://127.0.0.1:1234'; // LM Studio local endpoint
+  static const String consentKey = 'gui_harness_consent';
 
-  bool get isInitialized => _isInitialized;
-  bool get isProcessing => _isProcessing;
-  String get status => _status;
-  String get lastResult => _lastResult;
+  final AgentRuntimeKind? _harness;
+  final GuiConsentAudit? _recordAudit;
+  SharedPreferences? _preferences;
 
-  /// Initialize the service
-  Future<void> initialize() async {
-    _status = 'Initializing...';
-    notifyListeners();
+  bool _consentGranted = false;
+  bool _auditFailed = false;
 
-    try {
-      // Check if the configured agent gateway is running
-      final response = await http.get(Uri.parse('$_modelEndpoint/status'));
-      if (response.statusCode == 200) {
-        _isInitialized = true;
-        _status = 'Ready - agent gateway connected';
-      } else {
-        _status = 'Warning: agent gateway not running';
-      }
-    } catch (e) {
-      _status = 'Agent gateway not available - GUI features limited';
-    }
+  AgentRuntimeKind? get harness => _harness;
 
-    notifyListeners();
-  }
+  /// True only for a harness whose own plugin does GUI control.
+  bool get offered => harnessOffersGuiControl(_harness);
 
-  /// Take a screenshot
-  Future<String?> takeScreenshot() async {
-    _status = 'Taking screenshot...';
-    notifyListeners();
+  /// True only after the user allows it, and only while the harness offers it.
+  bool get consentGranted => offered && _consentGranted;
 
-    try {
-      // App-owned temp folder, removed by the local data wipe.
-      final path = await AppTempFiles.newPath('gui_automation', 'png');
+  bool get auditFailed => _auditFailed;
 
-      debugPrint('[GuiAutomation] Taking screenshot to $path');
+  static bool harnessOffersGuiControl(AgentRuntimeKind? kind) =>
+      kind == AgentRuntimeKind.hermes;
 
-      // Call native method to take screenshot via platform channel
-      final result =
-          await _channel.invokeMethod('takeScreenshot', {'path': path});
-
-      if (result == true && File(path).existsSync()) {
-        _status = 'Screenshot saved';
-        debugPrint('[GuiAutomation] Screenshot saved to $path');
-        notifyListeners();
-        return path;
-      } else {
-        _status = 'Screenshot failed or file not created';
-        debugPrint('[GuiAutomation] Screenshot failed or file not created');
-        notifyListeners();
-        return null;
-      }
-    } catch (e) {
-      _status = 'Screenshot failed: $e';
-      debugPrint('[GuiAutomation] Screenshot failed: $e');
+  Future<void> load() async {
+    if (!offered) {
+      _consentGranted = false;
       notifyListeners();
-      return null;
+      return;
     }
+    final prefs = await _prefs();
+    _consentGranted = prefs.getBool(consentKey) ?? false;
+    notifyListeners();
   }
 
-  /// Analyze screenshot with vision model via OpenClaw
-  Future<String> analyzeScreenshot(String imagePath) async {
-    if (!_isInitialized) {
-      return 'Service not initialized';
+  /// Stores consent and writes the audit log. Returns false when the harness
+  /// has no GUI plugin or the audit log cannot be written. Never captures
+  /// the screen.
+  Future<bool> setConsent(bool granted) async {
+    _auditFailed = false;
+    if (!offered) {
+      _consentGranted = false;
+      notifyListeners();
+      return false;
+    }
+    if (_recordAudit == null) {
+      _auditFailed = true;
+      notifyListeners();
+      return false;
     }
 
-    _isProcessing = true;
-    _status = 'Analyzing screenshot...';
-    notifyListeners();
-
+    final prefs = await _prefs();
+    final previous = prefs.getBool(consentKey) ?? false;
+    await prefs.setBool(consentKey, granted);
     try {
-      // Read and encode image
-      final file = File(imagePath);
-      final bytes = await file.readAsBytes();
-      final base64Image = base64Encode(bytes);
-
-      // Send to OpenClaw Gateway
-      final response = await http.post(
-        Uri.parse('$_modelEndpoint/v1/chat/completions'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'messages': [
-            {
-              'role': 'user',
-              'content': [
-                {
-                  'type': 'text',
-                  'text':
-                      'You are a GUI automation assistant. Analyze this screenshot and describe: 1) What applications are visible, 2) What the user is doing, 3) One simple action to take. Reply concisely.'
-                },
-                {
-                  'type': 'image_url',
-                  'image_url': {'url': 'data:image/png;base64,$base64Image'}
-                }
-              ]
-            }
-          ],
-          'max_tokens': 500
-        }),
+      await _recordAudit(
+        granted: granted,
+        harnessName: _harness!.name,
       );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        _lastResult = data['choices'][0]['message']['content'];
-      } else {
-        _lastResult = 'Analysis failed: ${response.statusCode}';
-      }
-    } catch (e) {
-      _lastResult = 'Error: $e';
+    } catch (_) {
+      await prefs.setBool(consentKey, previous);
+      _consentGranted = previous;
+      _auditFailed = true;
+      notifyListeners();
+      return false;
     }
-
-    _isProcessing = false;
-    _status = 'Ready';
+    _consentGranted = granted;
     notifyListeners();
-
-    return _lastResult;
+    return true;
   }
 
-  /// Analyze screenshot with local vision model via LM Studio
-  Future<String> analyzeScreenshotLocal(String imagePath) async {
-    _isProcessing = true;
-    _status = 'Analyzing screenshot locally...';
-    notifyListeners();
-
-    try {
-      final file = File(imagePath);
-      final bytes = await file.readAsBytes();
-      final base64Image = base64Encode(bytes);
-
-      final response = await http.post(
-        Uri.parse('$_localEndpoint/v1/chat/completions'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'model': 'google/gemma-4-e4b',
-          'messages': [
-            {
-              'role': 'user',
-              'content': [
-                {
-                  'type': 'text',
-                  'text':
-                      'You are a high-precision sensor. Analyze this screenshot and output ONLY: [applications visible], [user activity], [one action]. No preamble, no explanation.'
-                },
-                {
-                  'type': 'image_url',
-                  'image_url': {'url': 'data:image/png;base64,$base64Image'}
-                }
-              ]
-            }
-          ],
-          'max_tokens': 200
-        }),
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        _lastResult = data['choices'][0]['message']['content'];
-      } else {
-        _lastResult = 'Local analysis failed: ${response.statusCode}';
-      }
-    } catch (e) {
-      _lastResult = 'Local analysis error: $e';
-    }
-
-    _isProcessing = false;
-    _status = 'Ready';
-    notifyListeners();
-
-    return _lastResult;
-  }
-
-  /// Set vLLM endpoint
-  void setEndpoint(String endpoint) {
-    _modelEndpoint = endpoint;
+  Future<SharedPreferences> _prefs() async {
+    return _preferences ??= await SharedPreferences.getInstance();
   }
 }

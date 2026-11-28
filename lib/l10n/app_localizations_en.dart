@@ -73,7 +73,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopGuiAutomation => 'GUI Automation';
 
   @override
-  String get desktopGuiAutomationSubtitle => 'Configure desktop automation';
+  String get desktopGuiAutomationSubtitle =>
+      'Runtime plugin. Off unless that runtime provides it.';
 
   @override
   String get llmProviderSettingsTitle => 'LLM Provider Settings';
@@ -2966,25 +2967,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guiTitle => 'GUI Automation';
 
   @override
-  String get guiScreenshot => 'Screenshot';
-
-  @override
-  String get guiAnalyze => 'Analyze';
-
-  @override
   String get guiActionsUnavailable =>
-      'Running actions from this screen is not available yet.';
+      'GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.';
 
   @override
-  String get guiResult => 'Result';
+  String get guiLocalRuntime =>
+      'Hermes computer-use tools do GUI control. This app does not capture the screen or send it anywhere.';
 
   @override
-  String get guiLocalRuntime => 'GUI Automation uses the local agent runtime.';
+  String get guiHarnessConsent =>
+      'Allow the runtime plugin to use its GUI tools';
 
   @override
-  String guiScreenshotSaved(String path) {
-    return 'Screenshot saved: $path';
-  }
+  String get guiHarnessAllowed =>
+      'Allowed. The runtime plugin does the work. This app does not capture the screen.';
+
+  @override
+  String get guiAuditUnavailable =>
+      'GUI control stays off because the audit log could not be written.';
 
   @override
   String get adminUsersTitle => 'User Management';

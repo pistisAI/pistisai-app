@@ -113,15 +113,11 @@ Earn visual achievements based on conversation history and evolution:
 
 ## 🖥️ 3. Desktop Control (GUI Automation)
 
-Pistisai provides a sandboxed native desktop bridge allowing your agent runtime to perform controlled desktop operations.
+GUI control is a harness-plugin capability. The app does not capture the screen, click, or type.
 
-*   **Screenshot Capture:** Programmatic desktop captures triggered via a custom native MethodChannel.
-*   **Action Execution:** Supports a range of GUI interactions:
-    *   `click(x, y)`: Clicks exact screen coordinates.
-    *   `type(text)`: Types keyboard text inputs.
-    *   `scroll(direction)`: Scrolls window contents (`up`/`down`).
-    *   `keypress(key)`: Triggers custom keyboard key presses.
-*   **Permission Control:** Desktop actions are strictly device-scoped. You must explicitly authorize click/type, system notifications, clipboard read/write, window manipulation, and command execution on each local device. Remote devices or cloud connections cannot control a device unless permission is explicitly granted.
+*   **Hermes:** its computer-use tools, after you allow them.
+*   **OpenClaw or another harness:** that harness's own GUI plugin. If it has none, GUI control stays off.
+*   **This app:** harness selection, consent before the first use, and the audit log.
 
 ---
 

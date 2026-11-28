@@ -99,7 +99,7 @@ Use `di.serviceLocator<T>()` or `serviceLocator.get<T>()` for registered service
 | `AgentStatusService` | `lib/services/agent_status_service.dart` |
 | `AgentLifecycleService` | `lib/services/agent_lifecycle_service.dart` |
 
-`ProviderDiscoveryService.scanForAgentRuntimes()` currently auto-scans **Hermes only** (`lib/services/provider_discovery_service.dart`). `AppConfig.gatewayUrl` still defaults to `127.0.0.1:18789` and `GuiAutomationService` posts screenshots there; that port is not an auto-discovered runtime and not a wizard choice. Support-provider scanning covers LM Studio on `localhost:1234` and Ollama on `localhost:11434` for memory/background features only.
+`ProviderDiscoveryService.scanForAgentRuntimes()` currently auto-scans **Hermes only** (`lib/services/provider_discovery_service.dart`). `AppConfig.gatewayUrl` still defaults to `127.0.0.1:18789`; nothing in the app posts screenshots there. That port is not an auto-discovered runtime and not a wizard choice. GUI control is the selected harness plugin (Hermes computer-use tools) and stays off when the harness has none. Support-provider scanning covers LM Studio on `localhost:1234` and Ollama on `localhost:11434` for memory/background features only.
 
 ### Avatar
 
@@ -125,8 +125,7 @@ Voice is part of the avatar companion experience. The main app can show compact 
 
 | Service | File |
 | --- | --- |
-| `GuiAutomationService` | `lib/services/gui_automation_service.dart` |
-| Screenshot capture | `lib/services/gui_automation_service.dart` (`takeScreenshot()`); no `SystemControlService` exists |
+| `GuiAutomationService` | `lib/services/gui_automation_service.dart` — harness capability, consent, and audit. It does not capture the screen. |
 | `ClipboardService` | `lib/services/desktop_control/clipboard_service.dart` |
 | `WindowManagerService` | `lib/services/desktop_control/window_manager_service.dart` |
 
