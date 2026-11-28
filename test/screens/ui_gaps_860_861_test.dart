@@ -12,6 +12,7 @@ import 'package:pistisai/screens/home/chat_tools_panel.dart';
 import 'package:pistisai/screens/onboarding/steps/completion_step.dart';
 import 'package:pistisai/services/agent_action_audit_service.dart';
 import 'package:pistisai/services/agent_runtime/agent_runtime_client.dart';
+import 'package:pistisai/services/gui_automation_service.dart';
 import 'package:pistisai/services/auth_service.dart';
 import 'package:pistisai/services/onboarding/setup_wizard_service.dart';
 import 'package:pistisai/services/provider_configuration_manager.dart';
@@ -250,10 +251,44 @@ void main() {
 
     expect(find.text('Execute'), findsNothing);
     expect(find.byType(TextField), findsNothing);
+    expect(find.byType(Switch), findsNothing);
     expect(
-      find.text('Running actions from this screen is not available yet.'),
+      find.text(
+        'GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.',
+      ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Hermes GUI control is consent for the harness plugin',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    final service = GuiAutomationService(
+      harness: AgentRuntimeKind.hermes,
+      preferences: prefs,
+      recordAudit: ({
+        required bool granted,
+        required String harnessName,
+      }) async {},
+    );
+    await service.load();
+
+    await tester.pumpWidget(
+      _app(GuiAutomationScreen(service: service)),
+    );
+    await tester.pump();
+
+    expect(find.byType(Switch), findsOneWidget);
+    expect(find.textContaining('does not capture the screen'), findsOneWidget);
+    expect(find.text('Screenshot'), findsNothing);
+    expect(find.text('Analyze'), findsNothing);
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+
+    expect(service.consentGranted, isTrue);
+    expect(find.textContaining('Allowed.'), findsOneWidget);
   });
 
   testWidgets('wizard final step does not claim setup is saved (#861)',

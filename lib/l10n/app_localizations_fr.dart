@@ -74,7 +74,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get desktopGuiAutomationSubtitle =>
-      'Configurer l\'automatisation du bureau';
+      'Plugin de l\'environnement. Désactivé s\'il ne le fournit pas.';
 
   @override
   String get llmProviderSettingsTitle => 'Fournisseurs de modèles';
@@ -3011,26 +3011,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get guiTitle => 'Automatisation de l\'interface';
 
   @override
-  String get guiScreenshot => 'Capture d\'écran';
-
-  @override
-  String get guiAnalyze => 'Analyser';
-
-  @override
   String get guiActionsUnavailable =>
-      'L\'exécution d\'actions depuis cet écran n\'est pas encore disponible.';
-
-  @override
-  String get guiResult => 'Résultat';
+      'Le contrôle de l\'interface est désactivé pour cet environnement. C\'est le plugin de l\'environnement qui le fait, et celui-ci n\'en a pas.';
 
   @override
   String get guiLocalRuntime =>
-      'L\'automatisation de l\'interface utilise l\'environnement d\'agent local.';
+      'Les outils computer-use de Hermes font le contrôle de l\'interface. Cette application ne capture pas l\'écran et ne l\'envoie nulle part.';
 
   @override
-  String guiScreenshotSaved(String path) {
-    return 'Capture enregistrée : $path';
-  }
+  String get guiHarnessConsent =>
+      'Autoriser le plugin de l\'environnement à utiliser ses outils d\'interface';
+
+  @override
+  String get guiHarnessAllowed =>
+      'Autorisé. Le plugin de l\'environnement fait le travail. Cette application ne capture pas l\'écran.';
+
+  @override
+  String get guiAuditUnavailable =>
+      'Le contrôle de l\'interface reste désactivé, car le journal d\'audit n\'a pas pu être écrit.';
 
   @override
   String get adminUsersTitle => 'Gestion des utilisateurs';

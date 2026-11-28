@@ -62,24 +62,32 @@ const RAW_BODY =
   '{ "agent_id" : "agent-1",\n  "event_type": "tool:start",' +
   ' "event_data": { "agent_name": "caf\\u00e9" } }';
 
+function restoreEnv(name, saved) {
+  if (saved === undefined) {
+    delete process.env[name];
+  } else {
+    process.env[name] = saved;
+  }
+}
+
 describe('agent-events webhook raw-body HMAC (#895)', () => {
   let app;
-  let savedSecret;
+  let savedOpenClawSecret;
+  let savedAgentSecret;
 
   beforeAll(() => {
-    savedSecret = process.env.OPENCLAW_WEBHOOK_SECRET;
+    savedOpenClawSecret = process.env.OPENCLAW_WEBHOOK_SECRET;
+    savedAgentSecret = process.env.AGENT_WEBHOOK_SECRET;
     app = buildApp();
   });
 
   afterAll(() => {
-    if (savedSecret === undefined) {
-      delete process.env.OPENCLAW_WEBHOOK_SECRET;
-    } else {
-      process.env.OPENCLAW_WEBHOOK_SECRET = savedSecret;
-    }
+    restoreEnv('OPENCLAW_WEBHOOK_SECRET', savedOpenClawSecret);
+    restoreEnv('AGENT_WEBHOOK_SECRET', savedAgentSecret);
   });
 
   beforeEach(() => {
+    delete process.env.AGENT_WEBHOOK_SECRET;
     process.env.OPENCLAW_WEBHOOK_SECRET = SECRET;
     mockQuery.mockReset();
     mockQuery.mockImplementation(async (sql) => {
@@ -139,8 +147,9 @@ describe('agent-events webhook raw-body HMAC (#895)', () => {
     expect(mockQuery).not.toHaveBeenCalled();
   });
 
-  it('fails closed when OPENCLAW_WEBHOOK_SECRET is not set', async () => {
+  it('fails closed when no webhook secret is set', async () => {
     delete process.env.OPENCLAW_WEBHOOK_SECRET;
+    delete process.env.AGENT_WEBHOOK_SECRET;
     const res = await request(app)
       .post('/api/agent/events')
       .set('Content-Type', 'application/json')
@@ -148,6 +157,63 @@ describe('agent-events webhook raw-body HMAC (#895)', () => {
       .send(RAW_BODY);
 
     expect(res.status).toBe(500);
+    expect(mockQuery).not.toHaveBeenCalled();
+  });
+
+  it('accepts x-agent-signature signed with the OpenClaw alias secret', async () => {
+    const res = await request(app)
+      .post('/api/agent/events')
+      .set('Content-Type', 'application/json')
+      .set('x-agent-signature', sign(RAW_BODY))
+      .send(RAW_BODY);
+
+    expect(res.status).toBe(200);
+    expect(mockQuery).toHaveBeenCalled();
+  });
+
+  it('accepts x-agent-signature with AGENT_WEBHOOK_SECRET', async () => {
+    delete process.env.OPENCLAW_WEBHOOK_SECRET;
+    process.env.AGENT_WEBHOOK_SECRET = 'agent-webhook-secret';
+    const res = await request(app)
+      .post('/api/agent/events')
+      .set('Content-Type', 'application/json')
+      .set('x-agent-signature', sign(RAW_BODY, 'agent-webhook-secret'))
+      .send(RAW_BODY);
+
+    expect(res.status).toBe(200);
+    expect(mockQuery).toHaveBeenCalled();
+  });
+
+  it('ignores the OpenClaw secret when AGENT_WEBHOOK_SECRET is set', async () => {
+    process.env.AGENT_WEBHOOK_SECRET = 'agent-webhook-secret';
+    const res = await request(app)
+      .post('/api/agent/events')
+      .set('Content-Type', 'application/json')
+      .set('x-agent-signature', sign(RAW_BODY, SECRET))
+      .send(RAW_BODY);
+
+    expect(res.status).toBe(401);
+    expect(mockQuery).not.toHaveBeenCalled();
+  });
+
+  it('uses x-agent-signature when both signature headers are present', async () => {
+    process.env.AGENT_WEBHOOK_SECRET = 'agent-webhook-secret';
+    const accepted = await request(app)
+      .post('/api/agent/events')
+      .set('Content-Type', 'application/json')
+      .set('x-agent-signature', sign(RAW_BODY, 'agent-webhook-secret'))
+      .set('x-openclaw-signature', sign(RAW_BODY, SECRET))
+      .send(RAW_BODY);
+    expect(accepted.status).toBe(200);
+
+    mockQuery.mockClear();
+    const rejected = await request(app)
+      .post('/api/agent/events')
+      .set('Content-Type', 'application/json')
+      .set('x-agent-signature', sign(RAW_BODY, SECRET))
+      .set('x-openclaw-signature', sign(RAW_BODY, 'agent-webhook-secret'))
+      .send(RAW_BODY);
+    expect(rejected.status).toBe(401);
     expect(mockQuery).not.toHaveBeenCalled();
   });
 

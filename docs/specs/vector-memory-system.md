@@ -7,7 +7,7 @@ The Vector Memory System is designed to provide high-performance semantic search
 
 ## 2. Goals
 - **Semantic Retrieval**: Enable search by meaning rather than just keyword matches.
-- **Unified Storage**: Provide a shared database accessible by both the OpenClaw Agent and the Flutter Application.
+- **Unified Storage**: Provide a shared database accessible by both the agent runtime and the Flutter Application.
 - **Scalability**: Support large-scale memory storage with efficient vector indexing.
 - **Development Ease**: Containerized deployment with integrated management tools (pgAdmin).
 
@@ -104,7 +104,7 @@ USING hnsw (embedding vector_cosine_ops);
 ## 7. Integration Plan
 
 ### 7.1 Agent Integration (MCP Server)
-The OpenClaw Agent will interact with the database via a dedicated **Memory MCP Server**.
+The agent runtime will interact with the database via a dedicated **Memory MCP Server**.
 - **Driver**: `pg` (Node.js PostgreSQL client).
 - **Responsibilities**: 
   - Upserting new conversation context.

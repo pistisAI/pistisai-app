@@ -4,19 +4,19 @@ Desktop Control lets Pistisai inspect and operate the local desktop through expl
 
 ## Current Status
 
-Core desktop control services are implemented: GUI automation, clipboard, window management, and a file operations screen. There is **no** `system_control_service.dart` / `SystemControlService` in the codebase — shell/system-control duties are not provided by a dedicated service. Macro recording and a standalone action-history service are also not currently present.
+Clipboard, window management, and a file operations screen are implemented. GUI control is not implemented in the app: it belongs to the selected harness plugin (Hermes computer-use tools). When the harness has no GUI plugin, the feature stays off. The app keeps harness selection, consent before the first use, and the audit log. There is **no** `system_control_service.dart` / `SystemControlService` in the codebase. Macro recording is not currently present. Agent actions are recorded by `AgentActionAuditService`.
 
 ## Current Components
 
 | Component | Status | File |
 | --- | --- | --- |
-| GUI automation | Implemented | `lib/services/gui_automation_service.dart` |
+| GUI automation | Harness plugin | `lib/services/gui_automation_service.dart` checks the selected harness, consent, and the audit log. It does not capture the screen. |
 | System control | Not present | No `system_control_service.dart` / `SystemControlService` in the codebase |
 | Clipboard service | Implemented | `lib/services/desktop_control/clipboard_service.dart` |
 | Desktop window manager | Implemented | `lib/services/desktop_control/window_manager_service.dart` |
 | App window manager wrapper | Implemented | `lib/services/window_manager_service.dart` |
 | File operations UI | Implemented | `lib/screens/desktop/file_operations_screen.dart` |
-| GUI automation UI | Implemented | `lib/screens/gui_automation_screen.dart` |
+| GUI automation UI | Consent only | `lib/screens/gui_automation_screen.dart` |
 | Macro service | Planned | Not present |
 | Standalone action-history service | Planned | Not present |
 
@@ -24,11 +24,11 @@ Core desktop control services are implemented: GUI automation, clipboard, window
 
 ### `GuiAutomationService`
 
-Handles screenshot-based GUI automation workflows. It coordinates capture, analysis, and user-approved actions such as clicking, typing, and key presses.
+Checks whether the selected harness offers GUI control through its own plugin. Hermes does, via its computer-use tools. Other harnesses stay off. The first use requires consent, and that choice is written to the audit log. The service does not capture the screen, post screenshots, or run clicks and key presses.
 
 ### System control
 
-There is no `SystemControlService` in the codebase. Screenshot capture lives in `GuiAutomationService.takeScreenshot()` (`lib/services/gui_automation_service.dart:48-60`); shell/process control and system stats are not provided by a dedicated registered service. Do not add imports of a system-control service.
+There is no `SystemControlService` in the codebase. Shell and process control are not provided by a dedicated registered service. Do not add imports of a system-control service, and do not add GUI capture to the app.
 
 ### `ClipboardService`
 
@@ -45,21 +45,21 @@ Check imports before editing to avoid mixing these responsibilities.
 
 ## Data Flow
 
-Typical GUI automation flow:
+GUI control flow:
 
-1. User requests a desktop action.
-2. The app captures a screenshot or region.
-3. The image is analyzed locally or through the configured local provider path.
-4. The UI presents the proposed action.
-5. User approval gates risky operations.
-6. The relevant service performs the action and updates state.
+1. The user selects a harness.
+2. The app checks whether that harness's plugin offers GUI control.
+3. If it does not, the feature stays off.
+4. If it does, the user consents before the first use.
+5. The app writes that choice to the audit log.
+6. The harness plugin does the work. The app does not capture the screen.
 
 ## Platform Support
 
 | Feature | Linux | Windows | Web |
 | --- | --- | --- | --- |
 | Shell commands | Full | Full | Not supported |
-| Screenshot | Supported where native APIs are available | Supported where native APIs are available | Not supported |
+| Screenshot for GUI control | Not in the app. The harness plugin does it. | Not in the app. The harness plugin does it. | Off |
 | Window management | Desktop-only | Desktop-only | Not supported |
 | File operations | Full | Full | Browser-limited |
 | Clipboard | Full with optional monitoring | Full with optional monitoring | Limited |
@@ -74,10 +74,7 @@ Typical GUI automation flow:
 
 ## Planned Work
 
-- Central action audit/history service if product requirements need persistent action review.
-- Macro recording and replay.
-- Stronger permission prompts for destructive desktop actions.
-- Clearer visual indicators while automation is active.
+- Macro recording and replay are not in the app. They belong to a harness plugin when that plugin offers them.
 
 ## Related Documentation
 

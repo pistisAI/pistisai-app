@@ -1,6 +1,6 @@
 # Windows Installation Guide
 
-This guide covers installing Pistisai on Windows 10 and Windows 11. Agent runtime selection happens in the setup wizard after installation. Pistisai can connect to Hermes, OpenClaw, or a compatible custom agent gateway. Hermes is the first agent runtime path for current testing.
+This guide covers installing Pistisai on Windows 10 and Windows 11. Agent runtime selection happens in the setup wizard after installation. The wizard connects to Hermes. OpenClaw is an optional harness; the app does not discover it or control its gateway.
 
 Ollama and LM Studio are optional support model providers for memory/background features, not primary app runtimes.
 
@@ -23,7 +23,7 @@ Prepare one agent runtime before or during first launch:
 | Runtime | Typical Endpoint | Notes |
 | --- | --- | --- |
 | Hermes | Configured in wizard | First agent runtime path for current testing |
-| OpenClaw Gateway | `http://localhost:18789` | Supported original integration |
+| OpenClaw | `http://localhost:18789` | Optional harness. Not a wizard choice and not auto-discovered |
 | Custom agent gateway | User supplied | Private server, VPS, or compatible agent runtime API |
 | Hosted agent runtime | Pistisai managed | Optional hosted compute |
 

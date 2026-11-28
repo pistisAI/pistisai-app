@@ -6,7 +6,7 @@ import { getPool } from '../database/db-pool.js';
 import dashboardWSManager from '../websocket/dashboard-ws.js';
 import logger from '../logger.js';
 import { validateSchema } from '../middleware/schema-validation.js';
-import { resolveOpenClawWebhookSecret } from './openclaw-webhook-secret.js';
+import { resolveAgentWebhookSecret } from './openclaw-webhook-secret.js';
 
 const router = express.Router();
 // Same limit as the global pipeline limiter, applied here as well so every
@@ -30,25 +30,34 @@ const agentEventBodySchema = z.object({
   correlation_id: z.string().optional(),
 });
 
+// Canonical header is x-agent-signature. x-openclaw-signature is an alias
+// for one release and is read only when the canonical header is absent.
+function agentWebhookSignature(headers) {
+  if (headers['x-agent-signature'] !== undefined) {
+    return headers['x-agent-signature'];
+  }
+  return headers['x-openclaw-signature'];
+}
+
 // Middleware: Verify webhook signature over the raw request body (#895).
 // The HMAC must cover the exact bytes the sender signed: re-serializing the
 // parsed JSON changes whitespace, key order and escaping. The raw bytes come
 // from the `captureRawBody` verify callback of the JSON parser
 // (middleware/pipeline.js); without them the request is rejected.
 export const verifyWebhookSignature = (req, res, next) => {
-  const webhookSecret = resolveOpenClawWebhookSecret();
-  const signature = req.headers['x-openclaw-signature'];
+  const webhookSecret = resolveAgentWebhookSecret();
+  const signature = agentWebhookSignature(req.headers);
 
   if (!webhookSecret) {
     // Fail closed: without a configured secret no event is accepted.
-    logger.error('OpenClaw webhook secret not configured', {
+    logger.error('Agent webhook secret not configured', {
       agentId: req.body?.agent_id,
     });
     return res.status(500).json({ error: 'Webhook secret not configured' });
   }
 
   if (!Buffer.isBuffer(req.rawBody)) {
-    logger.warn('OpenClaw webhook received without a raw JSON body', {
+    logger.warn('Agent webhook received without a raw JSON body', {
       hasSignature: !!signature,
     });
     return res.status(401).json({ error: 'Invalid webhook signature' });
@@ -68,7 +77,7 @@ export const verifyWebhookSignature = (req, res, next) => {
     );
 
   if (!signatureOk) {
-    logger.warn('Invalid OpenClaw webhook signature', {
+    logger.warn('Invalid agent webhook signature', {
       hasSignature: !!signature,
       agentId: req.body?.agent_id,
     });

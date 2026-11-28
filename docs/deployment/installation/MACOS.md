@@ -2,7 +2,7 @@
 
 macOS support is planned but not the primary packaged desktop target yet. This guide covers the current development build path and the intended setup direction.
 
-Agent runtime selection belongs to the setup wizard. Pistisai can connect to Hermes, OpenClaw, or a compatible custom agent gateway. Hermes is the first agent runtime path for current testing.
+Agent runtime selection belongs to the setup wizard. The wizard connects to Hermes. OpenClaw is an optional harness; the app does not discover it or control its gateway.
 
 Ollama and LM Studio are optional support model providers for memory/background features, not primary app runtimes.
 
@@ -66,7 +66,7 @@ Prepare one agent runtime before or during first launch:
 | Runtime | Typical Endpoint | Notes |
 | --- | --- | --- |
 | Hermes | Configured in wizard | First agent runtime path for current testing |
-| OpenClaw Gateway | `http://localhost:18789` | Supported original integration |
+| OpenClaw | `http://localhost:18789` | Optional harness. Not a wizard choice and not auto-discovered |
 | Custom agent gateway | User supplied | Private server, VPS, or compatible agent runtime API |
 | Hosted agent runtime | Pistisai managed | Optional hosted compute |
 

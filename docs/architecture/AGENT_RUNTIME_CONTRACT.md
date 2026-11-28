@@ -18,8 +18,8 @@ Pistisai is agent-first. The main application channel connects to an agent runti
 
 - The main secure channel connects to an agent runtime **from the primary Pistisai desktop hub**. Web, mobile, and secondary desktop clients reach the runtime through that hub (discovered via the hub endpoint), not directly. Direct client-to-Hermes paths are transitional and to be removed (issue #492).
 - The hub is for Pistisai clients only. Hermes keeps owning its messaging-platform adapters (Telegram, Slack, etc.) directly; they do not route through Pistisai.
-- Hermes is the first agent runtime path for current testing.
-- OpenClaw remains a supported agent runtime and original integration.
+- Hermes is the primary harness. As built today, `BackendType` is only `hermes` (`lib/services/connection_manager_service.dart`, `lib/services/settings_preference_service.dart`). Runtime discovery scans Hermes only. The setup wizard offers Hermes only.
+- OpenClaw remains an optional harness: the skill package at `services/openclaw-skills/pistisai/` and `scripts/install-openclaw-skill.sh`. The app has no OpenClaw backend type and no gateway control screen.
 - Ollama and LM Studio are not primary app runtimes unless wrapped by an agent runtime.
 - Local model providers can support app-owned features: memory embeddings, summarization, semantic search, classification, OCR cleanup, STT/TTS helpers, or other background intelligence.
 - The cloud connector is not a hosted agent runtime and must not execute desktop actions.
@@ -44,10 +44,12 @@ Responsibilities:
 
 Valid primary targets (configured on the primary desktop hub; other Pistisai clients inherit the hub's target):
 
+Today the hub connects to Hermes only. The OpenClaw lines below are the contract's intended optional-harness shape. They are not wizard choices, and no OpenClaw backend type exists in the app.
+
 - Hermes on this device
 - Hermes on another private or Tailscale device
-- OpenClaw on this device
-- OpenClaw on another private or Tailscale device
+- OpenClaw on this device (optional harness; not selectable today)
+- OpenClaw on another private or Tailscale device (optional harness; not selectable today)
 - compatible custom agent gateway
 - optional hosted agent runtime
 
@@ -126,6 +128,8 @@ The runtime can ask. The local app decides. The connector can route or sync. It 
 
 The wizard must ask for the agent runtime first.
 
+Today the wizard offers Hermes only. The list below is the intended contract, not the current wizard.
+
 Agent runtime setup choices:
 
 1. Hermes on this device.
@@ -160,7 +164,7 @@ The wizard must not list Ollama or LM Studio as primary agent runtime options.
 
 - Hermes local agent runtime connects as the first test path.
 - Hermes over Tailscale connects through the agent channel.
-- OpenClaw remains available as an agent runtime.
+- OpenClaw remains an optional harness. The app does not connect to it as a backend type today.
 - Raw Ollama/LM Studio endpoints never satisfy agent runtime setup.
 - Ollama/LM Studio can be configured as support model providers.
 - Desktop actions require local device permission and audit.

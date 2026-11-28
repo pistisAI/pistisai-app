@@ -1,33 +1,98 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
+
 import '../config/theme.dart';
-import '../services/app_temp_files.dart';
+import '../di/locator.dart' as di;
+import '../l10n/app_localizations.dart';
+import '../services/agent_action_audit_service.dart';
+import '../services/agent_runtime/agent_runtime_client.dart';
+import '../services/connection_manager_service.dart';
 import '../services/gui_automation_service.dart';
 
 class GuiAutomationScreen extends StatefulWidget {
-  const GuiAutomationScreen({super.key});
+  const GuiAutomationScreen({super.key, this.service});
+
+  /// Injected in tests. The settings screen builds one from the selected harness.
+  final GuiAutomationService? service;
 
   @override
   State<GuiAutomationScreen> createState() => _GuiAutomationScreenState();
 }
 
 class _GuiAutomationScreenState extends State<GuiAutomationScreen> {
-  final _service = GuiAutomationService();
-  String _result = '';
-  bool _isProcessing = false;
+  late final GuiAutomationService _service;
+  bool _ownsService = false;
 
   @override
   void initState() {
     super.initState();
-    _service.initialize();
+    final injected = widget.service;
+    if (injected != null) {
+      _service = injected;
+    } else {
+      _ownsService = true;
+      _service = GuiAutomationService(
+        harness: _selectedHarness(),
+        recordAudit: _recordAudit,
+      );
+    }
+    _service.addListener(_onService);
+    _service.load();
+  }
+
+  @override
+  void dispose() {
+    _service.removeListener(_onService);
+    if (_ownsService) {
+      _service.dispose();
+    }
+    super.dispose();
+  }
+
+  void _onService() {
+    if (mounted) setState(() {});
+  }
+
+  AgentRuntimeKind? _selectedHarness() {
+    if (!di.serviceLocator.isRegistered<ConnectionManagerService>()) {
+      return null;
+    }
+    final manager = di.serviceLocator<ConnectionManagerService>();
+    final client = manager.activeRuntimeClient;
+    if (client != null) return client.identity.kind;
+    if (manager.currentBackend == BackendType.hermes) {
+      return AgentRuntimeKind.hermes;
+    }
+    return null;
+  }
+
+  Future<void> _recordAudit({
+    required bool granted,
+    required String harnessName,
+  }) async {
+    if (!di.serviceLocator.isRegistered<AgentActionAuditService>()) {
+      throw StateError('audit log unavailable');
+    }
+    await di.serviceLocator<AgentActionAuditService>().record(
+      action: 'gui.harness_consent',
+      dataTouched: 'desktop',
+      authorizationStatus: granted
+          ? AgentAuditAuthorization.authorized
+          : AgentAuditAuthorization.denied,
+      outcome: AgentAuditOutcome.success,
+      details: <String, dynamic>{
+        'harness': harnessName,
+        'owner': 'harness_plugin',
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).guiTitle),
+        title: Text(l10n.guiTitle),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -35,107 +100,16 @@ class _GuiAutomationScreenState extends State<GuiAutomationScreen> {
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Status Card
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          _service.isInitialized
-                              ? Icons.check_circle
-                              : Icons.warning,
-                          color: _service.isInitialized
-                              ? AppTheme.colorsOf(context).success
-                              : AppTheme.colorsOf(context).warning,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(_service.status),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    // Quick Actions
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        ElevatedButton.icon(
-                          onPressed: _isProcessing ? null : _takeScreenshot,
-                          icon: const Icon(Icons.camera_alt),
-                          label:
-                              Text(AppLocalizations.of(context).guiScreenshot),
-                        ),
-                        ElevatedButton.icon(
-                          onPressed: _isProcessing ? null : _runAnalysis,
-                          icon: const Icon(Icons.analytics),
-                          label: Text(AppLocalizations.of(context).guiAnalyze),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Running actions from this screen is not wired to the approval
-            // gate, so it is not offered (#861).
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.block),
-                title: Text(AppLocalizations.of(context).guiActionsUnavailable),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Results
-            if (_result.isNotEmpty)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context).guiResult,
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      SelectableText(_result),
-                    ],
-                  ),
-                ),
-              ),
-
-            const Spacer(),
-
-            // Info Footer
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color:
-                    AppTheme.colorsOf(context).secondary.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.info, size: 16),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      AppLocalizations.of(context).guiLocalRuntime,
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ],
+                padding: const EdgeInsets.all(16),
+                child: _service.offered
+                    ? _consentBody(context, l10n)
+                    : _offBody(context, l10n),
               ),
             ),
           ],
@@ -144,25 +118,36 @@ class _GuiAutomationScreenState extends State<GuiAutomationScreen> {
     );
   }
 
-  Future<void> _takeScreenshot() async {
-    final l10n = AppLocalizations.of(context);
-    final path = await _service.takeScreenshot();
-    if (path != null) {
-      setState(() {
-        _result = l10n.guiScreenshotSaved(path);
-      });
-    }
+  Widget _offBody(BuildContext context, AppLocalizations l10n) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.block, color: AppTheme.colorsOf(context).warning),
+        const SizedBox(width: 8),
+        Expanded(child: Text(l10n.guiActionsUnavailable)),
+      ],
+    );
   }
 
-  Future<void> _runAnalysis() async {
-    setState(() => _isProcessing = true);
-    final screenshotPath = await _service.takeScreenshot();
-    if (screenshotPath != null) {
-      final result = await _service.analyzeScreenshot(screenshotPath);
-      // The screenshot was only needed for this analysis.
-      await AppTempFiles.deleteQuietly(screenshotPath);
-      setState(() => _result = result);
-    }
-    setState(() => _isProcessing = false);
+  Widget _consentBody(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.guiLocalRuntime),
+        const SizedBox(height: 12),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.guiHarnessConsent),
+          value: _service.consentGranted,
+          onChanged: (value) => _service.setConsent(value),
+        ),
+        if (_service.consentGranted) Text(l10n.guiHarnessAllowed),
+        if (_service.auditFailed)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.guiAuditUnavailable),
+          ),
+      ],
+    );
   }
 }

@@ -221,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @desktopGuiAutomationSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Configure desktop automation'**
+  /// **'Runtime plugin. Off unless that runtime provides it.'**
   String get desktopGuiAutomationSubtitle;
 
   /// No description provided for @llmProviderSettingsTitle.
@@ -5234,41 +5234,35 @@ abstract class AppLocalizations {
   /// **'GUI Automation'**
   String get guiTitle;
 
-  /// No description provided for @guiScreenshot.
-  ///
-  /// In en, this message translates to:
-  /// **'Screenshot'**
-  String get guiScreenshot;
-
-  /// No description provided for @guiAnalyze.
-  ///
-  /// In en, this message translates to:
-  /// **'Analyze'**
-  String get guiAnalyze;
-
   /// No description provided for @guiActionsUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Running actions from this screen is not available yet.'**
+  /// **'GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.'**
   String get guiActionsUnavailable;
-
-  /// No description provided for @guiResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Result'**
-  String get guiResult;
 
   /// No description provided for @guiLocalRuntime.
   ///
   /// In en, this message translates to:
-  /// **'GUI Automation uses the local agent runtime.'**
+  /// **'Hermes computer-use tools do GUI control. This app does not capture the screen or send it anywhere.'**
   String get guiLocalRuntime;
 
-  /// No description provided for @guiScreenshotSaved.
+  /// No description provided for @guiHarnessConsent.
   ///
   /// In en, this message translates to:
-  /// **'Screenshot saved: {path}'**
-  String guiScreenshotSaved(String path);
+  /// **'Allow the runtime plugin to use its GUI tools'**
+  String get guiHarnessConsent;
+
+  /// No description provided for @guiHarnessAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed. The runtime plugin does the work. This app does not capture the screen.'**
+  String get guiHarnessAllowed;
+
+  /// No description provided for @guiAuditUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'GUI control stays off because the audit log could not be written.'**
+  String get guiAuditUnavailable;
 
   /// No description provided for @adminUsersTitle.
   ///

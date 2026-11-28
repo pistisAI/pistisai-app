@@ -10,7 +10,8 @@ The personality system provides:
 - **Evolution Stages**: Progressive growth from "Curious Explorer" to "Enlightened Guide"
 - **Conversation Depth Analysis**: Automatic tracking of conversation complexity, emotional depth, and novelty
 - **Collaborative Evolution**: User and AI agree on when evolution is appropriate
-- **OpenClaw Integration**: Seamless integration with OpenClaw Gateway skills
+- **Hermes plugin**: The primary path. Settings publish the personality to the user's Hermes. See [Personality and Hermes](PERSONALITY_AND_HERMES.md).
+- **OpenClaw skill (optional harness)**: A separate skill package. The Hermes path does not load it.
 
 ## Architecture
 
@@ -244,9 +245,9 @@ Factors:
 - Topic diversity
 - Vocabulary growth rate
 
-## OpenClow Skill Integration
+## OpenClaw skill (optional harness)
 
-The avatar personality system integrates with OpenClaw Gateway as a skill:
+Hermes is the primary personality path ([Personality and Hermes](PERSONALITY_AND_HERMES.md)). The OpenClaw skill is optional and is not selected by the app:
 
 ### Installation
 
@@ -255,9 +256,9 @@ The avatar personality system integrates with OpenClaw Gateway as a skill:
 ```
 
 This installs the skill to:
-- Linux: `~/.openclaw/skills/Pistisai/avatar_personality/`
-- macOS: `~/.config/openclaw/skills/Pistisai/avatar_personality/`
-- Windows: `%APPDATA%\openclaw\skills\Pistisai\avatar_personality\`
+- Linux: `~/.openclaw/skills/pistisai/avatar_personality/`
+- macOS: `~/.config/openclaw/skills/pistisai/avatar_personality/` when that folder already exists; otherwise `~/.openclaw/skills/pistisai/avatar_personality/`
+- Windows: `%APPDATA%\openclaw\skills\pistisai\avatar_personality\`
 
 ### Skill Triggers
 
@@ -364,7 +365,8 @@ Tests cover:
 The personality engine is registered in `lib/di/locator.dart`:
 
 ```dart
-// Get OpenClaw skills path for markdown storage
+// Avatar markdown folder. An existing OpenClaw skill folder is reused.
+// Otherwise the default path is returned without creating it.
 final markdownPath = _getOpenClawSkillsPath();
 
 // Register avatar services
@@ -450,7 +452,7 @@ Planned features for future phases:
 
 1. Verify skill installation:
    ```bash
-   ls ~/.openclaw/skills/Pistisai/avatar_personality/
+   ls ~/.openclaw/skills/pistisai/avatar_personality/
    ```
 
 2. Check OpenClaw Gateway status:
@@ -481,4 +483,4 @@ MIT License - See LICENSE file for details
 
 - CLAUDE.md - Project documentation
 - [SYSTEM_ARCHITECTURE.md](../architecture/SYSTEM_ARCHITECTURE.md) - Technical architecture
-- [OpenClaw Gateway Documentation](https://github.com/openclaw/gateway) - OpenClaw integration
+- [Personality and Hermes](PERSONALITY_AND_HERMES.md) — primary personality path

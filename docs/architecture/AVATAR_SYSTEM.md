@@ -27,7 +27,8 @@ The old XP/achievement design is not the current implementation. Current evoluti
 | Local TTS foundation | Implemented | `lib/services/voice/cloud_tts_service.dart` |
 | Voice status/control UI | Implemented | `lib/widgets/voice/` |
 | Customization UI | Implemented | `lib/screens/avatar/avatar_customization_screen.dart` |
-| OpenClaw skill | Implemented | `services/openclaw-skills/pistisai/SKILL.md` |
+| Hermes personality plugin | Implemented | `assets/pistisai/hermes/plugins/pistisai/` — primary path; see [Personality and Hermes](../avatar/PERSONALITY_AND_HERMES.md) |
+| OpenClaw skill | Optional harness | `services/openclaw-skills/pistisai/SKILL.md` — not loaded by the Hermes path |
 | Pop-out avatar/voice sidecar | Planned | Build on popout/window services |
 | Real microphone/STT path | Planned | Not present |
 | Achievement UI | Implemented | `lib/screens/avatar/achievements_screen.dart` |
@@ -114,9 +115,13 @@ The companion should show enough state for trust: listening, engaged, speaking, 
 
 `MarkdownSyncService` maintains markdown backup/sync data for avatar state. It has a platform stub so web and desktop builds can compile without direct native filesystem assumptions.
 
-## OpenClaw Skill
+## Hermes plugin
 
-The avatar skill package in `services/openclaw-skills/pistisai/` provides OpenClaw-side personality/evolution integration.
+Hermes is the primary path. The bundled plugin at `assets/pistisai/hermes/plugins/pistisai/` stores the personality and adds the tone block on each turn. See [Personality and Hermes](../avatar/PERSONALITY_AND_HERMES.md).
+
+## OpenClaw skill (optional harness)
+
+The avatar skill package in `services/openclaw-skills/pistisai/` is the OpenClaw option. The Hermes path does not load it. Its tone wording mirrors the Hermes plugin.
 
 Useful commands:
 

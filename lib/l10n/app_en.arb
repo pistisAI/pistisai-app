@@ -53,7 +53,7 @@
   "desktopFileOperations": "File Operations",
   "desktopFileOperationsSubtitle": "Manage file operations and permissions",
   "desktopGuiAutomation": "GUI Automation",
-  "desktopGuiAutomationSubtitle": "Configure desktop automation",
+  "desktopGuiAutomationSubtitle": "Runtime plugin. Off unless that runtime provides it.",
   "llmProviderSettingsTitle": "LLM Provider Settings",
   "llmProviderHermesDescription": "This application uses Hermes Agent as the primary runtime. Chat and related features go through your local Hermes install.",
   "llmProviderOpenConfig": "Open Config",
@@ -1801,19 +1801,11 @@
   "eventsPause": "Pause",
   "eventsWaiting": "Waiting for agent events…",
   "guiTitle": "GUI Automation",
-  "guiScreenshot": "Screenshot",
-  "guiAnalyze": "Analyze",
-  "guiActionsUnavailable": "Running actions from this screen is not available yet.",
-  "guiResult": "Result",
-  "guiLocalRuntime": "GUI Automation uses the local agent runtime.",
-  "guiScreenshotSaved": "Screenshot saved: {path}",
-  "@guiScreenshotSaved": {
-    "placeholders": {
-      "path": {
-        "type": "String"
-      }
-    }
-  },
+  "guiActionsUnavailable": "GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.",
+  "guiLocalRuntime": "Hermes computer-use tools do GUI control. This app does not capture the screen or send it anywhere.",
+  "guiHarnessConsent": "Allow the runtime plugin to use its GUI tools",
+  "guiHarnessAllowed": "Allowed. The runtime plugin does the work. This app does not capture the screen.",
+  "guiAuditUnavailable": "GUI control stays off because the audit log could not be written.",
   "adminUsersTitle": "User Management",
   "adminUsersSubtitle": "View and manage user accounts, subscriptions, and permissions",
   "adminUsersSearchHint": "Search by email, username, or user ID...",
