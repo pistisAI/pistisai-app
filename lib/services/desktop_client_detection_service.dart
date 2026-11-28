@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../config/app_config.dart';
 import 'auth_service.dart';
+import 'cloud_egress.dart';
 
 /// Service to detect if desktop clients are connected to the web interface
 ///
@@ -15,6 +16,7 @@ import 'auth_service.dart';
 /// - No conversation or user data involved in detection
 class DesktopClientDetectionService extends ChangeNotifier {
   final AuthService _authService;
+  final Future<bool> Function()? _cloudAllowed;
 
   // Connection state
   bool _hasConnectedClients = false;
@@ -28,10 +30,18 @@ class DesktopClientDetectionService extends ChangeNotifier {
   bool _isMonitoring = false;
 
   // HTTP client
-  final Dio _dio = Dio();
+  final Dio _dio;
+  final bool _enabledOnThisPlatform;
 
-  DesktopClientDetectionService({required AuthService authService})
-      : _authService = authService {
+  DesktopClientDetectionService({
+    required AuthService authService,
+    Future<bool> Function()? cloudAllowed,
+    Dio? dio,
+    bool? enabledOnThisPlatform,
+  })  : _authService = authService,
+        _cloudAllowed = cloudAllowed,
+        _dio = dio ?? Dio(),
+        _enabledOnThisPlatform = enabledOnThisPlatform ?? kIsWeb {
     _setupDio();
   }
 
@@ -119,7 +129,8 @@ class DesktopClientDetectionService extends ChangeNotifier {
 
   /// Check for connected desktop clients
   Future<void> checkConnectedClients() async {
-    if (!kIsWeb) return;
+    if (!_enabledOnThisPlatform) return;
+    if (!await CloudEgress.consentAllows(_cloudAllowed)) return;
 
     try {
       final accessToken = await _authService.getValidatedAccessToken();

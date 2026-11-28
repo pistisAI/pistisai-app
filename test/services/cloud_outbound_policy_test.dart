@@ -7,6 +7,8 @@ void main() {
       expect(CloudOutboundPolicy.isCloudLlmProvider('zhipu'), isTrue);
       expect(CloudOutboundPolicy.isCloudLlmProvider('moonshot'), isTrue);
       expect(CloudOutboundPolicy.isCloudLlmProvider('google'), isTrue);
+      expect(CloudOutboundPolicy.isCloudLlmProvider('openai'), isTrue);
+      expect(CloudOutboundPolicy.isCloudLlmProvider('anthropic'), isTrue);
       expect(CloudOutboundPolicy.isCloudLlmProvider('hermes'), isFalse);
       expect(CloudOutboundPolicy.isCloudLlmProvider('ollama'), isFalse);
     });

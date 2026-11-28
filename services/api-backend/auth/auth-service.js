@@ -22,6 +22,28 @@ const UNKNOWN_KID_CACHE_MAX = 1000;
 // else is rejected before it can trigger a JWKS fetch.
 const KID_PATTERN = /^[A-Za-z0-9._~+/=-]{1,128}$/;
 
+/**
+ * Cloudflare Access application tokens do not carry Auth0's `email_verified`
+ * claim. Access documents `email` as the address the identity provider
+ * already verified, and it only mints the token after that authentication.
+ * Call this only after the token has been checked (signature, issuer,
+ * audience) or for the synthetic development-bypass identity. A missing
+ * claim is then treated as verified, so a second Access login for the same
+ * address (one-time PIN, then Google) can link to the existing account.
+ * An explicit `false` still refuses that link. Do not call this on a
+ * payload that has not been validated: `resolveUserId` keeps requiring
+ * `email_verified === true`.
+ */
+export function markAccessEmailVerified(payload) {
+  if (!payload || typeof payload !== 'object') {
+    return payload;
+  }
+  if (payload.email_verified !== true && payload.email_verified !== false) {
+    payload.email_verified = true;
+  }
+  return payload;
+}
+
 function accessTeamDomain() {
   return (process.env.CF_ACCESS_TEAM_DOMAIN || '')
     .replace(/^https?:\/\//, '')
@@ -356,6 +378,11 @@ export class AuthService {
         this.logger.info('Token verification successful');
       }
 
+      // The payload is trusted at this point: pre-validated, development
+      // bypass, or a signature-checked Access JWT. Access omits
+      // email_verified; set it before account linking (#895).
+      markAccessEmailVerified(payload);
+
       // Reject suspended accounts before creating/updating a session (#847)
       const userId = await this.resolveUserId(payload.sub, payload);
       resolvedUserId = userId;
@@ -441,7 +468,7 @@ export class AuthService {
         this.logger.info(
           'Bypassing WebSocket token verification for dev token',
         );
-        return {
+        return markAccessEmailVerified({
           iss: this.config.CF_ACCESS_TEAM_DOMAIN
             ? `https://${this.config.CF_ACCESS_TEAM_DOMAIN}`
             : 'cloudflare-access',
@@ -456,7 +483,7 @@ export class AuthService {
           app_metadata: { role: 'admin' },
           user_metadata: { name: 'Dev User', nickname: 'dev-user' },
           scope: 'openid profile email admin',
-        };
+        });
       }
 
       const decoded = jwt.decode(token, { complete: true });
@@ -486,6 +513,7 @@ export class AuthService {
       });
 
       this.assertAccessAudience(verified);
+      markAccessEmailVerified(verified);
       await this.assertAccountUsable(verified, token);
       this.logger.info('WebSocket token verification successful', {
         userId: verified.sub,

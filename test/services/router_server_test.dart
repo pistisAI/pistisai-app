@@ -231,6 +231,7 @@ void main() {
           '/v1/chat/completions',
           '/v1/audio/speech',
           '/api/conscience/thoughts',
+          '/api/channels',
           '/avatar/traits',
         ]) {
           expect(
@@ -560,7 +561,10 @@ class _TestRateLimitManager implements RateLimitManager {
   Future<void> endRequest(String modelId) async {}
 
   @override
-  Future<String> getAvailableModel(String requestedModelId) async {
+  Future<String> getAvailableModel(
+    String requestedModelId, {
+    bool allowCloudModels = false,
+  }) async {
     return requestedModelId;
   }
 

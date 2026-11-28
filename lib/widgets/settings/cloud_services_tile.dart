@@ -164,8 +164,7 @@ Future<bool> showCloudServicesConsentDialog(BuildContext context) async {
 class CloudServicesConsentDialog extends StatelessWidget {
   const CloudServicesConsentDialog({super.key, this.isWeb = kIsWeb});
 
-  /// Whether to add the note that the web app stores chat history on the
-  /// server regardless of this switch.
+  /// Whether to add the note that the web app also follows this switch.
   final bool isWeb;
 
   @override

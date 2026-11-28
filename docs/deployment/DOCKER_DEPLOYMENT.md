@@ -4,19 +4,17 @@
 
 See [Deployment Overview](DEPLOYMENT_OVERVIEW.md) for all deployment options and [Web Deploy](../operations/cicd/WEB_DEPLOY.md) for the production image.
 
-> **File names**: there is no `docker-compose.production.yml` and no `docker-compose.dev.yml` in this repository. The hosted backend file is `config/docker/docker-compose.dokploy-backend.yml` ([Dokploy](DOKPLOY.md)). `docker-compose.yml` is the local stack. `docker-compose.prod.yml` and `config/docker/docker-compose.web.yml` are not for Dokploy (each file says so at the top). There is no script that uploads a build over SSH.
+> **File names**: there is no `docker-compose.production.yml` and no `docker-compose.dev.yml` in this repository. The real Compose files are `docker-compose.yml` (full local stack), `docker-compose.prod.yml` (backend + monitoring) and `config/docker/docker-compose.web.yml` (production web image on the host). There is also no `deploy.sh` or script that uploads a build to a VPS.
 
-## Production path (GitHub Actions → GHCR → Dokploy)
+## Production path (GitHub Actions → GHCR → host)
 
-The desktop app is the hub. Hosted web and API run on Dokploy. Images are built and published by GitHub Actions:
+Production images are built and published by GitHub Actions, not by a manual upload step:
 
-1. Push to `main` (or dispatch `.github/workflows/deploy-web.yml`). The workflow builds `Dockerfile.web` and pushes `ghcr.io/pistisai/pistisai-app-web:{version}` and `:latest`. `{version}` is the `version` field in `assets/version.json`.
-2. The `deploy_dokploy` job calls `scripts/ci/trigger_dokploy_deploy.sh` ([#1056](https://github.com/pistisAI/pistisai-app/issues/1056)) with `DOKPLOY_WEBHOOK_URL`. Dokploy pulls `ghcr.io/pistisai/pistisai-app-web:latest` into an Application on container port 80. The job runs before the full-zone Cloudflare purge (`CLOUDFLARE_CACHE_PURGE_TOKEN` / `CF_ZONE_ID`).
-3. `.github/workflows/deploy-backend.yml` runs via `workflow_run` and pushes `ghcr.io/pistisai/pistisai-app/api-backend`, `/streaming-proxy`, and `/postgres`. Its `deploy_dokploy` job uses `DOKPLOY_BACKEND_WEBHOOK_URL`. Dokploy runs [`config/docker/docker-compose.dokploy-backend.yml`](../../config/docker/docker-compose.dokploy-backend.yml) (api-backend and streaming-proxy only).
+1. Push to `main` (or dispatch `.github/workflows/deploy-web.yml`). The workflow builds `Dockerfile.web`, pushes `ghcr.io/pistisai/pistisai-app-web:{version}` and `:latest`, verifies the push digest, asks Dokploy to deploy that image, waits until the site serves `flutter_bootstrap.js?v={version}.{build_number}`, then purges the Cloudflare zone with `CLOUDFLARE_CACHE_PURGE_TOKEN` / `CF_ZONE_ID`.
+2. `.github/workflows/deploy-backend.yml` runs via `workflow_run`, building `ghcr.io/<repo>/api-backend`, `/streaming-proxy` and `/postgres` from the Dockerfiles in `config/docker/`. It asks Dokploy to deploy the compose stack, waits until `https://api.pistisai.app/service-version` reports this image's `release_version`, then purges the same zone. Unauthenticated requests to that API URL currently receive a Cloudflare Access redirect, which does not count as the new version. Set `BACKEND_SERVED_VERSION_URL` to a URL GitHub Actions can read, or allow that path to answer without Access, before expecting the backend purge to succeed.
+3. Dokploy runs the published web image with `config/docker/docker-compose.web.yml`. The workflow does not pull the image itself.
 
-Dokploy needs a `ghcr.io` credential with `read:packages`. Set the repository variable `DOKPLOY_REQUIRED` to `true` when a missing webhook must fail the job. Details, rollback via `IMAGE_TAG`, and the optional API secrets are in [Dokploy](DOKPLOY.md).
-
-Do not deploy over SSH. See [Strict Deployment Policy](STRICT_DEPLOYMENT_POLICY.md).
+Do not substitute a hand-written VPS deployment procedure for this chain; see [Strict Deployment Policy](STRICT_DEPLOYMENT_POLICY.md).
 
 ## Local Compose stack
 
@@ -25,21 +23,19 @@ git clone https://github.com/pistisai/pistisai-app.git
 cd pistisai-app
 cp .env.example .env
 # Edit .env with domain, database and secret values
-docker compose up -d database api-backend
+docker compose up -d database redis api-backend
 docker compose ps
 docker compose logs -f api-backend
 ```
 
-Services in `docker-compose.yml`: `database` (PostgreSQL, with healthcheck), `redis` (defined, unused by the API and streaming proxy), `cloudflared`, `tailscale-relay`, `webapp`, `api-backend` (healthcheck `curl --fail http://localhost:8080/health`), `postfix-mail` and `certbot`.
+Services in `docker-compose.yml`: `database` (PostgreSQL, with healthcheck), `redis`, `cloudflared`, `tailscale-relay`, `webapp`, `api-backend` (healthcheck `curl --fail http://localhost:8080/health`), `postfix-mail` and `certbot`.
 
-`docker-compose.prod.yml` is a legacy stack, not the Dokploy file: `api-backend`, `streaming-proxy`, `redis`, `traefik`, `prometheus`, `grafana`. It does not define an `nginx` or `certbot` service. The header of the file says it is not for Dokploy.
+`docker-compose.prod.yml` is a backend/monitoring-oriented file: `api-backend`, `streaming-proxy`, `redis`, `traefik`, `prometheus`, `grafana`. It does not define an `nginx` or `certbot` service.
 
-## Verify a local compose stack
-
-Hosted checks are in [Dokploy](DOKPLOY.md). These commands are for the local Compose files only. `config/docker/docker-compose.web.yml` is not the Dokploy Application.
+## Verify a deployment
 
 ```bash
-# Local web compose file (not Dokploy)
+# Host web container (config/docker/docker-compose.web.yml)
 docker compose -f config/docker/docker-compose.web.yml ps
 curl -f http://localhost/health
 
@@ -86,15 +82,15 @@ Adjust the user/database to match your `.env` settings. For production, back up 
 
 ## Troubleshooting
 
-- **Image not updated after a workflow run**: check the `deploy_dokploy` job and the Dokploy service logs. The webhook secrets are `DOKPLOY_WEBHOOK_URL` (web) and `DOKPLOY_BACKEND_WEBHOOK_URL` (backend). A GHCR pull error means the Dokploy registry credential lacks `read:packages`. See [Dokploy](DOKPLOY.md).
+- **Image not updated after a workflow run**: Dokploy did not roll the new image, or the version check timed out before the purge. Confirm the Dokploy secrets and that the served version URL returns this build.
 - **Cache purge failed**: check `CLOUDFLARE_CACHE_PURGE_TOKEN` and `CF_ZONE_ID` are set (see [Secrets Management](SECRETS_MANAGEMENT.md)).
 - **Healthcheck fails**: use `127.0.0.1` rather than `localhost` when checking inside the web image; see [Web Deploy](../operations/cicd/WEB_DEPLOY.md).
 - **Sign-in fails**: confirm the Cloudflare Access configuration; Google OAuth client IDs are not read by the app.
 - **Node services fail**: use Node 26 (`.nvmrc`; service engines `>=26 <28`).
 
-## Kubernetes (legacy, unmaintained)
+## Kubernetes alternative
 
-Manifests in `config/kubernetes/base/` and `services/api-backend/k8s/` are legacy and unmaintained. There is no root `k8s/` directory, and GitHub Actions does not apply them. Hosted deploys use [Dokploy](DOKPLOY.md). See [Deployment Overview](DEPLOYMENT_OVERVIEW.md).
+For multi-user production, the repo also ships standard manifests in `config/kubernetes/base/` and `services/api-backend/k8s/`. There is no root `k8s/` directory. See [Deployment Overview](DEPLOYMENT_OVERVIEW.md) and [Self-Hosting Guide](SELF_HOSTING.md).
 
 ## Support
 

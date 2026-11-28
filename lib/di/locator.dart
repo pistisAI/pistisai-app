@@ -31,6 +31,7 @@ import 'package:pistisai/services/settings_preference_service.dart';
 import 'package:pistisai/services/settings_import_export_service.dart';
 import 'package:pistisai/services/local_agent_data_portability_service.dart';
 import 'package:pistisai/services/local_conversation_storage.dart';
+import 'package:pistisai/services/agent_session/drift_channel_store.dart';
 import 'package:pistisai/models/conversation.dart' as models;
 import 'package:pistisai/services/provider_configuration_manager.dart';
 import 'package:pistisai/services/admin_center_service.dart';
@@ -265,7 +266,7 @@ Future<void> setupCoreServices() async {
       const geminiKey = String.fromEnvironment('GEMINI_API_KEY');
       const kimiKey = String.fromEnvironment('KIMI_API_KEY');
       final cloudLlmConsent =
-          await settingsPreferenceService.isCloudLlmProvidersEnabled();
+          await settingsPreferenceService.isCloudModelApiAllowed();
       final cloudKeys = CloudOutboundPolicy.selectCloudProviders(
         consentGranted: cloudLlmConsent,
         glmKey: glmKey,
@@ -308,11 +309,12 @@ Future<void> setupCoreServices() async {
         ttsService: kIsWeb
             ? null
             : CloudTtsService(
-                isAllowed: settingsPreferenceService.isMicrosoftSpeechEnabled,
+                isAllowed: settingsPreferenceService
+                    .isMicrosoftSpeechOutboundAllowed,
               ),
-        cloudLlmAllowed: settingsPreferenceService.isCloudLlmProvidersEnabled,
+        cloudLlmAllowed: settingsPreferenceService.isCloudModelApiAllowed,
         microsoftSpeechAllowed:
-            settingsPreferenceService.isMicrosoftSpeechEnabled,
+            settingsPreferenceService.isMicrosoftSpeechOutboundAllowed,
         // Remote access (LAN/Tailscale mobile) is opt-in; default is loopback (#645).
         // RouterServer generates an authSecret when the setting is on (#804).
         // If the keystore could not be read, fail closed: no remote bind and
@@ -323,6 +325,7 @@ Future<void> setupCoreServices() async {
         ),
         authSecret: remoteHubToken,
         hermesApiKey: hermesApiKey,
+        channelStore: DriftChannelStore(localBrain),
       );
       serviceLocator.registerSingleton<RouterServer>(routerServer);
 
@@ -466,6 +469,7 @@ Future<void> setupCoreServices() async {
     // Desktop client detection - can check client type without auth
     final desktopClientDetectionService = DesktopClientDetectionService(
       authService: authService,
+      cloudAllowed: settingsPreferenceService.isCloudServicesEnabled,
     );
     serviceLocator.registerSingleton<DesktopClientDetectionService>(
       desktopClientDetectionService,
@@ -505,8 +509,12 @@ Future<void> setupCoreServices() async {
         clearPlainFiles.add(AppTempFiles.deleteAll);
         listRemainingPlainFiles.add(AppTempFiles.listRemaining);
         final localConversations = LocalConversationStorage();
+        final channelStore = DriftChannelStore(portabilityBrain);
         exportConversations = () async {
-          final conversations = await localConversations.loadConversations();
+          final stored = await channelStore.loadAll();
+          final conversations = stored.isNotEmpty
+              ? stored
+              : await localConversations.loadConversations();
           return <String, dynamic>{
             'export_date': DateTime.now().toIso8601String(),
             'total_conversations': conversations.length,
@@ -515,7 +523,10 @@ Future<void> setupCoreServices() async {
                 .toList(),
           };
         };
-        clearConversations = localConversations.clearAll;
+        clearConversations = () async {
+          await channelStore.clear();
+          await localConversations.clearAll();
+        };
         listRemainingConversationFiles =
             localConversations.listExistingConversationDataPaths;
         resetChatState = () async {
@@ -775,7 +786,11 @@ Future<void> _registerWebFallbackCoreServices() async {
   if (!serviceLocator.isRegistered<DesktopClientDetectionService>()) {
     serviceLocator.registerSingleton<DesktopClientDetectionService>(
       DesktopClientDetectionService(
-          authService: serviceLocator.get<AuthService>()),
+        authService: serviceLocator.get<AuthService>(),
+        cloudAllowed: serviceLocator
+            .get<SettingsPreferenceService>()
+            .isCloudServicesEnabled,
+      ),
     );
   }
 
@@ -1068,17 +1083,28 @@ Future<void> setupAuthenticatedServices() async {
     serviceLocator.registerSingleton<ClipboardService>(clipboardService);
 
     // Admin services - require authentication and admin privileges
-    final adminService = AdminService(authService: authService);
+    final cloudAllowed = serviceLocator
+        .get<SettingsPreferenceService>()
+        .isCloudServicesEnabled;
+    final adminService = AdminService(
+      authService: authService,
+      cloudAllowed: cloudAllowed,
+    );
     serviceLocator.registerSingleton<AdminService>(adminService);
 
-    final adminDataFlushService =
-        AdminDataFlushService(authService: authService);
+    final adminDataFlushService = AdminDataFlushService(
+      authService: authService,
+      cloudAllowed: cloudAllowed,
+    );
     serviceLocator.registerSingleton<AdminDataFlushService>(
       adminDataFlushService,
     );
 
     // Admin center service - requires authentication
-    final adminCenterService = AdminCenterService(authService: authService);
+    final adminCenterService = AdminCenterService(
+      authService: authService,
+      cloudAllowed: cloudAllowed,
+    );
     serviceLocator.registerSingleton<AdminCenterService>(adminCenterService);
 
     // Vision services - screen capture, camera input, and OCR

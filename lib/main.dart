@@ -181,7 +181,7 @@ Future<void> _registerWindowsUrlScheme() async {
 /// (cached by SharedPreferences) so turning the setting off takes effect at once.
 Future<bool> _crashReportingAllowed() async {
   try {
-    return await SettingsPreferenceService().isCrashReportingEnabled();
+    return await SettingsPreferenceService().isTelemetryUploadAllowed();
   } catch (_) {
     // If the setting cannot be read, send nothing.
     return false;

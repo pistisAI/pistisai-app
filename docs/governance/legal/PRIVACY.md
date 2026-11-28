@@ -13,9 +13,9 @@ by default. Cloud features take effect when you sign in or turn them on.
 **Local-first summary.** Your conversations, memory ("local brain"), and settings
 are stored in a database on your own machine. We do not sell your data,
 we do not use it for advertising, and we do not mine it to train models. When you
-choose to sign in or turn on cloud sync, a limited set of information is processed
-as described below. The web app is the exception for chat history: while you are
-signed in to it, your conversations are stored on our server (section 2.2).
+choose to sign in or turn on cloud services, a limited set of information is processed
+as described below. Chat history is uploaded only when Cloud services is on,
+including in the web app (section 2.2).
 
 ## 1. Who we are
 
@@ -43,8 +43,8 @@ Cloudflare then tells our service who signed in. We receive and store:
 Signing in also creates session, security and activity records on our server
 (section 2.7).
 
-When you use the web app while signed in, or turn on cloud services on desktop or
-mobile, we also store your conversations (section 2.2).
+When you are signed in and turn on cloud services, on the web app as well as on
+desktop or mobile, we also store your conversations (section 2.2).
 
 We do not receive your password, and we do not request access to your Gmail,
 Google Drive, contacts, repositories, or other Google or GitHub services.
@@ -65,10 +65,11 @@ The app never writes these keys to a plain file. If the keystore is unavailable,
 chat history is not saved until it is available again. A history file the app can
 no longer decrypt (for example after the keystore was reset) is kept aside under a
 new name instead of being overwritten, and is removed when you delete your local
-data. On web, settings are kept in the browser's origin-scoped storage; chat
-history is not (see below). Turn on your operating system's disk encryption
-(BitLocker, FileVault or LUKS) as well. Apart from web chat history, this
-content stays on your device unless you explicitly enable cloud services or
+data. On web, settings are kept in the browser's origin-scoped storage. Chat
+history is not written to browser storage. With Cloud services off, a web
+session keeps the conversation in memory only and does not upload it. Turn on
+your operating system's disk encryption (BitLocker, FileVault or LUKS) as well.
+This content stays on your device unless you explicitly enable cloud services or
 connect a remote runtime, in which case it is transmitted only to the destination
 you have chosen. The avatar personality you set (agent name, tone settings and stage) is
 sent to the agent runtime you connected, on your machine by default, which
@@ -90,13 +91,14 @@ app sends:
 Turning the switch off stops new uploads but does not delete data already on our
 server.
 
-**Chat history on our server.** On desktop and mobile, the app sends your
-conversations to our server only when you are signed in **and** the Cloud
-services switch is on. The web app has no chat store in the browser: while you are signed in
-to the web app, your conversations, including the text of every message, are
-stored on our server so that you can see them again. Conversations stored on our
-server are kept until they are deleted. The app does not yet offer a control to
-delete them; to have them removed, contact us at the address in section 12.
+**Chat history on our server.** The app sends your conversations to our server
+only when you are signed in **and** the Cloud services switch is on. That
+includes the web app. The web app has no chat store in the browser: with the
+switch off, the conversation exists only until you leave the page. With the
+switch on, conversations, including the text of every message, are stored on
+our server. Conversations stored on our server are kept until they are deleted.
+The app does not yet offer a control to delete them; to have them removed,
+contact us at the address in section 12.
 
 On desktop, the avatar personality, avatar memory entries and a short context
 summary are also written as plain, unencrypted Markdown files (`personality.md`,
@@ -110,15 +112,16 @@ files in that folder are not touched.
 
 To keep the app reliable we may process limited technical information such as
 application version, operating system, and error/crash diagnostics. Crash reporting
-is **off unless you turn it on** under Settings → General → "Send crash reports".
-When it is on, crash reports (error message, stack trace, app version and operating
+is **off unless you turn it on** under Settings → General → "Send crash reports"
+**and** Cloud services is also on. Either switch off means nothing is sent.
+When both are on, crash reports (error message, stack trace, app version and operating
 system) are sent to Sentry (Functional Software, Inc.), whose servers may be outside
 your country. Reports are configured not to include your account details or a
 history of your activity; an error message can still contain fragments of the data
 being handled when the error happened. As with any internet connection, Sentry's
 servers see the IP address the report comes from.
 
-In the web app, while crash reporting is on, the app's own diagnostic log lines are
+In the web app, while crash reporting and Cloud services are both on, the app's own diagnostic log lines are
 also sent to our API server, each with its time, level, the page address without
 its query string or fragment, and your browser's user agent. When crash reporting is
 off, these lines stay in your browser and nothing is sent.
@@ -131,7 +134,7 @@ Images in release notes load only when you click them.
 ### 2.4 Spoken replies
 
 Microsoft online speech (through the `edge-tts` tool) is **off by default**.
-When you enable **Allow Microsoft online speech** in Settings, the text being
+When you enable **Allow Microsoft online speech** and **Cloud services**, the text being
 spoken for an online-voice reply is sent to Microsoft's speech service to
 produce the audio. Local TTS remains available without this setting. See
 `docs/governance/legal/CLOUD_PROVIDER_DATA_FLOW.md`.
@@ -139,11 +142,13 @@ produce the audio. Local TTS remains available without this setting. See
 ### 2.5 Optional cloud model providers
 
 By default Pistisai does not call third-party cloud LLMs. Optional cloud model
-adapters (Zhipu/GLM, Moonshot/Kimi, and Google Gemini) require **both** an
-explicit Settings opt-in (**Allow cloud LLM providers**) and a build that
-supplies the matching API key (`GLM_API_KEY`, `KIMI_API_KEY`, or
-`GEMINI_API_KEY`). Without consent the adapters are not registered; without a
-key they cannot call the provider. When both are present and you select that
+adapters (Zhipu/GLM, Moonshot/Kimi, and Google Gemini) require the **Cloud
+services** switch, an explicit Settings opt-in (**Allow cloud LLM providers**),
+and a build that supplies the matching API key (`GLM_API_KEY`, `KIMI_API_KEY`,
+or `GEMINI_API_KEY`). Without that consent the adapters are not registered;
+without a key they cannot call the provider. The router does not substitute a
+cloud model when Cloud services is off. When all of those are present and you
+select that
 provider, the prompt and conversation content you send are transmitted to that
 provider under their own terms. Local agent runtimes (for example Hermes) and
 local support model providers (Ollama, LM Studio) stay on your machine unless
@@ -213,7 +218,7 @@ is collected while you use the app without signing in.
 - to authenticate you and secure your account;
 - to provide, maintain, and improve the app's functionality;
 - to synchronize your data across your devices when you enable cloud sync;
-- to keep your web chat history while you are signed in to the web app;
+- to keep your web chat history while you are signed in and Cloud services is on;
 - to diagnose problems and improve reliability and security.
 
 We do not sell your personal information and we do not use it for advertising.
@@ -239,7 +244,7 @@ including the Limited Use requirements. Specifically:
 
 - **On-device:** app content is stored locally on your machine. Desktop and mobile encrypt `local_brain.sqlite` with AES-256 (SQLCipher-compatible) and chat history (`conversations.json.enc`) with AES-256, with keys in the operating system keystore; also protect the volume with your operating system's disk encryption. The Android app opts out of Android system backup, so its data is not copied to cloud backups or to another device during transfer.
 - **Authentication:** sign-in is handled by Cloudflare Access; our service stores your email address, account identifier and the profile fields listed in section 2.1, plus the session records in section 2.7. Sign-in tokens copied to a session record are stored as sent, not encrypted in the database.
-- **Chat history on our server:** conversations from the web app while you are signed in, and from desktop and mobile only with cloud services on, are stored in our database, including message text. They are not end-to-end encrypted.
+- **Chat history on our server:** conversations are stored in our database, including message text, only when you are signed in and Cloud services is on (desktop, mobile and web). They are not end-to-end encrypted.
 - **In transit:** connections to first-party services use encrypted transport
   (HTTPS/TLS). Private device-to-device connectivity is available via Tailscale.
 - **Local hub access:** the desktop hub listens only on this computer by default.
@@ -301,8 +306,8 @@ expired sessions and the log size limits in section 2.7.
 - turn spoken replies off if you do not want text sent to Microsoft's speech service;
 - cloud model providers (Zhipu, Moonshot, Gemini) are absent unless a build includes
   their API keys; when present, only prompts you route to that provider are sent;
-- choose whether to turn on cloud services (Settings → General → "Cloud services", off
-  by default) or keep Pistisai fully local.
+- choose whether to turn on cloud services (an optional setup step, or Settings → General → "Cloud services", off
+  by default) or keep Pistisai fully local. With it off there is no cloud model fallback, no cloud storage, no telemetry, no device registration and no billing call.
 
 ## 9. Children's privacy
 
