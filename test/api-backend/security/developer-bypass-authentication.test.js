@@ -102,6 +102,7 @@ describe("Developer bypass in development with DEV_BYPASS_TOKEN set", () => {
     expect(response.status).toBe(200);
     expect(response.body.auth.token).toBe(DEV_TOKEN);
     expect(response.body.auth.payload.email).toBe("dev@example.com");
+    expect(response.body.auth.payload.email_verified).toBe(true);
     expect(response.body.auth.payload.name).toBe("Dev User");
     expect(response.body.auth.payload.nickname).toBe("dev-user");
   });
@@ -113,6 +114,7 @@ describe("Developer bypass in development with DEV_BYPASS_TOKEN set", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.auth.payload.email).toBe("dev@example.com");
+    expect(response.body.auth.payload.email_verified).toBe(true);
   });
 
   it("rejects any other token with 401", async () => {
