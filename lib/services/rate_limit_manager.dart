@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../database/drift_local_brain.dart';
+import 'cloud_outbound_policy.dart';
 import 'model_tiers.dart';
 
 /// Manages LLM rate limits and model availability using Drift database
@@ -17,9 +18,20 @@ class RateLimitManager {
         capacity.status == 'active';
   }
 
-  /// Gets the best available model based on requested ID and tier fallbacks
-  Future<String> getAvailableModel(String requestedModelId) async {
-    final chain = ModelRegistry.getFallbackChain(requestedModelId);
+  /// Gets the best available model based on requested ID and tier fallbacks.
+  ///
+  /// Cloud models stay out of the chain unless [allowCloudModels] is true,
+  /// so a busy local model is not replaced by a cloud provider.
+  Future<String> getAvailableModel(
+    String requestedModelId, {
+    bool allowCloudModels = false,
+  }) async {
+    final chain = ModelRegistry.getFallbackChain(requestedModelId).where((id) {
+      if (allowCloudModels) return true;
+      return !CloudOutboundPolicy.isCloudLlmProvider(
+        ModelRegistry.get(id).provider,
+      );
+    }).toList();
 
     for (final modelId in chain) {
       if (await isAvailable(modelId)) {
@@ -27,7 +39,7 @@ class RateLimitManager {
       }
     }
 
-    // If everything in chain is busy, return the requested model (let gateway handle it)
+    if (chain.isNotEmpty) return chain.first;
     return requestedModelId;
   }
 

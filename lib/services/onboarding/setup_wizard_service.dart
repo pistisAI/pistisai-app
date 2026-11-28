@@ -132,6 +132,7 @@ enum _HermesStepKind {
   hermesUrl,
   connectionTest,
   hermesBot,
+  cloudServices,
   completion,
 }
 
@@ -202,6 +203,16 @@ class SetupWizardService extends ChangeNotifier {
   /// The package step is shown only for a Hermes install on this machine.
   bool get showsLocalHermesBotStep =>
       _state.hermesLocation == HermesLocation.local;
+
+  /// Optional Cloud services step. Continuing does not turn the switch on.
+  bool get isCloudServicesStep {
+    final steps = _hermesStepKinds();
+    final index = _state.currentStep;
+    if (index < 0 || index >= steps.length) {
+      return false;
+    }
+    return steps[index] == _HermesStepKind.cloudServices;
+  }
 
   /// Toggle loading state while the UI step runs the package install, so the
   /// wizard's Complete button stays disabled until it finishes (avoids a
@@ -405,6 +416,8 @@ class SetupWizardService extends ChangeNotifier {
           return 'Choose Hermes Agent before continuing.';
         }
         return _state.errorMessage ?? hermesUnreachableMessage;
+      case _HermesStepKind.cloudServices:
+        return null;
       default:
         return null;
     }
@@ -939,6 +952,7 @@ class SetupWizardService extends ChangeNotifier {
     if (_state.hermesLocation == HermesLocation.local) {
       kinds.add(_HermesStepKind.hermesBot);
     }
+    kinds.add(_HermesStepKind.cloudServices);
     kinds.add(_HermesStepKind.completion);
     return kinds;
   }

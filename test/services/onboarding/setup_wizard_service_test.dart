@@ -28,6 +28,34 @@ void main() {
       service = SetupWizardService(discovery, setupStatus, configManager);
     });
 
+    test('cloud services step is optional and leaves the switch off', () async {
+      final settings = SettingsPreferenceService();
+      service = SetupWizardService(
+        discovery,
+        setupStatus,
+        configManager,
+        settings: settings,
+      );
+      service.selectHermesLocation(HermesLocation.local);
+      service.goToStep(5);
+
+      expect(service.isCloudServicesStep, isTrue);
+      expect(service.validateCurrentStep(), isNull);
+
+      service.nextStep();
+
+      expect(service.state.currentStep, 6);
+      expect(service.isCloudServicesStep, isFalse);
+      expect(await settings.isCloudServicesEnabled(), isFalse);
+
+      service.selectHermesLocation(HermesLocation.tailscale);
+      service.goToStep(5);
+      expect(service.isCloudServicesStep, isTrue);
+      service.nextStep();
+      expect(service.state.currentStep, 6);
+      expect(await settings.isCloudServicesEnabled(), isFalse);
+    });
+
     test('restart clears deferral, completion and step state (#853)',
         () async {
       final status = SetupStatusService(

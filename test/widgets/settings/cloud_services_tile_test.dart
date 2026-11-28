@@ -139,10 +139,12 @@ void main() {
     expect(find.textContaining('In the web app'), findsNothing);
   });
 
-  testWidgets('the web dialog says web chat history is stored regardless',
+  testWidgets('the web dialog says web chat follows the switch',
       (tester) async {
     await _pump(tester, const CloudServicesConsentDialog(isWeb: true));
 
     expect(find.textContaining('In the web app'), findsOneWidget);
+    expect(find.textContaining('only while this is on'), findsOneWidget);
+    expect(find.textContaining('not stored in the browser'), findsOneWidget);
   });
 }

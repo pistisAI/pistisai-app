@@ -7,6 +7,7 @@ import '../models/conversation.dart';
 import '../config/app_config.dart';
 import 'agent_session/channel_store.dart';
 import 'auth_service.dart';
+import 'cloud_egress.dart';
 import 'local_conversation_storage.dart';
 
 /// Security exception for unauthorized access attempts
@@ -21,13 +22,12 @@ class SecurityException implements Exception {
 /// Conversation storage service that prioritizes local storage on Desktop
 /// and falls back to Cloud API when available.
 ///
-/// On desktop and mobile, conversations go to or come from the API only when
-/// the user is signed in AND [cloudAllowed] returns true (the cloud-services
-/// switch, off by default). The switch is read at each call, so turning it
-/// off stops the next upload. With no [cloudAllowed] wired, nothing is sent.
-///
-/// On web there is no local conversation store, so a signed-in user's
-/// history lives on the server (see the privacy policy).
+/// Conversations go to or come from the API only when the user is signed in
+/// AND [cloudAllowed] returns true (the cloud-services switch, off by
+/// default). That includes the web app. The switch is read at each call, so
+/// turning it off stops the next upload. With no [cloudAllowed] wired,
+/// nothing is sent. The web app has no browser chat store: with the switch
+/// off, the session stays in memory.
 class ConversationStorageService {
   final AuthService? _authService;
   final Future<bool> Function()? _cloudAllowed;
@@ -52,19 +52,11 @@ class ConversationStorageService {
 
   ChannelStore? get channelStore => _channelStore;
 
-  /// Whether this call may talk to the conversations API: signed in, and on
-  /// desktop/mobile the user turned cloud services on.
+  /// Whether this call may talk to the conversations API: signed in, and the
+  /// user turned cloud services on. Web follows the same rule.
   Future<bool> _mayUseServer() async {
     if (_authService?.isAuthenticated.value != true) return false;
-    if (kIsWeb) return true;
-    final allowed = _cloudAllowed;
-    if (allowed == null) return false;
-    try {
-      return await allowed();
-    } catch (e) {
-      debugPrint('[ConversationStorage] Cloud consent check failed: $e');
-      return false;
-    }
+    return CloudEgress.consentAllows(_cloudAllowed);
   }
 
   void _setupDio() {

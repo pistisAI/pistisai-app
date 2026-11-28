@@ -561,7 +561,10 @@ class _TestRateLimitManager implements RateLimitManager {
   Future<void> endRequest(String modelId) async {}
 
   @override
-  Future<String> getAvailableModel(String requestedModelId) async {
+  Future<String> getAvailableModel(
+    String requestedModelId, {
+    bool allowCloudModels = false,
+  }) async {
     return requestedModelId;
   }
 

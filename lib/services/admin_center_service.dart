@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../brand/brand_copy.dart';
 import '../models/admin_role_model.dart';
 import 'auth_service.dart';
+import 'cloud_egress.dart';
 import '../config/app_config.dart';
 import '../utils/file_download_helper.dart';
 
@@ -11,6 +12,7 @@ import '../utils/file_download_helper.dart';
 class AdminCenterService extends ChangeNotifier {
   final AuthService _authService;
   final Dio _dio;
+  final Future<bool> Function()? _cloudAllowed;
 
   // State
   bool _isLoading = false;
@@ -29,8 +31,10 @@ class AdminCenterService extends ChangeNotifier {
   AdminCenterService({
     required AuthService authService,
     Dio? dio,
+    Future<bool> Function()? cloudAllowed,
   })  : _authService = authService,
-        _dio = dio ?? Dio() {
+        _dio = dio ?? Dio(),
+        _cloudAllowed = cloudAllowed {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
   }
@@ -44,6 +48,12 @@ class AdminCenterService extends ChangeNotifier {
     // Add auth interceptor
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
+        final billing = CloudEgress.isBillingPath(options.path) ||
+            CloudEgress.isBillingPath(options.uri.path);
+        if (billing && !await CloudEgress.consentAllows(_cloudAllowed)) {
+          handler.reject(CloudEgress.blocked(options));
+          return;
+        }
         final token = await _authService.getAccessToken();
         if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';

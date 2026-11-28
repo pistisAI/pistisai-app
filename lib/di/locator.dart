@@ -266,7 +266,7 @@ Future<void> setupCoreServices() async {
       const geminiKey = String.fromEnvironment('GEMINI_API_KEY');
       const kimiKey = String.fromEnvironment('KIMI_API_KEY');
       final cloudLlmConsent =
-          await settingsPreferenceService.isCloudLlmProvidersEnabled();
+          await settingsPreferenceService.isCloudModelApiAllowed();
       final cloudKeys = CloudOutboundPolicy.selectCloudProviders(
         consentGranted: cloudLlmConsent,
         glmKey: glmKey,
@@ -309,11 +309,12 @@ Future<void> setupCoreServices() async {
         ttsService: kIsWeb
             ? null
             : CloudTtsService(
-                isAllowed: settingsPreferenceService.isMicrosoftSpeechEnabled,
+                isAllowed: settingsPreferenceService
+                    .isMicrosoftSpeechOutboundAllowed,
               ),
-        cloudLlmAllowed: settingsPreferenceService.isCloudLlmProvidersEnabled,
+        cloudLlmAllowed: settingsPreferenceService.isCloudModelApiAllowed,
         microsoftSpeechAllowed:
-            settingsPreferenceService.isMicrosoftSpeechEnabled,
+            settingsPreferenceService.isMicrosoftSpeechOutboundAllowed,
         // Remote access (LAN/Tailscale mobile) is opt-in; default is loopback (#645).
         // RouterServer generates an authSecret when the setting is on (#804).
         // If the keystore could not be read, fail closed: no remote bind and
@@ -468,6 +469,7 @@ Future<void> setupCoreServices() async {
     // Desktop client detection - can check client type without auth
     final desktopClientDetectionService = DesktopClientDetectionService(
       authService: authService,
+      cloudAllowed: settingsPreferenceService.isCloudServicesEnabled,
     );
     serviceLocator.registerSingleton<DesktopClientDetectionService>(
       desktopClientDetectionService,
@@ -784,7 +786,11 @@ Future<void> _registerWebFallbackCoreServices() async {
   if (!serviceLocator.isRegistered<DesktopClientDetectionService>()) {
     serviceLocator.registerSingleton<DesktopClientDetectionService>(
       DesktopClientDetectionService(
-          authService: serviceLocator.get<AuthService>()),
+        authService: serviceLocator.get<AuthService>(),
+        cloudAllowed: serviceLocator
+            .get<SettingsPreferenceService>()
+            .isCloudServicesEnabled,
+      ),
     );
   }
 
@@ -1077,17 +1083,28 @@ Future<void> setupAuthenticatedServices() async {
     serviceLocator.registerSingleton<ClipboardService>(clipboardService);
 
     // Admin services - require authentication and admin privileges
-    final adminService = AdminService(authService: authService);
+    final cloudAllowed = serviceLocator
+        .get<SettingsPreferenceService>()
+        .isCloudServicesEnabled;
+    final adminService = AdminService(
+      authService: authService,
+      cloudAllowed: cloudAllowed,
+    );
     serviceLocator.registerSingleton<AdminService>(adminService);
 
-    final adminDataFlushService =
-        AdminDataFlushService(authService: authService);
+    final adminDataFlushService = AdminDataFlushService(
+      authService: authService,
+      cloudAllowed: cloudAllowed,
+    );
     serviceLocator.registerSingleton<AdminDataFlushService>(
       adminDataFlushService,
     );
 
     // Admin center service - requires authentication
-    final adminCenterService = AdminCenterService(authService: authService);
+    final adminCenterService = AdminCenterService(
+      authService: authService,
+      cloudAllowed: cloudAllowed,
+    );
     serviceLocator.registerSingleton<AdminCenterService>(adminCenterService);
 
     // Vision services - screen capture, camera input, and OCR

@@ -5,6 +5,7 @@ import '../models/payment_transaction_model.dart';
 import '../models/subscription_model.dart';
 import '../models/refund_model.dart';
 import 'auth_service.dart';
+import 'cloud_egress.dart';
 
 /// Payment Gateway Service for Admin Center
 ///
@@ -22,6 +23,7 @@ import 'auth_service.dart';
 class PaymentGatewayService extends ChangeNotifier {
   final Dio _dio;
   final AuthService _authService;
+  final Future<bool> Function()? _cloudAllowed;
 
   // Service state
   bool _isLoading = false;
@@ -33,9 +35,13 @@ class PaymentGatewayService extends ChangeNotifier {
   DateTime? _lastTransactionsUpdate;
   DateTime? _lastSubscriptionsUpdate;
 
-  PaymentGatewayService({required AuthService authService})
-      : _authService = authService,
-        _dio = Dio() {
+  PaymentGatewayService({
+    required AuthService authService,
+    Future<bool> Function()? cloudAllowed,
+    Dio? dio,
+  })  : _authService = authService,
+        _cloudAllowed = cloudAllowed,
+        _dio = dio ?? Dio() {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
   }
@@ -55,6 +61,10 @@ class PaymentGatewayService extends ChangeNotifier {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          if (!await CloudEgress.consentAllows(_cloudAllowed)) {
+            handler.reject(CloudEgress.blocked(options));
+            return;
+          }
           final token = await _authService.getValidatedAccessToken();
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';

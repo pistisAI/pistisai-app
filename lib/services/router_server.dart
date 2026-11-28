@@ -602,9 +602,14 @@ class RouterServer {
 
       final requestedModel = completionRequest.model;
 
-      // 1. Get best available model
-      final actualModel =
-          await rateLimitManager.getAvailableModel(requestedModel);
+      // 1. Get best available model. Cloud fallbacks require the same
+      // consent the provider call checks below.
+      final allowCloudModels =
+          cloudLlmAllowed == null ? false : await cloudLlmAllowed!();
+      final actualModel = await rateLimitManager.getAvailableModel(
+        requestedModel,
+        allowCloudModels: allowCloudModels,
+      );
       final config = ModelRegistry.get(actualModel);
       final provider = providers[config.provider];
 
@@ -626,9 +631,7 @@ class RouterServer {
       }
 
       if (CloudOutboundPolicy.isCloudLlmProvider(config.provider)) {
-        final allowed =
-            cloudLlmAllowed == null ? false : await cloudLlmAllowed!();
-        if (!allowed) {
+        if (!allowCloudModels) {
           return Response.forbidden(
             jsonEncode({
               'error': {

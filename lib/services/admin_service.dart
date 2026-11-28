@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../config/app_config.dart';
 import '../models/admin_role_model.dart';
 import 'auth_service.dart';
+import 'cloud_egress.dart';
 
 /// Comprehensive administrative service for Pistisai
 ///
@@ -44,9 +45,15 @@ class AdminService extends ChangeNotifier {
   Map<String, dynamic>? _dashboardMetrics;
   DateTime? _lastDashboardMetricsUpdate;
 
-  AdminService({required AuthService authService})
-      : _authService = authService,
-        _dio = Dio() {
+  final Future<bool> Function()? _cloudAllowed;
+
+  AdminService({
+    required AuthService authService,
+    Future<bool> Function()? cloudAllowed,
+    Dio? dio,
+  })  : _authService = authService,
+        _cloudAllowed = cloudAllowed,
+        _dio = dio ?? Dio() {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
   }
@@ -69,6 +76,12 @@ class AdminService extends ChangeNotifier {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          final billing = CloudEgress.isBillingPath(options.path) ||
+              CloudEgress.isBillingPath(options.uri.path);
+          if (billing && !await CloudEgress.consentAllows(_cloudAllowed)) {
+            handler.reject(CloudEgress.blocked(options));
+            return;
+          }
           final token = await _authService.getValidatedAccessToken();
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';

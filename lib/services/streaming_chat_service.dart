@@ -200,11 +200,13 @@ class StreamingChatService extends ChangeNotifier {
     this._connectionManager,
     AuthService authService, {
     ChannelStore? channelStore,
-  }) : _storageService = ConversationStorageService(
-          authService: authService,
-          cloudAllowed: _cloudServicesEnabled,
-          channelStore: channelStore ?? _registeredChannelStore(),
-        ) {
+    ConversationStorageService? storageService,
+  }) : _storageService = storageService ??
+            ConversationStorageService(
+              authService: authService,
+              cloudAllowed: _cloudServicesEnabled,
+              channelStore: channelStore ?? _registeredChannelStore(),
+            ) {
     _initializeService();
     _bindAgentNameListener();
   }
