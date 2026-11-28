@@ -5,7 +5,6 @@ import 'package:pistisai/screens/channels/channels_screen.dart';
 import 'package:pistisai/screens/instances/instances_screen.dart';
 import 'package:pistisai/screens/sessions/sessions_screen.dart';
 import 'package:pistisai/services/channel_service.dart';
-import 'package:pistisai/services/openclaw_manager/gateway_control_service.dart';
 import 'package:pistisai/services/provider_discovery_service.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
 import 'package:pistisai/services/session_service.dart';
@@ -74,70 +73,15 @@ class _FakeSettingsPreferenceService extends SettingsPreferenceService {
   Future<void> setHermesApiKey(String? key) async {}
 }
 
-class _FakeGatewayControlService extends ChangeNotifier implements GatewayControlService {
-  final GatewayState _state = GatewayState.stopped;
-  String? _errorMessage;
-  DateTime? _startedAt;
-  bool _autoRestartEnabled = true;
-
-  @override
-  GatewayState get state => _state;
-
-  @override
-  String? get errorMessage => _errorMessage;
-
-  @override
-  DateTime? get startedAt => _startedAt;
-
-  @override
-  bool get isRunning => _state == GatewayState.running;
-
-  @override
-  bool get isStarting => _state == GatewayState.starting;
-
-  @override
-  bool get isStopping => _state == GatewayState.stopping;
-
-  @override
-  bool get autoRestartEnabled => _autoRestartEnabled;
-
-  @override
-  Future<bool> start() async => true;
-
-  @override
-  Future<bool> stop() async => true;
-
-  @override
-  Future<bool> restart() async => true;
-
-  @override
-  Future<Map<String, dynamic>> getStatus() async => {
-        'state': _state.name,
-        'isRunning': isRunning,
-        'startedAt': _startedAt?.toIso8601String(),
-        'errorMessage': _errorMessage,
-      };
-
-  @override
-  Future<void> setAutoRestart(bool enabled) async {
-    _autoRestartEnabled = enabled;
-  }
-
-  @override
-  Future<void> checkStatus() async {}
-}
-
 void main() {
   late _FakeChannelService channelService;
   late _FakeSessionService sessionService;
   late _FakeProviderDiscoveryService providerDiscovery;
-  late _FakeGatewayControlService gatewayService;
 
   setUp(() {
     channelService = _FakeChannelService();
     sessionService = _FakeSessionService();
     providerDiscovery = _FakeProviderDiscoveryService();
-    gatewayService = _FakeGatewayControlService();
 
     if (di.serviceLocator.isRegistered<ChannelService>()) {
       di.serviceLocator.unregister<ChannelService>();
@@ -154,11 +98,6 @@ void main() {
     }
     di.serviceLocator.registerSingleton<ProviderDiscoveryService>(providerDiscovery);
 
-    if (di.serviceLocator.isRegistered<GatewayControlService>()) {
-      di.serviceLocator.unregister<GatewayControlService>();
-    }
-    di.serviceLocator.registerSingleton<GatewayControlService>(gatewayService);
-
     if (di.serviceLocator.isRegistered<SettingsPreferenceService>()) {
       di.serviceLocator.unregister<SettingsPreferenceService>();
     }
@@ -169,7 +108,6 @@ void main() {
     di.serviceLocator.unregister<ChannelService>();
     di.serviceLocator.unregister<SessionService>();
     di.serviceLocator.unregister<ProviderDiscoveryService>();
-    di.serviceLocator.unregister<GatewayControlService>();
     di.serviceLocator.unregister<SettingsPreferenceService>();
   });
 

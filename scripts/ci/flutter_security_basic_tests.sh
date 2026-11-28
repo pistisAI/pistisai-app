@@ -63,7 +63,6 @@ flutter test \
   test/services/log_buffer_service_consent_test.dart \
   test/screens/settings/connection_settings_rerun_wizard_test.dart \
   test/services/agent_action_audit_service_test.dart \
-  test/services/openclaw_manager/ \
   test/services/agent_lifecycle_hermes_test.dart \
   test/screens/dashboard/agent_detail_controls_test.dart \
   test/services/avatar/avatar_markdown_path_test.dart \

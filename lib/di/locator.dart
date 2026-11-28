@@ -603,9 +603,8 @@ Future<void> setupCoreServices() async {
       UrlSchemeRegistrationService(),
     );
 
-    // GatewayControlService (OpenClaw CLI) is not registered: Hermes is the
-    // primary harness and no OpenClaw runtime can be saved, so a Hermes-only
-    // install must not spawn the `openclaw` CLI (#1042).
+    // OpenClaw CLI control is not part of the app. Hermes is the primary
+    // harness, and no OpenClaw runtime can be saved (#1042).
 
     // Setup status service - tracks first-run and setup completion
     final setupStatusService = SetupStatusService(
@@ -1038,7 +1037,8 @@ Future<void> setupAuthenticatedServices() async {
       unifiedConnectionService,
     );
 
-    // Agent Status Service - monitors OpenClaw Gateway agent status via WebSocket
+    // Agent status polling. The session list is a stub until a Hermes session
+    // source is wired (#1042).
     AppConfig.verboseLog('[ServiceLocator] Initializing AgentStatusService...');
     final localBrain = serviceLocator.get<LocalBrain>();
     final agentStatusService = AgentStatusService(
