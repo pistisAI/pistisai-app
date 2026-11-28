@@ -58,6 +58,8 @@ export default {
     // Sentry beforeSend removes credential headers, cookies and token
     // query params from server-side error reports.
     '**/test/api-backend/sentry-scrub.test.js',
+    // #1122: read-only backup status, admin only, no paths or credentials.
+    '**/test/api-backend/backup-status-1122.test.js',
   ],
   testPathIgnorePatterns: [
     ...base.testPathIgnorePatterns,

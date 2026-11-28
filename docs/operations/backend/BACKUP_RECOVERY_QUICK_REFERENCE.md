@@ -54,6 +54,42 @@ backups.forEach(backup => {
 
 ## API Endpoints
 
+### Backup Status (read-only)
+
+```
+GET /backup-recovery/backup/status
+Authorization: Bearer <admin-token>
+```
+
+Admin only, same auth and role middleware as the other backup routes, and
+under the same global API rate limit. It reads stored metadata and checks that
+the latest backup file still exists. It never creates, verifies, restores or
+deletes anything. Response fields (under `status`):
+
+- `lastSuccessfulBackup`: `backupId`, `type`, `completedAt`, `ageSeconds`,
+  `sizeBytes`, `compressed`, or `null` when there is none.
+- `lastVerification`: `result` (`passed`, `failed` or `not_run`), `at`, and a
+  fixed `reason` code on failure (`checksum_mismatch`, `file_missing`,
+  `empty_file`, `error`). It is the outcome of the last call to the verify
+  endpoint for the latest backup.
+- `backupFile`: `present`, `missing` or `not_checked`.
+- `backupCount` and `retention` (`retentionDays`, `maxBackups`).
+- `verificationMethod`: what verification checks (checksum, plus a non-empty
+  file check when verification is enabled).
+- `restoreReadiness`: `ready` is true only when a successful backup exists,
+  its last verification passed and its file is present. Otherwise `reasons`
+  lists `no_backup`, `not_verified`, `verification_failed` or `file_missing`.
+  `restoreTested` is always `false`: verification does not run a trial restore.
+- `instance`: `appVersion`, `environment` (`NODE_ENV`), `databaseReachable`
+  (a `SELECT 1` on the existing pool, no new outbound call) and `services`.
+- `metadataSource`: `in_memory`.
+
+Limits today: backup records are held in memory, so the status is empty after
+an API restart even if backup files remain on disk, and a failed backup run is
+not recorded. The response contains no file paths, hosts, ports, database
+names or credentials. Network and host identity are not included; that needs
+an owner decision on what may be shown.
+
 ### Create Backup
 
 ```
