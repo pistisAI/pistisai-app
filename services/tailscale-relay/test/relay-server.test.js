@@ -28,8 +28,8 @@ after(() => {
   target.close();
 });
 
-async function startRelay(fetchImpl) {
-  const relay = createRelayServer({ jwtSecret: SECRET, logger: quietLogger, fetchImpl });
+async function startRelay(fetchImpl, isDeviceOwner = async () => true) {
+  const relay = createRelayServer({ jwtSecret: SECRET, logger: quietLogger, fetchImpl, isDeviceOwner });
   relay.listen(0, '127.0.0.1');
   await once(relay, 'listening');
   return relay;

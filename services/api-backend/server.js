@@ -74,6 +74,7 @@ import userProfileRoutes, {
 } from './routes/user-profile.js';
 import cloudConnectorRoutes, {
   initializeCloudConnectorService,
+  relayInternalRouter,
 } from './routes/cloud-connector.js';
 import sessionRoutes from './routes/sessions.js';
 import clientLogRoutes from './routes/client-logs.js';
@@ -319,6 +320,8 @@ registerRoutes('/users', userRoutes);
 // User profile management routes
 registerRoutes('/users', userProfileRoutes);
 registerRoutes('/cloud', cloudConnectorRoutes);
+// Relay-only ownership check: not under /api, shared-secret protected (#1155).
+app.use('/internal/relay', relayInternalRouter);
 
 // API Key management routes (for service-to-service authentication)
 registerRoutes('/api-keys', apiKeysRouter);

@@ -72,6 +72,8 @@ services:
     environment:
       - PORT=3002
       - JWT_SECRET=${JWT_SECRET}
+      - RELAY_BACKEND_URL=http://api-backend:8080
+      - RELAY_INTERNAL_SECRET=${RELAY_INTERNAL_SECRET:?Set RELAY_INTERNAL_SECRET (see config/docker-compose.env.example)}
     restart: unless-stopped
     deploy:
       resources:
@@ -137,6 +139,7 @@ services:
       - PGPASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD (see config/docker-compose.env.example)}
       - AGENT_WEBHOOK_SECRET=${AGENT_WEBHOOK_SECRET}
       - OPENCLAW_WEBHOOK_SECRET=${OPENCLAW_WEBHOOK_SECRET}
+      - RELAY_INTERNAL_SECRET=${RELAY_INTERNAL_SECRET:?Set RELAY_INTERNAL_SECRET (see config/docker-compose.env.example)}
     restart: unless-stopped
     depends_on:
       database:
