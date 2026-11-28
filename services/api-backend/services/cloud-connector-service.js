@@ -53,6 +53,29 @@ export class CloudConnectorService {
     return result.rows[0]?.id || null;
   }
 
+  /**
+   * True when the subject owns an active tailscale_device registered with this
+   * Tailscale address. Used by the relay's internal ownership check (#1155).
+   */
+  async userOwnsTailscaleAddress(authSub, tailscaleIp) {
+    this._assertPool();
+    if (typeof authSub !== 'string' || typeof tailscaleIp !== 'string') {
+      return false;
+    }
+    const result = await this.pool.query(
+      `SELECT 1
+       FROM cloud_devices d
+       JOIN users u ON u.id = d.user_id
+       WHERE (u.access_subject = $1 OR u.id::text = $1)
+         AND d.runtime_location = 'tailscale_device'
+         AND d.status <> 'revoked'
+         AND d.capabilities->>'tailscale_ip' = $2
+       LIMIT 1`,
+      [authSub, tailscaleIp],
+    );
+    return result.rows.length > 0;
+  }
+
   async registerDevice(userId, device) {
     this._assertPool();
     if (!VALID_RUNTIME_LOCATIONS.has(device.runtimeLocation)) {
@@ -80,15 +103,27 @@ export class CloudConnectorService {
         updated_at = NOW()
       WHERE cloud_devices.user_id = EXCLUDED.user_id
       RETURNING *`;
-    const result = await this.pool.query(query, [
-      userId,
-      device.deviceId,
-      device.deviceName || null,
-      device.platform || null,
-      device.appVersion || null,
-      device.runtimeLocation || 'local',
-      JSON.stringify(device.capabilities || {}),
-    ]);
+    let result;
+    try {
+      result = await this.pool.query(query, [
+        userId,
+        device.deviceId,
+        device.deviceName || null,
+        device.platform || null,
+        device.appVersion || null,
+        device.runtimeLocation || 'local',
+        JSON.stringify(device.capabilities || {}),
+      ]);
+    } catch (error) {
+      // Unique index on the active Tailscale address (migration 030).
+      if (error.code === '23505') {
+        throw Object.assign(
+          new Error('Device ID or Tailscale address is already registered'),
+          { code: 'DEVICE_ID_CONFLICT' },
+        );
+      }
+      throw error;
+    }
     if (result.rows.length === 0) {
       throw Object.assign(
         new Error('Device ID is already registered to another user'),

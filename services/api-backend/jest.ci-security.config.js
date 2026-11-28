@@ -18,6 +18,7 @@ export default {
     '**/test/api-backend/admin-body-validation-2.test.js',
     '**/test/api-backend/route-body-validation.test.js',
     '**/test/api-backend/cloud-connector.test.js',
+    '**/test/api-backend/relay-device-owner-1155.test.js',
     '**/test/api-backend/webhook-rate-limiting.test.js',
     '**/test/api-backend/sandbox-service.test.js',
     // Regression tests added by the #846, #847 and #807 security fixes.

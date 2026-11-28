@@ -6,7 +6,9 @@
  * authenticated user's devices only.
  */
 
+import crypto from 'crypto';
 import express from 'express';
+import net from 'node:net';
 import { z } from 'zod';
 import { authenticateJWT } from '../middleware/auth.js';
 import { validateSchema } from '../middleware/schema-validation.js';
@@ -18,6 +20,15 @@ import {
 } from '../services/sync-scope-policy.js';
 import { TailscaleJoinService } from '../services/tailscale-join-service.js';
 import logger from '../logger.js';
+
+/** Plain IPv4 inside the Tailscale range 100.64.0.0/10. */
+export function isTailscaleAddress(value) {
+  if (typeof value !== 'string' || !net.isIPv4(value)) {
+    return false;
+  }
+  const [first, second] = value.split('.').map(Number);
+  return first === 100 && second >= 64 && second <= 127;
+}
 
 const router = express.Router();
 let cloudConnectorService = null;
@@ -63,7 +74,13 @@ const deviceRegistrationSchema = z.object({
       'pistisai_hosted',
     ])
     .default('local'),
-  capabilities: z.record(z.unknown()).default({}),
+  capabilities: z
+    .record(z.unknown())
+    .default({})
+    .refine(
+      (c) => c.tailscale_ip === undefined || isTailscaleAddress(c.tailscale_ip),
+      { message: 'tailscale_ip must be an address in 100.64.0.0/10' },
+    ),
 });
 
 const heartbeatSchema = z.object({
@@ -355,6 +372,52 @@ return;
       error: 'Join redeem failed',
       code: 'JOIN_REDEEM_FAILED',
     });
+  }
+});
+
+/**
+ * Internal route for the Tailscale relay: asks whether a token subject owns a
+ * registered Tailscale device address (#1155). It is not under /api, so the
+ * edge proxy does not forward it, and it requires the shared secret
+ * RELAY_INTERNAL_SECRET. With no secret configured it refuses every call.
+ */
+export const relayInternalRouter = express.Router();
+
+function secretMatches(provided, expected) {
+  if (typeof provided !== 'string' || typeof expected !== 'string') {
+    return false;
+  }
+  const a = crypto.createHash('sha256').update(provided).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+relayInternalRouter.post('/device-owner', async (req, res) => {
+  const expected = process.env.RELAY_INTERNAL_SECRET;
+  if (!expected) {
+    return res.status(503).json({ allowed: false });
+  }
+  if (!secretMatches(req.get('x-relay-internal-secret'), expected)) {
+    return res.status(403).json({ allowed: false });
+  }
+  if (!cloudConnectorService) {
+    return res.status(503).json({ allowed: false });
+  }
+  const { subject, targetIp } = req.body || {};
+  if (!isTailscaleAddress(targetIp)) {
+    return res.json({ allowed: false });
+  }
+  try {
+    const allowed = await cloudConnectorService.userOwnsTailscaleAddress(
+      subject,
+      targetIp,
+    );
+    return res.json({ allowed });
+  } catch (error) {
+    logger.error('[CloudConnectorRoutes] Relay ownership check failed', {
+      error: error.message,
+    });
+    return res.status(500).json({ allowed: false });
   }
 });
 

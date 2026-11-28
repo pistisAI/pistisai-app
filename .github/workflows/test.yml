@@ -361,6 +361,10 @@ jobs:
       - name: "🔒 npm run test:ci:security"
         run: npm run test:ci:security
 
+      - name: "Tailscale relay — lint & tests"
+        working-directory: services/tailscale-relay
+        run: npm ci && npm run lint && npm test
+
   actionlint:
     name: "🔎 actionlint"
     runs-on: ubuntu-24.04
