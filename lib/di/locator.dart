@@ -543,6 +543,16 @@ Future<void> setupCoreServices() async {
         AgentBackupService(
           brain: portabilityBrain,
           reloadSteps: buildAgentBackupReloadSteps(serviceLocator),
+          beforeRestore: () async {
+            if (serviceLocator.isRegistered<StreamingChatService>()) {
+              await serviceLocator<StreamingChatService>().prepareForRestore();
+            }
+          },
+          onRestoreFailed: () {
+            if (serviceLocator.isRegistered<StreamingChatService>()) {
+              serviceLocator<StreamingChatService>().cancelRestore();
+            }
+          },
         ),
       );
       serviceLocator.registerSingleton<LocalAgentDataPortabilityService>(

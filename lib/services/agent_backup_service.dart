@@ -115,8 +115,19 @@ class AgentBackupService {
   AgentBackupService({
     required LocalBrain brain,
     List<AgentBackupReloadStep> reloadSteps = const [],
+    Future<void> Function()? beforeRestore,
+    void Function()? onRestoreFailed,
   })  : _brain = brain,
-        _reloadSteps = reloadSteps;
+        _reloadSteps = reloadSteps,
+        _beforeRestore = beforeRestore,
+        _onRestoreFailed = onRestoreFailed;
+
+  /// Called before restore writes anything, so running services can stop
+  /// writing their own copy of the state (chat saves).
+  final Future<void> Function()? _beforeRestore;
+
+  /// Called when restore throws after [_beforeRestore] ran.
+  final void Function()? _onRestoreFailed;
 
   final LocalBrain _brain;
   final List<AgentBackupReloadStep> _reloadSteps;
@@ -269,6 +280,16 @@ class AgentBackupService {
       throw const AgentBackupException('Restore was not confirmed.');
     }
     final parsed = _parse(content);
+    await _beforeRestore?.call();
+    try {
+      return await _restoreParsed(parsed);
+    } catch (_) {
+      _onRestoreFailed?.call();
+      rethrow;
+    }
+  }
+
+  Future<AgentBackupManifest> _restoreParsed(_ParsedSnapshot parsed) async {
     await _brain.ensureHubChannelTables();
 
     final columnsByTable = <String, Set<String>>{};

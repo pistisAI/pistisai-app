@@ -576,7 +576,23 @@ class StreamingChatService extends ChangeNotifier {
     });
   }
 
-  Future<void> _saveConversationsAsync() async {
+  /// True between [prepareForRestore] and the end of the reload that follows
+  /// a restore: the store is being replaced, so the in-memory chat must not
+  /// be written over it.
+  bool _savesPaused = false;
+  final Set<Future<void>> _pendingSaves = {};
+
+  Future<void> _saveConversationsAsync() {
+    if (_savesPaused) {
+      appLogger.info('[StreamingChat] Save skipped: a restore is in progress');
+      return Future<void>.value();
+    }
+    final save = _writeConversations();
+    _pendingSaves.add(save);
+    return save.whenComplete(() => _pendingSaves.remove(save));
+  }
+
+  Future<void> _writeConversations() async {
     if (_mainChannel == null) return;
     _rememberChannel(_mainChannel!);
     try {
@@ -1390,6 +1406,33 @@ class StreamingChatService extends ChangeNotifier {
   /// Throws when the store cannot be read; the previous in-memory chat is
   /// then left untouched and the caller reports that it was not refreshed.
   Future<void> reloadAfterRestore() async {
+    try {
+      await _reloadAfterRestore();
+    } finally {
+      _savesPaused = false;
+    }
+  }
+
+  /// Call before an agent restore writes anything: stops the running stream,
+  /// pauses every chat save and waits for saves already in flight, so the old
+  /// in-memory chat cannot overwrite restored data. Pairs with
+  /// [reloadAfterRestore], or [cancelRestore] when the restore fails.
+  Future<void> prepareForRestore() async {
+    _savesPaused = true;
+    _cancelCurrentStream();
+    while (_pendingSaves.isNotEmpty) {
+      await Future.wait(List.of(_pendingSaves).map(
+        (save) => save.catchError((Object _) {}),
+      ));
+    }
+  }
+
+  /// The restore failed: keep the in-memory chat and allow saves again.
+  void cancelRestore() {
+    _savesPaused = false;
+  }
+
+  Future<void> _reloadAfterRestore() async {
     _cancelCurrentStream();
     _runCompletedOutput = '';
     _currentStreamingMessageId = '';

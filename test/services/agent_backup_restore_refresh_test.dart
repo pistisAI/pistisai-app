@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -60,6 +61,21 @@ class _FlakyStore extends InMemoryChannelStore {
   Future<List<Conversation>> loadAll() async {
     if (failReads) throw StateError('store unreadable');
     return super.loadAll();
+  }
+}
+
+/// Drift store whose writes can be held back, and which counts them.
+class _GatedStore extends DriftChannelStore {
+  _GatedStore(super.db);
+  Completer<void>? gate;
+  int writes = 0;
+
+  @override
+  Future<void> replaceAll(List<Conversation> conversations) async {
+    final held = gate;
+    if (held != null) await held.future;
+    writes++;
+    return super.replaceAll(conversations);
   }
 }
 
@@ -243,5 +259,92 @@ void main() {
     expect(themeNotified, greaterThan(0));
     expect(hermes.baseUrl, 'http://127.0.0.1:3');
     expect(connection.currentBackend, isNotNull);
+  });
+
+  group('restore does not lose data to a stale chat save', () {
+    late LocalBrain target;
+    late _GatedStore store;
+    late StreamingChatService chat;
+    late String snapshot;
+
+    AgentBackupService serviceFor(LocalBrain brain) => AgentBackupService(
+          brain: brain,
+          reloadSteps: [
+            AgentBackupReloadStep(
+                AgentBackupParts.chat, chat.reloadAfterRestore),
+          ],
+          beforeRestore: chat.prepareForRestore,
+          onRestoreFailed: chat.cancelRestore,
+        );
+
+    Future<List<String>> storedTexts() async => [
+          for (final c in await DriftChannelStore(target).loadAll())
+            for (final m in c.messages) m.content,
+        ];
+
+    setUp(() async {
+      final source = await _newBrain();
+      addTearDown(source.close);
+      await DriftChannelStore(source).replaceAll([_chatWith('from the backup')]);
+      snapshot = await AgentBackupService(brain: source).createSnapshot();
+
+      target = await _newBrain();
+      addTearDown(target.close);
+      store = _GatedStore(target);
+      await store.replaceAll([_chatWith('old chat')]);
+      chat = await _chat(store);
+      await _waitUntil(() => chat.isStorageReady);
+    });
+
+    test('a save in flight during restore does not overwrite restored data',
+        () async {
+      store.gate = Completer<void>();
+      chat.updateConversationTitle(chat.currentConversation!, 'renamed');
+      final restoring = serviceFor(target).restore(snapshot, confirmed: true);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      store.gate!.complete();
+      store.gate = null;
+      await restoring;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(await storedTexts(), contains('from the backup'));
+      expect(await storedTexts(), isNot(contains('old chat')));
+    });
+
+    test('a chat change between restore and reload does not overwrite it',
+        () async {
+      final service = serviceFor(target);
+      await service.restore(snapshot, confirmed: true);
+      final before = store.writes;
+      chat.updateConversationTitle(chat.currentConversation!, 'late rename');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(store.writes, before, reason: 'save must be paused');
+      expect(await storedTexts(), contains('from the backup'));
+
+      await service.refreshRunningApp();
+      expect(chat.currentConversation!.messages.map((m) => m.content),
+          contains('from the backup'));
+      // Saves work again after the reload.
+      chat.updateConversationTitle(chat.currentConversation!, 'after reload');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(store.writes, greaterThan(before));
+    });
+
+    test('a failed restore keeps the chat and allows saves again', () async {
+      final broken = await _newBrain();
+      await broken.close();
+      await expectLater(
+        serviceFor(broken).restore(snapshot, confirmed: true),
+        throwsA(anything),
+      );
+      final before = store.writes;
+      chat.updateConversationTitle(chat.currentConversation!, 'still saving');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(store.writes, greaterThan(before));
+      expect(chat.currentConversation!.messages.map((m) => m.content),
+          contains('old chat'));
+    });
   });
 }
