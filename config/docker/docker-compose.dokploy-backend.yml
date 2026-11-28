@@ -42,6 +42,10 @@ services:
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: production
       OPENCLAW_WEBHOOK_SECRET: ${OPENCLAW_WEBHOOK_SECRET:-}
+      BACKUP_DIR: /app/backups
+    volumes:
+      # Named volume (not a bind mount) so Dokploy Volume Backups can back it up.
+      - pistisai_backups:/app/backups
     networks:
       - dokploy-network
     healthcheck:
@@ -83,6 +87,9 @@ services:
       timeout: 10s
       retries: 3
       start_period: 20s
+
+volumes:
+  pistisai_backups:
 
 networks:
   dokploy-network:

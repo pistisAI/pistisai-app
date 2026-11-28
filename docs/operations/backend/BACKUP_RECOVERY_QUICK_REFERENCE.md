@@ -95,10 +95,15 @@ loaded and checked against the files on disk; a record whose backup file is
 gone is kept and shown with `backupFile: missing`. A corrupt metadata file
 gives an empty status and a log warning, not an error.
 
-Limits today: the compose files define no volume for `BACKUP_DIR`, so in a
-container deployment both the backups and this metadata file live in the
-container filesystem and are lost when the container is recreated; the owner
-must mount a persistent volume for `BACKUP_DIR`. If the metadata file is lost or corrupt, backup files already on
+Limits today: the Dokploy backend compose file
+(`config/docker/docker-compose.dokploy-backend.yml`) and `docker-compose.prod.yml`
+set `BACKUP_DIR=/app/backups` and mount the named volume `pistisai_backups`
+there, so the backups and this metadata file survive container recreation.
+The volume is not copied off the host by the compose file: the operator must
+configure a Dokploy Volume Backup (S3 destination, schedule, retention) on it
+and run a restore test (see `docs/deployment/DOKPLOY.md`); neither is done or
+verified by this repository. Other compose files (for example the local
+development one) do not mount a volume for `BACKUP_DIR`. If the metadata file is lost or corrupt, backup files already on
 disk are not rediscovered, and the next backup run starts a fresh record. Only
 the reason code of a failed run is stored, not the error text. The response
 contains no file paths, hosts, ports, database names or credentials. Network and host identity are not included; that needs

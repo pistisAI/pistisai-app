@@ -34,7 +34,8 @@ RUN addgroup -g 1001 -S pistisai && \
 COPY --from=builder /app /app
 
 # Fix permissions
-RUN mkdir -p /app/logs && chown -R pistisai:pistisai /app
+# /app/backups is the BACKUP_DIR mount point (named volume in the compose files).
+RUN mkdir -p /app/logs /app/backups && chown -R pistisai:pistisai /app
 
 USER pistisai
 
