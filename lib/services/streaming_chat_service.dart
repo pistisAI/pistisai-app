@@ -10,6 +10,8 @@ import 'streaming_service.dart';
 import '../database/drift_local_brain.dart'
     hide AgentEvent, Conversation, Message;
 import 'agent_session/channel_store.dart';
+import 'agent_session/conversation_trash.dart';
+import 'approval_gate_service.dart';
 import 'agent_session/drift_channel_store.dart';
 import 'agent_session/conversation_runtime_session_store.dart';
 import 'agent_session/channel_commands.dart';
@@ -278,6 +280,27 @@ class StreamingChatService extends ChangeNotifier {
   // Getters
   Conversation? get currentConversation => _mainChannel;
   List<Conversation> get channels => List.unmodifiable(_channels);
+
+  /// Conversations not in Trash: the main conversation first, then the
+  /// others, most recently updated first.
+  List<Conversation> get activeChannels {
+    final list = _channels.where((c) => !c.isTrashed).toList()
+      ..sort((a, b) {
+        if (_isMain(a) != _isMain(b)) return _isMain(a) ? -1 : 1;
+        return b.updatedAt.compareTo(a.updatedAt);
+      });
+    return List.unmodifiable(list);
+  }
+
+  /// Conversations in Trash, most recently trashed first.
+  List<Conversation> get trashedChannels {
+    final list = _channels.where((c) => c.isTrashed).toList()
+      ..sort((a, b) => b.trashedAt!.compareTo(a.trashedAt!));
+    return List.unmodifiable(list);
+  }
+
+  static bool _isMain(Conversation c) =>
+      c.channelId == Conversation.pistisaiChannelId;
   String? get selectedModel => _selectedModel;
   bool get isLoading => _isLoading;
 
@@ -379,11 +402,25 @@ class StreamingChatService extends ChangeNotifier {
         // Prefer the pistisai platform channel; ignore leftover main-channel
         // api_server test sessions so we never poll that harness id again.
         Conversation? existing;
-        for (final conversation in loaded) {
-          if (conversation.id == Conversation.pistisaiChannelId ||
-              conversation.channelId == Conversation.pistisaiChannelId) {
-            existing = conversation;
-            break;
+        // The conversation open at the last run, when it is still there and
+        // not in Trash; otherwise the main one (#1186).
+        final selectedId = await _readSelectedChannelId();
+        if (selectedId != null) {
+          for (final conversation in loaded) {
+            if (conversation.channelId == selectedId &&
+                !conversation.isTrashed) {
+              existing = conversation;
+              break;
+            }
+          }
+        }
+        if (existing == null) {
+          for (final conversation in loaded) {
+            if (conversation.id == Conversation.pistisaiChannelId ||
+                conversation.channelId == Conversation.pistisaiChannelId) {
+              existing = conversation;
+              break;
+            }
           }
         }
         if (existing != null) {
@@ -666,7 +703,157 @@ class StreamingChatService extends ChangeNotifier {
     _mainChannel = created;
     _channelSyncError = null;
     await _saveConversationsAsync();
+    await _saveSelectedChannelId(created.channelId);
     notifyListeners();
+  }
+
+  // --- Conversation list, Trash and purge (#1186) --------------------------
+
+  Future<String?> _readSelectedChannelId() async {
+    try {
+      return await _storageService.channelStore?.selectedChannelId();
+    } catch (e) {
+      appLogger.error('[StreamingChat] Could not read selection', error: e);
+      return null;
+    }
+  }
+
+  Future<void> _saveSelectedChannelId(String channelId) async {
+    if (_savesPaused) return;
+    try {
+      await _storageService.channelStore?.saveSelectedChannelId(channelId);
+    } catch (e) {
+      appLogger.error('[StreamingChat] Could not save selection', error: e);
+    }
+  }
+
+  Conversation? _findChannel(String channelId) {
+    for (final c in _channels) {
+      if (c.channelId == channelId) return c;
+    }
+    return null;
+  }
+
+  /// Shows [channelId] and remembers it for the next start. False when it is
+  /// unknown, in Trash, or a reply is still arriving.
+  Future<bool> openChannel(String channelId) async {
+    final target = _findChannel(channelId);
+    if (target == null || target.isTrashed) return false;
+    if (_isStreaming || _isLoading || _currentStreamingMessageId.isNotEmpty) {
+      return false;
+    }
+    if (_mainChannel?.channelId == channelId) return true;
+    if (_mainChannel != null) _rememberChannel(_mainChannel!);
+    _mainChannel = target;
+    _channelSyncError = null;
+    notifyListeners();
+    await _saveSelectedChannelId(channelId);
+    unawaited(_syncSharedChannel());
+    return true;
+  }
+
+  /// Renames any conversation.
+  Future<void> renameChannel(String channelId, String title) async {
+    final trimmed = title.trim();
+    final target = _findChannel(channelId);
+    if (trimmed.isEmpty || target == null) return;
+    _rememberChannel(target.updateTitle(trimmed));
+    await _saveConversationsAsync();
+    notifyListeners();
+  }
+
+  /// Moves a conversation to Trash on this device. It can be restored. The
+  /// runtime's copy is not changed: Hermes has no Trash, so the transcript it
+  /// holds stays until a purge ends the session. The main conversation stays.
+  Future<TrashOutcome> moveToTrash(String channelId) async {
+    final target = _findChannel(channelId);
+    if (target == null || target.isTrashed) return TrashOutcome.notFound;
+    if (_isMain(target)) return TrashOutcome.notAllowed;
+    if (_mainChannel?.channelId == channelId) {
+      // Cannot move away while a reply is arriving in it.
+      if (!await openChannel(Conversation.pistisaiChannelId)) {
+        return TrashOutcome.notAllowed;
+      }
+    }
+    _rememberChannel(_findChannel(channelId)!.moveToTrash(DateTime.now()));
+    await _saveConversationsAsync();
+    notifyListeners();
+    return TrashOutcome.trashed;
+  }
+
+  /// Brings a conversation back from Trash.
+  Future<bool> restoreFromTrash(String channelId) async {
+    final target = _findChannel(channelId);
+    if (target == null || !target.isTrashed) return false;
+    _rememberChannel(target.restoreFromTrash());
+    await _saveConversationsAsync();
+    notifyListeners();
+    return true;
+  }
+
+  ApprovalGateService? _approvalGate() {
+    if (!di.serviceLocator.isRegistered<ApprovalGateService>()) return null;
+    return di.serviceLocator<ApprovalGateService>();
+  }
+
+  /// Permanently removes a conversation that is in Trash, after the user
+  /// approves it through [ApprovalGateService] (which writes the audit
+  /// entry). Removes its local rows, asks the runtime to end its own session
+  /// for the conversation, and reports what happened to that copy.
+  /// [approvalTitle] and [approvalSummary] are the localized texts shown in
+  /// the approval prompt.
+  Future<PurgeResult> purgeConversation(
+    String channelId, {
+    required String approvalTitle,
+    required String approvalSummary,
+    ApprovalGateService? gate,
+  }) async {
+    final target = _findChannel(channelId);
+    if (target == null) return const PurgeResult(PurgeStatus.notFound);
+    if (!target.isTrashed) return const PurgeResult(PurgeStatus.notInTrash);
+    final approvals = gate ?? _approvalGate();
+    if (approvals == null) {
+      return const PurgeResult(PurgeStatus.approvalUnavailable);
+    }
+    final decision = await approvals.requestApproval(
+      approvals.createAction(
+        category: CriticalActionCategory.custom,
+        title: approvalTitle,
+        summary: approvalSummary,
+        details: {
+          'channelId': target.channelId,
+          'messages': target.messages.length,
+        },
+        workflowId: 'conversation.purge',
+        actionType: 'delete',
+        requiresApproval: true,
+      ),
+    );
+    if (decision.verdict != ApprovalVerdict.approved) {
+      return const PurgeResult(PurgeStatus.denied);
+    }
+
+    final runtime = await _endRuntimeCopy(target);
+    await _storageService.deleteConversation(target.id);
+    // The row key is the channel id; make sure it is gone for any id shape.
+    await _storageService.channelStore?.delete(target.channelId);
+    _channels.removeWhere((c) => c.channelId == channelId);
+    await _saveConversationsAsync();
+    notifyListeners();
+    return PurgeResult(PurgeStatus.purged, runtimeCopy: runtime);
+  }
+
+  Future<RuntimeCopyOutcome> _endRuntimeCopy(Conversation target) async {
+    if (target.runtimeSessions.isEmpty) return RuntimeCopyOutcome.none;
+    final adapter = _harnessAdapter();
+    if (adapter == null) return RuntimeCopyOutcome.notReached;
+    try {
+      await adapter.resetChannel(target.channelId);
+      return RuntimeCopyOutcome.ended;
+    } catch (e) {
+      appLogger.error('[StreamingChat] Runtime copy not ended', error: e);
+      return RuntimeCopyOutcome.notReached;
+    }
   }
 
   /// Ends the harness session for the channel on screen. Local messages stay.
@@ -728,10 +915,13 @@ class StreamingChatService extends ChangeNotifier {
 
   /// Update conversation title
   void updateConversationTitle(Conversation conversation, String newTitle) {
-    if (_mainChannel == null || _mainChannel!.id != conversation.id) return;
-    _mainChannel = _mainChannel!.updateTitle(newTitle);
-    _saveConversations();
-    notifyListeners();
+    if (_mainChannel != null && _mainChannel!.id == conversation.id) {
+      _mainChannel = _mainChannel!.updateTitle(newTitle);
+      _saveConversations();
+      notifyListeners();
+      return;
+    }
+    unawaited(renameChannel(conversation.channelId, newTitle));
   }
 
   /// Set the selected model
@@ -1706,7 +1896,9 @@ class StreamingChatService extends ChangeNotifier {
   }
 
   void _applyAgentNameToMainChannel({bool persist = true}) {
-    if (_mainChannel == null) return;
+    // Only the main conversation carries the agent's name; a topic keeps its
+    // own title.
+    if (_mainChannel == null || !_isMain(_mainChannel!)) return;
     final name = connectedAgentDisplayName();
     if (_mainChannel!.title == name) return;
     _mainChannel = _mainChannel!.updateTitle(name);

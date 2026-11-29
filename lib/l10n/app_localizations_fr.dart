@@ -4784,4 +4784,83 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get codeBlockCopied => 'Code copié dans le presse-papiers';
+
+  @override
+  String get conversationsTooltip => 'Conversations';
+
+  @override
+  String get conversationsTitle => 'Conversations';
+
+  @override
+  String get conversationsNew => 'Nouvelle conversation';
+
+  @override
+  String get conversationsMain => 'Principale';
+
+  @override
+  String get conversationsRename => 'Renommer';
+
+  @override
+  String get conversationsRenameTitle => 'Renommer la conversation';
+
+  @override
+  String get conversationsMoveToTrash => 'Mettre à la corbeille';
+
+  @override
+  String conversationsTrashSection(int count) {
+    return 'Corbeille ($count)';
+  }
+
+  @override
+  String get conversationsTrashEmpty => 'La corbeille est vide.';
+
+  @override
+  String get conversationsRestore => 'Restaurer';
+
+  @override
+  String get conversationsPurge => 'Supprimer définitivement';
+
+  @override
+  String get conversationsTrashed =>
+      'Mise à la corbeille sur cet appareil. L\'environnement d\'agent garde sa propre copie et n\'a pas de corbeille ; on ne lui demande de la terminer que si vous supprimez définitivement.';
+
+  @override
+  String get conversationsRestored => 'Restaurée depuis la corbeille.';
+
+  @override
+  String get conversationsBusy =>
+      'Attendez la fin de la réponse avant de changer de conversation.';
+
+  @override
+  String get conversationsPurgeApprovalTitle =>
+      'Supprimer définitivement une conversation';
+
+  @override
+  String conversationsPurgeApprovalSummary(String title, int count) {
+    return 'Supprimer définitivement « $title » ($count messages) de cet appareil. Cette action est irréversible.';
+  }
+
+  @override
+  String get conversationsPurgedNoRuntime =>
+      'Supprimée définitivement de cet appareil. Aucune copie de l\'environnement d\'agent n\'y était liée.';
+
+  @override
+  String get conversationsPurgedRuntimeEnded =>
+      'Supprimée définitivement de cet appareil, et l\'environnement d\'agent a terminé sa copie.';
+
+  @override
+  String get conversationsPurgedRuntimeNotReached =>
+      'Supprimée définitivement de cet appareil. L\'environnement d\'agent est resté injoignable, sa copie peut donc y rester.';
+
+  @override
+  String get conversationsPurgeDenied =>
+      'Non supprimée : l\'approbation a été refusée.';
+
+  @override
+  String get conversationsPurgeUnavailable =>
+      'Non supprimée : les approbations ne sont pas disponibles.';
+
+  @override
+  String get conversationsPurgeNotInTrash =>
+      'Non supprimée : la conversation n\'est plus dans la corbeille.';
 }

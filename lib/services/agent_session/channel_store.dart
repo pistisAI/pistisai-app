@@ -32,6 +32,12 @@ abstract interface class ChannelStore {
   Future<bool> isHermesHistoryImported(String channelId);
 
   Future<void> markHermesHistoryImported(String channelId);
+
+  /// The channel the user had open last, so it opens again after a restart
+  /// (#1186). Null when none was saved.
+  Future<String?> selectedChannelId();
+
+  Future<void> saveSelectedChannelId(String channelId);
 }
 
 /// In-memory [ChannelStore] for tests and for callers with no database.
@@ -39,6 +45,7 @@ class InMemoryChannelStore implements ChannelStore {
   final Map<String, Conversation> _channels = {};
   final Set<String> _hermesImported = {};
   bool _jsonImported = false;
+  String? _selected;
 
   @override
   Future<List<Conversation>> loadAll() async {
@@ -85,6 +92,14 @@ class InMemoryChannelStore implements ChannelStore {
   @override
   Future<void> markHermesHistoryImported(String channelId) async {
     _hermesImported.add(channelId);
+  }
+
+  @override
+  Future<String?> selectedChannelId() async => _selected;
+
+  @override
+  Future<void> saveSelectedChannelId(String channelId) async {
+    _selected = channelId;
   }
 
   static String _key(Conversation conversation) => conversation.channelId;

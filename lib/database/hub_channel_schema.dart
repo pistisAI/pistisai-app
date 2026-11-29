@@ -37,3 +37,6 @@ const List<String> hubChannelSchemaStatements = <String>[
 
 /// Flag set after `conversations.json.enc` has been imported once.
 const String hubJsonImportedFlag = 'conversations_json_imported';
+
+/// Flag holding the id of the conversation open when the app last ran.
+const String hubSelectedChannelFlag = 'selected_channel_id';
