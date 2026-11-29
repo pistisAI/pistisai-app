@@ -3133,6 +3133,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'GUI control stays off because the audit log could not be written.';
 
   @override
+  String get guiStateUnavailable =>
+      'Screen control stays off. This app cannot reach the Hermes folder where the plugin reads this setting.';
+
+  @override
+  String get guiStateWriteFailed =>
+      'The setting could not be saved, so screen control stays as it was.';
+
+  @override
   String get adminUsersTitle => 'User Management';
 
   @override
@@ -3770,6 +3778,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get approvalCategoryCustom => 'Critical action';
+
+  @override
+  String get approvalCategoryShell => 'Run a command';
+
+  @override
+  String get approvalCategoryFileWrite => 'Write a file outside the workspace';
+
+  @override
+  String get approvalCategoryEmailSend => 'Send an email or message';
+
+  @override
+  String get approvalCategoryPayment => 'Make a payment';
+
+  @override
+  String get approvalCategoryDeletion => 'Delete something';
+
+  @override
+  String approvalToolLine(String tool) {
+    return 'Tool: $tool';
+  }
+
+  @override
+  String get approvalPausedNotice =>
+      'The agent is paused until you decide. Approving allows this one action only.';
+
+  @override
+  String get approvalApproveOnce => 'Approve once';
 
   @override
   String get approvalPendingBanner => 'Pending approval';

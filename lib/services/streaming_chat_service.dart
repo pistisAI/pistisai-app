@@ -20,6 +20,8 @@ import 'agent_session/harness_adapter.dart';
 import 'agent_session/harness_event.dart';
 import 'agent_session/hermes_harness_adapter.dart';
 import 'agent_session/runtime_session_map.dart';
+import 'agent_session/tool_approval_coordinator.dart';
+import 'approval_gate_service.dart';
 import 'hermes/hermes_streaming_service.dart';
 import 'hermes/transcript_import_floor.dart';
 import 'streaming_content_update.dart';
@@ -242,6 +244,7 @@ class StreamingChatService extends ChangeNotifier {
   /// the conversation; null until then.
   RuntimeSessionMap? _runtimeSessions;
   HermesHarnessAdapter? _hermesAdapterCache;
+  ToolApprovalCoordinator? _toolApprovals;
   Timer? _sharedChannelTimer;
   bool _syncingSharedChannel = false;
   String? _channelSyncError;
@@ -483,8 +486,29 @@ class StreamingChatService extends ChangeNotifier {
     if (service is! HermesStreamingService || sessions == null) return null;
     final cached = _hermesAdapterCache;
     if (cached != null && identical(cached.service, service)) return cached;
+    _wireToolApprovals(service);
     return _hermesAdapterCache =
         HermesHarnessAdapter(service, sessions: sessions, streamTurns: true);
+  }
+
+  /// Sends the tool approval requests of [service] to the approval gate, so a
+  /// person answers them in the chat (#1188). Without the gate the service
+  /// keeps no sink and denies every request.
+  void _wireToolApprovals(HermesStreamingService service) {
+    if (!di.serviceLocator.isRegistered<ApprovalGateService>()) {
+      service.approvalSink = null;
+      _toolApprovals = null;
+      return;
+    }
+    final coordinator = _toolApprovals = ToolApprovalCoordinator(
+      gate: di.serviceLocator<ApprovalGateService>(),
+      respond: service.respondApproval,
+      audit: () => di.serviceLocator.isRegistered<AgentActionAuditService>()
+          ? di.serviceLocator<AgentActionAuditService>()
+          : null,
+      agentName: connectedAgentDisplayName,
+    );
+    service.approvalSink = coordinator;
   }
 
   void _startSharedChannelSync() {
@@ -1146,6 +1170,9 @@ class StreamingChatService extends ChangeNotifier {
             duration: 0,
             isError: failed,
           ));
+        case HarnessApprovalRequested():
+          // The approval gate shows it in the chat; the service answers.
+          break;
       }
     });
     try {
@@ -1336,7 +1363,7 @@ class StreamingChatService extends ChangeNotifier {
           tool: tool,
           preview: preview,
           outcome: AgentAuditOutcome.success,
-          authorizationStatus: AgentAuditAuthorization.autoAllowed,
+          authorization: _toolAuthorization(tool, completed: false),
         ));
         notifyListeners();
 
@@ -1368,7 +1395,7 @@ class StreamingChatService extends ChangeNotifier {
           outcome: isError
               ? AgentAuditOutcome.failure
               : AgentAuditOutcome.success,
-          authorizationStatus: AgentAuditAuthorization.autoAllowed,
+          authorization: _toolAuthorization(tool, completed: true),
           details: {'duration_seconds': duration, 'is_error': isError},
         ));
         notifyListeners();
@@ -1774,12 +1801,47 @@ class StreamingChatService extends ChangeNotifier {
     await TranscriptImportFloorStore.write(wipedAt);
   }
 
+  /// Who authorized a tool call, for its audit rows (#1188).
+  ///
+  /// A tool the plugin sends to a person is never `auto_allowed`: it takes the
+  /// person's recorded decision, or `pending` with nobody named when none was
+  /// recorded. Other tools run without a gate decision.
+  _ToolAuthorization _toolAuthorization(String tool, {required bool completed}) {
+    if (!CriticalTools.needsApproval(tool)) {
+      return const _ToolAuthorization(
+        AgentAuditAuthorization.autoAllowed,
+        'none',
+      );
+    }
+    if (!completed) {
+      return const _ToolAuthorization(
+        AgentAuditAuthorization.pending,
+        null,
+        {'approval': 'awaiting_decision'},
+      );
+    }
+    final record = _toolApprovals?.takeRecord(tool);
+    if (record == null) {
+      return const _ToolAuthorization(
+        AgentAuditAuthorization.pending,
+        null,
+        {'approval': 'none_recorded'},
+      );
+    }
+    return _ToolAuthorization(
+      record.approved
+          ? AgentAuditAuthorization.authorized
+          : AgentAuditAuthorization.denied,
+      'user',
+    );
+  }
+
   Future<void> _recordToolAudit({
     required String action,
     required String tool,
     String? preview,
     required String outcome,
-    required String authorizationStatus,
+    required _ToolAuthorization authorization,
     Map<String, dynamic>? details,
   }) async {
     try {
@@ -1790,14 +1852,14 @@ class StreamingChatService extends ChangeNotifier {
         dataTouched: preview == null || preview.isEmpty
             ? 'tool:$tool'
             : 'tool:$tool:$preview',
-        authorizationStatus: authorizationStatus,
+        authorizationStatus: authorization.status,
         outcome: outcome,
         agentId: connectedAgentDisplayName(),
-        // Auto-allowed tool calls have no gate decision, so no human authorized them.
-        authorizedBy: authorizationStatus == AgentAuditAuthorization.autoAllowed ? 'none' : 'user',
+        authorizedBy: authorization.authorizedBy,
         details: {
           'tool': tool,
           if (preview != null) 'preview': preview,
+          ...?authorization.details,
           ...?details,
         },
       );
@@ -1843,4 +1905,13 @@ class StreamingChatService extends ChangeNotifier {
     if (persist) _saveConversations();
     notifyListeners();
   }
+}
+
+/// Audit fields for who authorized one tool call.
+class _ToolAuthorization {
+  const _ToolAuthorization(this.status, this.authorizedBy, [this.details]);
+
+  final String status;
+  final String? authorizedBy;
+  final Map<String, dynamic>? details;
 }

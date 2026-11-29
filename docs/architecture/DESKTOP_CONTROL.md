@@ -26,6 +26,20 @@ Clipboard, window management, and a file operations screen are implemented. GUI 
 
 Checks whether the selected harness offers GUI control through its own plugin. Hermes does, via its computer-use tools. Other harnesses stay off. The first use requires consent, and that choice is written to the audit log. The service does not capture the screen, post screenshots, or run clicks and key presses.
 
+Consent is enforced by the Pistisai Hermes plugin, not only stored. `setConsent` writes `<HERMES_HOME>/pistisai/screen-consent.json` atomically, reads it back, and only then writes the audit entry; the switch shows what that file says. The plugin's `pre_tool_call` hook reads the file on every tool call and blocks the `computer_use` tool, and any tool whose name says it takes screenshots, unless it holds the JSON boolean `true`. A missing, unreadable or malformed file blocks. The app does not edit the user's Hermes `config.yaml`.
+
+Limits: the switch needs a local Hermes home, so with a remote Hermes it is disabled and labelled. The hook only runs once the updated plugin is installed and the Hermes gateway has restarted; the app installs the plugin (and replaces an older copy, keeping a `.bak`) but does not yet confirm from Hermes that the hook is active.
+
+### Self-improvement is off
+
+The plugin hook also blocks `skill_manage`, the tool with which the agent creates, patches, deletes and adds files to its own skills (every action it has writes), unless `<HERMES_HOME>/pistisai/self-improvement-consent.json` holds `{"self_improvement": true}`. Missing, unreadable or wrongly typed blocks. `skills_list` and `skill_view` stay allowed. Self-improvement is therefore off by default and **cannot be turned on from the app yet**: no switch exists, and the planned first-run profile wizard (#1205) will own it. The `memory` tool is not gated: it is core memory, not code or skill modification. Whether to gate it is a decision for the owner.
+
+### Critical actions need a person
+
+The same plugin hook sends critical tool calls to the Hermes human approval gate (`{"action": "approve"}`): `terminal` and `execute_code`, `write_file` and `patch` outside the workspace (the `TERMINAL_CWD` folder, else the working directory), patches that delete files, and tools whose name says they send an email or message, pay, or delete. Hermes pauses the call and sends an SSE `approval.request`. The app shows an approve or deny card inside the chat (`lib/widgets/approval/tool_approval_cards.dart`) and answers with `POST /v1/runs/{run_id}/approval`, sending only `once` or `deny`, so a decision never covers a later call. Interactive requests wait until the user decides. A request whose payload does not say which tool it is for is denied without asking. Every decision writes an audit row with `authorizedBy: user`, or `none` for a refusal made without asking, and no critical tool is logged as `auto_allowed`.
+
+Limits: the classification is by tool name (and file path for writes), so a critical action under another name is not caught. Hermes has one global approval timeout (default 300 s), so an interactive request is still denied by Hermes after that time; the app cannot lengthen it without editing the user's config. The app starts only interactive runs, so there is no unattended path yet. The coordinator already denies an unattended request after 5 minutes and records it.
+
 ### System control
 
 There is no `SystemControlService` in the codebase. Shell and process control are not provided by a dedicated registered service. Do not add imports of a system-control service, and do not add GUI capture to the app.

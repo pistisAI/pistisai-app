@@ -78,6 +78,7 @@ void main() {
       expect(adapter.capabilities.streaming, isFalse);
       expect(adapter.capabilities.agentEvents, isFalse);
       expect(adapter.capabilities.proactive, isFalse);
+      expect(adapter.capabilities.toolApproval, isFalse);
       final events = <HarnessEvent>[];
       final sub = adapter.events(channel).listen(events.add);
       await adapter.sendTurn(channel, 'hi');

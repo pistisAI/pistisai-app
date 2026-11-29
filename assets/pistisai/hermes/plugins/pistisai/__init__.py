@@ -1,5 +1,8 @@
 """pistisai — deterministic drift critic on durable writes.
 
+Also ships the tool gate (``pre_tool_call``): screen tools need the user's
+consent and critical actions need a person. See "Tool gate" below.
+
 Warn-mode only. Scans write_file / patch / skill_manage / memory content for
 assertions written to the durable record (findings board, memory, skills)
 that carry no resolvable source, and appends an ⚠️ Aigent critic block to the
@@ -37,6 +40,7 @@ import socket
 import tempfile
 import threading
 import time
+import uuid
 
 _log = logging.getLogger(__name__)
 
@@ -734,7 +738,236 @@ def _api_server_route_factory(native, adapter):
     router.add_delete("/api/pistisai/device-context", _delete)
 
 
+# ---------------------------------------------------------------------------
+# Tool gate: screen-control consent and human approval of critical actions.
+#
+# pre_tool_call hook. Two outcomes, both enforced by Hermes itself:
+#   {"action": "block", "message": ...}  the tool does not run.
+#   {"action": "approve", ...}           Hermes asks the human gate (SSE
+#                                        approval.request) and blocks the call
+#                                        on deny, timeout or gate error.
+# This hook never edits the user's config.yaml. Consent comes from a small
+# state file the desktop app writes inside <HERMES_HOME>/pistisai/. Anything
+# missing or unreadable means "not allowed".
+# ---------------------------------------------------------------------------
+
+_CONSENT_FILE = "screen-consent.json"
+_SELF_IMPROVEMENT_FILE = "self-improvement-consent.json"
+
+# skill_manage lets the agent create, patch, delete and add files to its own
+# skills (upstream tools/skill_manager_tool.py). Every action it has writes, so
+# the whole tool needs consent. Reading skills is skills_list / skill_view.
+_SELF_MODIFY_TOOLS = frozenset({"skill_manage"})
+
+# Hermes tool that captures the screen or drives the desktop (tools/computer_use).
+_SCREEN_TOOLS = frozenset({"computer_use"})
+# Names of other tools (for example MCP tools) that capture the screen.
+_SCREEN_NAME_RE = re.compile(
+    r"(?:^|[_.\-])(?:screenshot|screenshots|screencap|screencapture|"
+    r"screen[_.\-]?capture|capture[_.\-]?screen|screen[_.\-]?shot)(?:$|[_.\-])",
+    re.I)
+
+# Hermes tools that run commands. Every call needs a person.
+_SHELL_TOOLS = frozenset({"terminal", "execute_code"})
+# Hermes tools that write files. A write inside the workspace passes.
+_FILE_WRITE_TOOLS = frozenset({"write_file", "patch"})
+
+_NAME_SPLIT_RE = re.compile(r"[^a-z0-9]+")
+_SEND_WORDS = frozenset({"send", "reply", "forward", "deliver", "post"})
+_MAIL_WORDS = frozenset({
+    "mail", "email", "emails", "gmail", "smtp", "message", "messages", "sms",
+    "invoice", "invoices", "estimate", "estimates", "reminder"})
+_PAYMENT_WORDS = frozenset({
+    "pay", "payment", "payments", "charge", "refund", "transfer", "payout",
+    "checkout", "purchase", "buy", "wire"})
+_DELETE_WORDS = frozenset({
+    "delete", "remove", "destroy", "purge", "trash", "erase", "wipe", "drop"})
+
+# Argument names that say what an action is about, for the approval card.
+_PREVIEW_KEYS = (
+    "to", "recipient", "recipients", "cc", "bcc", "subject", "amount",
+    "currency", "customer", "invoice_id", "id", "path", "name", "title")
+
+_V4A_HEADER_RE = re.compile(
+    r"^\*\*\*\s*(Update|Add|Delete|Move)\s+File:\s*(.+?)\s*$",
+    re.I | re.M)
+
+
+def _consent_path() -> str:
+    home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
+    return os.path.join(home, "pistisai", _CONSENT_FILE)
+
+
+def _consent_flag(filename: str, key: str) -> bool:
+    """True only when the state file holds the JSON boolean true for ``key``.
+
+    Missing file, unreadable file, bad JSON or any other value all mean "not
+    allowed" (fail closed).
+    """
+    home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
+    try:
+        with open(os.path.join(home, "pistisai", filename), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and data.get(key) is True
+
+
+def _screen_control_allowed() -> bool:
+    return _consent_flag(_CONSENT_FILE, "screen_control")
+
+
+def _self_improvement_allowed() -> bool:
+    return _consent_flag(_SELF_IMPROVEMENT_FILE, "self_improvement")
+
+
+def _name_tokens(tool_name: str) -> set:
+    return {t for t in _NAME_SPLIT_RE.split(tool_name.lower()) if t}
+
+
+def _is_screen_tool(tool_name: str) -> bool:
+    return tool_name in _SCREEN_TOOLS or bool(_SCREEN_NAME_RE.search(tool_name))
+
+
+def _category_for_name(tool_name: str):
+    """Critical category implied by a tool name alone, or None."""
+    if tool_name in _SHELL_TOOLS:
+        return "shell"
+    tokens = _name_tokens(tool_name)
+    if tokens & _DELETE_WORDS:
+        return "delete"
+    if tokens & _PAYMENT_WORDS:
+        return "payment"
+    if tokens & _SEND_WORDS and tokens & _MAIL_WORDS:
+        return "email_send"
+    return None
+
+
+def _workspace_root() -> str:
+    cwd = _env("TERMINAL_CWD")
+    if cwd and os.path.isabs(os.path.expanduser(cwd)):
+        return os.path.realpath(os.path.expanduser(cwd))
+    return os.path.realpath(os.getcwd())
+
+
+def _outside_workspace(path: object) -> bool:
+    """True when ``path`` is not clearly inside the workspace (fail closed)."""
+    if not isinstance(path, str) or not path.strip():
+        return True
+    try:
+        root = _workspace_root()
+        full = os.path.expanduser(path.strip())
+        if not os.path.isabs(full):
+            full = os.path.join(root, full)
+        full = os.path.realpath(full)
+        return os.path.commonpath([root, full]) != root
+    except (ValueError, OSError):
+        return True
+
+
+def _file_write_category(args: dict):
+    """Category for write_file / patch, or None for a write inside the workspace."""
+    patch_text = args.get("patch")
+    if args.get("mode") == "patch" or isinstance(patch_text, str):
+        headers = _V4A_HEADER_RE.findall(patch_text) if isinstance(patch_text, str) else []
+        if not headers:
+            return "file_write"
+        if any(op.lower() == "delete" for op, _ in headers):
+            return "delete"
+        for _, target in headers:
+            for part in target.split("->"):
+                if _outside_workspace(part.strip()):
+                    return "file_write"
+        return None
+    return "file_write" if _outside_workspace(args.get("path")) else None
+
+
+def _preview(tool_name: str, category: str, args: dict) -> str:
+    """Short, body-free description of what the action is about."""
+    if category == "shell":
+        command = args.get("command") or args.get("code")
+        return _sanitize(command, 200) if command else tool_name
+    parts = []
+    for key in _PREVIEW_KEYS:
+        value = args.get(key)
+        if isinstance(value, (list, tuple)):
+            value = ", ".join(str(v) for v in value[:5])
+        if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+            text = _sanitize(value, 80)
+            if text:
+                parts.append(f"{key}={text}")
+        if len(parts) >= 4:
+            break
+    return _sanitize("; ".join(parts), 300) if parts else tool_name
+
+
+def _approve(tool_name: str, category: str, args: dict, tool_call_id: str) -> dict:
+    call = _sanitize(tool_call_id, 80) or uuid.uuid4().hex
+    return {
+        "action": "approve",
+        "message": f"[{category}] {_preview(tool_name, category, args)}",
+        # One rule per call, so an "always" or "session" answer can never
+        # cover a later call. The app offers once or deny only.
+        "rule_key": f"pistisai:{category}:{call}",
+    }
+
+
+def _screen_block() -> dict:
+    return {
+        "action": "block",
+        "message": (
+            "BLOCKED: screen control is off. The user has not allowed this "
+            "assistant to capture or control the screen. Do not retry; ask "
+            "the user to allow screen control in the app if they want it."),
+    }
+
+
+def _self_improvement_block() -> dict:
+    return {
+        "action": "block",
+        "message": (
+            "BLOCKED: self-improvement is off. The user has not allowed this "
+            "assistant to create or change its own skills. Do not retry; you "
+            "may still read skills with skills_list and skill_view."),
+    }
+
+
+def _on_pre_tool_call(**kw) -> dict | None:
+    """Block screen tools without consent; escalate critical tools to a human."""
+    tool_name = kw.get("tool_name")
+    if not isinstance(tool_name, str) or not tool_name:
+        return None
+    try:
+        args = kw.get("args")
+        args = args if isinstance(args, dict) else {}
+        if _is_screen_tool(tool_name):
+            return None if _screen_control_allowed() else _screen_block()
+        if tool_name in _SELF_MODIFY_TOOLS:
+            return None if _self_improvement_allowed() else _self_improvement_block()
+        if tool_name in _FILE_WRITE_TOOLS:
+            category = _file_write_category(args)
+        else:
+            category = _category_for_name(tool_name)
+        if category is None:
+            return None
+        return _approve(tool_name, category, args, kw.get("tool_call_id") or "")
+    except Exception:
+        # A hook that raises is ignored by Hermes, which would let the tool
+        # run. Decide from the name alone and fail closed.
+        _log.exception("pistisai: tool gate failed for %s", tool_name)
+        if _is_screen_tool(tool_name):
+            return _screen_block()
+        if tool_name in _SELF_MODIFY_TOOLS:
+            return _self_improvement_block()
+        category = "file_write" if tool_name in _FILE_WRITE_TOOLS else _category_for_name(tool_name)
+        if category is None:
+            return None
+        return {"action": "approve", "message": f"[{category}] {tool_name}",
+                "rule_key": f"pistisai:{category}:{uuid.uuid4().hex}"}
+
+
 def register(ctx) -> None:
+    ctx.register_hook("pre_tool_call", _on_pre_tool_call)
     ctx.register_hook("transform_tool_result", _on_transform_tool_result)
     ctx.register_hook("pre_llm_call", _on_pre_llm_call)
     ctx.register_platform_handler("api_server", _api_server_route_factory)

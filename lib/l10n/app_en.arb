@@ -1904,6 +1904,8 @@
   "guiHarnessConsent": "Allow the runtime plugin to use its GUI tools",
   "guiHarnessAllowed": "Allowed. The runtime plugin does the work. This app does not capture the screen.",
   "guiAuditUnavailable": "GUI control stays off because the audit log could not be written.",
+  "guiStateUnavailable": "Screen control stays off. This app cannot reach the Hermes folder where the plugin reads this setting.",
+  "guiStateWriteFailed": "The setting could not be saved, so screen control stays as it was.",
   "adminUsersTitle": "User Management",
   "adminUsersSubtitle": "View and manage user accounts, subscriptions, and permissions",
   "adminUsersSearchHint": "Search by email, username, or user ID...",
@@ -2367,6 +2369,43 @@
   "approvalCategoryCustom": "Critical action",
   "@approvalCategoryCustom": {
     "description": "Label for custom workflow-marked critical actions."
+  },
+  "approvalCategoryShell": "Run a command",
+  "@approvalCategoryShell": {
+    "description": "Label for an agent tool call that runs a shell command or code."
+  },
+  "approvalCategoryFileWrite": "Write a file outside the workspace",
+  "@approvalCategoryFileWrite": {
+    "description": "Label for an agent tool call that writes a file outside the workspace."
+  },
+  "approvalCategoryEmailSend": "Send an email or message",
+  "@approvalCategoryEmailSend": {
+    "description": "Label for an agent tool call that sends an email, message or invoice."
+  },
+  "approvalCategoryPayment": "Make a payment",
+  "@approvalCategoryPayment": {
+    "description": "Label for an agent tool call that pays or refunds."
+  },
+  "approvalCategoryDeletion": "Delete something",
+  "@approvalCategoryDeletion": {
+    "description": "Label for an agent tool call that deletes data."
+  },
+  "approvalToolLine": "Tool: {tool}",
+  "@approvalToolLine": {
+    "description": "Names the agent tool waiting for approval.",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalPausedNotice": "The agent is paused until you decide. Approving allows this one action only.",
+  "@approvalPausedNotice": {
+    "description": "Explains that the agent waits and that the answer covers one call."
+  },
+  "approvalApproveOnce": "Approve once",
+  "@approvalApproveOnce": {
+    "description": "Button that approves exactly one tool call."
   },
   "approvalPendingBanner": "Pending approval",
   "@approvalPendingBanner": {
