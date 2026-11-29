@@ -45,6 +45,7 @@ flutter test \
   test/services/local_data_wipe_files_test.dart \
   test/services/avatar/markdown_sync_service_test.dart \
   test/services/approval_gate_service_test.dart \
+  test/services/gui_automation_service_test.dart \
   test/services/router_conscience_approval_integrity_test.dart \
   test/services/conscience_storage_service_test.dart \
   test/widgets/approval/ \

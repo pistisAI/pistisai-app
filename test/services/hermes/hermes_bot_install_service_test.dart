@@ -145,6 +145,43 @@ void main() {
       expect(HermesBotInstallService.driftScanDeliver, 'bot-chat');
     });
 
+    test('a plugin older than the bundled one is upgraded, old copy kept',
+        () async {
+      final service = _service(home: home, calls: calls);
+      await service.install();
+      final hook = File(_join(home.path, 'plugins/pistisai/__init__.py'));
+      pluginFile(home).writeAsStringSync('name: pistisai\nversion: 1.3.0\n');
+      hook.writeAsStringSync('# old plugin without the tool gate\n');
+
+      final again = await service.install();
+
+      final step = again.stepNamed(HermesBotInstallService.agentStep)!;
+      expect(step.status, HermesBotInstallStatus.installed);
+      expect(step.detail, contains('upgraded'));
+      expect(hook.readAsStringSync(), contains('_on_pre_tool_call'));
+      expect(
+        File('${hook.path}.bak').readAsStringSync(),
+        '# old plugin without the tool gate\n',
+      );
+    });
+
+    test('a plugin at the same or a newer version is left in place', () async {
+      final service = _service(home: home, calls: calls);
+      await service.install();
+      for (final version in ['999.0.0', '1.4.0']) {
+        pluginFile(home).writeAsStringSync('name: pistisai\nversion: $version\n');
+
+        final again = await service.install();
+
+        expect(
+          again.stepNamed(HermesBotInstallService.agentStep)!.status,
+          HermesBotInstallStatus.skipped,
+          reason: version,
+        );
+        expect(pluginFile(home).readAsStringSync(), contains(version));
+      }
+    });
+
     test('a second install skips unchanged files and an existing routine',
         () async {
       final service = _service(home: home, calls: calls);

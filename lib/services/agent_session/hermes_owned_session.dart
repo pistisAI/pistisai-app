@@ -142,6 +142,34 @@ HarnessEvent? harnessEventForSse({
         toolName: toolName,
         failed: event.name == 'tool.failed',
       );
+    case 'approval.request':
+      final runId = data['run_id'];
+      final requestId = data['request_id'];
+      // Without both ids the request cannot be answered. Dropping it would
+      // leave the run waiting on a person who was never asked, so say so.
+      if (runId is! String ||
+          runId.isEmpty ||
+          requestId is! String ||
+          requestId.isEmpty) {
+        return HarnessError(
+          channelId: channelId,
+          message: 'The agent asked for approval in a form this app cannot '
+              'answer, so that action did not run.',
+        );
+      }
+      final command = data['command'];
+      final description = data['description'];
+      final choices = data['choices'];
+      return HarnessApprovalRequested(
+        channelId: channelId,
+        runId: runId,
+        requestId: requestId,
+        command: command is String ? command : '',
+        description: description is String ? description : '',
+        choices: choices is List
+            ? <String>[for (final c in choices) if (c is String) c]
+            : const <String>[],
+      );
     case 'run.failed':
     case 'error':
       final message = data['message'] ?? data['error'];
@@ -209,6 +237,38 @@ class HermesOwnedSessionApi {
         .timeout(const Duration(minutes: 10));
     if (response.statusCode != 200) return null;
     return ownedSessionReplyFromBody(jsonDecode(response.body));
+  }
+
+  /// Answers a pending approval with `POST /v1/runs/{runId}/approval`.
+  ///
+  /// [approve] sends `once` (this one call only), otherwise `deny`; the app
+  /// never sends `session` or `always`. True only when Hermes says it
+  /// resolved the request; a 409 (nothing pending, for example after the
+  /// runtime's own timeout) or `resolved: false` is false.
+  Future<bool> respondApproval({
+    required String runId,
+    required String requestId,
+    required bool approve,
+  }) async {
+    final response = await client
+        .post(
+          Uri.parse(
+            '$baseUrl/v1/runs/${Uri.encodeComponent(runId)}/approval',
+          ),
+          headers: headers(),
+          body: jsonEncode(<String, Object?>{
+            'choice': approve ? 'once' : 'deny',
+            'request_id': requestId,
+          }),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) return false;
+    try {
+      final decoded = jsonDecode(response.body);
+      return decoded is Map && decoded['resolved'] != false;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// True when the session is gone (deleted, or already absent).

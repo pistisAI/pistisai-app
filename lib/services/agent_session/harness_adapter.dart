@@ -13,6 +13,7 @@ class HarnessCapabilities {
     this.streaming = false,
     this.agentEvents = false,
     this.proactive = false,
+    this.toolApproval = false,
   });
 
   /// [HarnessAdapter.events] carries real [HarnessDelta]s as they are
@@ -27,15 +28,21 @@ class HarnessCapabilities {
   /// arrive on [HarnessAdapter.events] without a poll.
   final bool proactive;
 
+  /// [HarnessAdapter.events] carries [HarnessApprovalRequested] and a person
+  /// can answer it, so a paused tool call runs once or is refused (#1188).
+  final bool toolApproval;
+
   @override
   bool operator ==(Object other) =>
       other is HarnessCapabilities &&
       other.streaming == streaming &&
       other.agentEvents == agentEvents &&
-      other.proactive == proactive;
+      other.proactive == proactive &&
+      other.toolApproval == toolApproval;
 
   @override
-  int get hashCode => Object.hash(streaming, agentEvents, proactive);
+  int get hashCode =>
+      Object.hash(streaming, agentEvents, proactive, toolApproval);
 }
 
 /// The harness could not be reached or its answer could not be read. Not

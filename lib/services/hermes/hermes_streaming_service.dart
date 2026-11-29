@@ -10,6 +10,7 @@ import '../../models/agent_event.dart';
 import '../../models/conversation.dart';
 import '../../models/message.dart';
 import '../../models/streaming_message.dart';
+import '../agent_session/harness_approval_sink.dart';
 import '../agent_session/harness_event.dart';
 import '../agent_session/hermes_owned_session.dart';
 import '../streaming_service.dart';
@@ -303,17 +304,62 @@ class HermesStreamingService extends StreamingService {
     }
   }
 
+  /// Where tool approval requests go so a person can answer them. Set by the
+  /// chat layer. While it is null, a request is denied at once: the app never
+  /// approves a tool call nobody saw.
+  HarnessApprovalSink? approvalSink;
+
+  /// Answers one pending approval (#1188). False when Hermes did not resolve
+  /// it (nothing pending any more, or it could not be reached).
+  Future<bool> respondApproval({
+    required String runId,
+    required String requestId,
+    required bool approve,
+  }) async {
+    try {
+      return await _ownedApi().respondApproval(
+        runId: runId,
+        requestId: requestId,
+        approve: approve,
+      );
+    } catch (e) {
+      appLogger.error('[Hermes] Approval response failed', error: e);
+      return false;
+    }
+  }
+
   /// Token and tool events for one turn (#1068).
+  ///
+  /// An approval request is also handed to [approvalSink], and the sink hears
+  /// when the turn ends so it can drop requests nobody can answer any more.
   Stream<HarnessEvent> streamOwnedSessionChat({
     required String channelId,
     required String sessionId,
     required String message,
-  }) {
-    return _ownedApi().chatStream(
-      channelId: channelId,
-      sessionId: sessionId,
-      message: message,
-    );
+  }) async* {
+    try {
+      await for (final event in _ownedApi().chatStream(
+        channelId: channelId,
+        sessionId: sessionId,
+        message: message,
+      )) {
+        if (event is HarnessApprovalRequested) {
+          final sink = approvalSink;
+          if (sink == null) {
+            unawaited(respondApproval(
+              runId: event.runId,
+              requestId: event.requestId,
+              approve: false,
+            ));
+          } else {
+            unawaited(sink.onApprovalRequested(event));
+          }
+        }
+        yield event;
+      }
+    } finally {
+      approvalSink?.onRunEnded(channelId);
+    }
   }
 
   /// The pre-migration pistisai transcript, ignoring any API-server session
@@ -437,6 +483,9 @@ class HermesStreamingService extends StreamingService {
             duration: 0,
             isError: failed,
           ));
+        case HarnessApprovalRequested():
+          // A person answers through approvalSink; nothing to show here.
+          break;
         case HarnessMessageCompleted():
           final complete = StreamingMessage.complete(
             id: messageId,

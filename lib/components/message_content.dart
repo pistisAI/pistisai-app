@@ -3,6 +3,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'dart:convert';
 import '../config/theme.dart';
 import '../models/chat_model.dart';
+import '../widgets/approval/tool_approval_cards.dart';
 
 /// Whether a markdown image URL may be fetched without an explicit user tap.
 ///
@@ -45,6 +46,8 @@ class MessageContent extends StatelessWidget {
       children: [
         // Tool calls — show above the response content
         if (toolCalls.isNotEmpty) _buildToolCalls(context, toolCalls),
+        // Tool calls paused until the user approves or denies them (#1188)
+        if (message.isStreaming) const ToolApprovalCards(),
         // Active agent indicator (tool running but no completed text yet)
         if (isAgentRunning && !hasContent)
           _buildAgentActivityIndicator(context),

@@ -5498,6 +5498,18 @@ abstract class AppLocalizations {
   /// **'GUI control stays off because the audit log could not be written.'**
   String get guiAuditUnavailable;
 
+  /// No description provided for @guiStateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen control stays off. This app cannot reach the Hermes folder where the plugin reads this setting.'**
+  String get guiStateUnavailable;
+
+  /// No description provided for @guiStateWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The setting could not be saved, so screen control stays as it was.'**
+  String get guiStateWriteFailed;
+
   /// No description provided for @adminUsersTitle.
   ///
   /// In en, this message translates to:
@@ -6619,6 +6631,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Critical action'**
   String get approvalCategoryCustom;
+
+  /// Label for an agent tool call that runs a shell command or code.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a command'**
+  String get approvalCategoryShell;
+
+  /// Label for an agent tool call that writes a file outside the workspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a file outside the workspace'**
+  String get approvalCategoryFileWrite;
+
+  /// Label for an agent tool call that sends an email, message or invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Send an email or message'**
+  String get approvalCategoryEmailSend;
+
+  /// Label for an agent tool call that pays or refunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a payment'**
+  String get approvalCategoryPayment;
+
+  /// Label for an agent tool call that deletes data.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete something'**
+  String get approvalCategoryDeletion;
+
+  /// Names the agent tool waiting for approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool: {tool}'**
+  String approvalToolLine(String tool);
+
+  /// Explains that the agent waits and that the answer covers one call.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent is paused until you decide. Approving allows this one action only.'**
+  String get approvalPausedNotice;
+
+  /// Button that approves exactly one tool call.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve once'**
+  String get approvalApproveOnce;
 
   /// Banner chip when a critical action awaits approval.
   ///

@@ -160,7 +160,12 @@ class HermesBotInstallService {
       }
 
       final steps = <HermesBotInstallStep>[
-        await _copyGroup(name: agentStep, files: agentFiles, home: home),
+        await _copyGroup(
+          name: agentStep,
+          files: agentFiles,
+          home: home,
+          upgradeOlder: true,
+        ),
         await _copyGroup(name: desktopStep, files: desktopFiles, home: home),
         await _copyGroup(name: skillsStep, files: skillFiles, home: home),
         await _copyGroup(name: profileStep, files: profileFiles, home: home),
@@ -198,9 +203,16 @@ class HermesBotInstallService {
     required String name,
     required List<String> files,
     required String home,
+    bool upgradeOlder = false,
   }) async {
     int wrote = 0;
     final notes = <String>[];
+    // The plugin carries the tool gate (screen-control consent, approval of
+    // critical actions). An install that predates it must not keep the old
+    // code, so a plugin whose `plugin.yaml` declares an older version is
+    // replaced, the old file kept as `.bak`. Same version, no version, or a
+    // newer one is left in place as before.
+    final replaceOlder = upgradeOlder && await _installedPluginIsOlder(home);
     for (final relative in files) {
       try {
         final bytes = _brandInstallBytes(relative, await _loadAsset(relative));
@@ -209,9 +221,16 @@ class HermesBotInstallService {
           final existing = await dest.readAsBytes();
           if (_bytesEqual(existing, bytes)) {
             notes.add('$relative unchanged');
-          } else {
-            notes.add('$relative left in place');
+            continue;
           }
+          if (!replaceOlder) {
+            notes.add('$relative left in place');
+            continue;
+          }
+          await File('${dest.path}.bak').writeAsBytes(existing, flush: true);
+          await dest.writeAsBytes(bytes, flush: true);
+          notes.add('$relative upgraded (old copy kept as .bak)');
+          wrote++;
           continue;
         }
         await dest.parent.create(recursive: true);
@@ -336,6 +355,35 @@ class HermesBotInstallService {
   static String _join(String home, String relative) {
     final parts = relative.split('/');
     return <String>[home, ...parts].join(Platform.pathSeparator);
+  }
+
+  /// True when the installed `plugin.yaml` declares a lower version than the
+  /// bundled one.
+  Future<bool> _installedPluginIsOlder(String home) async {
+    const manifest = 'plugins/pistisai/plugin.yaml';
+    try {
+      final installed = File(_join(home, manifest));
+      if (!await installed.exists()) return false;
+      final have = _manifestVersion(await installed.readAsString());
+      final bundled = _manifestVersion(
+        utf8.decode(_brandInstallBytes(manifest, await _loadAsset(manifest))),
+      );
+      if (have == null || bundled == null) return false;
+      for (var i = 0; i < 3; i++) {
+        if (have[i] != bundled[i]) return have[i] < bundled[i];
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static List<int>? _manifestVersion(String yaml) {
+    final match =
+        RegExp(r'^version:\s*"?(\d+)\.(\d+)\.(\d+)', multiLine: true)
+            .firstMatch(yaml);
+    if (match == null) return null;
+    return [for (var i = 1; i <= 3; i++) int.parse(match.group(i)!)];
   }
 
   static bool _bytesEqual(List<int> left, List<int> right) {

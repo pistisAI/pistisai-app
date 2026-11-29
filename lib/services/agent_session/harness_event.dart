@@ -92,6 +92,78 @@ final class HarnessToolFinished extends HarnessEvent {
   final bool failed;
 }
 
+/// The harness paused a tool call and waits for a person to approve or deny
+/// it (#1188). Nothing runs until [HarnessAdapter.respondToApproval] answers
+/// or the run ends.
+///
+/// Hermes puts no structured tool name or arguments on the wire. For a call
+/// the Pistisai plugin escalated, [command] is the tool name in angle
+/// brackets followed by "(plugin approval rule)", and [description] starts
+/// with `[category]`; [toolName] and [categorySlug] read those and are null
+/// when the payload has another shape.
+final class HarnessApprovalRequested extends HarnessEvent {
+  const HarnessApprovalRequested({
+    required super.channelId,
+    required this.runId,
+    required this.requestId,
+    this.command = '',
+    this.description = '',
+    this.choices = const <String>[],
+    this.attended = true,
+  });
+
+  /// Run the request belongs to; the response goes to `/v1/runs/{runId}/approval`.
+  final String runId;
+
+  /// Id of this one request. Several can be pending in a run.
+  final String requestId;
+
+  /// What Hermes calls the flagged action (already redacted by Hermes).
+  final String command;
+
+  /// Why approval is needed (already redacted by Hermes).
+  final String description;
+
+  /// Answers Hermes accepts: `once`, `deny`, and possibly `session`/`always`.
+  /// The app only ever sends `once` or `deny`.
+  final List<String> choices;
+
+  /// True when a person is in this chat (every run this app starts). Hermes
+  /// sends nothing that says otherwise today; the app records "interactive"
+  /// for every request until it starts unattended runs.
+  final bool attended;
+
+  static final RegExp _pluginLabel =
+      RegExp(r'^<([^<>\s]{1,128})> \(plugin approval rule\)$');
+  static final RegExp _categoryPrefix =
+      RegExp(r'^\[(shell|file_write|email_send|payment|delete)\]\s*(.*)$',
+          dotAll: true);
+
+  /// Tool name of a call the Pistisai plugin escalated; null otherwise.
+  String? get toolName => _pluginLabel.firstMatch(command.trim())?.group(1);
+
+  /// Category the plugin gave the call (`shell`, `file_write`, `email_send`,
+  /// `payment`, `delete`); null when the description carries none.
+  String? get categorySlug =>
+      _categoryPrefix.firstMatch(description.trim())?.group(1);
+
+  /// The description without the category prefix.
+  String get preview {
+    final match = _categoryPrefix.firstMatch(description.trim());
+    return (match?.group(2) ?? description).trim();
+  }
+
+  /// True when the app can say what is being approved: a plugin call with a
+  /// tool name and category, or a plain command Hermes flagged itself.
+  bool get describesAction =>
+      (toolName != null && categorySlug != null) ||
+      (toolName == null && command.trim().isNotEmpty);
+
+  /// The app can only answer once or deny. A request without `once` among its
+  /// choices cannot be approved from here.
+  bool get canApproveOnce => choices.contains('once');
+}
+
 /// The harness could not do what was asked.
 final class HarnessError extends HarnessEvent {
   const HarnessError({

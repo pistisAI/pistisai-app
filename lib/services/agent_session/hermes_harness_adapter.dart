@@ -17,7 +17,9 @@ const String hermesHarnessId = 'hermes';
 ///
 /// [streamTurns] is false until the live path reads `/chat/stream`. Only
 /// then are [HarnessCapabilities.streaming] and [HarnessCapabilities.agentEvents]
-/// true. Proactive messages are still reconciled on a timer, so
+/// true, and so is [HarnessCapabilities.toolApproval]: approval requests come
+/// on the same stream and [HermesStreamingService.approvalSink] answers them.
+/// Proactive messages are still reconciled on a timer, so
 /// [HarnessCapabilities.proactive] stays false.
 class HermesHarnessAdapter implements HarnessAdapter {
   HermesHarnessAdapter(
@@ -43,6 +45,7 @@ class HermesHarnessAdapter implements HarnessAdapter {
   HarnessCapabilities get capabilities => HarnessCapabilities(
         streaming: streamTurns,
         agentEvents: streamTurns,
+        toolApproval: streamTurns,
       );
 
   /// The Hermes session id mapped to [channelId], or null before Hermes has

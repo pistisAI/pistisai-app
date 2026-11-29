@@ -3181,6 +3181,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le contrôle de l\'interface reste désactivé, car le journal d\'audit n\'a pas pu être écrit.';
 
   @override
+  String get guiStateUnavailable =>
+      'Le contrôle de l\'écran reste désactivé. Cette application ne peut pas joindre le dossier Hermes où le plugin lit ce réglage.';
+
+  @override
+  String get guiStateWriteFailed =>
+      'Le réglage n\'a pas pu être enregistré, le contrôle de l\'écran reste donc tel quel.';
+
+  @override
   String get adminUsersTitle => 'Gestion des utilisateurs';
 
   @override
@@ -3824,6 +3832,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get approvalCategoryCustom => 'Action critique';
+
+  @override
+  String get approvalCategoryShell => 'Exécuter une commande';
+
+  @override
+  String get approvalCategoryFileWrite =>
+      'Écrire un fichier hors de l\'espace de travail';
+
+  @override
+  String get approvalCategoryEmailSend => 'Envoyer un courriel ou un message';
+
+  @override
+  String get approvalCategoryPayment => 'Effectuer un paiement';
+
+  @override
+  String get approvalCategoryDeletion => 'Supprimer quelque chose';
+
+  @override
+  String approvalToolLine(String tool) {
+    return 'Outil : $tool';
+  }
+
+  @override
+  String get approvalPausedNotice =>
+      'L\'agent est en pause jusqu\'à votre décision. Approuver ne permet que cette action.';
+
+  @override
+  String get approvalApproveOnce => 'Approuver une fois';
 
   @override
   String get approvalPendingBanner => 'Approbation en attente';
