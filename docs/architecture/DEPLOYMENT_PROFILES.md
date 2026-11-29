@@ -49,7 +49,66 @@ derived from the existing local-inference check (`lib/services/hardware/`,
 The mapping is `sealedLocalModelReadiness` in
 `lib/services/deployment_profile.dart`.
 
+## First-run access profiles
+
+The setup wizard has an access step just before the last page. It is the
+front door: four plain-language presets, each listing what it sets, with every
+setting changeable before the user applies it. Deeper settings stay behind
+Settings.
+
+| Profile | Deployment | Cloud use | Screen control | Self-improvement |
+| --- | --- | --- | --- | --- |
+| Personal | personal | as set in Cloud services | off | off |
+| Business | sealed | as set in Cloud services | off | off |
+| Regulated | sealed | switches turned off | off | off |
+| Operator | personal | as set in Cloud services | requested | requested |
+
+"Requested" means the preset asks for it. It turns on only after the user reads
+a plain-language risk summary and ticks a confirmation box for that setting.
+Choosing the sealed deployment needs the same confirmation. Without it the
+setting is left as it was. When this computer has no local Hermes home, screen
+control and self-improvement cannot be enforced, so they are shown as not
+available on this setup and stay off.
+
+What the app can really set today: the deployment profile, the cloud switches
+(off, or left as the user set them), screen control, and agent
+self-improvement. Critical-action approval is always on and is listed as such.
+These are listed as "not available yet" and are never applied or reported as
+applied: local-model requirement (the sealed profile only shows readiness),
+connector scopes, layout mode, backup and audit visibility, and cloud
+attachment sharing.
+
+Applying writes each setting through the service that owns it. Screen control
+and self-improvement are written to the app-owned files the Hermes plugin
+reads (`screen-consent.json`, `self-improvement-consent.json`): atomic write,
+read-back, then an audit entry. A failure at any point leaves the setting off.
+The result list shows, per setting, whether it was saved, already set, not
+confirmed, failed or unavailable. The chosen profile id is stored under
+`settings_access_profile_id`, with a flag when it was customized or not fully
+applied; the settings themselves remain the source of truth.
+
+After setup, self-improvement is switched in General settings; screen control
+in its own settings page; the deployment profile and the cloud switches in
+General settings.
+
+A white-label brand can add profiles by configuration, without code:
+`--dart-define=ACCESS_PROFILES_EXTRA='[{"id":"...","title":"...","summary":
+"...","deployment":"sealed","cloud":"off","screen_control":false,
+"self_improvement":false}]'`. An entry that cannot be read exactly is skipped,
+missing values take the most restrictive choice, at most five profiles are
+offered, and a configured profile cannot pre-grant a high-risk setting: the
+wizard still asks for consent. Its text comes from the same configuration.
+
+Code: `lib/services/access_profiles/`,
+`lib/screens/onboarding/steps/access_profile_step.dart`,
+`lib/widgets/settings/self_improvement_tile.dart`.
+
 ## Not in this change
+
+- Re-opening the profile picker from Settings (the wizard can be re-run).
+- Controls for connector scopes, layout mode, backup and audit visibility,
+  and cloud attachment sharing.
+- Blocking use when a sealed setup has no local model.
 
 - Desktop control for sealed setups.
 - Vendor-specific configuration.

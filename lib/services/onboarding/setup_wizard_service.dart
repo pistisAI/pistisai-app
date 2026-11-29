@@ -13,6 +13,8 @@ import 'package:pistisai/services/setup_status_service.dart';
 import 'package:pistisai/services/provider_configuration_manager.dart';
 import 'package:pistisai/models/provider_configuration.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
+import 'package:pistisai/services/access_profiles/access_profile.dart';
+import 'package:pistisai/services/access_profiles/access_profile_applier.dart';
 
 /// Connection method selection
 enum ConnectionMethod {
@@ -133,6 +135,7 @@ enum _HermesStepKind {
   hermesUrl,
   connectionTest,
   hermesBot,
+  accessProfile,
   completion,
 }
 
@@ -199,6 +202,30 @@ class SetupWizardService extends ChangeNotifier {
       return false;
     }
     return steps[index] == _HermesStepKind.hermesBot;
+  }
+
+  AccessProfileDraft? _accessDraft;
+  AccessApplyResult? _accessResult;
+
+  /// The profile the user is choosing in the access step. Starts from the
+  /// first profile and carries no consent.
+  AccessProfileDraft get accessDraft => _accessDraft ??=
+      AccessProfileDraft.fromProfile(AccessProfileCatalog.configured().first);
+
+  /// What applying the access profile did. Null until the user applied it.
+  AccessApplyResult? get accessApplyResult => _accessResult;
+
+  void setAccessDraft(AccessProfileDraft draft) {
+    _accessDraft = draft;
+    // A changed draft has not been applied yet.
+    _accessResult = null;
+    notifyListeners();
+  }
+
+  void setAccessApplyResult(AccessApplyResult result) {
+    _accessResult = result;
+    _state = _state.copyWith(errorMessage: null);
+    notifyListeners();
   }
 
   /// The package step is shown only for a Hermes install on this machine.
@@ -406,6 +433,11 @@ class SetupWizardService extends ChangeNotifier {
           return 'Choose Hermes Agent before continuing.';
         }
         return _state.errorMessage ?? hermesUnreachableMessage;
+      case _HermesStepKind.accessProfile:
+        if (_accessResult == null) {
+          return 'Apply your access settings before continuing.';
+        }
+        return null;
       default:
         return null;
     }
@@ -940,6 +972,7 @@ class SetupWizardService extends ChangeNotifier {
     if (_state.hermesLocation == HermesLocation.local) {
       kinds.add(_HermesStepKind.hermesBot);
     }
+    kinds.add(_HermesStepKind.accessProfile);
     kinds.add(_HermesStepKind.completion);
     return kinds;
   }

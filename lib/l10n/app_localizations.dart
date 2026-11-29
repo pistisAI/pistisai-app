@@ -8312,6 +8312,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not deleted: the conversation is no longer in Trash.'**
   String get conversationsPurgeNotInTrash;
+
+  /// No description provided for @accessProfileStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How much should Pistisai be allowed to do?'**
+  String get accessProfileStepTitle;
+
+  /// No description provided for @accessProfileStepIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the starting point that fits you. Each profile sets the options below, and you can change any of them before you apply. Everything stays changeable later in Settings.'**
+  String get accessProfileStepIntro;
+
+  /// No description provided for @accessProfilePersonalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get accessProfilePersonalTitle;
+
+  /// No description provided for @accessProfilePersonalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Local first, as the app works today. Cloud services follow your own switches. The agent cannot control your screen or change its own skills.'**
+  String get accessProfilePersonalSummary;
+
+  /// No description provided for @accessProfileBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get accessProfileBusinessTitle;
+
+  /// No description provided for @accessProfileBusinessSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'A sealed setup for work: the model stays local and larger cloud inference is limited to providers under a data processing agreement. No screen control and no self-changes.'**
+  String get accessProfileBusinessSummary;
+
+  /// No description provided for @accessProfileRegulatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Regulated'**
+  String get accessProfileRegulatedTitle;
+
+  /// No description provided for @accessProfileRegulatedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'The strictest setup: sealed, and the cloud switches are turned off. No screen control and no self-changes.'**
+  String get accessProfileRegulatedSummary;
+
+  /// No description provided for @accessProfileOperatorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator'**
+  String get accessProfileOperatorTitle;
+
+  /// No description provided for @accessProfileOperatorSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'For people who want the agent to do more: screen control and self-improvement are requested, and each only turns on after you read the risks and confirm.'**
+  String get accessProfileOperatorSummary;
+
+  /// No description provided for @accessProfileCustomized.
+  ///
+  /// In en, this message translates to:
+  /// **'Customized'**
+  String get accessProfileCustomized;
+
+  /// No description provided for @accessProfileWhatItSets.
+  ///
+  /// In en, this message translates to:
+  /// **'What this sets'**
+  String get accessProfileWhatItSets;
+
+  /// No description provided for @accessProfileCustomizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get accessProfileCustomizeTitle;
+
+  /// No description provided for @accessProfileApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply these settings'**
+  String get accessProfileApply;
+
+  /// No description provided for @accessProfileApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying…'**
+  String get accessProfileApplying;
+
+  /// No description provided for @accessSettingDeploymentProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Deployment profile'**
+  String get accessSettingDeploymentProfile;
+
+  /// No description provided for @accessSettingCloudOutbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud use'**
+  String get accessSettingCloudOutbound;
+
+  /// No description provided for @accessSettingLocalModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model required'**
+  String get accessSettingLocalModel;
+
+  /// No description provided for @accessSettingConnectors.
+  ///
+  /// In en, this message translates to:
+  /// **'Connector scopes'**
+  String get accessSettingConnectors;
+
+  /// No description provided for @accessSettingScreenControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen control'**
+  String get accessSettingScreenControl;
+
+  /// No description provided for @accessSettingSelfImprovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent self-improvement'**
+  String get accessSettingSelfImprovement;
+
+  /// No description provided for @accessSettingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval of critical actions'**
+  String get accessSettingApproval;
+
+  /// No description provided for @accessSettingLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout mode'**
+  String get accessSettingLayout;
+
+  /// No description provided for @accessSettingAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and audit visibility'**
+  String get accessSettingAudit;
+
+  /// No description provided for @accessSettingAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing attachments with the cloud'**
+  String get accessSettingAttachments;
+
+  /// No description provided for @accessValueCloudOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: Cloud services and the cloud model switch are turned off'**
+  String get accessValueCloudOff;
+
+  /// No description provided for @accessValueCloudExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'As you set it in Cloud services (off until you turn it on)'**
+  String get accessValueCloudExisting;
+
+  /// No description provided for @accessValueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On, after you confirm'**
+  String get accessValueOn;
+
+  /// No description provided for @accessValueOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get accessValueOff;
+
+  /// No description provided for @accessValueAlwaysOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on: you approve emails, payments, deletions and other critical actions'**
+  String get accessValueAlwaysOn;
+
+  /// No description provided for @accessValueNotAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet. This profile does not change it.'**
+  String get accessValueNotAvailableYet;
+
+  /// No description provided for @accessValueNotAvailableHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this setup. It needs Hermes on this computer, so it stays off.'**
+  String get accessValueNotAvailableHere;
+
+  /// No description provided for @accessNoteLocalModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed setups show whether this computer can run a local model in General settings. Nothing blocks use yet.'**
+  String get accessNoteLocalModel;
+
+  /// No description provided for @accessRiskNeedsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your confirmation. Until you confirm, nothing changes.'**
+  String get accessRiskNeedsConfirm;
+
+  /// No description provided for @accessRiskConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read this and I allow it'**
+  String get accessRiskConfirm;
+
+  /// No description provided for @accessRiskScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen control'**
+  String get accessRiskScreenTitle;
+
+  /// No description provided for @accessRiskScreenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent can look at your screen and operate your mouse and keyboard through Hermes. It may see anything that is open, including private messages and passwords on screen, and it can click or type for you. You can turn it off at any time.'**
+  String get accessRiskScreenBody;
+
+  /// No description provided for @accessRiskSelfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent self-improvement'**
+  String get accessRiskSelfTitle;
+
+  /// No description provided for @accessRiskSelfBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent can create, change and delete its own skills, which are instructions and code it runs later. A mistake or a bad source could make it behave differently without you reviewing each change. You can turn it off at any time; skills already changed stay changed.'**
+  String get accessRiskSelfBody;
+
+  /// No description provided for @accessRiskSealedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed setup'**
+  String get accessRiskSealedTitle;
+
+  /// No description provided for @accessRiskSealedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The model must run on this computer or on a local machine we provide, and larger cloud inference is limited to providers under a data processing agreement. No provider is marked as covered yet, so no cloud model is offered. You can switch back to Personal in General settings.'**
+  String get accessRiskSealedBody;
+
+  /// No description provided for @accessApplyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get accessApplyTitle;
+
+  /// No description provided for @accessApplyApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get accessApplyApplied;
+
+  /// No description provided for @accessApplyUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Already set'**
+  String get accessApplyUnchanged;
+
+  /// No description provided for @accessApplyNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed, so not changed'**
+  String get accessApplyNotConfirmed;
+
+  /// No description provided for @accessApplyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be saved or confirmed. It was not changed.'**
+  String get accessApplyFailed;
+
+  /// No description provided for @accessApplyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available, not changed'**
+  String get accessApplyUnavailable;
+
+  /// No description provided for @accessApplyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'These settings are saved. You can change any of them later in Settings.'**
+  String get accessApplyDone;
+
+  /// No description provided for @accessApplyIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Some settings were not changed. What is shown above is what is in effect.'**
+  String get accessApplyIncomplete;
+
+  /// No description provided for @selfImprovementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent self-improvement'**
+  String get selfImprovementTitle;
+
+  /// No description provided for @selfImprovementExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. When on, the agent may create, change and delete its own skills.'**
+  String get selfImprovementExplanation;
+
+  /// No description provided for @selfImprovementUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this setup. It needs Hermes on this computer, so it stays off.'**
+  String get selfImprovementUnavailable;
+
+  /// No description provided for @selfImprovementFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved or confirmed. It was not changed.'**
+  String get selfImprovementFailed;
+
+  /// No description provided for @selfImprovementAuditFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be recorded in the audit log, so it was not made.'**
+  String get selfImprovementAuditFailed;
+
+  /// No description provided for @selfImprovementConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get selfImprovementConfirmAction;
+
+  /// No description provided for @selfImprovementConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get selfImprovementConfirmCancel;
 }
 
 class _AppLocalizationsDelegate

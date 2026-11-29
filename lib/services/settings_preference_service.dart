@@ -32,6 +32,9 @@ class SettingsPreferenceService {
   static const String _crashReportingKey = 'settings_crash_reporting_enabled';
   static const String _usageStatsKey = 'settings_usage_stats_enabled';
   static const String _deploymentProfileKey = 'settings_deployment_profile';
+  static const String _accessProfileIdKey = 'settings_access_profile_id';
+  static const String _accessProfileCustomizedKey =
+      'settings_access_profile_customized';
   static const String _cloudServicesKey = 'settings_cloud_services_enabled';
   static const String _cloudLlmProvidersKey =
       'settings_cloud_llm_providers_enabled';
@@ -197,6 +200,26 @@ class SettingsPreferenceService {
   Future<void> setDeploymentProfile(DeploymentProfile profile) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_deploymentProfileKey, profile.name);
+  }
+
+  /// The access profile chosen in the first-run wizard (#1205), or null when
+  /// none was applied. It records the choice; the settings it covers are the
+  /// source of truth for what is on.
+  Future<String?> getAccessProfileId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_accessProfileIdKey);
+  }
+
+  /// True when the stored profile was changed by hand or not fully applied.
+  Future<bool> isAccessProfileCustomized() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_accessProfileCustomizedKey) ?? false;
+  }
+
+  Future<void> setAccessProfile(String id, {required bool customized}) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_accessProfileIdKey, id);
+    await prefs.setBool(_accessProfileCustomizedKey, customized);
   }
 
   Future<bool> isCloudServicesEnabled() async {
