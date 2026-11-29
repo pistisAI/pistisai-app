@@ -13,6 +13,9 @@ class WindowManagerService {
   factory WindowManagerService() => _instance;
   WindowManagerService._internal();
 
+  /// Smallest window the desktop app allows. The runners open at 1280x800.
+  static const Size minimumWindowSize = Size(800, 600);
+
   bool _isWindowVisible = true;
   bool _isMinimizedToTray = false;
   bool _isInitialized = false;
@@ -27,17 +30,10 @@ class WindowManagerService {
         await windowManager.ensureInitialized();
         await windowManager.setTitle(Brand.current.windowTitle);
 
-        // Set minimum window size (800 height fits setup wizard welcome step).
-        await windowManager.setMinimumSize(const Size(1200, 800));
-
-        // Check current window size and set initial if too small
-        final size = await windowManager.getSize();
-        if (size.width < 1200 || size.height < 800) {
-          await windowManager.setSize(const Size(1280, 800));
-          await windowManager.center();
-          appLogger
-              .info('[WindowManager] Window resized to 1280x800 and centered');
-        }
+        // Keep the window usable but small enough for laptops and tiled
+        // layouts. The setup wizard adapts to the window size (#1225), so
+        // this must not force a large floor.
+        await windowManager.setMinimumSize(minimumWindowSize);
 
         await windowManager.setPreventClose(true);
         _isInitialized = true;
