@@ -34,4 +34,22 @@ void main() {
       reason: 'Info message should fit within the welcome step viewport',
     );
   });
+
+  testWidgets('WelcomeStep does not promote the experimental avatar (#1227)',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: Scaffold(body: WelcomeStep()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Avatar'), findsNothing);
+    expect(find.textContaining('avatar'), findsNothing);
+    expect(find.byIcon(Icons.face_outlined), findsNothing);
+    // The remaining feature cards are still shown.
+    expect(find.text('Chat'), findsOneWidget);
+    expect(find.text('Agent Runtimes'), findsOneWidget);
+  });
 }

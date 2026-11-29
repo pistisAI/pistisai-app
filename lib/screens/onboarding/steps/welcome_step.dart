@@ -150,13 +150,6 @@ class _FeatureCards extends StatelessWidget {
         ),
         _FeatureCard(
           compact: compact,
-          icon: Icons.face_outlined,
-          title: AppLocalizations.of(context).welcomeFeatureAvatar,
-          description:
-              AppLocalizations.of(context).welcomeFeatureAvatarDescription,
-        ),
-        _FeatureCard(
-          compact: compact,
           icon: Icons.desktop_windows_outlined,
           title: AppLocalizations.of(context).homeToolDesktop,
           description:
