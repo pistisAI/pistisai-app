@@ -4338,4 +4338,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminBackupErrorNetwork =>
       'Backup status could not be loaded. Check the connection and try again.';
+
+  @override
+  String get codeBlockCopyTooltip => 'Copy code';
+
+  @override
+  String get codeBlockCopied => 'Code copied to the clipboard';
 }

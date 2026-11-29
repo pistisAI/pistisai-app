@@ -4398,4 +4398,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get adminBackupErrorNetwork =>
       'Impossible de charger l\'état des sauvegardes. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get codeBlockCopyTooltip => 'Copier le code';
+
+  @override
+  String get codeBlockCopied => 'Code copié dans le presse-papiers';
 }

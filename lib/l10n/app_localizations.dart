@@ -7526,6 +7526,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup status could not be loaded. Check the connection and try again.'**
   String get adminBackupErrorNetwork;
+
+  /// No description provided for @codeBlockCopyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get codeBlockCopyTooltip;
+
+  /// No description provided for @codeBlockCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied to the clipboard'**
+  String get codeBlockCopied;
 }
 
 class _AppLocalizationsDelegate
