@@ -37,6 +37,7 @@ flutter test \
   test/services/provider_discovery_service_test.dart \
   test/services/local_agent_data_portability_service_test.dart \
   test/services/agent_backup_service_test.dart \
+  test/services/knowledge/ \
   test/services/agent_backup_restore_refresh_test.dart \
   test/widgets/agent_backup_dialogs_test.dart \
   test/screens/config/agent_backup_restore_wiring_test.dart \

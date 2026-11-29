@@ -183,6 +183,39 @@ class FileContentCache extends Table {
 }
 
 // ============================================================================
+// BUSINESS KNOWLEDGE TABLES (#1178)
+// ============================================================================
+
+/// Folders the person explicitly permitted for local indexing. [path] is the
+/// resolved real path. Revoking a folder deletes its rows here, in
+/// [FileIndex] and in [KnowledgeChunks].
+class KnowledgeFolders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get path => text()();
+  DateTimeColumn get addedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  List<String> get customConstraints => [
+        'UNIQUE(path)',
+      ];
+}
+
+/// Text chunks of indexed files. [startOffset]/[endOffset] are character
+/// offsets in the decoded file, used to cite the source. [embedding] is a JSON
+/// array written only when a loopback Ollama embedding model was available.
+class KnowledgeChunks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get folderPath => text()();
+  TextColumn get filePath => text()();
+  IntColumn get chunkIndex => integer()();
+  IntColumn get startOffset => integer()();
+  IntColumn get endOffset => integer()();
+  TextColumn get chunkText => text()();
+  TextColumn get embedding => text().nullable()();
+  TextColumn get embeddingModel => text().nullable()();
+}
+
+// ============================================================================
 // LLM PROVIDER TABLES
 // ============================================================================
 
@@ -548,6 +581,8 @@ class ConversationMemories extends Table {
   SyncQueue,
   FileIndex,
   FileContentCache,
+  KnowledgeFolders,
+  KnowledgeChunks,
   LlmProviders,
   ModelCapacity,
   LlmRequests,
@@ -572,7 +607,7 @@ class LocalBrain extends _$LocalBrain {
   LocalBrain.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   /// Creates the hub channel tables (#1065). Safe to call more than once.
   Future<void> ensureHubChannelTables() async {
@@ -652,6 +687,11 @@ class LocalBrain extends _$LocalBrain {
             // Hub-owned conversation channels (#1065). The JSON file is
             // imported once, then retired.
             await ensureHubChannelTables();
+          }
+          if (from < 13) {
+            // Permissioned business knowledge folders and chunks (#1178).
+            await m.createTable(knowledgeFolders);
+            await m.createTable(knowledgeChunks);
           }
         },
       );
@@ -2185,6 +2225,8 @@ class LocalBrain extends _$LocalBrain {
     'sync_queue',
     'file_index',
     'file_content_cache',
+    'knowledge_folders',
+    'knowledge_chunks',
     'llm_providers',
     'llm_requests',
     'avatar_profiles',
