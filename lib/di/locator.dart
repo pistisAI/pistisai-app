@@ -96,6 +96,12 @@ import 'package:pistisai/services/channel_service.dart';
 
 final GetIt serviceLocator = GetIt.instance;
 
+/// Port the embedded router binds. Production always uses the default
+/// (1337); tests that run the real startup set 0 so concurrent test files do
+/// not fight over the same port.
+@visibleForTesting
+int routerPortForTest = AppConfig.defaultRouterPort;
+
 bool _coreServicesRegistered = false;
 bool _authenticatedServicesRegistered = false;
 bool _isRegisteringAuthenticatedServices = false;
@@ -308,6 +314,7 @@ Future<void> setupCoreServices() async {
       final hermesUrl = await settingsPreferenceService.getHermesUrl();
       final hermesApiKey = await settingsPreferenceService.getHermesApiKey();
       final routerServer = RouterServer(
+        port: routerPortForTest,
         rateLimitManager: rateLimitManager,
         providers: cloudProviders,
         personalityEngine: personalityEngine,

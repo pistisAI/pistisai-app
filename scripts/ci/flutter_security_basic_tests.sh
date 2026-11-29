@@ -13,6 +13,7 @@ flutter test \
   test/screens/onboarding/mobile_connection_screen_test.dart \
   test/screens/onboarding/local_model_capability_card_test.dart \
   test/screens/onboarding/welcome_step_test.dart \
+  test/screens/onboarding/welcome_layout_test.dart \
   test/screens/onboarding/connection_test_step_hermes_default_test.dart \
   test/services/hardware/ \
   test/screens/ui_gaps_860_861_test.dart \
@@ -61,6 +62,9 @@ flutter test \
   test/screens/nodes_screen_test.dart \
   test/services/subagent_registry_service_test.dart \
   test/services/cloud_zero_egress_test.dart \
+  test/services/cloud_zero_egress_flows_test.dart \
+  test/services/cloud_zero_egress_startup_personal_test.dart \
+  test/services/cloud_zero_egress_startup_sealed_test.dart \
   test/services/cloud_connector_tailscale_address_test.dart \
   test/widgets/settings/cloud_services_tile_test.dart \
   test/services/deployment_profile_test.dart \
