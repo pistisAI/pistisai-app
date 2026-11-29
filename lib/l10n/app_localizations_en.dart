@@ -4804,4 +4804,196 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get conversationsPurgeNotInTrash =>
       'Not deleted: the conversation is no longer in Trash.';
+
+  @override
+  String accessProfileStepTitle(String product) {
+    return 'How much should $product be allowed to do?';
+  }
+
+  @override
+  String get accessProfileStepIntro =>
+      'Pick the starting point that fits you. Each profile sets the options below, and you can change any of them before you apply. Everything stays changeable later in Settings.';
+
+  @override
+  String get accessProfilePersonalTitle => 'Personal';
+
+  @override
+  String get accessProfilePersonalSummary =>
+      'Local first, as the app works today. Cloud services follow your own switches. The agent cannot control your screen or change its own skills.';
+
+  @override
+  String get accessProfileBusinessTitle => 'Business';
+
+  @override
+  String get accessProfileBusinessSummary =>
+      'A sealed setup for work: the model stays local and larger cloud inference is limited to providers under a data processing agreement. No screen control and no self-changes.';
+
+  @override
+  String get accessProfileRegulatedTitle => 'Regulated';
+
+  @override
+  String get accessProfileRegulatedSummary =>
+      'The strictest setup: sealed, and the cloud switches are turned off. No screen control and no self-changes.';
+
+  @override
+  String get accessProfileOperatorTitle => 'Operator';
+
+  @override
+  String get accessProfileOperatorSummary =>
+      'For people who want the agent to do more: screen control and self-improvement are requested, and each only turns on after you read the risks and confirm.';
+
+  @override
+  String get accessProfileCustomized => 'Customized';
+
+  @override
+  String get accessProfileWhatItSets => 'What this sets';
+
+  @override
+  String get accessProfileCustomizeTitle => 'Customize';
+
+  @override
+  String get accessProfileApply => 'Apply these settings';
+
+  @override
+  String get accessProfileApplying => 'Applying…';
+
+  @override
+  String get accessSettingDeploymentProfile => 'Deployment profile';
+
+  @override
+  String get accessSettingCloudOutbound => 'Cloud use';
+
+  @override
+  String get accessSettingLocalModel => 'Local model required';
+
+  @override
+  String get accessSettingConnectors => 'Connector scopes';
+
+  @override
+  String get accessSettingScreenControl => 'Screen control';
+
+  @override
+  String get accessSettingSelfImprovement => 'Agent self-improvement';
+
+  @override
+  String get accessSettingApproval => 'Approval of critical actions';
+
+  @override
+  String get accessSettingLayout => 'Layout mode';
+
+  @override
+  String get accessSettingAudit => 'Backup and audit visibility';
+
+  @override
+  String get accessSettingAttachments => 'Sharing attachments with the cloud';
+
+  @override
+  String get accessValueCloudOff =>
+      'Off: Cloud services and the cloud model switch are turned off';
+
+  @override
+  String get accessValueCloudExisting =>
+      'As you set it in Cloud services (off until you turn it on)';
+
+  @override
+  String get accessValueOn => 'On, after you confirm';
+
+  @override
+  String get accessValueOff => 'Off';
+
+  @override
+  String get accessValueAlwaysOn =>
+      'Always on: you approve emails, payments, deletions and other critical actions';
+
+  @override
+  String get accessValueNotAvailableYet =>
+      'Not available yet. This profile does not change it.';
+
+  @override
+  String get accessValueNotAvailableHere =>
+      'Not available on this setup. It needs Hermes on this computer, so it stays off.';
+
+  @override
+  String get accessNoteLocalModel =>
+      'Sealed setups show whether this computer can run a local model in General settings. Nothing blocks use yet.';
+
+  @override
+  String get accessRiskNeedsConfirm =>
+      'Needs your confirmation. Until you confirm, nothing changes.';
+
+  @override
+  String get accessRiskConfirm => 'I have read this and I allow it';
+
+  @override
+  String get accessRiskScreenTitle => 'Screen control';
+
+  @override
+  String get accessRiskScreenBody =>
+      'The agent can look at your screen and operate your mouse and keyboard through Hermes. It may see anything that is open, including private messages and passwords on screen, and it can click or type for you. You can turn it off at any time.';
+
+  @override
+  String get accessRiskSelfTitle => 'Agent self-improvement';
+
+  @override
+  String get accessRiskSelfBody =>
+      'The agent can create, change and delete its own skills, which are instructions and code it runs later. A mistake or a bad source could make it behave differently without you reviewing each change. You can turn it off at any time; skills already changed stay changed.';
+
+  @override
+  String get accessRiskSealedTitle => 'Sealed setup';
+
+  @override
+  String get accessRiskSealedBody =>
+      'The model must run on this computer or on a local machine we provide, and larger cloud inference is limited to providers under a data processing agreement. No provider is marked as covered yet, so no cloud model is offered. You can switch back to Personal in General settings.';
+
+  @override
+  String get accessApplyTitle => 'Result';
+
+  @override
+  String get accessApplyApplied => 'Saved';
+
+  @override
+  String get accessApplyUnchanged => 'Already set';
+
+  @override
+  String get accessApplyNotConfirmed => 'Not confirmed, so not changed';
+
+  @override
+  String get accessApplyFailed =>
+      'Could not be saved or confirmed. It was not changed.';
+
+  @override
+  String get accessApplyUnavailable => 'Not available, not changed';
+
+  @override
+  String get accessApplyDone =>
+      'These settings are saved. You can change any of them later in Settings.';
+
+  @override
+  String get accessApplyIncomplete =>
+      'Some settings were not changed. What is shown above is what is in effect.';
+
+  @override
+  String get selfImprovementTitle => 'Agent self-improvement';
+
+  @override
+  String get selfImprovementExplanation =>
+      'Off by default. When on, the agent may create, change and delete its own skills.';
+
+  @override
+  String get selfImprovementUnavailable =>
+      'Not available on this setup. It needs Hermes on this computer, so it stays off.';
+
+  @override
+  String get selfImprovementFailed =>
+      'The change could not be saved or confirmed. It was not changed.';
+
+  @override
+  String get selfImprovementAuditFailed =>
+      'The change could not be recorded in the audit log, so it was not made.';
+
+  @override
+  String get selfImprovementConfirmAction => 'Allow';
+
+  @override
+  String get selfImprovementConfirmCancel => 'Cancel';
 }

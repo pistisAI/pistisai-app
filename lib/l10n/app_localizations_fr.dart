@@ -4867,4 +4867,197 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get conversationsPurgeNotInTrash =>
       'Non supprimée : la conversation n\'est plus dans la corbeille.';
+
+  @override
+  String accessProfileStepTitle(String product) {
+    return 'Que doit pouvoir faire $product ?';
+  }
+
+  @override
+  String get accessProfileStepIntro =>
+      'Choisissez le point de départ qui vous convient. Chaque profil règle les options ci-dessous et vous pouvez en modifier chacune avant de l\'appliquer. Tout reste modifiable plus tard dans les paramètres.';
+
+  @override
+  String get accessProfilePersonalTitle => 'Personnel';
+
+  @override
+  String get accessProfilePersonalSummary =>
+      'Local d\'abord, comme l\'application fonctionne aujourd\'hui. Les services infonuagiques suivent vos propres interrupteurs. L\'agent ne peut ni contrôler votre écran ni modifier ses propres compétences.';
+
+  @override
+  String get accessProfileBusinessTitle => 'Entreprise';
+
+  @override
+  String get accessProfileBusinessSummary =>
+      'Une configuration scellée pour le travail : le modèle reste local et l\'inférence infonuagique plus lourde est limitée aux fournisseurs liés par une entente de traitement des données. Aucun contrôle de l\'écran ni auto-modification.';
+
+  @override
+  String get accessProfileRegulatedTitle => 'Réglementé';
+
+  @override
+  String get accessProfileRegulatedSummary =>
+      'La configuration la plus stricte : scellée, avec les interrupteurs infonuagiques désactivés. Aucun contrôle de l\'écran ni auto-modification.';
+
+  @override
+  String get accessProfileOperatorTitle => 'Opérateur';
+
+  @override
+  String get accessProfileOperatorSummary =>
+      'Pour ceux qui veulent que l\'agent en fasse plus : le contrôle de l\'écran et l\'auto-amélioration sont demandés, et chacun ne s\'active qu\'après que vous avez lu les risques et confirmé.';
+
+  @override
+  String get accessProfileCustomized => 'Personnalisé';
+
+  @override
+  String get accessProfileWhatItSets => 'Ce que ce profil règle';
+
+  @override
+  String get accessProfileCustomizeTitle => 'Personnaliser';
+
+  @override
+  String get accessProfileApply => 'Appliquer ces réglages';
+
+  @override
+  String get accessProfileApplying => 'Application en cours…';
+
+  @override
+  String get accessSettingDeploymentProfile => 'Profil de déploiement';
+
+  @override
+  String get accessSettingCloudOutbound => 'Utilisation de l\'infonuagique';
+
+  @override
+  String get accessSettingLocalModel => 'Modèle local requis';
+
+  @override
+  String get accessSettingConnectors => 'Portée des connecteurs';
+
+  @override
+  String get accessSettingScreenControl => 'Contrôle de l\'écran';
+
+  @override
+  String get accessSettingSelfImprovement => 'Auto-amélioration de l\'agent';
+
+  @override
+  String get accessSettingApproval => 'Approbation des actions critiques';
+
+  @override
+  String get accessSettingLayout => 'Mode d\'affichage';
+
+  @override
+  String get accessSettingAudit => 'Visibilité des sauvegardes et de l\'audit';
+
+  @override
+  String get accessSettingAttachments =>
+      'Partage des pièces jointes avec l\'infonuagique';
+
+  @override
+  String get accessValueCloudOff =>
+      'Désactivé : les services infonuagiques et l\'interrupteur des modèles infonuagiques sont désactivés';
+
+  @override
+  String get accessValueCloudExisting =>
+      'Selon vos réglages dans Services infonuagiques (désactivé tant que vous ne l\'activez pas)';
+
+  @override
+  String get accessValueOn => 'Activé, après votre confirmation';
+
+  @override
+  String get accessValueOff => 'Désactivé';
+
+  @override
+  String get accessValueAlwaysOn =>
+      'Toujours actif : vous approuvez les courriels, paiements, suppressions et autres actions critiques';
+
+  @override
+  String get accessValueNotAvailableYet =>
+      'Pas encore disponible. Ce profil ne le modifie pas.';
+
+  @override
+  String get accessValueNotAvailableHere =>
+      'Non disponible sur cette configuration. Cela exige Hermes sur cet ordinateur, donc cela reste désactivé.';
+
+  @override
+  String get accessNoteLocalModel =>
+      'Les configurations scellées indiquent dans Paramètres généraux si cet ordinateur peut exécuter un modèle local. Rien n\'en bloque l\'usage pour l\'instant.';
+
+  @override
+  String get accessRiskNeedsConfirm =>
+      'Votre confirmation est nécessaire. Tant que vous ne confirmez pas, rien ne change.';
+
+  @override
+  String get accessRiskConfirm => 'J\'ai lu ceci et je l\'autorise';
+
+  @override
+  String get accessRiskScreenTitle => 'Contrôle de l\'écran';
+
+  @override
+  String get accessRiskScreenBody =>
+      'L\'agent peut voir votre écran et utiliser votre souris et votre clavier par l\'entremise de Hermes. Il peut voir tout ce qui est ouvert, y compris des messages privés et des mots de passe affichés, et il peut cliquer ou écrire à votre place. Vous pouvez le désactiver en tout temps.';
+
+  @override
+  String get accessRiskSelfTitle => 'Auto-amélioration de l\'agent';
+
+  @override
+  String get accessRiskSelfBody =>
+      'L\'agent peut créer, modifier et supprimer ses propres compétences, c\'est-à-dire des instructions et du code qu\'il exécute ensuite. Une erreur ou une mauvaise source pourrait changer son comportement sans que vous examiniez chaque modification. Vous pouvez le désactiver en tout temps; les compétences déjà modifiées le restent.';
+
+  @override
+  String get accessRiskSealedTitle => 'Configuration scellée';
+
+  @override
+  String get accessRiskSealedBody =>
+      'Le modèle doit s\'exécuter sur cet ordinateur ou sur une machine locale que nous fournissons, et l\'inférence infonuagique plus lourde est limitée aux fournisseurs liés par une entente de traitement des données. Aucun fournisseur n\'est marqué comme couvert pour l\'instant, donc aucun modèle infonuagique n\'est proposé. Vous pouvez revenir à Personnel dans les paramètres généraux.';
+
+  @override
+  String get accessApplyTitle => 'Résultat';
+
+  @override
+  String get accessApplyApplied => 'Enregistré';
+
+  @override
+  String get accessApplyUnchanged => 'Déjà réglé';
+
+  @override
+  String get accessApplyNotConfirmed => 'Non confirmé, donc inchangé';
+
+  @override
+  String get accessApplyFailed =>
+      'Impossible à enregistrer ou à confirmer. Rien n\'a été modifié.';
+
+  @override
+  String get accessApplyUnavailable => 'Non disponible, inchangé';
+
+  @override
+  String get accessApplyDone =>
+      'Ces réglages sont enregistrés. Vous pouvez les modifier plus tard dans les paramètres.';
+
+  @override
+  String get accessApplyIncomplete =>
+      'Certains réglages n\'ont pas été modifiés. Ce qui est affiché ci-dessus est ce qui est en vigueur.';
+
+  @override
+  String get selfImprovementTitle => 'Auto-amélioration de l\'agent';
+
+  @override
+  String get selfImprovementExplanation =>
+      'Désactivée par défaut. Lorsqu\'elle est activée, l\'agent peut créer, modifier et supprimer ses propres compétences.';
+
+  @override
+  String get selfImprovementUnavailable =>
+      'Non disponible sur cette configuration. Cela exige Hermes sur cet ordinateur, donc cela reste désactivé.';
+
+  @override
+  String get selfImprovementFailed =>
+      'Le changement n\'a pas pu être enregistré ni confirmé. Rien n\'a été modifié.';
+
+  @override
+  String get selfImprovementAuditFailed =>
+      'Le changement n\'a pas pu être inscrit au journal d\'audit, donc il n\'a pas été effectué.';
+
+  @override
+  String get selfImprovementConfirmAction => 'Autoriser';
+
+  @override
+  String get selfImprovementConfirmCancel => 'Annuler';
 }

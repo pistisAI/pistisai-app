@@ -66,6 +66,10 @@ flutter test \
   test/services/router_server_test.dart \
   test/services/cloud_outbound_policy_test.dart \
   test/widgets/settings/deployment_profile_tile_test.dart \
+  test/widgets/settings/self_improvement_tile_test.dart \
+  test/screens/onboarding/access_profile_step_test.dart \
+  test/services/access_profiles/access_profile_test.dart \
+  test/services/self_improvement_consent_service_test.dart \
   test/widgets/settings/account_deletion_tile_test.dart \
   test/services/avatar/avatar_progress_test.dart \
   test/services/avatar/avatar_appearance_test.dart \

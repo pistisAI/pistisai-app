@@ -32,7 +32,7 @@ Limits: the switch needs a local Hermes home, so with a remote Hermes it is disa
 
 ### Self-improvement is off
 
-The plugin hook also blocks `skill_manage`, the tool with which the agent creates, patches, deletes and adds files to its own skills (every action it has writes), unless `<HERMES_HOME>/pistisai/self-improvement-consent.json` holds `{"self_improvement": true}`. Missing, unreadable or wrongly typed blocks. `skills_list` and `skill_view` stay allowed. Self-improvement is therefore off by default and **cannot be turned on from the app yet**: no switch exists, and the planned first-run profile wizard (#1205) will own it. The `memory` tool is not gated: it is core memory, not code or skill modification. Whether to gate it is a decision for the owner.
+The plugin hook also blocks `skill_manage`, the tool with which the agent creates, patches, deletes and adds files to its own skills (every action it has writes), unless `<HERMES_HOME>/pistisai/self-improvement-consent.json` holds `{"self_improvement": true}`. Missing, unreadable or wrongly typed blocks. `skills_list` and `skill_view` stay allowed. Self-improvement is therefore off by default. The app turns it on only from the first-run access step or the General settings switch, after a risk summary and explicit consent: `SelfImprovementConsentService` writes that file atomically, reads it back, and only then writes the audit entry; any failure leaves it off. With no local Hermes home the switch is disabled and labelled (see [Deployment Profiles](DEPLOYMENT_PROFILES.md#first-run-access-profiles)). The `memory` tool is not gated: it is core memory, not code or skill modification. Whether to gate it is a decision for the owner.
 
 ### Critical actions need a person
 
