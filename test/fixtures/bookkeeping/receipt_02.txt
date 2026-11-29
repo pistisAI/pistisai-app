@@ -1,0 +1,8 @@
+Papeterie Modele
+28/10/2026
+Cahier 12,00
+Encre 30,00
+Sous-total 42,00
+TPS 2,10
+TVQ 4,19
+TOTAL 48,29

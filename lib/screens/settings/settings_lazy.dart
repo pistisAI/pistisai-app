@@ -17,6 +17,7 @@ import '../avatar/avatar_settings_screen.dart';
 import 'desktop_settings_screen.dart';
 import 'about_settings_screen.dart';
 import 'vision_settings_screen.dart';
+import 'bookkeeping_screen.dart';
 import 'llm_provider_settings_screen.dart';
 import '../../config/app_config.dart';
 
@@ -193,6 +194,18 @@ final settingsRoutes = [
       return MaterialPage(
         key: state.pageKey,
         child: const VisionSettingsScreen(),
+      );
+    },
+  ),
+
+  GoRoute(
+    path: '/settings/bookkeeping',
+    name: 'settings-bookkeeping',
+    pageBuilder: (context, state) {
+      AppConfig.verboseLog('[Router] Building BookkeepingScreen');
+      return MaterialPage(
+        key: state.pageKey,
+        child: const BookkeepingScreen(),
       );
     },
   ),

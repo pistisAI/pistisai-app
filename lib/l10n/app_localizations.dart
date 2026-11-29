@@ -7526,6 +7526,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup status could not be loaded. Check the connection and try again.'**
   String get adminBackupErrorNetwork;
+
+  /// No description provided for @configPageBookkeeping.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookkeeping'**
+  String get configPageBookkeeping;
+
+  /// No description provided for @configPageBookkeepingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts and bank CSV into reviewed drafts'**
+  String get configPageBookkeepingSubtitle;
+
+  /// No description provided for @bookkeepingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookkeeping drafts'**
+  String get bookkeepingTitle;
+
+  /// No description provided for @bookkeepingLocalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this device. Nothing is posted or sent: only drafts you confirm are exported to a CSV file you save.'**
+  String get bookkeepingLocalNote;
+
+  /// No description provided for @bookkeepingOcrNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from keyword rules, not from a model.'**
+  String get bookkeepingOcrNote;
+
+  /// No description provided for @bookkeepingImportReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Import receipts'**
+  String get bookkeepingImportReceipts;
+
+  /// No description provided for @bookkeepingImportBankCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Import bank CSV'**
+  String get bookkeepingImportBankCsv;
+
+  /// No description provided for @bookkeepingExportConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export confirmed ({count})'**
+  String bookkeepingExportConfirmed(int count);
+
+  /// No description provided for @bookkeepingChartOfAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart of accounts'**
+  String get bookkeepingChartOfAccounts;
+
+  /// No description provided for @bookkeepingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No drafts yet. Import receipt images or a bank CSV.'**
+  String get bookkeepingEmpty;
+
+  /// No description provided for @bookkeepingSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get bookkeepingSuggested;
+
+  /// No description provided for @bookkeepingConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get bookkeepingConfirmed;
+
+  /// No description provided for @bookkeepingNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get bookkeepingNeedsReview;
+
+  /// No description provided for @bookkeepingConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get bookkeepingConfirm;
+
+  /// No description provided for @bookkeepingReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get bookkeepingReopen;
+
+  /// No description provided for @bookkeepingEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get bookkeepingEdit;
+
+  /// No description provided for @bookkeepingDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get bookkeepingDelete;
+
+  /// No description provided for @bookkeepingFieldVendor.
+  ///
+  /// In en, this message translates to:
+  /// **'Vendor or description'**
+  String get bookkeepingFieldVendor;
+
+  /// No description provided for @bookkeepingFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date (YYYY-MM-DD)'**
+  String get bookkeepingFieldDate;
+
+  /// No description provided for @bookkeepingFieldTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get bookkeepingFieldTotal;
+
+  /// No description provided for @bookkeepingFieldGst.
+  ///
+  /// In en, this message translates to:
+  /// **'GST (TPS)'**
+  String get bookkeepingFieldGst;
+
+  /// No description provided for @bookkeepingFieldQst.
+  ///
+  /// In en, this message translates to:
+  /// **'QST (TVQ)'**
+  String get bookkeepingFieldQst;
+
+  /// No description provided for @bookkeepingFieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get bookkeepingFieldCategory;
+
+  /// No description provided for @bookkeepingUncategorised.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorised'**
+  String get bookkeepingUncategorised;
+
+  /// No description provided for @bookkeepingInvalidValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the date and amounts.'**
+  String get bookkeepingInvalidValue;
+
+  /// No description provided for @bookkeepingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get bookkeepingSave;
+
+  /// No description provided for @bookkeepingCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get bookkeepingCancel;
+
+  /// No description provided for @bookkeepingNeedsCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category and enter a non-zero total before confirming.'**
+  String get bookkeepingNeedsCategory;
+
+  /// No description provided for @bookkeepingImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} drafts added'**
+  String bookkeepingImported(int count);
+
+  /// No description provided for @bookkeepingSkippedPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: PDF text cannot be read yet, not imported.'**
+  String bookkeepingSkippedPdf(String name);
+
+  /// No description provided for @bookkeepingSkippedOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: text recognition is not available on this device, not imported.'**
+  String bookkeepingSkippedOcr(String name);
+
+  /// No description provided for @bookkeepingSkippedNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no text found, not imported.'**
+  String bookkeepingSkippedNoText(String name);
+
+  /// No description provided for @bookkeepingSkippedUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: unsupported file type, not imported.'**
+  String bookkeepingSkippedUnsupported(String name);
+
+  /// No description provided for @bookkeepingSkippedCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: columns not recognised (a date, a description and an amount or debit column are needed).'**
+  String bookkeepingSkippedCsv(String name);
+
+  /// No description provided for @bookkeepingCsvSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{credits} deposits and {unreadable} unreadable rows skipped.'**
+  String bookkeepingCsvSkipped(int credits, int unreadable);
+
+  /// No description provided for @bookkeepingImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String bookkeepingImportFailed(String error);
+
+  /// No description provided for @bookkeepingExportNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No confirmed drafts to export.'**
+  String get bookkeepingExportNone;
+
+  /// No description provided for @bookkeepingExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {count} confirmed drafts as {filename}'**
+  String bookkeepingExported(int count, String filename);
+
+  /// No description provided for @bookkeepingExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String bookkeepingExportFailed(String error);
+
+  /// No description provided for @bookkeepingAccountCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get bookkeepingAccountCode;
+
+  /// No description provided for @bookkeepingAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get bookkeepingAccountName;
+
+  /// No description provided for @bookkeepingAccountKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion keywords (comma separated)'**
+  String get bookkeepingAccountKeywords;
+
+  /// No description provided for @bookkeepingAddAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get bookkeepingAddAccount;
+
+  /// No description provided for @bookkeepingAccountCodeTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is already used.'**
+  String get bookkeepingAccountCodeTaken;
 }
 
 class _AppLocalizationsDelegate

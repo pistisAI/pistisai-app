@@ -84,6 +84,7 @@ flutter test \
   test/services/admin_center_dns_validation_test.dart \
   test/screens/settings/daemon_settings_honest_test.dart \
   test/screens/settings/vision_settings_honest_test.dart \
+  test/screens/settings/bookkeeping_screen_test.dart \
   test/screens/avatar/avatar_settings_honest_test.dart \
   test/screens/desktop/file_paste_test.dart \
   test/services/vision/ocr_engine_service_test.dart \

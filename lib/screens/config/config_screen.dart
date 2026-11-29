@@ -73,6 +73,12 @@ List<_SettingsPageLink> _settingsPages(AppLocalizations l10n) => [
         Icons.visibility_outlined,
       ),
       _SettingsPageLink(
+        l10n.configPageBookkeeping,
+        l10n.configPageBookkeepingSubtitle,
+        '/settings/bookkeeping',
+        Icons.receipt_long_outlined,
+      ),
+      _SettingsPageLink(
         l10n.configPageAvatar,
         l10n.configPageAvatarSubtitle,
         '/settings/avatar',

@@ -1,0 +1,8 @@
+Cafe Exemple
+123 Main St
+2026-11-02 10:15
+Coffee 4.50
+Subtotal 4.50
+GST 0.23
+QST 0.45
+Total 5.18
