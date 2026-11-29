@@ -5,9 +5,13 @@
 ///  * included: conversations and chat timeline, memories, personality and
 ///    identity rows from the local brain (including the hub channel tables),
 ///    and a short allowlist of agent preferences (Hermes reconnect URL etc.);
+///  * the agent action audit log (`agent_action_audit_entries`), so entries
+///    made before a wipe come back with a restore. Unlike every other table,
+///    restore merges it into the log on the device instead of replacing it
+///    (see [AgentBackupService.auditTable]);
 ///  * never included: secrets (API keys, tokens, passwords), account rows,
 ///    business data and documents (file index/content cache), clipboard and
-///    action history, logs, and cloud-consent switches.
+///    desktop action history, logs, and cloud-consent switches.
 ///
 /// A backup is always encrypted (format version 2). The inner document is the
 /// versioned manifest plus the payload with a SHA-256 checksum; it is sealed
@@ -105,6 +109,12 @@ class AgentBackupManifest {
   final int dbSchemaVersion;
 
   int get totalRows => tableRowCounts.values.fold(0, (a, b) => a + b);
+
+  /// False for a backup made before the audit log was part of backups: it
+  /// carries no audit history, and restoring it leaves the device's audit log
+  /// as it is.
+  bool get includesAuditHistory =>
+      tableRowCounts.containsKey(AgentBackupService.auditTable);
 }
 
 /// Last backup attempt, shown in Settings.
@@ -206,6 +216,17 @@ class AgentBackupService {
   static const String _lastSuccessKey = 'agent_backup_last_success_at';
   static const String _lastResultKey = 'agent_backup_last_result';
 
+  /// The agent action audit log. Every other backed-up table is replaced on
+  /// restore; this one is merged: rows already on the device are kept (the
+  /// record a wipe writes after deleting everything is not in the backup, and
+  /// it must survive), and a backup row is added only when no identical row
+  /// is there yet. Identity is the row content (time, action, data touched,
+  /// authorization, outcome, agent, approver, details) and not the integer
+  /// id, because ids are local counters: the same id on another device or
+  /// after a reinstall can name a different entry. Restoring the same backup
+  /// twice therefore adds nothing the second time. Backup rows get fresh ids.
+  static const String auditTable = 'agent_action_audit_entries';
+
   /// Local brain tables that hold the agent's own state.
   static const List<String> agentTables = <String>[
     'conversations',
@@ -221,6 +242,9 @@ class AgentBackupService {
     'agent_identities',
     'agent_thoughts',
     'conscience_decisions',
+    // Client-visible audit journal. Restored by merge, not replace.
+    // Client-visible audit journal. Restored by merge, not replace.
+    auditTable,
     // Hub channel tables (conversation channels, created with raw SQL).
     'hub_channels',
     'hub_channel_messages',
@@ -601,8 +625,12 @@ class AgentBackupService {
     try {
       await _brain.transaction(() async {
         for (final name in agentTables) {
-          await _brain.customStatement('DELETE FROM "$name"');
           final columns = columnsByTable[name]!;
+          if (name == auditTable) {
+            await _mergeAuditRows(parsed.tables[name], columns);
+            continue;
+          }
+          await _brain.customStatement('DELETE FROM "$name"');
           for (final row in parsed.tables[name] ?? const []) {
             final usable = [
               for (final e in row.entries)
@@ -647,6 +675,48 @@ class AgentBackupService {
       }
     }
     return parsed.manifest;
+  }
+
+  /// Add the backup's audit rows that the device does not have yet. Runs
+  /// inside the restore transaction. A backup without the table (older file)
+  /// changes nothing.
+  Future<void> _mergeAuditRows(
+    List<Map<String, dynamic>>? backupRows,
+    Set<String> columns,
+  ) async {
+    if (backupRows == null || backupRows.isEmpty) return;
+    final contentColumns = (columns.toList()..remove('id'))..sort();
+    String keyOf(Object? Function(String column) valueOf) =>
+        jsonEncode([for (final c in contentColumns) valueOf(c)]);
+
+    // Count identical rows already here, so that two genuinely identical
+    // entries in the backup are not collapsed into one, and an entry that is
+    // already on the device is not added again.
+    final present = <String, int>{};
+    final existing =
+        await _brain.customSelect('SELECT * FROM "$auditTable"').get();
+    for (final row in existing) {
+      final key = keyOf((c) => _encodeValue(row.data[c]));
+      present[key] = (present[key] ?? 0) + 1;
+    }
+    for (final row in backupRows) {
+      final key = keyOf((c) => row[c]);
+      final left = present[key] ?? 0;
+      if (left > 0) {
+        present[key] = left - 1;
+        continue;
+      }
+      final usable = [
+        for (final c in contentColumns)
+          if (row.containsKey(c)) c,
+      ];
+      if (usable.isEmpty) continue;
+      await _brain.customStatement(
+        'INSERT INTO "$auditTable" (${usable.map((c) => '"$c"').join(', ')}) '
+        'VALUES (${List.filled(usable.length, '?').join(', ')})',
+        [for (final c in usable) _decodeValue(row[c])],
+      );
+    }
   }
 
   /// Reload the running app's in-memory state from what [restore] just wrote,
