@@ -473,6 +473,135 @@ void main() {
     });
   });
 
+  group('audit log in the backup', () {
+    Future<void> addAudit(LocalBrain brain, String action,
+        {DateTime? at}) async {
+      await brain.insertAgentActionAudit(AgentActionAuditEntriesCompanion.insert(
+        action: action,
+        dataTouched: 'none',
+        authorizationStatus: 'authorized',
+        outcome: 'success',
+        timestamp: at == null ? const Value.absent() : Value(at),
+        authorizedBy: const Value('user'),
+        detailsJson: Value('{"note":"$action"}'),
+      ));
+    }
+
+    Future<List<String>> actions(LocalBrain brain) async => [
+          for (final r in await brain
+              .customSelect('SELECT action FROM agent_action_audit_entries '
+                  'ORDER BY id')
+              .get())
+            r.read<String>('action'),
+        ];
+
+    test('entries round-trip through an encrypted backup', () async {
+      await addAudit(source, 'tool.started',
+          at: DateTime.utc(2026, 11, 1, 10));
+      await addAudit(source, 'e2e_marker', at: DateTime.utc(2026, 11, 1, 11));
+      final snapshot =
+          await _service(source).createSnapshot(passphrase: kTestPass);
+      expect(snapshot, isNot(contains('tool.started')),
+          reason: 'audit text must be inside the ciphertext');
+
+      final target = await _newBrain();
+      addTearDown(target.close);
+      final service = _service(target);
+      final manifest = await service.inspect(snapshot, passphrase: kTestPass);
+      expect(manifest.tableRowCounts[AgentBackupService.auditTable], 2);
+      expect(manifest.includesAuditHistory, isTrue);
+
+      await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
+      expect(await actions(target), ['tool.started', 'e2e_marker']);
+      final row = (await target.getAgentActionAuditEntries()).last;
+      expect(row.authorizedBy, 'user');
+      expect(row.detailsJson, '{"note":"tool.started"}');
+      expect(row.timestamp.toUtc(), DateTime.utc(2026, 11, 1, 10));
+    });
+
+    test('restore keeps the post-wipe record and adds no duplicates',
+        () async {
+      await addAudit(source, 'before_1', at: DateTime.utc(2026, 11, 1, 10));
+      await addAudit(source, 'before_2', at: DateTime.utc(2026, 11, 1, 11));
+      final snapshot =
+          await _service(source).createSnapshot(passphrase: kTestPass);
+
+      // Same device after a wipe: the wipe record is the only entry, and its
+      // id collides with a backup id.
+      final device = await _newBrain();
+      addTearDown(device.close);
+      await addAudit(device, 'local_data_wipe',
+          at: DateTime.utc(2026, 11, 2, 9));
+      final service = _service(device);
+
+      await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
+      expect(await actions(device),
+          unorderedEquals(['local_data_wipe', 'before_1', 'before_2']));
+
+      // Restoring the same backup again changes nothing.
+      await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
+      expect(await actions(device),
+          unorderedEquals(['local_data_wipe', 'before_1', 'before_2']));
+      expect(await _count(device, 'agent_action_audit_entries'), 3);
+
+      // Restoring on the machine that made the backup (entries still there)
+      // does not duplicate either.
+      await _service(source)
+          .restore(snapshot, passphrase: kTestPass, confirmed: true);
+      expect(await actions(source), ['before_1', 'before_2']);
+    });
+
+    test('identical entries in a backup are not collapsed', () async {
+      final at = DateTime.utc(2026, 11, 1, 10);
+      await addAudit(source, 'same', at: at);
+      await addAudit(source, 'same', at: at);
+      final snapshot =
+          await _service(source).createSnapshot(passphrase: kTestPass);
+      final target = await _newBrain();
+      addTearDown(target.close);
+      await _service(target)
+          .restore(snapshot, passphrase: kTestPass, confirmed: true);
+      expect(await actions(target), ['same', 'same']);
+    });
+
+    test('an older backup without the table restores and keeps the log',
+        () async {
+      // Build a file the way an earlier version did: no audit table.
+      final payload = jsonEncode({
+        'tables': {
+          'conversations': [
+            {'id': 'old-1', 'user_id': 'u', 'title': 'From v1', 'model': 'm'},
+          ],
+        },
+        'preferences': <String, Object?>{},
+      });
+      final legacy = jsonEncode({
+        'format': 'pistisai-agent-backup',
+        'manifest': {
+          'manifestVersion': 1,
+          'createdAt': '2026-11-01T00:00:00.000Z',
+          'dbSchemaVersion': 1,
+          'tableRowCounts': {'conversations': 1},
+          'preferenceKeys': <String>[],
+          'payloadSha256': sha256.convert(utf8.encode(payload)).toString(),
+        },
+        'payload': payload,
+      });
+      final device = await _newBrain();
+      addTearDown(device.close);
+      await addAudit(device, 'local_data_wipe');
+      final service = _service(device);
+
+      final opened = await service.open(legacy);
+      expect(opened.manifest.includesAuditHistory, isFalse);
+      await service.restoreOpened(opened,
+          confirmed: true, acceptUnencrypted: true);
+      expect((await device.select(device.conversations).get()).single.title,
+          'From v1');
+      expect(await actions(device), ['local_data_wipe']);
+    });
+  });
+
   test('restore without confirmation does nothing', () async {
     final snapshot =
         await AgentBackupService(kdfParams: kTestKdf, brain: source)

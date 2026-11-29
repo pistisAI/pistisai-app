@@ -2433,7 +2433,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get configAgentBackupSubtitle =>
-      'Enregistre l\'état propre de l\'agent dans un fichier chiffré pour le récupérer après une réinstallation ou un changement d\'ordinateur : conversations, mémoires, personnalité et identité, et réglages de reconnexion à Hermes (adresse seulement). Le fichier est chiffré avec une phrase secrète que vous choisissez ; si vous la perdez, la sauvegarde ne peut pas être restaurée. Il n\'inclut jamais de clés d\'API, de jetons ni de mots de passe, ni les données d\'affaires ou les documents.';
+      'Enregistre l\'état propre de l\'agent dans un fichier chiffré pour le récupérer après une réinstallation ou un changement d\'ordinateur : conversations, mémoires, personnalité et identité, journal des actions, et réglages de reconnexion à Hermes (adresse seulement). Le fichier est chiffré avec une phrase secrète que vous choisissez ; si vous la perdez, la sauvegarde ne peut pas être restaurée. Il n\'inclut jamais de clés d\'API, de jetons ni de mots de passe, ni les données d\'affaires ou les documents.';
 
   @override
   String get configAgentBackupPassphraseTitle =>
@@ -2540,6 +2540,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String configAgentBackupRestoreConfirm(String date, int rows) {
     return 'Cette sauvegarde a été faite le $date et contient $rows enregistrements. La restauration remplace les conversations, mémoires, la personnalité et les réglages de l\'agent de cet appareil par ceux de la sauvegarde. Les secrets ne font pas partie d\'une sauvegarde et ne sont pas modifiés. Cette action est irréversible.';
   }
+
+  @override
+  String get configAgentBackupNoAuditHistory =>
+      'Cette sauvegarde a été faite avant que le journal des actions soit inclus : elle ne contient aucun historique d\'actions. Le journal des actions de cet appareil reste tel quel.';
 
   @override
   String get configAgentBackupRestoreAction => 'Restaurer';

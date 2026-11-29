@@ -2405,7 +2405,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get configAgentBackupSubtitle =>
-      'Saves the agent\'s own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.';
+      'Saves the agent\'s own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, the action log, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.';
 
   @override
   String get configAgentBackupPassphraseTitle =>
@@ -2507,6 +2507,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String configAgentBackupRestoreConfirm(String date, int rows) {
     return 'This backup was made on $date and holds $rows records. Restoring replaces this device\'s conversations, memories, personality and agent settings with the backup. Secrets are not part of a backup and are not changed. This cannot be undone.';
   }
+
+  @override
+  String get configAgentBackupNoAuditHistory =>
+      'This backup was made before the action log was included, so it carries no action history. The action log on this device is left as it is.';
 
   @override
   String get configAgentBackupRestoreAction => 'Restore';

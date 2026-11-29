@@ -121,6 +121,7 @@ This does **not** delete data stored on this device. Use **Delete all local data
 - Conversations, the main chat timeline and the hub conversation channels (from `local_brain.sqlite`)
 - Memories (conversation memories, avatar memory entries, conversation depth metrics)
 - Personality and identity configuration (avatar profiles, personality profiles, evolution history, achievements, agent identities, agent thoughts and conscience decisions)
+- The agent action audit log (the record of what the agent did, with the approval and outcome of each action). See "Restore" for how it is merged back.
 - A short list of agent preferences: language, theme, pro mode, active backend, support provider, maximum conversation history, and the Hermes and gateway reconnect settings (enabled flag and URL; a URL that contains a user name, password, query or fragment is left out)
 - The time of the last local data wipe, so history you deleted is not re-imported from the agent runtime after a restore. A restore never moves this time earlier than the one already on the device.
 
@@ -128,7 +129,7 @@ This does **not** delete data stored on this device. Use **Delete all local data
 
 - Secrets: API keys, tokens and passwords (the Hermes API key and the remote hub token stay in the secure store and are not backed up; enter them again after a restore)
 - Business data and documents (file index and content cache, accounting records, server data)
-- The account row, clipboard history, action history, macros, logs, the audit journal and the LLM provider list
+- The account row, clipboard history, desktop action history, macros, logs and the LLM provider list
 - Cloud-consent and telemetry switches, proxy and window settings
 - The agent runtime's own transcript (kept by the runtime, for example Hermes)
 
@@ -155,7 +156,7 @@ Backups made by earlier versions (format version 1) are plain JSON and are not e
 
 1. Choose **Restore agent from file** and pick a backup.
 2. For an encrypted backup the app asks for its passphrase. A wrong passphrase, or a file that was changed or damaged, shows an error and nothing on this device is changed (the two cases cannot be told apart). Then the app checks the format, version and checksum and shows the backup date and record count.
-3. Restoring **replaces** this device's conversations, memories, personality and agent settings with the backup. It only runs after you confirm.
+3. Restoring **replaces** this device's conversations, memories, personality and agent settings with the backup. It only runs after you confirm. The action audit log is the exception: it is **merged**. Entries already on the device are kept (including the "local data wipe" record written after a wipe), and an entry from the backup is added only if an identical entry is not already there, so restoring the same backup twice adds nothing. Entries are compared by content (time, action, data touched, authorization, outcome, agent, approver and details), not by their local number. A backup made by an earlier version has no audit log: the confirmation dialog says it carries no action history, and the audit log on the device is left as it is. Audit entries made after the backup was taken and then wiped are not recoverable.
 4. The app then reloads the restored data in place, without a restart:
    - **Conversations and channels**: any answer being streamed is stopped, then every channel is read again from the local database. Open chat screens update.
    - **Personality**: the avatar profile (name, traits, evolution stage) is read again.

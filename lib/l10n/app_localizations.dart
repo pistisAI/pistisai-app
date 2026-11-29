@@ -4265,7 +4265,7 @@ abstract class AppLocalizations {
   /// No description provided for @configAgentBackupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Saves the agent\'s own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.'**
+  /// **'Saves the agent\'s own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, the action log, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.'**
   String get configAgentBackupSubtitle;
 
   /// No description provided for @configAgentBackupPassphraseTitle.
@@ -4429,6 +4429,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This backup was made on {date} and holds {rows} records. Restoring replaces this device\'s conversations, memories, personality and agent settings with the backup. Secrets are not part of a backup and are not changed. This cannot be undone.'**
   String configAgentBackupRestoreConfirm(String date, int rows);
+
+  /// No description provided for @configAgentBackupNoAuditHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made before the action log was included, so it carries no action history. The action log on this device is left as it is.'**
+  String get configAgentBackupNoAuditHistory;
 
   /// No description provided for @configAgentBackupRestoreAction.
   ///

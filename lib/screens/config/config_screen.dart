@@ -1011,7 +1011,8 @@ class _ConfigScreenState extends State<ConfigScreen>
               : l10n.configAgentBackupRestoreTitle),
           content: Text(
             '${legacy ? '${l10n.configAgentBackupLegacyWarning}\n\n' : ''}'
-            '${l10n.configAgentBackupRestoreConfirm(manifest.createdAt.toLocal().toString().split('.').first, manifest.totalRows)}',
+            '${l10n.configAgentBackupRestoreConfirm(manifest.createdAt.toLocal().toString().split('.').first, manifest.totalRows)}'
+            '${manifest.includesAuditHistory ? '' : '\n\n${l10n.configAgentBackupNoAuditHistory}'}',
           ),
           actions: [
             TextButton(
