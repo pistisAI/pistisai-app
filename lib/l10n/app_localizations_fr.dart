@@ -4865,7 +4865,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Non supprimée : la conversation n\'est plus dans la corbeille.';
 
   @override
-  String get accessProfileStepTitle => 'Que doit pouvoir faire Pistisai ?';
+  String accessProfileStepTitle(String product) {
+    return 'Que doit pouvoir faire $product ?';
+  }
 
   @override
   String get accessProfileStepIntro =>

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../brand/brand.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/access_profiles/access_profile.dart';
 import '../../../services/access_profiles/access_profile_applier.dart';
@@ -134,7 +135,7 @@ class _AccessProfileStepState extends State<AccessProfileStep> {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text(l10n.accessProfileStepTitle, style: textTheme.headlineSmall),
+        Text(l10n.accessProfileStepTitle(Brand.current.productName), style: textTheme.headlineSmall),
         const SizedBox(height: 8),
         Text(l10n.accessProfileStepIntro),
         const SizedBox(height: 16),

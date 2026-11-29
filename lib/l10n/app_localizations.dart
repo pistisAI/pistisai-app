@@ -8316,8 +8316,8 @@ abstract class AppLocalizations {
   /// No description provided for @accessProfileStepTitle.
   ///
   /// In en, this message translates to:
-  /// **'How much should Pistisai be allowed to do?'**
-  String get accessProfileStepTitle;
+  /// **'How much should {product} be allowed to do?'**
+  String accessProfileStepTitle(String product);
 
   /// No description provided for @accessProfileStepIntro.
   ///

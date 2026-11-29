@@ -4802,8 +4802,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not deleted: the conversation is no longer in Trash.';
 
   @override
-  String get accessProfileStepTitle =>
-      'How much should Pistisai be allowed to do?';
+  String accessProfileStepTitle(String product) {
+    return 'How much should $product be allowed to do?';
+  }
 
   @override
   String get accessProfileStepIntro =>

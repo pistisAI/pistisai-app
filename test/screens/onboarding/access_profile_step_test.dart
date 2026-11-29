@@ -157,7 +157,7 @@ void main() {
 
   testWidgets('renders in French', (tester) async {
     await pump(tester, locale: const Locale('fr'));
-    expect(find.text('Que doit pouvoir faire Pistisai ?'), findsOneWidget);
+    expect(find.textContaining('Que doit pouvoir faire'), findsOneWidget);
     expect(find.text('Opérateur'), findsOneWidget);
     expect(find.textContaining('Pas encore disponible'), findsWidgets);
   });

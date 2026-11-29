@@ -3218,7 +3218,14 @@
   "@conversationsPurgeNotInTrash": {
     "description": "Shown when a purge targets a conversation that is not in Trash."
   },
-  "accessProfileStepTitle": "How much should Pistisai be allowed to do?",
+  "accessProfileStepTitle": "How much should {product} be allowed to do?",
+  "@accessProfileStepTitle": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
   "accessProfileStepIntro": "Pick the starting point that fits you. Each profile sets the options below, and you can change any of them before you apply. Everything stays changeable later in Settings.",
   "accessProfilePersonalTitle": "Personal",
   "accessProfilePersonalSummary": "Local first, as the app works today. Cloud services follow your own switches. The agent cannot control your screen or change its own skills.",

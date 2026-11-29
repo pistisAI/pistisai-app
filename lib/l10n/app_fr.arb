@@ -1390,7 +1390,7 @@
   "conversationsPurgeDenied": "Non supprimée : l'approbation a été refusée.",
   "conversationsPurgeUnavailable": "Non supprimée : les approbations ne sont pas disponibles.",
   "conversationsPurgeNotInTrash": "Non supprimée : la conversation n'est plus dans la corbeille.",
-  "accessProfileStepTitle": "Que doit pouvoir faire Pistisai ?",
+  "accessProfileStepTitle": "Que doit pouvoir faire {product} ?",
   "accessProfileStepIntro": "Choisissez le point de départ qui vous convient. Chaque profil règle les options ci-dessous et vous pouvez en modifier chacune avant de l'appliquer. Tout reste modifiable plus tard dans les paramètres.",
   "accessProfilePersonalTitle": "Personnel",
   "accessProfilePersonalSummary": "Local d'abord, comme l'application fonctionne aujourd'hui. Les services infonuagiques suivent vos propres interrupteurs. L'agent ne peut ni contrôler votre écran ni modifier ses propres compétences.",
