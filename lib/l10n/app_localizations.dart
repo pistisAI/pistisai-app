@@ -8120,6 +8120,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code copied to the clipboard'**
   String get codeBlockCopied;
+
+  /// Tooltip of the discreet conversations button in the chat header.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get conversationsTooltip;
+
+  /// Title of the conversations sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get conversationsTitle;
+
+  /// Starts another conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get conversationsNew;
+
+  /// Badge on the main conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get conversationsMain;
+
+  /// Menu entry to rename a conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get conversationsRename;
+
+  /// Title of the rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename conversation'**
+  String get conversationsRenameTitle;
+
+  /// Menu entry that moves a conversation to Trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Trash'**
+  String get conversationsMoveToTrash;
+
+  /// Heading of the Trash section. {count} is the number of conversations in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash ({count})'**
+  String conversationsTrashSection(int count);
+
+  /// Shown when Trash holds no conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash is empty.'**
+  String get conversationsTrashEmpty;
+
+  /// Brings a conversation back from Trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get conversationsRestore;
+
+  /// Permanently deletes a conversation from Trash after approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get conversationsPurge;
+
+  /// Shown after a conversation is moved to Trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Trash on this device. The runtime keeps its own copy and has no Trash; it is only asked to end it if you delete permanently.'**
+  String get conversationsTrashed;
+
+  /// Shown after a conversation is restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored from Trash.'**
+  String get conversationsRestored;
+
+  /// Shown when switching is refused during a reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the reply to finish before switching conversations.'**
+  String get conversationsBusy;
+
+  /// Title of the approval prompt for a purge.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete a conversation permanently'**
+  String get conversationsPurgeApprovalTitle;
+
+  /// Summary of the approval prompt for a purge.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete \"{title}\" ({count} messages) from this device. This cannot be undone.'**
+  String conversationsPurgeApprovalSummary(String title, int count);
+
+  /// Result of a purge with no runtime session.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted permanently from this device. No runtime copy was linked to it.'**
+  String get conversationsPurgedNoRuntime;
+
+  /// Result of a purge where the runtime ended its session.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted permanently from this device, and the runtime ended its copy.'**
+  String get conversationsPurgedRuntimeEnded;
+
+  /// Result of a purge where the runtime copy could not be ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted permanently from this device. The runtime could not be reached, so its copy may remain there.'**
+  String get conversationsPurgedRuntimeNotReached;
+
+  /// Shown when the approval was denied or timed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted: the approval was denied.'**
+  String get conversationsPurgeDenied;
+
+  /// Shown when no approval gate exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted: approvals are not available.'**
+  String get conversationsPurgeUnavailable;
+
+  /// Shown when a purge targets a conversation that is not in Trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted: the conversation is no longer in Trash.'**
+  String get conversationsPurgeNotInTrash;
 }
 
 class _AppLocalizationsDelegate

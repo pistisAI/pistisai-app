@@ -254,6 +254,28 @@ class Conversation {
     return copyWith(model: newModel, updatedAt: DateTime.now());
   }
 
+  /// Metadata key holding the UTC time a conversation was moved to Trash.
+  static const String trashedAtKey = 'trashedAt';
+
+  /// True while the conversation sits in Trash (#1186). It is still stored
+  /// locally and can be restored; only a purge removes it.
+  bool get isTrashed => trashedAt != null;
+
+  /// When the conversation was moved to Trash, or null when it is not.
+  DateTime? get trashedAt {
+    final raw = metadata[trashedAtKey];
+    return raw is String ? DateTime.tryParse(raw) : null;
+  }
+
+  /// A copy in Trash. [updatedAt] is kept so a restore puts it back in place.
+  Conversation moveToTrash(DateTime at) => copyWith(
+        metadata: {...metadata, trashedAtKey: at.toUtc().toIso8601String()},
+      );
+
+  /// A copy out of Trash.
+  Conversation restoreFromTrash() =>
+      copyWith(metadata: {...metadata}..remove(trashedAtKey));
+
   /// Get the last message in the conversation
   Message? get lastMessage {
     return messages.isNotEmpty ? messages.last : null;

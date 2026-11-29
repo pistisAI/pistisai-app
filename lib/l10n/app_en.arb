@@ -3077,5 +3077,106 @@
   "sealedLocalModelUnknownTitle": "Local model: unknown",
   "sealedLocalModelUnknownBody": "The hardware check is not available here, so we cannot say whether this computer can host a local model. If it cannot, a local machine we provide can host the model.",
   "codeBlockCopyTooltip": "Copy code",
-  "codeBlockCopied": "Code copied to the clipboard"
+  "codeBlockCopied": "Code copied to the clipboard",
+  "conversationsTooltip": "Conversations",
+  "@conversationsTooltip": {
+    "description": "Tooltip of the discreet conversations button in the chat header."
+  },
+  "conversationsTitle": "Conversations",
+  "@conversationsTitle": {
+    "description": "Title of the conversations sheet."
+  },
+  "conversationsNew": "New conversation",
+  "@conversationsNew": {
+    "description": "Starts another conversation."
+  },
+  "conversationsMain": "Main",
+  "@conversationsMain": {
+    "description": "Badge on the main conversation."
+  },
+  "conversationsRename": "Rename",
+  "@conversationsRename": {
+    "description": "Menu entry to rename a conversation."
+  },
+  "conversationsRenameTitle": "Rename conversation",
+  "@conversationsRenameTitle": {
+    "description": "Title of the rename dialog."
+  },
+  "conversationsMoveToTrash": "Move to Trash",
+  "@conversationsMoveToTrash": {
+    "description": "Menu entry that moves a conversation to Trash."
+  },
+  "conversationsTrashSection": "Trash ({count})",
+  "@conversationsTrashSection": {
+    "description": "Heading of the Trash section. {count} is the number of conversations in it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationsTrashEmpty": "Trash is empty.",
+  "@conversationsTrashEmpty": {
+    "description": "Shown when Trash holds no conversation."
+  },
+  "conversationsRestore": "Restore",
+  "@conversationsRestore": {
+    "description": "Brings a conversation back from Trash."
+  },
+  "conversationsPurge": "Delete permanently",
+  "@conversationsPurge": {
+    "description": "Permanently deletes a conversation from Trash after approval."
+  },
+  "conversationsTrashed": "Moved to Trash on this device. The runtime keeps its own copy and has no Trash; it is only asked to end it if you delete permanently.",
+  "@conversationsTrashed": {
+    "description": "Shown after a conversation is moved to Trash."
+  },
+  "conversationsRestored": "Restored from Trash.",
+  "@conversationsRestored": {
+    "description": "Shown after a conversation is restored."
+  },
+  "conversationsBusy": "Wait for the reply to finish before switching conversations.",
+  "@conversationsBusy": {
+    "description": "Shown when switching is refused during a reply."
+  },
+  "conversationsPurgeApprovalTitle": "Delete a conversation permanently",
+  "@conversationsPurgeApprovalTitle": {
+    "description": "Title of the approval prompt for a purge."
+  },
+  "conversationsPurgeApprovalSummary": "Permanently delete \"{title}\" ({count} messages) from this device. This cannot be undone.",
+  "@conversationsPurgeApprovalSummary": {
+    "description": "Summary of the approval prompt for a purge.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "conversationsPurgedNoRuntime": "Deleted permanently from this device. No runtime copy was linked to it.",
+  "@conversationsPurgedNoRuntime": {
+    "description": "Result of a purge with no runtime session."
+  },
+  "conversationsPurgedRuntimeEnded": "Deleted permanently from this device, and the runtime ended its copy.",
+  "@conversationsPurgedRuntimeEnded": {
+    "description": "Result of a purge where the runtime ended its session."
+  },
+  "conversationsPurgedRuntimeNotReached": "Deleted permanently from this device. The runtime could not be reached, so its copy may remain there.",
+  "@conversationsPurgedRuntimeNotReached": {
+    "description": "Result of a purge where the runtime copy could not be ended."
+  },
+  "conversationsPurgeDenied": "Not deleted: the approval was denied.",
+  "@conversationsPurgeDenied": {
+    "description": "Shown when the approval was denied or timed out."
+  },
+  "conversationsPurgeUnavailable": "Not deleted: approvals are not available.",
+  "@conversationsPurgeUnavailable": {
+    "description": "Shown when no approval gate exists."
+  },
+  "conversationsPurgeNotInTrash": "Not deleted: the conversation is no longer in Trash.",
+  "@conversationsPurgeNotInTrash": {
+    "description": "Shown when a purge targets a conversation that is not in Trash."
+  }
 }
