@@ -7545,137 +7545,209 @@ abstract class AppLocalizations {
   /// **'Backup status could not be loaded. Check the connection and try again.'**
   String get adminBackupErrorNetwork;
 
-  /// Tooltip of the discreet conversations button in the chat header.
+  /// Sidebar entry for the chat home.
   ///
   /// In en, this message translates to:
-  /// **'Conversations'**
-  String get conversationsTooltip;
+  /// **'Home'**
+  String get navHome;
 
-  /// Title of the conversations sheet.
+  /// Sidebar section title.
   ///
   /// In en, this message translates to:
-  /// **'Conversations'**
-  String get conversationsTitle;
+  /// **'Navigation'**
+  String get navSectionNavigation;
 
-  /// Starts another conversation.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'New conversation'**
-  String get conversationsNew;
+  /// **'Overview'**
+  String get navOverview;
 
-  /// Badge on the main conversation.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Main'**
-  String get conversationsMain;
+  /// **'Channels'**
+  String get navChannels;
 
-  /// Menu entry to rename a conversation.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Rename'**
-  String get conversationsRename;
+  /// **'Sessions'**
+  String get navSessions;
 
-  /// Title of the rename dialog.
+  /// Sidebar entry for agent runtimes.
   ///
   /// In en, this message translates to:
-  /// **'Rename conversation'**
-  String get conversationsRenameTitle;
+  /// **'Runtimes'**
+  String get navRuntimes;
 
-  /// Menu entry that moves a conversation to Trash.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Move to Trash'**
-  String get conversationsMoveToTrash;
+  /// **'Usage'**
+  String get navUsage;
 
-  /// Heading of the Trash section. {count} is the number of conversations in it.
+  /// Sidebar section title.
   ///
   /// In en, this message translates to:
-  /// **'Trash ({count})'**
-  String conversationsTrashSection(int count);
+  /// **'Management'**
+  String get navSectionManagement;
 
-  /// Shown when Trash holds no conversation.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Trash is empty.'**
-  String get conversationsTrashEmpty;
+  /// **'Agents'**
+  String get navAgents;
 
-  /// Brings a conversation back from Trash.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Restore'**
-  String get conversationsRestore;
+  /// **'Skills'**
+  String get navSkills;
 
-  /// Permanently deletes a conversation from Trash after approval.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Delete permanently'**
-  String get conversationsPurge;
+  /// **'Nodes'**
+  String get navNodes;
 
-  /// Shown after a conversation is moved to Trash.
+  /// Sidebar entry for scheduled jobs.
   ///
   /// In en, this message translates to:
-  /// **'Moved to Trash on this device. The runtime keeps its own copy and has no Trash; it is only asked to end it if you delete permanently.'**
-  String get conversationsTrashed;
+  /// **'Cron Jobs'**
+  String get navCronJobs;
 
-  /// Shown after a conversation is restored.
+  /// Sidebar section title.
   ///
   /// In en, this message translates to:
-  /// **'Restored from Trash.'**
-  String get conversationsRestored;
+  /// **'Advanced'**
+  String get navSectionAdvanced;
 
-  /// Shown when switching is refused during a reply.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Wait for the reply to finish before switching conversations.'**
-  String get conversationsBusy;
+  /// **'Config'**
+  String get navConfig;
 
-  /// Title of the approval prompt for a purge.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Delete a conversation permanently'**
-  String get conversationsPurgeApprovalTitle;
+  /// **'Debug'**
+  String get navDebug;
 
-  /// Summary of the approval prompt for a purge.
+  /// Sidebar entry.
   ///
   /// In en, this message translates to:
-  /// **'Permanently delete \"{title}\" ({count} messages) from this device. This cannot be undone.'**
-  String conversationsPurgeApprovalSummary(String title, int count);
+  /// **'Logs'**
+  String get navLogs;
 
-  /// Result of a purge with no runtime session.
+  /// Sidebar link to the online documentation.
   ///
   /// In en, this message translates to:
-  /// **'Deleted permanently from this device. No runtime copy was linked to it.'**
-  String get conversationsPurgedNoRuntime;
+  /// **'Docs'**
+  String get navDocs;
 
-  /// Result of a purge where the runtime ended its session.
+  /// Top banner text when no agent runtime is active.
   ///
   /// In en, this message translates to:
-  /// **'Deleted permanently from this device, and the runtime ended its copy.'**
-  String get conversationsPurgedRuntimeEnded;
+  /// **'No agent runtime'**
+  String get bannerNoAgentRuntime;
 
-  /// Result of a purge where the runtime copy could not be ended.
+  /// Top banner chip: the runtime answers.
   ///
   /// In en, this message translates to:
-  /// **'Deleted permanently from this device. The runtime could not be reached, so its copy may remain there.'**
-  String get conversationsPurgedRuntimeNotReached;
+  /// **'Runtime healthy'**
+  String get bannerRuntimeHealthy;
 
-  /// Shown when the approval was denied or timed out.
+  /// Top banner chip: the runtime does not answer.
   ///
   /// In en, this message translates to:
-  /// **'Not deleted: the approval was denied.'**
-  String get conversationsPurgeDenied;
+  /// **'Runtime offline'**
+  String get bannerRuntimeOffline;
 
-  /// Shown when no approval gate exists.
+  /// Top banner chip with the number of models the runtime offers.
   ///
   /// In en, this message translates to:
-  /// **'Not deleted: approvals are not available.'**
-  String get conversationsPurgeUnavailable;
+  /// **'{count, plural, =1{1 runtime model} other{{count} runtime models}}'**
+  String bannerRuntimeModelCount(int count);
 
-  /// Shown when a purge targets a conversation that is not in Trash.
+  /// System tray menu item that shows the main window.
   ///
   /// In en, this message translates to:
-  /// **'Not deleted: the conversation is no longer in Trash.'**
-  String get conversationsPurgeNotInTrash;
+  /// **'Show {productName}'**
+  String trayShow(String productName);
+
+  /// System tray menu item that hides the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide to Tray'**
+  String get trayHide;
+
+  /// Disabled system tray menu line showing the connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
+  String trayStatusLine(String status);
+
+  /// Tray connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get trayStatusConnected;
+
+  /// Tray connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Connected'**
+  String get trayStatusPartiallyConnected;
+
+  /// Tray connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get trayStatusConnecting;
+
+  /// Tray connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get trayStatusDisconnected;
+
+  /// System tray menu item that opens settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get traySettings;
+
+  /// System tray menu item that quits the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get trayQuit;
+
+  /// Tooltip of the system tray icon.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} - {status}'**
+  String trayTooltip(String productName, String status);
+
+  /// Shown when the Hermes runtime did not open a session.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open a Hermes session for this chat.'**
+  String get harnessErrorSessionNotOpened;
+
+  /// Shown when the Hermes runtime refused a chat turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes did not accept that turn.'**
+  String get harnessErrorTurnNotAccepted;
+
+  /// Shown for a harness error without a more specific code.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent could not complete that request.'**
+  String get harnessErrorUnknown;
 
   /// No description provided for @configPageBookkeeping.
   ///
@@ -8036,6 +8108,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The hardware check is not available here, so we cannot say whether this computer can host a local model. If it cannot, a local machine we provide can host the model.'**
   String get sealedLocalModelUnknownBody;
+
+  /// No description provided for @codeBlockCopyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get codeBlockCopyTooltip;
+
+  /// No description provided for @codeBlockCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied to the clipboard'**
+  String get codeBlockCopied;
+
+  /// Tooltip of the discreet conversations button in the chat header.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get conversationsTooltip;
+
+  /// Title of the conversations sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get conversationsTitle;
+
+  /// Starts another conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New conversation'**
+  String get conversationsNew;
+
+  /// Badge on the main conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get conversationsMain;
+
+  /// Menu entry to rename a conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get conversationsRename;
+
+  /// Title of the rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename conversation'**
+  String get conversationsRenameTitle;
+
+  /// Menu entry that moves a conversation to Trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Trash'**
+  String get conversationsMoveToTrash;
+
+  /// Heading of the Trash section. {count} is the number of conversations in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash ({count})'**
+  String conversationsTrashSection(int count);
+
+  /// Shown when Trash holds no conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash is empty.'**
+  String get conversationsTrashEmpty;
+
+  /// Brings a conversation back from Trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get conversationsRestore;
+
+  /// Permanently deletes a conversation from Trash after approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get conversationsPurge;
+
+  /// Shown after a conversation is moved to Trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to Trash on this device. The runtime keeps its own copy and has no Trash; it is only asked to end it if you delete permanently.'**
+  String get conversationsTrashed;
+
+  /// Shown after a conversation is restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored from Trash.'**
+  String get conversationsRestored;
+
+  /// Shown when switching is refused during a reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the reply to finish before switching conversations.'**
+  String get conversationsBusy;
+
+  /// Title of the approval prompt for a purge.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete a conversation permanently'**
+  String get conversationsPurgeApprovalTitle;
+
+  /// Summary of the approval prompt for a purge.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete \"{title}\" ({count} messages) from this device. This cannot be undone.'**
+  String conversationsPurgeApprovalSummary(String title, int count);
+
+  /// Result of a purge with no runtime session.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted permanently from this device. No runtime copy was linked to it.'**
+  String get conversationsPurgedNoRuntime;
+
+  /// Result of a purge where the runtime ended its session.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted permanently from this device, and the runtime ended its copy.'**
+  String get conversationsPurgedRuntimeEnded;
+
+  /// Result of a purge where the runtime copy could not be ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted permanently from this device. The runtime could not be reached, so its copy may remain there.'**
+  String get conversationsPurgedRuntimeNotReached;
+
+  /// Shown when the approval was denied or timed out.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted: the approval was denied.'**
+  String get conversationsPurgeDenied;
+
+  /// Shown when no approval gate exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted: approvals are not available.'**
+  String get conversationsPurgeUnavailable;
+
+  /// Shown when a purge targets a conversation that is not in Trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Not deleted: the conversation is no longer in Trash.'**
+  String get conversationsPurgeNotInTrash;
 }
 
 class _AppLocalizationsDelegate

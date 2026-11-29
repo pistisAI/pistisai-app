@@ -4409,83 +4409,123 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger l\'état des sauvegardes. Vérifiez la connexion et réessayez.';
 
   @override
-  String get conversationsTooltip => 'Conversations';
+  String get navHome => 'Accueil';
 
   @override
-  String get conversationsTitle => 'Conversations';
+  String get navSectionNavigation => 'Navigation';
 
   @override
-  String get conversationsNew => 'Nouvelle conversation';
+  String get navOverview => 'Aperçu';
 
   @override
-  String get conversationsMain => 'Principale';
+  String get navChannels => 'Canaux';
 
   @override
-  String get conversationsRename => 'Renommer';
+  String get navSessions => 'Sessions';
 
   @override
-  String get conversationsRenameTitle => 'Renommer la conversation';
+  String get navRuntimes => 'Environnements d\'exécution';
 
   @override
-  String get conversationsMoveToTrash => 'Mettre à la corbeille';
+  String get navUsage => 'Utilisation';
 
   @override
-  String conversationsTrashSection(int count) {
-    return 'Corbeille ($count)';
+  String get navSectionManagement => 'Gestion';
+
+  @override
+  String get navAgents => 'Agents';
+
+  @override
+  String get navSkills => 'Compétences';
+
+  @override
+  String get navNodes => 'Nœuds';
+
+  @override
+  String get navCronJobs => 'Tâches planifiées';
+
+  @override
+  String get navSectionAdvanced => 'Avancé';
+
+  @override
+  String get navConfig => 'Configuration';
+
+  @override
+  String get navDebug => 'Débogage';
+
+  @override
+  String get navLogs => 'Journaux';
+
+  @override
+  String get navDocs => 'Documentation';
+
+  @override
+  String get bannerNoAgentRuntime => 'Aucun environnement d\'agent';
+
+  @override
+  String get bannerRuntimeHealthy => 'Environnement fonctionnel';
+
+  @override
+  String get bannerRuntimeOffline => 'Environnement hors ligne';
+
+  @override
+  String bannerRuntimeModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modèles de l\'environnement',
+      one: '1 modèle de l\'environnement',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get conversationsTrashEmpty => 'La corbeille est vide.';
-
-  @override
-  String get conversationsRestore => 'Restaurer';
-
-  @override
-  String get conversationsPurge => 'Supprimer définitivement';
-
-  @override
-  String get conversationsTrashed =>
-      'Mise à la corbeille sur cet appareil. L\'environnement d\'agent garde sa propre copie et n\'a pas de corbeille ; on ne lui demande de la terminer que si vous supprimez définitivement.';
-
-  @override
-  String get conversationsRestored => 'Restaurée depuis la corbeille.';
-
-  @override
-  String get conversationsBusy =>
-      'Attendez la fin de la réponse avant de changer de conversation.';
-
-  @override
-  String get conversationsPurgeApprovalTitle =>
-      'Supprimer définitivement une conversation';
-
-  @override
-  String conversationsPurgeApprovalSummary(String title, int count) {
-    return 'Supprimer définitivement « $title » ($count messages) de cet appareil. Cette action est irréversible.';
+  String trayShow(String productName) {
+    return 'Afficher $productName';
   }
 
   @override
-  String get conversationsPurgedNoRuntime =>
-      'Supprimée définitivement de cet appareil. Aucune copie de l\'environnement d\'agent n\'y était liée.';
+  String get trayHide => 'Réduire dans la barre système';
 
   @override
-  String get conversationsPurgedRuntimeEnded =>
-      'Supprimée définitivement de cet appareil, et l\'environnement d\'agent a terminé sa copie.';
+  String trayStatusLine(String status) {
+    return 'État : $status';
+  }
 
   @override
-  String get conversationsPurgedRuntimeNotReached =>
-      'Supprimée définitivement de cet appareil. L\'environnement d\'agent est resté injoignable, sa copie peut donc y rester.';
+  String get trayStatusConnected => 'Connecté';
 
   @override
-  String get conversationsPurgeDenied =>
-      'Non supprimée : l\'approbation a été refusée.';
+  String get trayStatusPartiallyConnected => 'Partiellement connecté';
 
   @override
-  String get conversationsPurgeUnavailable =>
-      'Non supprimée : les approbations ne sont pas disponibles.';
+  String get trayStatusConnecting => 'Connexion en cours...';
 
   @override
-  String get conversationsPurgeNotInTrash =>
-      'Non supprimée : la conversation n\'est plus dans la corbeille.';
+  String get trayStatusDisconnected => 'Déconnecté';
+
+  @override
+  String get traySettings => 'Paramètres';
+
+  @override
+  String get trayQuit => 'Quitter';
+
+  @override
+  String trayTooltip(String productName, String status) {
+    return '$productName - $status';
+  }
+
+  @override
+  String get harnessErrorSessionNotOpened =>
+      'Impossible d\'ouvrir une session Hermes pour ce chat.';
+
+  @override
+  String get harnessErrorTurnNotAccepted =>
+      'Hermes n\'a pas accepté ce message.';
+
+  @override
+  String get harnessErrorUnknown =>
+      'L\'agent n\'a pas pu traiter cette demande.';
 
   @override
   String get configPageBookkeeping => 'Comptabilité';
@@ -4702,4 +4742,89 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sealedLocalModelUnknownBody =>
       'La vérification du matériel n\'est pas disponible ici ; nous ne pouvons donc pas dire si cet ordinateur peut héberger un modèle local. S\'il ne le peut pas, une machine locale que nous fournissons peut héberger le modèle.';
+
+  @override
+  String get codeBlockCopyTooltip => 'Copier le code';
+
+  @override
+  String get codeBlockCopied => 'Code copié dans le presse-papiers';
+
+  @override
+  String get conversationsTooltip => 'Conversations';
+
+  @override
+  String get conversationsTitle => 'Conversations';
+
+  @override
+  String get conversationsNew => 'Nouvelle conversation';
+
+  @override
+  String get conversationsMain => 'Principale';
+
+  @override
+  String get conversationsRename => 'Renommer';
+
+  @override
+  String get conversationsRenameTitle => 'Renommer la conversation';
+
+  @override
+  String get conversationsMoveToTrash => 'Mettre à la corbeille';
+
+  @override
+  String conversationsTrashSection(int count) {
+    return 'Corbeille ($count)';
+  }
+
+  @override
+  String get conversationsTrashEmpty => 'La corbeille est vide.';
+
+  @override
+  String get conversationsRestore => 'Restaurer';
+
+  @override
+  String get conversationsPurge => 'Supprimer définitivement';
+
+  @override
+  String get conversationsTrashed =>
+      'Mise à la corbeille sur cet appareil. L\'environnement d\'agent garde sa propre copie et n\'a pas de corbeille ; on ne lui demande de la terminer que si vous supprimez définitivement.';
+
+  @override
+  String get conversationsRestored => 'Restaurée depuis la corbeille.';
+
+  @override
+  String get conversationsBusy =>
+      'Attendez la fin de la réponse avant de changer de conversation.';
+
+  @override
+  String get conversationsPurgeApprovalTitle =>
+      'Supprimer définitivement une conversation';
+
+  @override
+  String conversationsPurgeApprovalSummary(String title, int count) {
+    return 'Supprimer définitivement « $title » ($count messages) de cet appareil. Cette action est irréversible.';
+  }
+
+  @override
+  String get conversationsPurgedNoRuntime =>
+      'Supprimée définitivement de cet appareil. Aucune copie de l\'environnement d\'agent n\'y était liée.';
+
+  @override
+  String get conversationsPurgedRuntimeEnded =>
+      'Supprimée définitivement de cet appareil, et l\'environnement d\'agent a terminé sa copie.';
+
+  @override
+  String get conversationsPurgedRuntimeNotReached =>
+      'Supprimée définitivement de cet appareil. L\'environnement d\'agent est resté injoignable, sa copie peut donc y rester.';
+
+  @override
+  String get conversationsPurgeDenied =>
+      'Non supprimée : l\'approbation a été refusée.';
+
+  @override
+  String get conversationsPurgeUnavailable =>
+      'Non supprimée : les approbations ne sont pas disponibles.';
+
+  @override
+  String get conversationsPurgeNotInTrash =>
+      'Non supprimée : la conversation n\'est plus dans la corbeille.';
 }

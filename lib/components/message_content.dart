@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'dart:convert';
 import '../config/theme.dart';
+import 'code_block.dart';
 import '../l10n/app_localizations.dart';
 import '../models/chat_model.dart';
 
@@ -315,6 +316,7 @@ class MessageContent extends StatelessWidget {
           width: 1,
         ),
       ),
+      builders: <String, MarkdownElementBuilder>{'pre': CodeBlockBuilder()},
       imageBuilder: (uri, title, alt) {
         return _buildImageWidget(context, uri.toString(), alt);
       },

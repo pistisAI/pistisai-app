@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:tray_manager/legacy.dart';
-import '../brand/brand.dart';
 import 'connection_manager_service.dart';
+import 'tray_labels.dart';
 import '../utils/logger.dart';
 
 /// Tray connection status enumeration
@@ -12,6 +12,43 @@ enum TrayConnectionStatus {
   partiallyConnected,
   connecting,
   disconnected,
+}
+
+/// Localized text of a connection [status] in the tray.
+@visibleForTesting
+String trayStatusLabel(TrayLabels labels, TrayConnectionStatus status) {
+  switch (status) {
+    case TrayConnectionStatus.allConnected:
+      return labels.statusConnected;
+    case TrayConnectionStatus.partiallyConnected:
+      return labels.statusPartiallyConnected;
+    case TrayConnectionStatus.connecting:
+      return labels.statusConnecting;
+    case TrayConnectionStatus.disconnected:
+      return labels.statusDisconnected;
+  }
+}
+
+/// The tray context menu for [status], with every text taken from [labels].
+@visibleForTesting
+List<MenuItem> buildTrayMenuItems(
+  TrayLabels labels,
+  TrayConnectionStatus status,
+) {
+  return [
+    MenuItem(key: 'show', label: labels.show),
+    MenuItem(key: 'hide', label: labels.hide),
+    MenuItem.separator(),
+    MenuItem(
+      key: 'status',
+      label: labels.statusLine(trayStatusLabel(labels, status)),
+      disabled: true,
+    ),
+    MenuItem.separator(),
+    MenuItem(key: 'settings', label: labels.settings),
+    MenuItem.separator(),
+    MenuItem(key: 'quit', label: labels.quit),
+  ];
 }
 
 /// Native Flutter system tray service for Pistisai
@@ -28,6 +65,7 @@ class NativeTrayService with TrayListener {
   StreamSubscription? _statusSubscription;
   Timer? _updateDebounceTimer;
   TrayConnectionStatus? _lastStatus;
+  TrayLabels? _labels;
 
   // Callbacks for tray events
   void Function()? _onShowWindow;
@@ -42,7 +80,11 @@ class NativeTrayService with TrayListener {
   bool get isInitialized => _isInitialized;
 
   /// Initialize the native tray service
+  ///
+  /// [labels] are the localized menu texts; the service has no user-facing
+  /// string of its own. Call [updateLabels] when the app language changes.
   Future<bool> initialize({
+    required TrayLabels labels,
     ConnectionManagerService? connectionManager,
     void Function()? onShowWindow,
     void Function()? onHideWindow,
@@ -78,7 +120,8 @@ class NativeTrayService with TrayListener {
         return false;
       }
 
-      // Store connection manager and callbacks
+      // Store labels, connection manager and callbacks
+      _labels = labels;
       if (connectionManager != null) {
         _connectionManager = connectionManager;
       }
@@ -147,67 +190,37 @@ class NativeTrayService with TrayListener {
     }
   }
 
+  /// Replaces the menu texts, for example after a language change, and
+  /// rebuilds the menu when the tray is running.
+  Future<void> updateLabels(TrayLabels labels) async {
+    _labels = labels;
+    if (_isInitialized) {
+      await _updateTrayMenu();
+    }
+  }
+
   /// Update tray menu based on current status
   Future<void> _updateTrayMenu() async {
+    final labels = _labels;
+    if (labels == null) return;
     final status = _getCurrentStatus();
     _lastStatus = status;
 
     try {
       await trayManager.setIcon(_getTrayIconPath(status));
 
-      final Menu menu = Menu(
-        items: [
-          MenuItem(
-            key: 'show',
-            label: 'Show ${Brand.current.productName}',
-          ),
-          MenuItem(
-            key: 'hide',
-            label: 'Hide to Tray',
-          ),
-          MenuItem.separator(),
-          MenuItem(
-            key: 'status',
-            label: 'Status: ${_getStatusLabel(status)}',
-            disabled: true,
-          ),
-          MenuItem.separator(),
-          MenuItem(
-            key: 'settings',
-            label: 'Settings',
-          ),
-          MenuItem.separator(),
-          MenuItem(
-            key: 'quit',
-            label: 'Quit',
-          ),
-        ],
-      );
+      final Menu menu = Menu(items: buildTrayMenuItems(labels, status));
 
       await trayManager.setContextMenu(menu);
 
       try {
-        await trayManager.setToolTip(
-            '${Brand.current.productName} - ${_getStatusLabel(status)}');
+        await trayManager
+            .setToolTip(labels.tooltip(trayStatusLabel(labels, status)));
       } catch (_) {
         // setToolTip is not implemented on Linux — ignore silently.
       }
     } catch (e) {
       appLogger.error('[NativeTray] Failed to update tray menu', error: e);
-    }
-  }
-
-  /// Get human-readable status label
-  String _getStatusLabel(TrayConnectionStatus status) {
-    switch (status) {
-      case TrayConnectionStatus.allConnected:
-        return 'Connected';
-      case TrayConnectionStatus.partiallyConnected:
-        return 'Partially Connected';
-      case TrayConnectionStatus.connecting:
-        return 'Connecting...';
-      case TrayConnectionStatus.disconnected:
-        return 'Disconnected';
     }
   }
 

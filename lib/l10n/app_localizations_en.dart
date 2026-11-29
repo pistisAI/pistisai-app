@@ -4349,83 +4349,122 @@ class AppLocalizationsEn extends AppLocalizations {
       'Backup status could not be loaded. Check the connection and try again.';
 
   @override
-  String get conversationsTooltip => 'Conversations';
+  String get navHome => 'Home';
 
   @override
-  String get conversationsTitle => 'Conversations';
+  String get navSectionNavigation => 'Navigation';
 
   @override
-  String get conversationsNew => 'New conversation';
+  String get navOverview => 'Overview';
 
   @override
-  String get conversationsMain => 'Main';
+  String get navChannels => 'Channels';
 
   @override
-  String get conversationsRename => 'Rename';
+  String get navSessions => 'Sessions';
 
   @override
-  String get conversationsRenameTitle => 'Rename conversation';
+  String get navRuntimes => 'Runtimes';
 
   @override
-  String get conversationsMoveToTrash => 'Move to Trash';
+  String get navUsage => 'Usage';
 
   @override
-  String conversationsTrashSection(int count) {
-    return 'Trash ($count)';
+  String get navSectionManagement => 'Management';
+
+  @override
+  String get navAgents => 'Agents';
+
+  @override
+  String get navSkills => 'Skills';
+
+  @override
+  String get navNodes => 'Nodes';
+
+  @override
+  String get navCronJobs => 'Cron Jobs';
+
+  @override
+  String get navSectionAdvanced => 'Advanced';
+
+  @override
+  String get navConfig => 'Config';
+
+  @override
+  String get navDebug => 'Debug';
+
+  @override
+  String get navLogs => 'Logs';
+
+  @override
+  String get navDocs => 'Docs';
+
+  @override
+  String get bannerNoAgentRuntime => 'No agent runtime';
+
+  @override
+  String get bannerRuntimeHealthy => 'Runtime healthy';
+
+  @override
+  String get bannerRuntimeOffline => 'Runtime offline';
+
+  @override
+  String bannerRuntimeModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count runtime models',
+      one: '1 runtime model',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get conversationsTrashEmpty => 'Trash is empty.';
-
-  @override
-  String get conversationsRestore => 'Restore';
-
-  @override
-  String get conversationsPurge => 'Delete permanently';
-
-  @override
-  String get conversationsTrashed =>
-      'Moved to Trash on this device. The runtime keeps its own copy and has no Trash; it is only asked to end it if you delete permanently.';
-
-  @override
-  String get conversationsRestored => 'Restored from Trash.';
-
-  @override
-  String get conversationsBusy =>
-      'Wait for the reply to finish before switching conversations.';
-
-  @override
-  String get conversationsPurgeApprovalTitle =>
-      'Delete a conversation permanently';
-
-  @override
-  String conversationsPurgeApprovalSummary(String title, int count) {
-    return 'Permanently delete \"$title\" ($count messages) from this device. This cannot be undone.';
+  String trayShow(String productName) {
+    return 'Show $productName';
   }
 
   @override
-  String get conversationsPurgedNoRuntime =>
-      'Deleted permanently from this device. No runtime copy was linked to it.';
+  String get trayHide => 'Hide to Tray';
 
   @override
-  String get conversationsPurgedRuntimeEnded =>
-      'Deleted permanently from this device, and the runtime ended its copy.';
+  String trayStatusLine(String status) {
+    return 'Status: $status';
+  }
 
   @override
-  String get conversationsPurgedRuntimeNotReached =>
-      'Deleted permanently from this device. The runtime could not be reached, so its copy may remain there.';
+  String get trayStatusConnected => 'Connected';
 
   @override
-  String get conversationsPurgeDenied =>
-      'Not deleted: the approval was denied.';
+  String get trayStatusPartiallyConnected => 'Partially Connected';
 
   @override
-  String get conversationsPurgeUnavailable =>
-      'Not deleted: approvals are not available.';
+  String get trayStatusConnecting => 'Connecting...';
 
   @override
-  String get conversationsPurgeNotInTrash =>
-      'Not deleted: the conversation is no longer in Trash.';
+  String get trayStatusDisconnected => 'Disconnected';
+
+  @override
+  String get traySettings => 'Settings';
+
+  @override
+  String get trayQuit => 'Quit';
+
+  @override
+  String trayTooltip(String productName, String status) {
+    return '$productName - $status';
+  }
+
+  @override
+  String get harnessErrorSessionNotOpened =>
+      'Could not open a Hermes session for this chat.';
+
+  @override
+  String get harnessErrorTurnNotAccepted => 'Hermes did not accept that turn.';
+
+  @override
+  String get harnessErrorUnknown =>
+      'The agent could not complete that request.';
 
   @override
   String get configPageBookkeeping => 'Bookkeeping';
@@ -4641,4 +4680,89 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sealedLocalModelUnknownBody =>
       'The hardware check is not available here, so we cannot say whether this computer can host a local model. If it cannot, a local machine we provide can host the model.';
+
+  @override
+  String get codeBlockCopyTooltip => 'Copy code';
+
+  @override
+  String get codeBlockCopied => 'Code copied to the clipboard';
+
+  @override
+  String get conversationsTooltip => 'Conversations';
+
+  @override
+  String get conversationsTitle => 'Conversations';
+
+  @override
+  String get conversationsNew => 'New conversation';
+
+  @override
+  String get conversationsMain => 'Main';
+
+  @override
+  String get conversationsRename => 'Rename';
+
+  @override
+  String get conversationsRenameTitle => 'Rename conversation';
+
+  @override
+  String get conversationsMoveToTrash => 'Move to Trash';
+
+  @override
+  String conversationsTrashSection(int count) {
+    return 'Trash ($count)';
+  }
+
+  @override
+  String get conversationsTrashEmpty => 'Trash is empty.';
+
+  @override
+  String get conversationsRestore => 'Restore';
+
+  @override
+  String get conversationsPurge => 'Delete permanently';
+
+  @override
+  String get conversationsTrashed =>
+      'Moved to Trash on this device. The runtime keeps its own copy and has no Trash; it is only asked to end it if you delete permanently.';
+
+  @override
+  String get conversationsRestored => 'Restored from Trash.';
+
+  @override
+  String get conversationsBusy =>
+      'Wait for the reply to finish before switching conversations.';
+
+  @override
+  String get conversationsPurgeApprovalTitle =>
+      'Delete a conversation permanently';
+
+  @override
+  String conversationsPurgeApprovalSummary(String title, int count) {
+    return 'Permanently delete \"$title\" ($count messages) from this device. This cannot be undone.';
+  }
+
+  @override
+  String get conversationsPurgedNoRuntime =>
+      'Deleted permanently from this device. No runtime copy was linked to it.';
+
+  @override
+  String get conversationsPurgedRuntimeEnded =>
+      'Deleted permanently from this device, and the runtime ended its copy.';
+
+  @override
+  String get conversationsPurgedRuntimeNotReached =>
+      'Deleted permanently from this device. The runtime could not be reached, so its copy may remain there.';
+
+  @override
+  String get conversationsPurgeDenied =>
+      'Not deleted: the approval was denied.';
+
+  @override
+  String get conversationsPurgeUnavailable =>
+      'Not deleted: approvals are not available.';
+
+  @override
+  String get conversationsPurgeNotInTrash =>
+      'Not deleted: the conversation is no longer in Trash.';
 }
