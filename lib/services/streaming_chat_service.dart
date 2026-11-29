@@ -245,6 +245,16 @@ class StreamingChatService extends ChangeNotifier {
   HermesHarnessAdapter? _hermesAdapterCache;
   ToolApprovalCoordinator? _toolApprovals;
   Timer? _sharedChannelTimer;
+
+  /// Set by [dispose]. A transcript read that finishes afterwards must not
+  /// touch the service (#1212).
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (_disposed) return;
+    super.notifyListeners();
+  }
   bool _syncingSharedChannel = false;
   String? _channelSyncError;
   AvatarStateService? _avatarState;
@@ -564,6 +574,7 @@ class StreamingChatService extends ChangeNotifier {
       } on HarnessUnavailableException {
         harness = null;
       }
+      if (_disposed) return;
       final mappingChanged = _mainChannel != null &&
           !mapEquals(sessionsBefore, _mainChannel!.runtimeSessions);
       if (mappingChanged && (harness == null || harness.isEmpty)) {
@@ -1870,6 +1881,7 @@ class StreamingChatService extends ChangeNotifier {
   @override
   void dispose() {
     appLogger.debug('[StreamingChat] Disposing service');
+    _disposed = true;
 
     _sharedChannelTimer?.cancel();
     _cancelCurrentStream();
