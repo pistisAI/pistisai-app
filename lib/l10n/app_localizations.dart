@@ -5030,18 +5030,6 @@ abstract class AppLocalizations {
   /// **'Hermes Agent on this device or over Tailscale'**
   String get welcomeFeatureRuntimesDescription;
 
-  /// No description provided for @welcomeFeatureAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Evolving Avatar'**
-  String get welcomeFeatureAvatar;
-
-  /// No description provided for @welcomeFeatureAvatarDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Personalized AI companion'**
-  String get welcomeFeatureAvatarDescription;
-
   /// No description provided for @welcomeFeatureDesktopDescription.
   ///
   /// In en, this message translates to:

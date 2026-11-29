@@ -1798,8 +1798,6 @@
   "welcomeFeatureChatDescription": "Streaming AI responses",
   "welcomeFeatureRuntimes": "Agent Runtimes",
   "welcomeFeatureRuntimesDescription": "Hermes Agent on this device or over Tailscale",
-  "welcomeFeatureAvatar": "Evolving Avatar",
-  "welcomeFeatureAvatarDescription": "Personalized AI companion",
   "welcomeFeatureDesktopDescription": "GUI automation",
   "welcomeFeatureVisionDescription": "Screen understanding",
   "welcomeStepInfo": "We'll set up your local AI in about 2 minutes. Processing happens on the machine that runs your agent runtime: this computer, or another machine you choose.",

@@ -843,8 +843,6 @@
   "welcomeFeatureChatDescription": "Réponses de l'IA en direct",
   "welcomeFeatureRuntimes": "Environnements d'agents",
   "welcomeFeatureRuntimesDescription": "Hermes Agent sur cet appareil ou par Tailscale",
-  "welcomeFeatureAvatar": "Avatar évolutif",
-  "welcomeFeatureAvatarDescription": "Compagnon IA personnalisé",
   "welcomeFeatureDesktopDescription": "Automatisation de l'interface",
   "welcomeFeatureVisionDescription": "Compréhension de l'écran",
   "welcomeStepInfo": "Nous allons configurer votre IA locale en 2 minutes environ. Le traitement se fait sur la machine qui exécute votre runtime d'agent : cet ordinateur ou une autre machine de votre choix.",

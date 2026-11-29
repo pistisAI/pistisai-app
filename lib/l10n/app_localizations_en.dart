@@ -2876,12 +2876,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hermes Agent on this device or over Tailscale';
 
   @override
-  String get welcomeFeatureAvatar => 'Evolving Avatar';
-
-  @override
-  String get welcomeFeatureAvatarDescription => 'Personalized AI companion';
-
-  @override
   String get welcomeFeatureDesktopDescription => 'GUI automation';
 
   @override
