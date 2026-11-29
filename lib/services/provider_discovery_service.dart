@@ -473,8 +473,13 @@ const Duration _loadedModelTimeout = Duration(seconds: 10);
 ///
 /// Ollama: `GET /api/ps` (models currently in memory). LM Studio:
 /// `GET /v1/models` `data` list. Only these two loopback providers are
-/// queried; nothing leaves the device.
-Future<int> countLoadedModels(ProviderInfo provider) async {
+/// queried. A provider whose URL host is not loopback (`127.0.0.1`,
+/// `localhost`, `::1`) returns 0 without any request: a remote provider is
+/// not proof of local inference and nothing leaves the device.
+Future<int> countLoadedModels(
+  ProviderInfo provider, {
+  http.Client? client,
+}) async {
   final Uri url;
   final String key;
   switch (provider.type) {
@@ -487,8 +492,11 @@ Future<int> countLoadedModels(ProviderInfo provider) async {
     default:
       return 0;
   }
+  const loopbackHosts = {'127.0.0.1', 'localhost', '::1'};
+  if (!loopbackHosts.contains(url.host.toLowerCase())) return 0;
   try {
-    final response = await http.get(url).timeout(_loadedModelTimeout);
+    final response =
+        await (client?.get(url) ?? http.get(url)).timeout(_loadedModelTimeout);
     if (response.statusCode != 200) return 0;
     final data = jsonDecode(response.body);
     if (data is Map && data[key] is List) return (data[key] as List).length;
