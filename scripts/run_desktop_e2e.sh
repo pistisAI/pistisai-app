@@ -31,12 +31,11 @@ run_flutter() {
 for i in $(seq 1 "$RUNS"); do
   log="$LOG_DIR/run-$i.log"
   echo "== desktop e2e run $i of $RUNS (log: $log)"
+  # Pass or fail is the exit code of flutter test, not its output text: the
+  # reporter prints different words in different environments. pipefail (set
+  # above) makes the pipeline carry that exit code through tee.
   if ! run_flutter 2>&1 | tee "$log"; then
     echo "== desktop e2e run $i FAILED"
-    exit 1
-  fi
-  if ! grep -q "All tests passed!" "$log"; then
-    echo "== desktop e2e run $i did not pass"
     exit 1
   fi
   echo "== desktop e2e run $i PASSED"
