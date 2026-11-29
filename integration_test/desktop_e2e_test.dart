@@ -374,6 +374,9 @@ void main() {
       kdfParams: AgentBackupKdfParams.production,
       reloadSteps: buildAgentBackupReloadSteps(locator),
     );
+    // The audit log as it is at the backup point: the zero-loss reference.
+    final auditAtBackup = await audit.list();
+    expect(auditAtBackup.map((e) => e.action), contains('tool.started'));
     final snapshot =
         await backupService.createSnapshot(passphrase: _passphrase);
     await backupFile.writeAsString(snapshot);
@@ -439,18 +442,41 @@ void main() {
     expect(restored.openId, before.openId);
     expect(restored.storedIds, before.storedIds);
 
-    // The audit log: the wipe record is still there and restore did not
-    // remove anything from it.
+    // The audit log. The wipe record is still there, and every entry that was
+    // in the backup is back: the test fails if any one is missing. Entries are
+    // compared by content (ids are local counters and are not kept).
+    String entryKey(AgentActionAuditEntry e) => [
+          e.timestamp.millisecondsSinceEpoch,
+          e.action,
+          e.dataTouched,
+          e.authorizationStatus,
+          e.outcome,
+          e.agentId,
+          e.authorizedBy,
+          e.detailsJson,
+        ].join('|');
+    final auditEntriesAfterRestore = await audit.list();
     final auditAfterRestore =
-        (await audit.list()).map((e) => e.action).toList();
+        auditEntriesAfterRestore.map((e) => e.action).toList();
     expect(auditAfterRestore, containsAll(auditAfterWipe));
-    // Known gap, reported and not asserted: the backup holds no audit
-    // entries, so entries made before the wipe are not restored.
-    final lostEntries =
-        auditActionsBefore.difference(auditAfterRestore.toSet());
+    expect(
+        auditAfterRestore
+            .where((a) => a == LocalAgentDataPortabilityService.wipeAuditAction)
+            .length,
+        1,
+        reason: 'the post-wipe record is kept once, not duplicated');
+    final restoredKeys = auditEntriesAfterRestore.map(entryKey).toList();
+    final lostEntries = [
+      for (final e in auditAtBackup)
+        if (!restoredKeys.contains(entryKey(e))) '${e.action} @ ${e.timestamp}',
+    ];
     // ignore: avoid_print
-    print('E2E audit entries made before the wipe and not restored: '
-        '$lostEntries');
+    print('E2E audit entries in the backup: ${auditAtBackup.length}, '
+        'missing after restore: $lostEntries');
+    expect(lostEntries, isEmpty,
+        reason: 'every audit entry of the verified backup must be restored');
+    expect(auditEntriesAfterRestore.length, auditAtBackup.length + 1,
+        reason: 'backup entries plus the one post-wipe record, no duplicates');
 
     // A restart sees the same thing.
     disposeChat();

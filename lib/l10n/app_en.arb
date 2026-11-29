@@ -1468,7 +1468,7 @@
   },
   "configLocalAgentDataDeleteIncomplete": "Deletion finished but verification found remaining rows. Check Storage diagnostics.",
   "configAgentBackup": "Agent backup",
-  "configAgentBackupSubtitle": "Saves the agent's own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.",
+  "configAgentBackupSubtitle": "Saves the agent's own state to one encrypted file so it can be recovered after a reinstall or machine change: conversations, memories, personality and identity, the action log, and Hermes reconnect settings (URL only). The file is encrypted with a passphrase you choose; if you lose the passphrase, the backup cannot be restored. It never includes API keys, tokens or passwords, and it does not include business data or documents.",
   "configAgentBackupPassphraseTitle": "Protect this backup with a passphrase",
   "configAgentBackupPassphraseIntro": "The backup file is encrypted with a key made from your passphrase. The passphrase is not saved anywhere and is not written in the file.",
   "configAgentBackupPassphraseWarning": "If you lose this passphrase, this backup cannot be restored. It cannot be recovered or reset, by you or by anyone else.",
@@ -1541,6 +1541,7 @@
       }
     }
   },
+  "configAgentBackupNoAuditHistory": "This backup was made before the action log was included, so it carries no action history. The action log on this device is left as it is.",
   "configAgentBackupRestoreAction": "Restore",
   "configAgentBackupRestored": "Agent restored and reloaded. Your conversations, personality, theme and agent connection now show the backup.",
   "configAgentBackupRestoredRestart": "Agent restored. Restart the app to apply it everywhere.",
