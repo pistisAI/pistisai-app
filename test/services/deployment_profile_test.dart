@@ -7,11 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const int _gib = LocalModelThresholds.bytesPerGiB;
 
-LocalModelCapabilityResult _eval(int? memoryGiB) =>
+LocalModelCapabilityResult _eval(int? memoryGiB, {int? freeGpuGiB}) =>
     evaluateLocalModelCapability(
       snapshot: HardwareSnapshot(
         architecture: 'x86_64',
         totalMemoryBytes: memoryGiB == null ? null : memoryGiB * _gib,
+        gpuFreeMemoryBytes: freeGpuGiB == null ? null : freeGpuGiB * _gib,
       ),
     );
 
@@ -97,14 +98,17 @@ void main() {
 
   group('sealedLocalModelReadiness', () {
     test('sufficient tier is ready', () {
-      final result = _eval(LocalModelThresholds.recommendedTotalMemoryGiB);
+      final result = _eval(
+        64,
+        freeGpuGiB: LocalModelThresholds.minimumGpuMemoryGiB,
+      );
       expect(result.capability, LocalModelCapability.sufficient);
       expect(
           sealedLocalModelReadiness(result), SealedLocalModelReadiness.ready);
     });
 
     test('insufficient tier is not ready', () {
-      final result = _eval(LocalModelThresholds.minimumTotalMemoryGiB - 1);
+      final result = _eval(64);
       expect(result.capability, LocalModelCapability.insufficient);
       expect(
         sealedLocalModelReadiness(result),

@@ -4003,7 +4003,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get localModelGpuNote =>
-      'GPU memory is detected for NVIDIA and AMD graphics cards. Apple Silicon GPUs share system memory, so for them only total memory counts. Intel and other GPUs are not detected.';
+      'Only three signals count: a local model provider with a model already loaded, a dedicated NVIDIA GPU with enough video memory available right now, or Apple Silicon unified memory. System memory alone does not count. Available video memory is read for NVIDIA cards only.';
 
   @override
   String get localModelCheckSufficientTitle =>
@@ -4025,9 +4025,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localModelCheckUnknownTitle => 'Hardware check not available';
 
   @override
-  String localModelCheckUnknownBody(int recommendedGb) {
-    return 'A local model needs about $recommendedGb GB of memory. If this computer has less, the model can run on a local machine we provide.';
-  }
+  String get localModelCheckUnknownBody =>
+      'A local model needs a loaded model in a local provider, a GPU with enough available video memory, or Apple Silicon unified memory. If this computer has none of these, the model can run on a local machine we provide.';
 
   @override
   String get localModelReasonUnsupportedPlatform =>
@@ -4043,44 +4042,45 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String localModelReasonBelowMinimum(
-      String memoryGb, int minimumGb, int recommendedGb) {
-    return 'Detected $memoryGb GB of memory. A local model needs at least $minimumGb GB, and $recommendedGb GB is recommended.';
-  }
-
-  @override
-  String localModelReasonMiddleZone(String memoryGb, int recommendedGb) {
-    return 'Detected $memoryGb GB of memory. Below $recommendedGb GB, a local model only fits when a local model provider such as Ollama or LM Studio is already running on this computer.';
-  }
-
-  @override
-  String localModelReasonMiddleZoneProvider(String memoryGb, String providers) {
-    return 'Detected $memoryGb GB of memory and a running local model provider: $providers.';
-  }
-
-  @override
-  String localModelReasonMiddleZoneGpu(String memoryGb, String gpuMemoryGb) {
-    return 'Detected $memoryGb GB of memory and a GPU with $gpuMemoryGb GB of video memory.';
-  }
-
-  @override
-  String localModelReasonMeetsRecommended(
-      String memoryGb, String architecture) {
-    return 'Detected $memoryGb GB of memory ($architecture).';
-  }
-
-  @override
-  String localModelReasonProviderReachable(String providers) {
-    return 'Memory could not be read, but a local model provider is already running on this computer: $providers.';
-  }
-
-  @override
   String get localModelArchitectureUnknown => 'architecture not detected';
 
   @override
-  String downloadLocalModelRequirement(int recommendedGb) {
-    return 'Running a local model on the same computer needs about $recommendedGb GB of memory. With less, the app can use a local machine we provide to run the model.';
+  String localModelReasonLoadedModel(String providers) {
+    return 'Qualified by a loaded model: $providers is running with at least one model loaded.';
   }
+
+  @override
+  String localModelReasonGpuFreeMemory(String freeGb) {
+    return 'Qualified by GPU memory: $freeGb GB of video memory is available right now on a dedicated GPU.';
+  }
+
+  @override
+  String localModelReasonAppleUnified(String memoryGb, String architecture) {
+    return 'Qualified by Apple Silicon unified memory: $memoryGb GB shared by the processor and GPU ($architecture).';
+  }
+
+  @override
+  String localModelReasonNotProven(String memoryGb) {
+    return 'Not proven: no GPU or loaded model detected. System memory ($memoryGb GB) alone does not count.';
+  }
+
+  @override
+  String localModelReasonProviderNoModel(String providers, String memoryGb) {
+    return 'Not proven: $providers is running but reports no loaded model, and no GPU was detected. System memory ($memoryGb GB) alone does not count.';
+  }
+
+  @override
+  String localModelReasonGpuFreeTooLow(String freeGb, int minimumGb) {
+    return 'Not proven: only $freeGb GB of GPU video memory is available right now, below the $minimumGb GB needed.';
+  }
+
+  @override
+  String get localModelReasonGpuFreeUnknown =>
+      'Not proven: a GPU was detected, but its available video memory cannot be read on this platform, so it is not counted.';
+
+  @override
+  String get downloadLocalModelRequirement =>
+      'Running a local model on the same computer needs a GPU with enough available video memory, Apple Silicon unified memory, or a local provider with a model already loaded. Without one of these, the app can use a local machine we provide to run the model.';
 
   @override
   String get connectorsTitle => 'Connectors';

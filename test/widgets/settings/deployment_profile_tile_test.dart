@@ -16,7 +16,7 @@ class _FakeHardware implements HardwareCapabilityService {
   Future<LocalModelCapabilityResult> check() async =>
       LocalModelCapabilityResult(
         capability: capability,
-        reason: LocalModelCapabilityReason.meetsRecommendedMemory,
+        reason: LocalModelCapabilityReason.loadedModel,
       );
 
   @override

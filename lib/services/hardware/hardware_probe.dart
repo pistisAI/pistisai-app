@@ -46,7 +46,7 @@ class PlatformHardwareProbe {
       '(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory';
 
   static const List<String> nvidiaSmiArguments = [
-    '--query-gpu=name,memory.total',
+    '--query-gpu=name,memory.total,memory.free',
     '--format=csv,noheader,nounits',
   ];
 
@@ -113,11 +113,18 @@ class PlatformHardwareProbe {
     }
   }
 
-  Future<({String? name, int? memoryBytes})> _nvidia() async {
+  Future<({String? name, int? memoryBytes, int? freeBytes})> _nvidia() async {
     final out = await _stdout('nvidia-smi', nvidiaSmiArguments);
-    if (out == null) return (name: null, memoryBytes: null);
+    if (out == null) return (name: null, memoryBytes: null, freeBytes: null);
     return parseNvidiaSmi(out);
   }
+
+  /// AMD readings carry total memory only: free memory is not read for them,
+  /// so they are labelled and not counted as proof.
+  ({String? name, int? memoryBytes, int? freeBytes}) _withoutFree(
+    ({String? name, int? memoryBytes}) gpu,
+  ) =>
+      (name: gpu.name, memoryBytes: gpu.memoryBytes, freeBytes: null);
 
   /// AMD on Linux: `rocm-smi` when installed, else the amdgpu sysfs files.
   Future<({String? name, int? memoryBytes})> _amdLinux() async {
@@ -159,11 +166,14 @@ class PlatformHardwareProbe {
 
   /// The detected GPU with the most memory; a named GPU with unknown memory
   /// is kept only when none reports memory.
-  ({String? name, int? memoryBytes}) _bestGpu(
-    List<({String? name, int? memoryBytes})> candidates,
+  ({String? name, int? memoryBytes, int? freeBytes}) _bestGpu(
+    List<({String? name, int? memoryBytes, int? freeBytes})> candidates,
   ) {
-    ({String? name, int? memoryBytes})? best;
+    ({String? name, int? memoryBytes, int? freeBytes})? best;
+    int? free;
     for (final c in candidates) {
+      final f = c.freeBytes;
+      if (f != null && (free == null || f > free)) free = f;
       if (c.name == null) continue;
       final current = best;
       if (current == null ||
@@ -171,7 +181,9 @@ class PlatformHardwareProbe {
         best = c;
       }
     }
-    return best ?? (name: null, memoryBytes: null);
+    return best == null
+        ? (name: null, memoryBytes: null, freeBytes: null)
+        : (name: best.name, memoryBytes: best.memoryBytes, freeBytes: free);
   }
 
   Future<HardwareSnapshot> _readLinux() async {
@@ -186,8 +198,8 @@ class PlatformHardwareProbe {
         ? (total: null, available: null)
         : parseLinuxMeminfo(meminfo);
     final gpu = _bestGpu([
-      results[2] as ({String? name, int? memoryBytes}),
-      results[3] as ({String? name, int? memoryBytes}),
+      results[2] as ({String? name, int? memoryBytes, int? freeBytes}),
+      _withoutFree(results[3] as ({String? name, int? memoryBytes})),
     ]);
     return HardwareSnapshot(
       architecture: normalizeArchitecture(results[1] as String?),
@@ -195,6 +207,7 @@ class PlatformHardwareProbe {
       availableMemoryBytes: memory.available,
       gpuName: gpu.name,
       gpuMemoryBytes: gpu.memoryBytes,
+      gpuFreeMemoryBytes: gpu.freeBytes,
     );
   }
 
@@ -207,8 +220,7 @@ class PlatformHardwareProbe {
     ]);
     final architecture = normalizeArchitecture(results[1]);
     // Apple Silicon has an integrated GPU on unified memory: present, but no
-    // dedicated video memory figure (the owner decision keeps the inference
-    // decision on total memory).
+    // dedicated video memory figure; its unified memory is labelled as such.
     final appleSilicon = architecture == 'arm64';
     final brand = results[3]?.trim();
     return HardwareSnapshot(
@@ -251,8 +263,8 @@ class PlatformHardwareProbe {
       }
     }
     final gpu = _bestGpu([
-      results[1] as ({String? name, int? memoryBytes}),
-      results[2] as ({String? name, int? memoryBytes}),
+      results[1] as ({String? name, int? memoryBytes, int? freeBytes}),
+      _withoutFree(results[2] as ({String? name, int? memoryBytes})),
     ]);
     // PROCESSOR_ARCHITEW6432 is set for 32-bit processes on 64-bit Windows.
     final arch = _environment['PROCESSOR_ARCHITEW6432'] ??
@@ -263,6 +275,7 @@ class PlatformHardwareProbe {
       availableMemoryBytes: memory.available,
       gpuName: gpu.name,
       gpuMemoryBytes: gpu.memoryBytes,
+      gpuFreeMemoryBytes: gpu.freeBytes,
     );
   }
 }

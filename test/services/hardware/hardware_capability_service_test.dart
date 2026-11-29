@@ -25,16 +25,17 @@ void main() {
         scanLocalProviders: () async => const [],
       );
       final report = await service.checkReport();
-      expect(report.localInference.capability,
-          LocalModelCapability.insufficient);
+      expect(
+          report.localInference.capability, LocalModelCapability.insufficient);
       expect(report.appRuntime.capability, AppRuntimeCapability.supported);
       expect((await service.checkAppRuntime()).isSupported, isTrue);
     });
 
-    test('32 GiB: both supported', () async {
+    test('32 GiB with a loaded model: both supported', () async {
       final service = HardwareCapabilityService(
         probe: _linuxProbe(32 * 1024 * 1024),
-        scanLocalProviders: () async => const [],
+        scanLocalProviders: () async =>
+            const [LocalProviderReading('Ollama', loadedModelCount: 1)],
       );
       final report = await service.checkReport();
       expect(report.localInference.capability, LocalModelCapability.sufficient);
@@ -71,7 +72,7 @@ void main() {
       useDefaultProbe: false,
       scanLocalProviders: () async {
         scanned = true;
-        return ['Ollama'];
+        return [const LocalProviderReading('Ollama', loadedModelCount: 1)];
       },
     );
     final r = await service.check();
@@ -80,19 +81,21 @@ void main() {
     expect(scanned, isFalse);
   });
 
-  test('32 GiB Linux machine answers sufficient', () async {
+  test('32 GiB Linux machine with no GPU or provider is not sufficient',
+      () async {
     final service = HardwareCapabilityService(
       probe: _linuxProbe(32 * 1024 * 1024),
       scanLocalProviders: () async => const [],
     );
     final r = await service.check();
-    expect(r.capability, LocalModelCapability.sufficient);
+    expect(r.capability, LocalModelCapability.insufficient);
+    expect(r.reason, LocalModelCapabilityReason.noGpuOrLoadedModel);
     expect(r.snapshot?.architecture, 'x86_64');
   });
 
-  test('12 GiB answers insufficient, then sufficient once Ollama runs',
+  test('12 GiB answers insufficient, then sufficient once Ollama has a model',
       () async {
-    var providers = <String>[];
+    var providers = <LocalProviderReading>[];
     final service = HardwareCapabilityService(
       probe: _linuxProbe(12 * 1024 * 1024),
       scanLocalProviders: () async => providers,
@@ -100,13 +103,15 @@ void main() {
     expect(
         (await service.check()).capability, LocalModelCapability.insufficient);
 
-    providers = ['Ollama'];
+    providers = [const LocalProviderReading('Ollama', loadedModelCount: 1)];
     // Cached until refresh.
     expect(
         (await service.check()).capability, LocalModelCapability.insufficient);
     final r = await service.refresh();
     expect(r.capability, LocalModelCapability.sufficient);
     expect(r.localProviderNames, ['Ollama']);
+    expect(r.loadedModelProviderNames, ['Ollama']);
+    expect(r.reason, LocalModelCapabilityReason.loadedModel);
     expect(service.lastResult, same(r));
   });
 

@@ -12,14 +12,13 @@ Ollama, LM Studio, and similar local model servers are optional support model pr
 | --- | --- | --- |
 | OS | Windows 10+, Ubuntu 20.04+ | Windows 11, Ubuntu 22.04+ |
 | App hardware | No minimum defined yet; an ordinary desktop or laptop is expected to work | Same |
-| RAM for a local model (optional) | 8 GB (16 GB with no local model provider or GPU) | 16 GB+ |
-| GPU for a local model (optional) | None | NVIDIA or AMD GPU with 8 GB+ of video memory (Apple Silicon is detected but counts by total memory only) |
+| Memory for a local model (optional) | A local provider with a model already loaded, or an NVIDIA GPU with 8 GB+ of video memory available right now, or Apple Silicon with 8 GB+ of unified memory | Same (system RAM alone never counts; AMD GPUs are detected but their available video memory is not read yet, so they do not count) |
 | Storage | 500 MB app space | 2 GB+ plus model/agent runtime storage |
 | Agent runtime | Hermes | Hermes is the only runtime the wizard connects to |
 | Support model provider | Optional | Ollama or LM Studio for memory/background features |
 | Secure mesh | Optional | Tailscale for multi-device and remote agent runtime paths |
 
-Hardware detection reports two separate results. "App runtime" is reported as supported unless detection fails, because no hardware minimum is defined for the app itself yet. "Local model" uses the RAM and GPU rows above and applies only to hosting a model on this computer, never to running the app. If this computer is below them, a local machine we provide can host the model. The setup wizard shows both results.
+Hardware detection reports two separate results. "App runtime" is reported as supported unless detection fails, because no hardware minimum is defined for the app itself yet. "Local model" uses the memory row above (system RAM alone never qualifies a machine) and applies only to hosting a model on this computer, never to running the app. If this computer does not meet it, a local machine we provide can host the model. The setup wizard shows both results.
 
 GPU memory is read as follows. NVIDIA: `nvidia-smi` (Linux, Windows). AMD on Linux: `rocm-smi --showmeminfo vram --json` when installed, otherwise the amdgpu `mem_info_vram_total` file under `/sys/class/drm`. AMD on Windows: the 64-bit video memory value the driver writes to the registry; if the driver does not publish it, the GPU is listed with unknown memory rather than a guessed number. Apple Silicon (macOS, arm64): the GPU is detected, but it uses unified memory, so it has no separate video memory figure and the local-model decision uses total memory only. Intel and other GPUs are not detected. A missing tool or a command that times out means "not detected", never an error.
 

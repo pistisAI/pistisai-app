@@ -10,13 +10,14 @@ import 'local_model_capability.dart';
 
 export 'local_model_capability.dart';
 
-/// Lists local model providers (Ollama / LM Studio) reachable on loopback.
-typedef LocalProviderScan = Future<List<String>> Function();
+/// Lists local model providers (Ollama / LM Studio) reachable on loopback,
+/// each with the number of models it reports loaded.
+typedef LocalProviderScan = Future<List<LocalProviderReading>> Function();
 
 /// Answers whether this computer can host a local model (#1077) and, as a
 /// separate result, whether it can run the app.
 ///
-/// The memory and GPU thresholds apply to local model inference only
+/// The loaded-model / GPU-memory rule applies to local model inference only
 /// ([check]); [checkAppRuntime] has no threshold and reports supported unless
 /// detection fails.
 ///
@@ -46,10 +47,16 @@ class HardwareCapabilityService {
   ) {
     return () async {
       final providers = await discovery.scanForSupportModelProviders();
-      return [
+      final local = [
         for (final p in providers)
-          if (p.isLocal && p.isAvailable) p.name,
+          if (p.isLocal && p.isAvailable) p,
       ];
+      return Future.wait([
+        for (final p in local)
+          countLoadedModels(p).then(
+            (count) => LocalProviderReading(p.name, loadedModelCount: count),
+          ),
+      ]);
     };
   }
 
@@ -80,7 +87,8 @@ class HardwareCapabilityService {
   /// Both results, computing them on first use (cached until [refresh]).
   Future<HardwareReport> checkReport() => _pending ??= _compute();
 
-  /// Local-inference result only (the memory and GPU thresholds).
+  /// Local-inference result only (loaded model, available GPU memory or
+  /// Apple unified memory; never system RAM alone).
   Future<LocalModelCapabilityResult> check() async =>
       (await checkReport()).localInference;
 
@@ -132,7 +140,7 @@ class HardwareCapabilityService {
     final snapshot = results[0] as HardwareSnapshot?;
     final result = evaluateLocalModelCapability(
       snapshot: snapshot,
-      localProviderNames: results[1] as List<String>,
+      providers: results[1] as List<LocalProviderReading>,
     );
     debugPrint('[HardwareCapability] $result');
     return HardwareReport(
@@ -149,7 +157,7 @@ class HardwareCapabilityService {
     }
   }
 
-  Future<List<String>> _safeScan() async {
+  Future<List<LocalProviderReading>> _safeScan() async {
     final scan = _scanLocalProviders;
     if (scan == null) return const [];
     try {

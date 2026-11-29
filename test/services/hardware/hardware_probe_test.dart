@@ -92,6 +92,16 @@ void main() {
       );
       expect(g.name, 'NVIDIA GeForce RTX 3080');
       expect(g.memoryBytes, 10240 * 1024 * 1024);
+      expect(g.freeBytes, isNull);
+    });
+
+    test('nvidia-smi reads free memory, not just total', () {
+      final g = parseNvidiaSmi(
+        'NVIDIA GeForce RTX 3080 Ti, 12282, 1935\n',
+      );
+      expect(g.name, 'NVIDIA GeForce RTX 3080 Ti');
+      expect(g.memoryBytes, 12282 * 1024 * 1024);
+      expect(g.freeBytes, 1935 * 1024 * 1024);
     });
 
     test('architecture is normalised', () {
@@ -106,7 +116,7 @@ void main() {
       final machine = _FakeMachine(
         {
           'uname': _ok('x86_64\n'),
-          'nvidia-smi': _ok('NVIDIA RTX A2000, 6138\n'),
+          'nvidia-smi': _ok('NVIDIA RTX A2000, 6138, 5000\n'),
         },
         files: {'/proc/meminfo': _linuxMeminfo},
       );
@@ -121,6 +131,7 @@ void main() {
       expect(s.availableMemoryBytes, 20123456 * 1024);
       expect(s.gpuName, 'NVIDIA RTX A2000');
       expect(s.gpuMemoryBytes, 6138 * 1024 * 1024);
+      expect(s.gpuFreeMemoryBytes, 5000 * 1024 * 1024);
       // Argument lists only, never a shell.
       expect(machine.calls, anyElement(equals(['uname', '-m'])));
       expect(machine.calls.any((c) => c.first == 'sh' || c.first == 'bash'),

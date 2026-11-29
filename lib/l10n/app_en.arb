@@ -2569,20 +2569,13 @@
   "appRuntimeCheckUnknownTitle": "Could not check whether the app can run here",
   "appRuntimeCheckUnknownBody": "Hardware detection did not return a result. This does not mean the app cannot run on this computer: no hardware minimum is defined for the app itself yet.",
   "localModelCheckSectionLabel": "Local model (separate from running the app)",
-  "localModelGpuNote": "GPU memory is detected for NVIDIA and AMD graphics cards. Apple Silicon GPUs share system memory, so for them only total memory counts. Intel and other GPUs are not detected.",
+  "localModelGpuNote": "Only three signals count: a local model provider with a model already loaded, a dedicated NVIDIA GPU with enough video memory available right now, or Apple Silicon unified memory. System memory alone does not count. Available video memory is read for NVIDIA cards only.",
   "localModelCheckSufficientTitle": "This computer can host a local model",
   "localModelCheckSufficientBody": "Your agent runtime and its local model can run here.",
   "localModelCheckInsufficientTitle": "This computer may not have enough hardware for a local model",
   "localModelCheckInsufficientBody": "You can still use the app here: the model can run on a local machine we provide, or on another computer you choose.",
   "localModelCheckUnknownTitle": "Hardware check not available",
-  "localModelCheckUnknownBody": "A local model needs about {recommendedGb} GB of memory. If this computer has less, the model can run on a local machine we provide.",
-  "@localModelCheckUnknownBody": {
-    "placeholders": {
-      "recommendedGb": {
-        "type": "int"
-      }
-    }
-  },
+  "localModelCheckUnknownBody": "A local model needs a loaded model in a local provider, a GPU with enough available video memory, or Apple Silicon unified memory. If this computer has none of these, the model can run on a local machine we provide.",
   "localModelReasonUnsupportedPlatform": "Hardware detection is not available on this platform.",
   "localModelReasonProbeFailed": "The hardware check did not return a result.",
   "localModelReasonUnsupportedArchitecture": "Processor architecture {architecture} is not supported for local models.",
@@ -2593,55 +2586,25 @@
       }
     }
   },
-  "localModelReasonBelowMinimum": "Detected {memoryGb} GB of memory. A local model needs at least {minimumGb} GB, and {recommendedGb} GB is recommended.",
-  "@localModelReasonBelowMinimum": {
+  "localModelArchitectureUnknown": "architecture not detected",
+  "localModelReasonLoadedModel": "Qualified by a loaded model: {providers} is running with at least one model loaded.",
+  "@localModelReasonLoadedModel": {
     "placeholders": {
-      "memoryGb": {
-        "type": "String"
-      },
-      "minimumGb": {
-        "type": "int"
-      },
-      "recommendedGb": {
-        "type": "int"
-      }
-    }
-  },
-  "localModelReasonMiddleZone": "Detected {memoryGb} GB of memory. Below {recommendedGb} GB, a local model only fits when a local model provider such as Ollama or LM Studio is already running on this computer.",
-  "@localModelReasonMiddleZone": {
-    "placeholders": {
-      "memoryGb": {
-        "type": "String"
-      },
-      "recommendedGb": {
-        "type": "int"
-      }
-    }
-  },
-  "localModelReasonMiddleZoneProvider": "Detected {memoryGb} GB of memory and a running local model provider: {providers}.",
-  "@localModelReasonMiddleZoneProvider": {
-    "placeholders": {
-      "memoryGb": {
-        "type": "String"
-      },
       "providers": {
         "type": "String"
       }
     }
   },
-  "localModelReasonMiddleZoneGpu": "Detected {memoryGb} GB of memory and a GPU with {gpuMemoryGb} GB of video memory.",
-  "@localModelReasonMiddleZoneGpu": {
+  "localModelReasonGpuFreeMemory": "Qualified by GPU memory: {freeGb} GB of video memory is available right now on a dedicated GPU.",
+  "@localModelReasonGpuFreeMemory": {
     "placeholders": {
-      "memoryGb": {
-        "type": "String"
-      },
-      "gpuMemoryGb": {
+      "freeGb": {
         "type": "String"
       }
     }
   },
-  "localModelReasonMeetsRecommended": "Detected {memoryGb} GB of memory ({architecture}).",
-  "@localModelReasonMeetsRecommended": {
+  "localModelReasonAppleUnified": "Qualified by Apple Silicon unified memory: {memoryGb} GB shared by the processor and GPU ({architecture}).",
+  "@localModelReasonAppleUnified": {
     "placeholders": {
       "memoryGb": {
         "type": "String"
@@ -2651,23 +2614,38 @@
       }
     }
   },
-  "localModelReasonProviderReachable": "Memory could not be read, but a local model provider is already running on this computer: {providers}.",
-  "@localModelReasonProviderReachable": {
+  "localModelReasonNotProven": "Not proven: no GPU or loaded model detected. System memory ({memoryGb} GB) alone does not count.",
+  "@localModelReasonNotProven": {
     "placeholders": {
-      "providers": {
+      "memoryGb": {
         "type": "String"
       }
     }
   },
-  "localModelArchitectureUnknown": "architecture not detected",
-  "downloadLocalModelRequirement": "Running a local model on the same computer needs about {recommendedGb} GB of memory. With less, the app can use a local machine we provide to run the model.",
-  "@downloadLocalModelRequirement": {
+  "localModelReasonProviderNoModel": "Not proven: {providers} is running but reports no loaded model, and no GPU was detected. System memory ({memoryGb} GB) alone does not count.",
+  "@localModelReasonProviderNoModel": {
     "placeholders": {
-      "recommendedGb": {
+      "providers": {
+        "type": "String"
+      },
+      "memoryGb": {
+        "type": "String"
+      }
+    }
+  },
+  "localModelReasonGpuFreeTooLow": "Not proven: only {freeGb} GB of GPU video memory is available right now, below the {minimumGb} GB needed.",
+  "@localModelReasonGpuFreeTooLow": {
+    "placeholders": {
+      "freeGb": {
+        "type": "String"
+      },
+      "minimumGb": {
         "type": "int"
       }
     }
   },
+  "localModelReasonGpuFreeUnknown": "Not proven: a GPU was detected, but its available video memory cannot be read on this platform, so it is not counted.",
+  "downloadLocalModelRequirement": "Running a local model on the same computer needs a GPU with enough available video memory, Apple Silicon unified memory, or a local provider with a model already loaded. Without one of these, the app can use a local machine we provide to run the model.",
   "connectorsTitle": "Connectors",
   "connectorsNav": "Connectors",
   "connectorsSearchHint": "Search connectors",

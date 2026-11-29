@@ -200,7 +200,7 @@ void main() {
   });
 
   group('Apple Silicon', () {
-    test('GPU present on shared memory, decision stays on RAM', () async {
+    test('GPU present on shared memory, labelled as unified memory', () async {
       final m = _FakeMachine({
         'sysctl': _ok('17179869184\n'),
         'uname': _ok('arm64\n'),
@@ -212,20 +212,20 @@ void main() {
       expect(s.gpuMemoryBytes, isNull);
       expect(
         evaluateLocalModelCapability(snapshot: s).reason,
-        LocalModelCapabilityReason.meetsRecommendedMemory,
+        LocalModelCapabilityReason.appleUnifiedMemory,
       );
     });
 
-    test('shared memory does not lift a middle-zone machine', () {
+    test('a small unified-memory machine is not proven', () {
       const s = HardwareSnapshot(
         architecture: 'arm64',
-        totalMemoryBytes: 12 * _gib,
+        totalMemoryBytes: 4 * _gib,
         gpuName: 'Apple M1',
         gpuSharesSystemMemory: true,
       );
       expect(
         evaluateLocalModelCapability(snapshot: s).reason,
-        LocalModelCapabilityReason.middleZoneMemory,
+        LocalModelCapabilityReason.noGpuOrLoadedModel,
       );
     });
 

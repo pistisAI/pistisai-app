@@ -111,7 +111,7 @@ class _ResultView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = AppTheme.colorsOf(context);
     var detail = localModelCapabilityDetail(l10n, result);
-    if (result.reason == LocalModelCapabilityReason.middleZoneMemory) {
+    if (result.capability == LocalModelCapability.insufficient) {
       detail = '$detail ${l10n.localModelGpuNote}';
     }
     switch (result.capability) {
@@ -139,9 +139,7 @@ class _ResultView extends StatelessWidget {
           icon: Icons.help_outline,
           color: colors.info,
           title: l10n.localModelCheckUnknownTitle,
-          body: l10n.localModelCheckUnknownBody(
-            LocalModelThresholds.recommendedTotalMemoryGiB,
-          ),
+          body: l10n.localModelCheckUnknownBody,
           detail: detail,
         );
     }
@@ -160,6 +158,7 @@ String localModelCapabilityDetail(
   final total = snapshot?.totalMemoryBytes;
   final memory = total == null ? '?' : _gib(total);
   final providers = result.localProviderNames.join(', ');
+  final loaded = result.loadedModelProviderNames.join(', ');
   switch (result.reason) {
     case LocalModelCapabilityReason.unsupportedPlatform:
       return l10n.localModelReasonUnsupportedPlatform;
@@ -169,32 +168,29 @@ String localModelCapabilityDetail(
       return l10n.localModelReasonUnsupportedArchitecture(
         snapshot?.architecture ?? l10n.localModelArchitectureUnknown,
       );
-    case LocalModelCapabilityReason.belowMinimumMemory:
-      return l10n.localModelReasonBelowMinimum(
-        memory,
-        LocalModelThresholds.minimumTotalMemoryGiB,
-        LocalModelThresholds.recommendedTotalMemoryGiB,
-      );
-    case LocalModelCapabilityReason.middleZoneMemory:
-      return l10n.localModelReasonMiddleZone(
-        memory,
-        LocalModelThresholds.recommendedTotalMemoryGiB,
-      );
-    case LocalModelCapabilityReason.middleZoneWithLocalProvider:
-      return l10n.localModelReasonMiddleZoneProvider(memory, providers);
-    case LocalModelCapabilityReason.middleZoneWithGpu:
-      final gpu = snapshot?.gpuMemoryBytes;
-      return l10n.localModelReasonMiddleZoneGpu(
-        memory,
-        gpu == null ? '?' : _gib(gpu),
-      );
-    case LocalModelCapabilityReason.meetsRecommendedMemory:
-      return l10n.localModelReasonMeetsRecommended(
+    case LocalModelCapabilityReason.loadedModel:
+      return l10n.localModelReasonLoadedModel(loaded);
+    case LocalModelCapabilityReason.dedicatedGpuFreeMemory:
+      final free = snapshot?.gpuFreeMemoryBytes;
+      return l10n
+          .localModelReasonGpuFreeMemory(free == null ? '?' : _gib(free));
+    case LocalModelCapabilityReason.appleUnifiedMemory:
+      return l10n.localModelReasonAppleUnified(
         memory,
         snapshot?.architecture ?? l10n.localModelArchitectureUnknown,
       );
-    case LocalModelCapabilityReason.localProviderReachable:
-      return l10n.localModelReasonProviderReachable(providers);
+    case LocalModelCapabilityReason.noGpuOrLoadedModel:
+      return l10n.localModelReasonNotProven(memory);
+    case LocalModelCapabilityReason.providerWithoutLoadedModel:
+      return l10n.localModelReasonProviderNoModel(providers, memory);
+    case LocalModelCapabilityReason.gpuFreeMemoryTooLow:
+      final free = snapshot?.gpuFreeMemoryBytes;
+      return l10n.localModelReasonGpuFreeTooLow(
+        free == null ? '?' : _gib(free),
+        LocalModelThresholds.minimumGpuMemoryGiB,
+      );
+    case LocalModelCapabilityReason.gpuFreeMemoryUnknown:
+      return l10n.localModelReasonGpuFreeUnknown;
   }
 }
 

@@ -1,4 +1,5 @@
-/// Whether the computer the app runs on can host a local model (#1077).
+/// Whether the computer the app runs on can host a local model (#1077,
+/// #1220).
 ///
 /// Two separate results come out of hardware detection (owner decision):
 /// [AppRuntimeCapabilityResult] says whether the app itself can run here (no
@@ -76,34 +77,45 @@ enum LocalModelCapability {
 }
 
 /// Why the check returned its [LocalModelCapability]. The UI and setup logic
-/// read this instead of re-deriving the rule.
+/// read this instead of re-deriving the rule. A `sufficient` result always
+/// names the signal that qualified the machine (#1220).
 enum LocalModelCapabilityReason {
   /// Web, mobile or another platform without a hardware probe.
   unsupportedPlatform,
 
-  /// The probe ran but could not read the total memory.
+  /// The probe ran but returned no usable signal.
   probeFailed,
 
   /// The processor architecture is not one local model runtimes ship for.
   unsupportedArchitecture,
 
-  /// Total memory is below [LocalModelThresholds.minimumTotalMemoryGiB].
-  belowMinimumMemory,
+  /// Qualified: a local provider is reachable and reports at least one loaded
+  /// model.
+  loadedModel,
 
-  /// Total memory is in the middle zone and nothing else qualifies it.
-  middleZoneMemory,
+  /// Qualified: a dedicated GPU reports enough AVAILABLE (free) video memory.
+  dedicatedGpuFreeMemory,
 
-  /// Total memory is in the middle zone and a local provider is running.
-  middleZoneWithLocalProvider,
+  /// Qualified: Apple Silicon unified memory (shared by CPU and GPU), not
+  /// plain system RAM.
+  appleUnifiedMemory,
 
-  /// Total memory is in the middle zone and the GPU has enough video memory.
-  middleZoneWithGpu,
+  /// Not proven: no loaded model, no GPU and no unified memory was detected.
+  /// System RAM alone never qualifies (CPU inference is not offered as a
+  /// capability tier).
+  noGpuOrLoadedModel,
 
-  /// Total memory meets [LocalModelThresholds.recommendedTotalMemoryGiB].
-  meetsRecommendedMemory,
+  /// Not proven: a provider is reachable but reports no loaded model, and
+  /// nothing else qualifies the machine.
+  providerWithoutLoadedModel,
 
-  /// Memory could not be read, but a local provider is already running here.
-  localProviderReachable,
+  /// Not proven: a dedicated GPU was detected but its available video memory
+  /// is below [LocalModelThresholds.minimumGpuMemoryGiB].
+  gpuFreeMemoryTooLow,
+
+  /// Not proven: a GPU was detected but this platform cannot read its
+  /// available video memory, so it is not counted as proof.
+  gpuFreeMemoryUnknown,
 }
 
 /// Thresholds for the capability check, kept in one place.
@@ -111,30 +123,18 @@ enum LocalModelCapabilityReason {
 /// These values describe LOCAL MODEL INFERENCE only, not the requirement to
 /// run the app (see [evaluateAppRuntimeCapability]).
 ///
-/// These values are provisional and conservative; the product owner has to
-/// confirm them (#1077). They target a small quantised chat model (about
-/// 7-8B parameters at 4-bit) plus the operating system and the app.
-///
-/// * `sufficient`: at least [recommendedTotalMemoryGiB] of total memory.
-/// * `insufficient`: below [minimumTotalMemoryGiB] of total memory.
-/// * Middle zone (between the two): `insufficient`, unless a local model
-///   provider (Ollama / LM Studio) is already reachable on this computer, or
-///   a GPU reports at least [middleZoneMinimumGpuMemoryGiB] of video memory.
-///
-/// Machines sold as "16 GB" usually report a little less (firmware and
-/// integrated graphics reserve some), so totals are compared against
-/// `nominal * reportedMemoryTolerance`.
+/// A machine is `sufficient` only through one of three signals (#1220):
+/// a reachable local provider with at least one loaded model, a dedicated GPU
+/// with at least [minimumGpuMemoryGiB] of AVAILABLE video memory, or Apple
+/// Silicon unified memory of at least [minimumGpuMemoryGiB]. System RAM alone
+/// never qualifies. [minimumGpuMemoryGiB] is the existing provisional figure
+/// (formerly the middle-zone GPU constant); the owner has not yet confirmed a
+/// final value for the target quantised model.
 class LocalModelThresholds {
   const LocalModelThresholds._();
 
-  /// Total memory at or above which this machine is `sufficient`.
-  static const int recommendedTotalMemoryGiB = 16;
-
-  /// Total memory below which this machine is `insufficient`.
-  static const int minimumTotalMemoryGiB = 8;
-
-  /// Dedicated GPU memory that qualifies a middle-zone machine.
-  static const int middleZoneMinimumGpuMemoryGiB = 8;
+  /// Available GPU memory (or Apple unified memory) needed to qualify.
+  static const int minimumGpuMemoryGiB = 8;
 
   /// Share of the nominal size a machine must report to count as that size.
   static const double reportedMemoryTolerance = 0.9;
@@ -151,16 +151,8 @@ class LocalModelThresholds {
 
   static const int bytesPerGiB = 1024 * 1024 * 1024;
 
-  static int get recommendedTotalMemoryBytes =>
-      (recommendedTotalMemoryGiB * bytesPerGiB * reportedMemoryTolerance)
-          .floor();
-
-  static int get minimumTotalMemoryBytes =>
-      (minimumTotalMemoryGiB * bytesPerGiB * reportedMemoryTolerance).floor();
-
-  static int get middleZoneMinimumGpuMemoryBytes =>
-      (middleZoneMinimumGpuMemoryGiB * bytesPerGiB * reportedMemoryTolerance)
-          .floor();
+  static int get minimumGpuMemoryBytes =>
+      (minimumGpuMemoryGiB * bytesPerGiB * reportedMemoryTolerance).floor();
 }
 
 /// Raw hardware signals read from this computer. Any field may be null when
@@ -172,6 +164,7 @@ class HardwareSnapshot {
     this.availableMemoryBytes,
     this.gpuName,
     this.gpuMemoryBytes,
+    this.gpuFreeMemoryBytes,
     this.gpuSharesSystemMemory = false,
   });
 
@@ -186,17 +179,33 @@ class HardwareSnapshot {
   /// (registry). Null when unknown. Never set for [gpuSharesSystemMemory].
   final int? gpuMemoryBytes;
 
+  /// Video memory that is free right now, when the platform reports it
+  /// (NVIDIA via `nvidia-smi memory.free`). Null when unknown; a GPU without
+  /// it is not counted as proof. This, not [gpuMemoryBytes], drives the
+  /// decision.
+  final int? gpuFreeMemoryBytes;
+
   /// True for a GPU that uses system memory (Apple Silicon unified memory).
-  /// It has no dedicated video memory to compare against
-  /// [LocalModelThresholds.middleZoneMinimumGpuMemoryGiB], so the inference
-  /// decision stays on total memory.
+  /// It has no dedicated video memory; its unified memory is compared to
+  /// [LocalModelThresholds.minimumGpuMemoryGiB] and labelled as unified.
   final bool gpuSharesSystemMemory;
 
   @override
   String toString() => 'HardwareSnapshot(arch: $architecture, '
       'total: $totalMemoryBytes, available: $availableMemoryBytes, '
       'gpu: $gpuName, gpuMemory: $gpuMemoryBytes, '
+      'gpuFree: $gpuFreeMemoryBytes, '
       'gpuShared: $gpuSharesSystemMemory)';
+}
+
+/// One reachable local model provider and how many models it reports loaded.
+class LocalProviderReading {
+  const LocalProviderReading(this.name, {this.loadedModelCount = 0});
+
+  final String name;
+  final int loadedModelCount;
+
+  bool get hasLoadedModel => loadedModelCount > 0;
 }
 
 /// The answer of the capability check, with the signals that produced it.
@@ -206,6 +215,7 @@ class LocalModelCapabilityResult {
     required this.reason,
     this.snapshot,
     this.localProviderNames = const [],
+    this.loadedModelProviderNames = const [],
   });
 
   final LocalModelCapability capability;
@@ -216,6 +226,9 @@ class LocalModelCapabilityResult {
 
   /// Names of local model providers found reachable on loopback.
   final List<String> localProviderNames;
+
+  /// Names of reachable providers that report at least one loaded model.
+  final List<String> loadedModelProviderNames;
 
   bool get localProviderReachable => localProviderNames.isNotEmpty;
 
@@ -230,21 +243,32 @@ class LocalModelCapabilityResult {
   @override
   String toString() =>
       'LocalModelCapabilityResult(${capability.name}, ${reason.name}, '
-      '$snapshot, providers: $localProviderNames)';
+      '$snapshot, providers: $localProviderNames, '
+      'loaded: $loadedModelProviderNames)';
 }
 
 /// The decision rule. Pure: same inputs, same answer.
 ///
+/// `sufficient` only through a loaded model on a reachable provider, enough
+/// available GPU memory, or Apple Silicon unified memory. Total system RAM is
+/// never a qualifying signal (#1220).
+///
 /// [snapshot] is null when the platform has no probe (web, mobile).
 LocalModelCapabilityResult evaluateLocalModelCapability({
   required HardwareSnapshot? snapshot,
-  List<String> localProviderNames = const [],
+  List<LocalProviderReading> providers = const [],
 }) {
+  final names = [for (final p in providers) p.name];
+  final loaded = [
+    for (final p in providers)
+      if (p.hasLoadedModel) p.name,
+  ];
   if (snapshot == null) {
     return LocalModelCapabilityResult(
       capability: LocalModelCapability.unknown,
       reason: LocalModelCapabilityReason.unsupportedPlatform,
-      localProviderNames: localProviderNames,
+      localProviderNames: names,
+      loadedModelProviderNames: loaded,
     );
   }
 
@@ -256,7 +280,8 @@ LocalModelCapabilityResult evaluateLocalModelCapability({
         capability: capability,
         reason: reason,
         snapshot: snapshot,
-        localProviderNames: localProviderNames,
+        localProviderNames: names,
+        loadedModelProviderNames: loaded,
       );
 
   final arch = snapshot.architecture;
@@ -268,51 +293,57 @@ LocalModelCapabilityResult evaluateLocalModelCapability({
     );
   }
 
-  final providerReachable = localProviderNames.isNotEmpty;
-  final total = snapshot.totalMemoryBytes;
-  if (total == null || total <= 0) {
-    return providerReachable
-        ? result(
-            LocalModelCapability.sufficient,
-            LocalModelCapabilityReason.localProviderReachable,
-          )
-        : result(
-            LocalModelCapability.unknown,
-            LocalModelCapabilityReason.probeFailed,
-          );
+  // 1. Direct evidence: a provider already has a model loaded.
+  if (loaded.isNotEmpty) {
+    return result(
+      LocalModelCapability.sufficient,
+      LocalModelCapabilityReason.loadedModel,
+    );
   }
 
-  if (total < LocalModelThresholds.minimumTotalMemoryBytes) {
+  // 2. A dedicated GPU with enough available (free) video memory.
+  final free = snapshot.gpuFreeMemoryBytes;
+  if (free != null && free >= LocalModelThresholds.minimumGpuMemoryBytes) {
+    return result(
+      LocalModelCapability.sufficient,
+      LocalModelCapabilityReason.dedicatedGpuFreeMemory,
+    );
+  }
+
+  // 3. Apple Silicon unified memory, labelled as such.
+  final total = snapshot.totalMemoryBytes;
+  if (snapshot.gpuSharesSystemMemory &&
+      total != null &&
+      total >= LocalModelThresholds.minimumGpuMemoryBytes) {
+    return result(
+      LocalModelCapability.sufficient,
+      LocalModelCapabilityReason.appleUnifiedMemory,
+    );
+  }
+
+  // Nothing qualified. Say why, truthfully.
+  if (free != null) {
     return result(
       LocalModelCapability.insufficient,
-      LocalModelCapabilityReason.belowMinimumMemory,
+      LocalModelCapabilityReason.gpuFreeMemoryTooLow,
     );
   }
-
-  if (total >= LocalModelThresholds.recommendedTotalMemoryBytes) {
+  if (snapshot.gpuName != null && !snapshot.gpuSharesSystemMemory) {
     return result(
-      LocalModelCapability.sufficient,
-      LocalModelCapabilityReason.meetsRecommendedMemory,
+      LocalModelCapability.insufficient,
+      LocalModelCapabilityReason.gpuFreeMemoryUnknown,
     );
   }
-
-  // Middle zone.
-  if (providerReachable) {
+  if (total == null || total <= 0) {
     return result(
-      LocalModelCapability.sufficient,
-      LocalModelCapabilityReason.middleZoneWithLocalProvider,
-    );
-  }
-  final gpuMemory = snapshot.gpuMemoryBytes;
-  if (gpuMemory != null &&
-      gpuMemory >= LocalModelThresholds.middleZoneMinimumGpuMemoryBytes) {
-    return result(
-      LocalModelCapability.sufficient,
-      LocalModelCapabilityReason.middleZoneWithGpu,
+      LocalModelCapability.unknown,
+      LocalModelCapabilityReason.probeFailed,
     );
   }
   return result(
     LocalModelCapability.insufficient,
-    LocalModelCapabilityReason.middleZoneMemory,
+    names.isNotEmpty
+        ? LocalModelCapabilityReason.providerWithoutLoadedModel
+        : LocalModelCapabilityReason.noGpuOrLoadedModel,
   );
 }
