@@ -4400,6 +4400,166 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger l\'état des sauvegardes. Vérifiez la connexion et réessayez.';
 
   @override
+  String get configPageBookkeeping => 'Comptabilité';
+
+  @override
+  String get configPageBookkeepingSubtitle =>
+      'Reçus et CSV bancaire en brouillons à valider';
+
+  @override
+  String get bookkeepingTitle => 'Brouillons comptables';
+
+  @override
+  String get bookkeepingLocalNote =>
+      'Tout reste sur cet appareil. Rien n\'est transmis ni publié : seuls les brouillons que vous confirmez sont exportés dans un fichier CSV que vous enregistrez.';
+
+  @override
+  String get bookkeepingOcrNote =>
+      'Le texte des reçus est lu sur cet appareil à partir d\'images (PNG, JPG, etc.). La reconnaissance de texte n\'est pas offerte sur toutes les plateformes et les PDF ne peuvent pas encore être lus. Les catégories suggérées viennent de règles par mots-clés, pas d\'un modèle.';
+
+  @override
+  String get bookkeepingImportReceipts => 'Importer des reçus';
+
+  @override
+  String get bookkeepingImportBankCsv => 'Importer un CSV bancaire';
+
+  @override
+  String bookkeepingExportConfirmed(int count) {
+    return 'Exporter les confirmés ($count)';
+  }
+
+  @override
+  String get bookkeepingChartOfAccounts => 'Plan comptable';
+
+  @override
+  String get bookkeepingEmpty =>
+      'Aucun brouillon. Importez des images de reçus ou un CSV bancaire.';
+
+  @override
+  String get bookkeepingSuggested => 'Suggérée';
+
+  @override
+  String get bookkeepingConfirmed => 'Confirmé';
+
+  @override
+  String get bookkeepingNeedsReview => 'À valider';
+
+  @override
+  String get bookkeepingConfirm => 'Confirmer';
+
+  @override
+  String get bookkeepingReopen => 'Rouvrir';
+
+  @override
+  String get bookkeepingEdit => 'Modifier';
+
+  @override
+  String get bookkeepingDelete => 'Supprimer';
+
+  @override
+  String get bookkeepingFieldVendor => 'Fournisseur ou description';
+
+  @override
+  String get bookkeepingFieldDate => 'Date (AAAA-MM-JJ)';
+
+  @override
+  String get bookkeepingFieldTotal => 'Total';
+
+  @override
+  String get bookkeepingFieldGst => 'TPS';
+
+  @override
+  String get bookkeepingFieldQst => 'TVQ';
+
+  @override
+  String get bookkeepingFieldCategory => 'Catégorie';
+
+  @override
+  String get bookkeepingUncategorised => 'Sans catégorie';
+
+  @override
+  String get bookkeepingInvalidValue => 'Vérifiez la date et les montants.';
+
+  @override
+  String get bookkeepingSave => 'Enregistrer';
+
+  @override
+  String get bookkeepingCancel => 'Annuler';
+
+  @override
+  String get bookkeepingNeedsCategory =>
+      'Choisissez une catégorie et saisissez un total non nul avant de confirmer.';
+
+  @override
+  String bookkeepingImported(int count) {
+    return '$count brouillons ajoutés';
+  }
+
+  @override
+  String bookkeepingSkippedPdf(String name) {
+    return '$name : le texte des PDF ne peut pas encore être lu, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedOcr(String name) {
+    return '$name : la reconnaissance de texte n\'est pas disponible sur cet appareil, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedNoText(String name) {
+    return '$name : aucun texte trouvé, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedUnsupported(String name) {
+    return '$name : type de fichier non pris en charge, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedCsv(String name) {
+    return '$name : colonnes non reconnues (une date, une description et un montant ou un débit sont requis).';
+  }
+
+  @override
+  String bookkeepingCsvSkipped(int credits, int unreadable) {
+    return '$credits dépôts et $unreadable lignes illisibles ignorés.';
+  }
+
+  @override
+  String bookkeepingImportFailed(String error) {
+    return 'Échec de l\'importation : $error';
+  }
+
+  @override
+  String get bookkeepingExportNone => 'Aucun brouillon confirmé à exporter.';
+
+  @override
+  String bookkeepingExported(int count, String filename) {
+    return '$count brouillons confirmés exportés sous $filename';
+  }
+
+  @override
+  String bookkeepingExportFailed(String error) {
+    return 'Échec de l\'exportation : $error';
+  }
+
+  @override
+  String get bookkeepingAccountCode => 'Code';
+
+  @override
+  String get bookkeepingAccountName => 'Nom';
+
+  @override
+  String get bookkeepingAccountKeywords =>
+      'Mots-clés de suggestion (séparés par des virgules)';
+
+  @override
+  String get bookkeepingAddAccount => 'Ajouter un compte';
+
+  @override
+  String get bookkeepingAccountCodeTaken => 'Ce code est déjà utilisé.';
+
+  @override
   String get deploymentProfileTitle => 'Profil de déploiement';
 
   @override

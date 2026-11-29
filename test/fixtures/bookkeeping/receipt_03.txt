@@ -1,0 +1,7 @@
+Example Hotel Inc
+Nov 5, 2026
+Room 1 night 150.00
+Subtotal 150.00
+GST 7.50
+QST 14.96
+Total $172.46
