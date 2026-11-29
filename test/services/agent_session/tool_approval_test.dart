@@ -70,6 +70,25 @@ void main() {
         ),
       );
       expect(event, isA<HarnessError>());
+      expect(
+        (event as HarnessError).code,
+        HarnessErrorCode.approvalUnreadable,
+      );
+    });
+
+    test('without a request id it reports approvalUnreadable', () {
+      final event = harnessEventForSse(
+        channelId: 'chan',
+        event: const HermesSseEvent(
+          name: 'approval.request',
+          data: {'run_id': 'run_1', 'command': '<terminal> (rule)'},
+        ),
+      );
+      expect(event, isA<HarnessError>());
+      expect(
+        (event as HarnessError).code,
+        HarnessErrorCode.approvalUnreadable,
+      );
     });
 
     test('a payload without a tool name is not described', () {

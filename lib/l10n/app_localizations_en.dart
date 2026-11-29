@@ -4498,6 +4498,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get harnessErrorTurnNotAccepted => 'Hermes did not accept that turn.';
 
   @override
+  String get harnessErrorApprovalUnreadable =>
+      'The agent asked for approval in a form this app could not read, so that action did not run.';
+
+  @override
   String get harnessErrorUnknown =>
       'The agent could not complete that request.';
 

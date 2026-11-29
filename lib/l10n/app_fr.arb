@@ -1305,6 +1305,7 @@
   "trayTooltip": "{productName} - {status}",
   "harnessErrorSessionNotOpened": "Impossible d'ouvrir une session Hermes pour ce chat.",
   "harnessErrorTurnNotAccepted": "Hermes n'a pas accepté ce message.",
+  "harnessErrorApprovalUnreadable": "L'agent a demandé une approbation sous une forme que cette application n'a pas pu lire, donc cette action n'a pas été exécutée.",
   "harnessErrorUnknown": "L'agent n'a pas pu traiter cette demande.",
   "configPageBookkeeping": "Comptabilité",
   "configPageBookkeepingSubtitle": "Reçus et CSV bancaire en brouillons à valider",

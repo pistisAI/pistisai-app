@@ -154,6 +154,7 @@ HarnessEvent? harnessEventForSse({
           requestId.isEmpty) {
         return HarnessError(
           channelId: channelId,
+          code: HarnessErrorCode.approvalUnreadable,
           message: 'The agent asked for approval in a form this app cannot '
               'answer, so that action did not run.',
         );

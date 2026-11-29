@@ -7803,6 +7803,12 @@ abstract class AppLocalizations {
   /// **'Hermes did not accept that turn.'**
   String get harnessErrorTurnNotAccepted;
 
+  /// Shown when the runtime sent an approval request without the ids needed to answer it. Nothing was approved.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent asked for approval in a form this app could not read, so that action did not run.'**
+  String get harnessErrorApprovalUnreadable;
+
   /// Shown for a harness error without a more specific code.
   ///
   /// In en, this message translates to:

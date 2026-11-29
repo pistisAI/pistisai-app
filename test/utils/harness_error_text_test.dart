@@ -14,6 +14,14 @@ void main() {
     }
   });
 
+  test('approvalUnreadable has its own text, not the generic one', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(
+      harnessErrorText(en, HarnessErrorCode.approvalUnreadable),
+      isNot(harnessErrorText(en, HarnessErrorCode.unknown)),
+    );
+  });
+
   test('French text for the Hermes codes', () {
     final fr = lookupAppLocalizations(const Locale('fr'));
     expect(
@@ -23,6 +31,10 @@ void main() {
     expect(
       harnessErrorText(fr, HarnessErrorCode.turnNotAccepted),
       'Hermes n\'a pas accepté ce message.',
+    );
+    expect(
+      harnessErrorText(fr, HarnessErrorCode.approvalUnreadable),
+      contains('n\'a pas été exécutée'),
     );
   });
 }
