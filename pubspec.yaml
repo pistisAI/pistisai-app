@@ -3,7 +3,7 @@ description: Local-first agent companion for Hermes and compatible agent runtime
 publish_to: none
 homepage: https://pistisai.app
 repository: https://github.com/pistisAI/pistisai-app
-version: 1.6.12+220
+version: 1.6.13+221
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -85,6 +85,8 @@ dependencies:
 
   # Rich message rendering
   flutter_markdown_plus: ^1.0.10
+  markdown: ^7.3.1
+  re_highlight: 0.0.3
 
   # Web interop for dart:js_interop
   web: ^1.0.0

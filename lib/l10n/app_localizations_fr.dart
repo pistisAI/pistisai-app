@@ -4445,6 +4445,125 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de charger l\'état des sauvegardes. Vérifiez la connexion et réessayez.';
 
   @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get navSectionNavigation => 'Navigation';
+
+  @override
+  String get navOverview => 'Aperçu';
+
+  @override
+  String get navChannels => 'Canaux';
+
+  @override
+  String get navSessions => 'Sessions';
+
+  @override
+  String get navRuntimes => 'Environnements d\'exécution';
+
+  @override
+  String get navUsage => 'Utilisation';
+
+  @override
+  String get navSectionManagement => 'Gestion';
+
+  @override
+  String get navAgents => 'Agents';
+
+  @override
+  String get navSkills => 'Compétences';
+
+  @override
+  String get navNodes => 'Nœuds';
+
+  @override
+  String get navCronJobs => 'Tâches planifiées';
+
+  @override
+  String get navSectionAdvanced => 'Avancé';
+
+  @override
+  String get navConfig => 'Configuration';
+
+  @override
+  String get navDebug => 'Débogage';
+
+  @override
+  String get navLogs => 'Journaux';
+
+  @override
+  String get navDocs => 'Documentation';
+
+  @override
+  String get bannerNoAgentRuntime => 'Aucun environnement d\'agent';
+
+  @override
+  String get bannerRuntimeHealthy => 'Environnement fonctionnel';
+
+  @override
+  String get bannerRuntimeOffline => 'Environnement hors ligne';
+
+  @override
+  String bannerRuntimeModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modèles de l\'environnement',
+      one: '1 modèle de l\'environnement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trayShow(String productName) {
+    return 'Afficher $productName';
+  }
+
+  @override
+  String get trayHide => 'Réduire dans la barre système';
+
+  @override
+  String trayStatusLine(String status) {
+    return 'État : $status';
+  }
+
+  @override
+  String get trayStatusConnected => 'Connecté';
+
+  @override
+  String get trayStatusPartiallyConnected => 'Partiellement connecté';
+
+  @override
+  String get trayStatusConnecting => 'Connexion en cours...';
+
+  @override
+  String get trayStatusDisconnected => 'Déconnecté';
+
+  @override
+  String get traySettings => 'Paramètres';
+
+  @override
+  String get trayQuit => 'Quitter';
+
+  @override
+  String trayTooltip(String productName, String status) {
+    return '$productName - $status';
+  }
+
+  @override
+  String get harnessErrorSessionNotOpened =>
+      'Impossible d\'ouvrir une session Hermes pour ce chat.';
+
+  @override
+  String get harnessErrorTurnNotAccepted =>
+      'Hermes n\'a pas accepté ce message.';
+
+  @override
+  String get harnessErrorUnknown =>
+      'L\'agent n\'a pas pu traiter cette demande.';
+
+  @override
   String get configPageBookkeeping => 'Comptabilité';
 
   @override
@@ -4659,4 +4778,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sealedLocalModelUnknownBody =>
       'La vérification du matériel n\'est pas disponible ici ; nous ne pouvons donc pas dire si cet ordinateur peut héberger un modèle local. S\'il ne le peut pas, une machine locale que nous fournissons peut héberger le modèle.';
+
+  @override
+  String get codeBlockCopyTooltip => 'Copier le code';
+
+  @override
+  String get codeBlockCopied => 'Code copié dans le presse-papiers';
 }

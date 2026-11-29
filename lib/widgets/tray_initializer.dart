@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../brand/brand.dart';
 import '../services/connection_manager_service.dart';
 import '../services/native_tray_service.dart'
     if (dart.library.html) '../services/native_tray_service_stub.dart';
 import '../services/window_manager_service.dart'
     if (dart.library.html) '../services/window_manager_service_stub.dart';
+import '../services/tray_labels.dart';
 import '../utils/logger.dart';
 import '../utils/platform_helper.dart';
 
@@ -73,6 +75,7 @@ class _TrayInitializerState extends State<TrayInitializer> {
 
       appLogger.info('[TrayInitializer] Initializing native tray...');
       final initialized = await nativeTray.initialize(
+        labels: trayLabelsForApp(),
         connectionManager: connectionManager,
         onShowWindow: windowManager.showWindow,
         onHideWindow: windowManager.hideToTray,
@@ -111,3 +114,13 @@ class _TrayInitializerState extends State<TrayInitializer> {
     return widget.child;
   }
 }
+
+/// Tray texts in the language the app itself shows.
+///
+/// The tray is mounted above the app's `MaterialApp`, so it cannot read
+/// `AppLocalizations.of`. The app's language is the brand's locked locale, or
+/// English for an unlocked brand (see `_buildAppWithBootstrap` in main.dart).
+TrayLabels trayLabelsForApp() => TrayLabels.forLocale(
+      Brand.current.materialLocale ?? const Locale('en'),
+      Brand.current.productName,
+    );

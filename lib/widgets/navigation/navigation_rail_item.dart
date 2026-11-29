@@ -57,15 +57,22 @@ class AppNavItem extends StatelessWidget {
                             : Theme.of(context).colorScheme.onSurface,
                       ),
                       const SizedBox(width: 12),
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: selected
-                                  ? Theme.of(context)
-                                      .colorScheme
-                                      .onPrimaryContainer
-                                  : Theme.of(context).colorScheme.onSurface,
-                            ),
+                      // Longer translations must not overflow the sidebar.
+                      Expanded(
+                        child: Text(
+                          title,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: selected
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer
+                                        : Theme.of(context)
+                                            .colorScheme
+                                            .onSurface,
+                                  ),
+                        ),
                       ),
                     ],
                   ),

@@ -160,7 +160,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
           destinations: [
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Home',
+              title: AppLocalizations.of(context).navHome,
               branchIndex: 0,
               navigationShell: widget.navigationShell,
               icon: Icons.chat_bubble_outline,
@@ -170,12 +170,12 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
         ),
         SidebarSection(
           collapsed: _sidebarCollapsed,
-          title: 'Navigation',
+          title: AppLocalizations.of(context).navSectionNavigation,
           initiallyExpanded: true,
           destinations: [
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Overview',
+              title: AppLocalizations.of(context).navOverview,
               branchIndex: 1,
               navigationShell: widget.navigationShell,
               icon: Icons.dashboard_outlined,
@@ -183,7 +183,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Channels',
+              title: AppLocalizations.of(context).navChannels,
               branchIndex: 2,
               navigationShell: widget.navigationShell,
               icon: Icons.cable_outlined,
@@ -191,7 +191,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Sessions',
+              title: AppLocalizations.of(context).navSessions,
               branchIndex: 4,
               navigationShell: widget.navigationShell,
               icon: Icons.history_outlined,
@@ -199,7 +199,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Runtimes',
+              title: AppLocalizations.of(context).navRuntimes,
               branchIndex: 3,
               navigationShell: widget.navigationShell,
               icon: Icons.devices_outlined,
@@ -207,7 +207,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Usage',
+              title: AppLocalizations.of(context).navUsage,
               branchIndex: 5,
               navigationShell: widget.navigationShell,
               icon: Icons.bar_chart_outlined,
@@ -217,12 +217,12 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
         ),
         SidebarSection(
           collapsed: _sidebarCollapsed,
-          title: 'Management',
+          title: AppLocalizations.of(context).navSectionManagement,
           initiallyExpanded: false,
           destinations: [
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Agents',
+              title: AppLocalizations.of(context).navAgents,
               branchIndex: 7,
               navigationShell: widget.navigationShell,
               icon: Icons.smart_toy_outlined,
@@ -230,7 +230,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Skills',
+              title: AppLocalizations.of(context).navSkills,
               branchIndex: 8,
               navigationShell: widget.navigationShell,
               icon: Icons.extension_outlined,
@@ -246,7 +246,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Nodes',
+              title: AppLocalizations.of(context).navNodes,
               branchIndex: 9,
               navigationShell: widget.navigationShell,
               icon: Icons.hub_outlined,
@@ -254,7 +254,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Cron Jobs',
+              title: AppLocalizations.of(context).navCronJobs,
               branchIndex: 6,
               navigationShell: widget.navigationShell,
               icon: Icons.alarm_outlined,
@@ -264,12 +264,12 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
         ),
         SidebarSection(
           collapsed: _sidebarCollapsed,
-          title: 'Advanced',
+          title: AppLocalizations.of(context).navSectionAdvanced,
           initiallyExpanded: false,
           destinations: [
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Config',
+              title: AppLocalizations.of(context).navConfig,
               branchIndex: 10,
               navigationShell: widget.navigationShell,
               icon: Icons.settings_outlined,
@@ -277,7 +277,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Debug',
+              title: AppLocalizations.of(context).navDebug,
               branchIndex: 11,
               navigationShell: widget.navigationShell,
               icon: Icons.bug_report_outlined,
@@ -285,7 +285,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             ),
             AppNavItem(
               collapsed: _sidebarCollapsed,
-              title: 'Logs',
+              title: AppLocalizations.of(context).navLogs,
               branchIndex: 12,
               navigationShell: widget.navigationShell,
               icon: Icons.list_alt_outlined,
@@ -329,11 +329,16 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                       const SizedBox(width: 12),
-                      Text(
-                        'Docs',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
+                      Flexible(
+                        child: Text(
+                          AppLocalizations.of(context).navDocs,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.onSurface,
+                                  ),
+                        ),
                       ),
                     ],
                   ),
@@ -350,7 +355,8 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
         final gatewayStatus = connService.getGatewayStatus();
         final isHealthy = connService.isGatewayHealthy();
         final runtimeLabel =
-            gatewayStatus['backendLabel']?.toString() ?? 'No agent runtime';
+            gatewayStatus['backendLabel']?.toString() ??
+            l10n.bannerNoAgentRuntime;
         final runtimeUrl = connService.activeRuntimeClient?.identity.baseUrl;
         final capabilityModelCount =
             connService.activeRuntimeCapabilities?.models.length ?? 0;
@@ -390,7 +396,9 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
               ),
               const SizedBox(width: 16),
               _BannerChip(
-                label: isHealthy ? 'Runtime healthy' : 'Runtime offline',
+                label: isHealthy
+                    ? l10n.bannerRuntimeHealthy
+                    : l10n.bannerRuntimeOffline,
                 color: isHealthy
                     ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).colorScheme.error,
@@ -406,9 +414,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
               ),
               const SizedBox(width: 8),
               _BannerChip(
-                label: modelCount == 1
-                    ? '1 runtime model'
-                    : '$modelCount runtime models',
+                label: l10n.bannerRuntimeModelCount(modelCount),
                 color: Theme.of(context).colorScheme.tertiary,
               ),
               const Spacer(),
@@ -416,17 +422,17 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
                 children: [
                   _ThemeButton(
                     icon: Icons.brightness_auto,
-                    label: 'System',
+                    label: l10n.themeSystem,
                     onPressed: () => _setTheme(ThemeMode.system),
                   ),
                   _ThemeButton(
                     icon: Icons.light_mode,
-                    label: 'Light',
+                    label: l10n.themeLight,
                     onPressed: () => _setTheme(ThemeMode.light),
                   ),
                   _ThemeButton(
                     icon: Icons.dark_mode,
-                    label: 'Dark',
+                    label: l10n.themeDark,
                     onPressed: () => _setTheme(ThemeMode.dark),
                   ),
                 ],

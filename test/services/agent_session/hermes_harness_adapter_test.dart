@@ -241,4 +241,48 @@ void main() {
       service.dispose();
     }
   });
+
+  group('errors carry stable codes, not user-facing text', () {
+    Future<HarnessError> firstError(MockClient client) async {
+      final service = HermesStreamingService(client: client);
+      final adapter = HermesHarnessAdapter(
+        service,
+        sessions:
+            await RuntimeSessionMap.load(InMemoryRuntimeSessionMapStore()),
+      );
+      try {
+        final events = <HarnessEvent>[];
+        final sub = adapter.events(channel).listen(events.add);
+        await adapter.sendTurn(channel, 'hi');
+        await Future<void>.delayed(Duration.zero);
+        await sub.cancel();
+        return events.single as HarnessError;
+      } finally {
+        service.dispose();
+      }
+    }
+
+    test('no session opened', () async {
+      final error = await firstError(
+        MockClient((request) async => http.Response('nope', 500)),
+      );
+      expect(error.code, HarnessErrorCode.sessionNotOpened);
+      expect(error.message, isNull);
+      expect(error.retryable, isTrue);
+    });
+
+    test('turn not accepted', () async {
+      final error = await firstError(MockClient((request) async {
+        if (request.method == 'POST' && request.url.path == '/api/sessions') {
+          return http.Response(
+            '{"object":"hermes.session","session":{"id":"api_1"}}',
+            201,
+          );
+        }
+        return http.Response('nope', 500);
+      }));
+      expect(error.code, HarnessErrorCode.turnNotAccepted);
+      expect(error.message, isNull);
+    });
+  });
 }
