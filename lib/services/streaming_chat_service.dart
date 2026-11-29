@@ -268,11 +268,20 @@ class StreamingChatService extends ChangeNotifier {
   final List<ToolCall> _completedToolCalls = [];
   bool _isAgentRunning = false;
 
+  /// Completes when the adapter turn on screen is over, by its own end or
+  /// by [stopGeneration]. Null when no adapter turn is running.
+  Completer<void>? _adapterTurnDone;
+
   // Getters
   Conversation? get currentConversation => _mainChannel;
   List<Conversation> get channels => List.unmodifiable(_channels);
   String? get selectedModel => _selectedModel;
   bool get isLoading => _isLoading;
+
+  /// True when stopping a reply really stops the agent in its runtime. When
+  /// false, [stopGeneration] only stops showing the reply and the runtime
+  /// may keep working. The label of the stop button follows this.
+  bool get canCancelRuntime => _harnessAdapter()?.capabilities.cancel ?? false;
   bool get isStreaming => _isStreaming;
   bool get hasConversations => _mainChannel != null;
   bool get isStorageReady => _storageReady;
@@ -840,6 +849,60 @@ class StreamingChatService extends ChangeNotifier {
     }
   }
 
+  /// Stops the reply that is being written. The text received so far stays
+  /// in the chat, marked as stopped, and [isLoading] is false when this
+  /// returns; it does not wait for the runtime.
+  ///
+  /// With a runtime that can cancel ([canCancelRuntime]) the turn is also
+  /// stopped there. Otherwise only the display stops. No event of the turn
+  /// is applied after this call.
+  ///
+  /// Sending while a reply is written is not supported: the input stays
+  /// editable, the send button is off until the reply ends or is stopped.
+  void stopGeneration() {
+    if (!_isLoading) return;
+    final channelId = _mainChannel?.channelId;
+    final adapter = _harnessAdapter();
+    if (adapter != null && adapter.capabilities.cancel && channelId != null) {
+      unawaited(adapter.cancelTurn(channelId).catchError((Object error) {
+        appLogger.warning('[StreamingChat] Could not stop the turn: $error');
+      }));
+    }
+    _currentStreamSubscription?.cancel();
+    _currentStreamSubscription = null;
+    if (_currentStreamingMessageId.isNotEmpty) {
+      _finishStopped();
+    }
+    final turn = _adapterTurnDone;
+    if (turn != null && !turn.isCompleted) turn.complete();
+    _setLoading(false);
+  }
+
+  /// Ends the turn on screen with the text received so far, marked stopped.
+  void _finishStopped() {
+    final partial = _streamingContentSubject.value;
+    final toolCallsMeta = _serializeToolCalls(includeLive: false);
+    _setStreaming(false);
+    _isAgentRunning = false;
+    _removeStreamingPlaceholder();
+    _addMessageToCurrentConversation(Message.assistant(
+      content: partial,
+      model: _selectedModel ?? 'default',
+      metadata: {
+        'stopped': true,
+        if (toolCallsMeta.isNotEmpty) 'tool_calls': toolCallsMeta,
+      },
+    ));
+    _agentEventSubscription?.cancel();
+    _agentEventSubscription = null;
+    _streamingContentSubject.add('');
+    _streamingReasoningSubject.add('');
+    _currentStreamingMessageId = '';
+    _runCompletedOutput = '';
+    _activeToolCalls.clear();
+    _completedToolCalls.clear();
+  }
+
   /// Sends one turn through the harness adapter and applies the events to
   /// the on-screen message. Subscribes before [HarnessAdapter.sendTurn] so a
   /// broadcast event is not missed.
@@ -851,8 +914,11 @@ class StreamingChatService extends ChangeNotifier {
     final channelId = _mainChannel?.channelId;
     if (channelId == null) return;
     final done = Completer<void>();
+    _adapterTurnDone = done;
     var sequence = 0;
     final subscription = adapter.events(channelId).listen((event) {
+      // The turn is over (finished or stopped): apply nothing more.
+      if (done.isCompleted) return;
       switch (event) {
         case HarnessDelta(:final text):
           _handleStreamingMessage(StreamingMessage.chunk(
@@ -868,6 +934,10 @@ class StreamingChatService extends ChangeNotifier {
             _streamingContentSubject.add(message.content);
           }
           _handleStreamingComplete();
+          if (!done.isCompleted) done.complete();
+        case HarnessCancelled():
+          // Stopped from elsewhere: keep what was written, like a stop here.
+          _finishStopped();
           if (!done.isCompleted) done.complete();
         case HarnessError(:final message):
           _handleStreamingError(message);
@@ -889,13 +959,19 @@ class StreamingChatService extends ChangeNotifier {
       }
     });
     try {
-      await adapter.sendTurn(channelId, content);
+      // Race the turn against a stop, so a stop returns control at once
+      // even while the adapter still waits for the runtime.
+      await Future.any<void>([
+        adapter.sendTurn(channelId, content),
+        done.future,
+      ]);
       if (!done.isCompleted) {
         await done.future.timeout(const Duration(minutes: 10));
       }
     } on TimeoutException catch (error) {
       if (!done.isCompleted) _handleStreamingError(error);
     } finally {
+      if (identical(_adapterTurnDone, done)) _adapterTurnDone = null;
       await subscription.cancel();
     }
   }
@@ -1356,7 +1432,8 @@ class StreamingChatService extends ChangeNotifier {
           (m) =>
               m.role != MessageRole.system &&
               m.status == MessageStatus.sent &&
-              !m.isStreaming,
+              !m.isStreaming &&
+              !(m.metadata?['stopped'] == true && m.content.isEmpty),
         )
         .map(
           (m) => {

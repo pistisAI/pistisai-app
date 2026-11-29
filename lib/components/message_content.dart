@@ -3,6 +3,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'dart:convert';
 import '../config/theme.dart';
 import 'code_block.dart';
+import '../l10n/app_localizations.dart';
 import '../models/chat_model.dart';
 
 /// Whether a markdown image URL may be fetched without an explicit user tap.
@@ -59,6 +60,17 @@ class MessageContent extends StatelessWidget {
                         height: 1.5,
                       ),
                 ),
+        if (message.metadata?['stopped'] == true)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              AppLocalizations.of(context).chatReplyStopped,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppTheme.colorsOf(context).textColorLight,
+                    fontStyle: FontStyle.italic,
+                  ),
+            ),
+          ),
         if (message.isStreaming && !hasContent && !isAgentRunning)
           _buildTypingIndicator(context),
       ],

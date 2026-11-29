@@ -2406,6 +2406,18 @@
   "@chatHistoryNotSaved": {
     "description": "Warning above the chat when saving the conversation history failed."
   },
+  "chatStopReply": "Stop",
+  "@chatStopReply": {
+    "description": "Label of the button that stops a reply while it is written. Used only when the agent runtime really cancels the work."
+  },
+  "chatStopShowingReply": "Stop showing reply",
+  "@chatStopShowingReply": {
+    "description": "Label of the stop button when the agent runtime cannot cancel: the app stops showing the reply but the agent may keep working."
+  },
+  "chatReplyStopped": "Stopped",
+  "@chatReplyStopped": {
+    "description": "Small note under a reply the user stopped; the text above it is what had arrived."
+  },
   "sessionsTabAgents": "Agent sessions",
   "sessionsTabScheduled": "Scheduled",
   "sessionsPreview": "Last message",
@@ -2788,6 +2800,123 @@
   "adminBackupErrorForbidden": "Your account is not allowed to see backup status.",
   "adminBackupErrorCloudOff": "Cloud services are off, so backup status was not requested. Turn them on in Settings to see it.",
   "adminBackupErrorNetwork": "Backup status could not be loaded. Check the connection and try again.",
+  "configPageBookkeeping": "Bookkeeping",
+  "configPageBookkeepingSubtitle": "Receipts and bank CSV into reviewed drafts",
+  "bookkeepingTitle": "Bookkeeping drafts",
+  "bookkeepingLocalNote": "Everything stays on this device. Nothing is posted or sent: only drafts you confirm are exported to a CSV file you save.",
+  "bookkeepingOcrNote": "Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from keyword rules, not from a model.",
+  "bookkeepingImportReceipts": "Import receipts",
+  "bookkeepingImportBankCsv": "Import bank CSV",
+  "bookkeepingExportConfirmed": "Export confirmed ({count})",
+  "@bookkeepingExportConfirmed": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "bookkeepingChartOfAccounts": "Chart of accounts",
+  "bookkeepingEmpty": "No drafts yet. Import receipt images or a bank CSV.",
+  "bookkeepingSuggested": "Suggested",
+  "bookkeepingConfirmed": "Confirmed",
+  "bookkeepingNeedsReview": "Needs review",
+  "bookkeepingConfirm": "Confirm",
+  "bookkeepingReopen": "Reopen",
+  "bookkeepingEdit": "Edit",
+  "bookkeepingDelete": "Delete",
+  "bookkeepingFieldVendor": "Vendor or description",
+  "bookkeepingFieldDate": "Date (YYYY-MM-DD)",
+  "bookkeepingFieldTotal": "Total",
+  "bookkeepingFieldGst": "GST (TPS)",
+  "bookkeepingFieldQst": "QST (TVQ)",
+  "bookkeepingFieldCategory": "Category",
+  "bookkeepingUncategorised": "Uncategorised",
+  "bookkeepingInvalidValue": "Check the date and amounts.",
+  "bookkeepingSave": "Save",
+  "bookkeepingCancel": "Cancel",
+  "bookkeepingNeedsCategory": "Choose a category and enter a non-zero total before confirming.",
+  "bookkeepingImported": "{count} drafts added",
+  "@bookkeepingImported": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "bookkeepingSkippedPdf": "{name}: PDF text cannot be read yet, not imported.",
+  "@bookkeepingSkippedPdf": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedOcr": "{name}: text recognition is not available on this device, not imported.",
+  "@bookkeepingSkippedOcr": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedNoText": "{name}: no text found, not imported.",
+  "@bookkeepingSkippedNoText": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedUnsupported": "{name}: unsupported file type, not imported.",
+  "@bookkeepingSkippedUnsupported": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedCsv": "{name}: columns not recognised (a date, a description and an amount or debit column are needed).",
+  "@bookkeepingSkippedCsv": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingCsvSkipped": "{credits} deposits and {unreadable} unreadable rows skipped.",
+  "@bookkeepingCsvSkipped": {
+    "placeholders": {
+      "credits": {"type": "int"},
+      "unreadable": {"type": "int"}
+    }
+  },
+  "bookkeepingImportFailed": "Import failed: {error}",
+  "@bookkeepingImportFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "bookkeepingExportNone": "No confirmed drafts to export.",
+  "bookkeepingExported": "Exported {count} confirmed drafts as {filename}",
+  "@bookkeepingExported": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "filename": {"type": "String"}
+    }
+  },
+  "bookkeepingExportFailed": "Export failed: {error}",
+  "@bookkeepingExportFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "bookkeepingAccountCode": "Code",
+  "bookkeepingAccountName": "Name",
+  "bookkeepingAccountKeywords": "Suggestion keywords (comma separated)",
+  "bookkeepingAddAccount": "Add account",
+  "bookkeepingAccountCodeTaken": "That code is already used.",
+  "deploymentProfileTitle": "Deployment profile",
+  "deploymentProfileExplanation": "Personal: optional cloud model providers follow the Cloud services and cloud model switches, as before. Sealed: the model runs on this computer or on a local machine we provide, and larger cloud inference is limited to enterprise providers under a data processing agreement. Cloud services must still be on for any cloud inference. No provider is marked as covered by such an agreement yet, so a sealed setup uses no cloud inference for now. A change applies fully after the app restarts.",
+  "deploymentProfilePersonal": "Personal",
+  "deploymentProfileSealed": "Sealed",
+  "deploymentProfileSaveFailed": "The profile could not be saved. It was not changed.",
+  "deploymentProfileConfirmTitle": "Switch to a sealed setup?",
+  "deploymentProfileConfirmBody": "A sealed setup keeps the model local and limits larger cloud inference to enterprise providers under a data processing agreement. No provider is marked as covered by such an agreement yet, so no cloud model will be offered. You can switch back to Personal at any time.",
+  "deploymentProfileConfirmCancel": "Cancel",
+  "deploymentProfileConfirmAction": "Switch to sealed",
+  "sealedLocalModelChecking": "Checking whether this computer can load a local model...",
+  "sealedLocalModelReadyTitle": "Local model: ready",
+  "sealedLocalModelReadyBody": "This computer can host a decent local model, as a sealed setup needs.",
+  "sealedLocalModelNotReadyTitle": "Local model: not ready",
+  "sealedLocalModelNotReadyBody": "This computer is below what a local model needs. A local machine we provide can host the model.",
+  "sealedLocalModelUnknownTitle": "Local model: unknown",
+  "sealedLocalModelUnknownBody": "The hardware check is not available here, so we cannot say whether this computer can host a local model. If it cannot, a local machine we provide can host the model.",
   "codeBlockCopyTooltip": "Copy code",
   "codeBlockCopied": "Code copied to the clipboard"
 }

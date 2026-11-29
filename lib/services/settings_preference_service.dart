@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/app_config.dart';
 import '../database/local_brain_key_store.dart';
+import 'deployment_profile.dart';
 
 enum BackendType { hermes }
 
@@ -30,6 +31,7 @@ class SettingsPreferenceService {
   static const String _analyticsKey = 'settings_analytics_enabled';
   static const String _crashReportingKey = 'settings_crash_reporting_enabled';
   static const String _usageStatsKey = 'settings_usage_stats_enabled';
+  static const String _deploymentProfileKey = 'settings_deployment_profile';
   static const String _cloudServicesKey = 'settings_cloud_services_enabled';
   static const String _cloudLlmProvidersKey =
       'settings_cloud_llm_providers_enabled';
@@ -186,6 +188,17 @@ class SettingsPreferenceService {
   /// Whether the app may talk to the hosted cloud service (device registry
   /// and heartbeat, brain sync). Off unless the user chooses the cloud:
   /// nothing about the device leaves it by default.
+  /// Deployment profile (#1128). Personal unless the user chose sealed.
+  Future<DeploymentProfile> getDeploymentProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    return DeploymentProfile.fromStorage(prefs.getString(_deploymentProfileKey));
+  }
+
+  Future<void> setDeploymentProfile(DeploymentProfile profile) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_deploymentProfileKey, profile.name);
+  }
+
   Future<bool> isCloudServicesEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_cloudServicesKey) ?? false;

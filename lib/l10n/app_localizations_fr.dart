@@ -3854,6 +3854,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'historique du chat n\'est pas enregistré sur cet appareil. Vérifiez que le trousseau du système est disponible, puis redémarrez l\'application.';
 
   @override
+  String get chatStopReply => 'Arrêter';
+
+  @override
+  String get chatStopShowingReply => 'Arrêter l\'affichage de la réponse';
+
+  @override
+  String get chatReplyStopped => 'Arrêtée';
+
+  @override
   String get sessionsTabAgents => 'Sessions d\'agent';
 
   @override
@@ -4398,6 +4407,222 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get adminBackupErrorNetwork =>
       'Impossible de charger l\'état des sauvegardes. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get configPageBookkeeping => 'Comptabilité';
+
+  @override
+  String get configPageBookkeepingSubtitle =>
+      'Reçus et CSV bancaire en brouillons à valider';
+
+  @override
+  String get bookkeepingTitle => 'Brouillons comptables';
+
+  @override
+  String get bookkeepingLocalNote =>
+      'Tout reste sur cet appareil. Rien n\'est transmis ni publié : seuls les brouillons que vous confirmez sont exportés dans un fichier CSV que vous enregistrez.';
+
+  @override
+  String get bookkeepingOcrNote =>
+      'Le texte des reçus est lu sur cet appareil à partir d\'images (PNG, JPG, etc.). La reconnaissance de texte n\'est pas offerte sur toutes les plateformes et les PDF ne peuvent pas encore être lus. Les catégories suggérées viennent de règles par mots-clés, pas d\'un modèle.';
+
+  @override
+  String get bookkeepingImportReceipts => 'Importer des reçus';
+
+  @override
+  String get bookkeepingImportBankCsv => 'Importer un CSV bancaire';
+
+  @override
+  String bookkeepingExportConfirmed(int count) {
+    return 'Exporter les confirmés ($count)';
+  }
+
+  @override
+  String get bookkeepingChartOfAccounts => 'Plan comptable';
+
+  @override
+  String get bookkeepingEmpty =>
+      'Aucun brouillon. Importez des images de reçus ou un CSV bancaire.';
+
+  @override
+  String get bookkeepingSuggested => 'Suggérée';
+
+  @override
+  String get bookkeepingConfirmed => 'Confirmé';
+
+  @override
+  String get bookkeepingNeedsReview => 'À valider';
+
+  @override
+  String get bookkeepingConfirm => 'Confirmer';
+
+  @override
+  String get bookkeepingReopen => 'Rouvrir';
+
+  @override
+  String get bookkeepingEdit => 'Modifier';
+
+  @override
+  String get bookkeepingDelete => 'Supprimer';
+
+  @override
+  String get bookkeepingFieldVendor => 'Fournisseur ou description';
+
+  @override
+  String get bookkeepingFieldDate => 'Date (AAAA-MM-JJ)';
+
+  @override
+  String get bookkeepingFieldTotal => 'Total';
+
+  @override
+  String get bookkeepingFieldGst => 'TPS';
+
+  @override
+  String get bookkeepingFieldQst => 'TVQ';
+
+  @override
+  String get bookkeepingFieldCategory => 'Catégorie';
+
+  @override
+  String get bookkeepingUncategorised => 'Sans catégorie';
+
+  @override
+  String get bookkeepingInvalidValue => 'Vérifiez la date et les montants.';
+
+  @override
+  String get bookkeepingSave => 'Enregistrer';
+
+  @override
+  String get bookkeepingCancel => 'Annuler';
+
+  @override
+  String get bookkeepingNeedsCategory =>
+      'Choisissez une catégorie et saisissez un total non nul avant de confirmer.';
+
+  @override
+  String bookkeepingImported(int count) {
+    return '$count brouillons ajoutés';
+  }
+
+  @override
+  String bookkeepingSkippedPdf(String name) {
+    return '$name : le texte des PDF ne peut pas encore être lu, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedOcr(String name) {
+    return '$name : la reconnaissance de texte n\'est pas disponible sur cet appareil, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedNoText(String name) {
+    return '$name : aucun texte trouvé, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedUnsupported(String name) {
+    return '$name : type de fichier non pris en charge, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedCsv(String name) {
+    return '$name : colonnes non reconnues (une date, une description et un montant ou un débit sont requis).';
+  }
+
+  @override
+  String bookkeepingCsvSkipped(int credits, int unreadable) {
+    return '$credits dépôts et $unreadable lignes illisibles ignorés.';
+  }
+
+  @override
+  String bookkeepingImportFailed(String error) {
+    return 'Échec de l\'importation : $error';
+  }
+
+  @override
+  String get bookkeepingExportNone => 'Aucun brouillon confirmé à exporter.';
+
+  @override
+  String bookkeepingExported(int count, String filename) {
+    return '$count brouillons confirmés exportés sous $filename';
+  }
+
+  @override
+  String bookkeepingExportFailed(String error) {
+    return 'Échec de l\'exportation : $error';
+  }
+
+  @override
+  String get bookkeepingAccountCode => 'Code';
+
+  @override
+  String get bookkeepingAccountName => 'Nom';
+
+  @override
+  String get bookkeepingAccountKeywords =>
+      'Mots-clés de suggestion (séparés par des virgules)';
+
+  @override
+  String get bookkeepingAddAccount => 'Ajouter un compte';
+
+  @override
+  String get bookkeepingAccountCodeTaken => 'Ce code est déjà utilisé.';
+
+  @override
+  String get deploymentProfileTitle => 'Profil de déploiement';
+
+  @override
+  String get deploymentProfileExplanation =>
+      'Personnel : les fournisseurs de modèles cloud facultatifs suivent les interrupteurs Services cloud et modèles cloud, comme avant. Scellé : le modèle fonctionne sur cet ordinateur ou sur une machine locale que nous fournissons, et l\'inférence cloud plus puissante est limitée aux fournisseurs d\'entreprise couverts par un accord de traitement des données. Les services cloud doivent rester activés pour toute inférence cloud. Aucun fournisseur n\'est encore marqué comme couvert par un tel accord : une configuration scellée n\'utilise donc pour l\'instant aucune inférence cloud. Un changement s\'applique pleinement après le redémarrage de l\'application.';
+
+  @override
+  String get deploymentProfilePersonal => 'Personnel';
+
+  @override
+  String get deploymentProfileSealed => 'Scellé';
+
+  @override
+  String get deploymentProfileSaveFailed =>
+      'Le profil n\'a pas pu être enregistré. Il n\'a pas été modifié.';
+
+  @override
+  String get deploymentProfileConfirmTitle =>
+      'Passer à une configuration scellée ?';
+
+  @override
+  String get deploymentProfileConfirmBody =>
+      'Une configuration scellée garde le modèle en local et limite l\'inférence cloud plus puissante aux fournisseurs d\'entreprise couverts par un accord de traitement des données. Aucun fournisseur n\'est encore marqué comme couvert par un tel accord : aucun modèle cloud ne sera donc proposé. Vous pouvez revenir à Personnel à tout moment.';
+
+  @override
+  String get deploymentProfileConfirmCancel => 'Annuler';
+
+  @override
+  String get deploymentProfileConfirmAction => 'Passer à scellé';
+
+  @override
+  String get sealedLocalModelChecking =>
+      'Vérification de la capacité de cet ordinateur à charger un modèle local...';
+
+  @override
+  String get sealedLocalModelReadyTitle => 'Modèle local : prêt';
+
+  @override
+  String get sealedLocalModelReadyBody =>
+      'Cet ordinateur peut héberger un modèle local de bonne qualité, comme l\'exige une configuration scellée.';
+
+  @override
+  String get sealedLocalModelNotReadyTitle => 'Modèle local : pas prêt';
+
+  @override
+  String get sealedLocalModelNotReadyBody =>
+      'Cet ordinateur est en dessous de ce que demande un modèle local. Une machine locale que nous fournissons peut héberger le modèle.';
+
+  @override
+  String get sealedLocalModelUnknownTitle => 'Modèle local : inconnu';
+
+  @override
+  String get sealedLocalModelUnknownBody =>
+      'La vérification du matériel n\'est pas disponible ici ; nous ne pouvons donc pas dire si cet ordinateur peut héberger un modèle local. S\'il ne le peut pas, une machine locale que nous fournissons peut héberger le modèle.';
 
   @override
   String get codeBlockCopyTooltip => 'Copier le code';

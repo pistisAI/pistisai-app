@@ -43,6 +43,9 @@ class HermesHarnessAdapter implements HarnessAdapter {
   HarnessCapabilities get capabilities => HarnessCapabilities(
         streaming: streamTurns,
         agentEvents: streamTurns,
+        // Stopping needs the run id from the stream, so only the streaming
+        // path can really cancel.
+        cancel: streamTurns,
       );
 
   /// The Hermes session id mapped to [channelId], or null before Hermes has
@@ -90,12 +93,57 @@ class HermesHarnessAdapter implements HarnessAdapter {
       ));
       return;
     }
-    await for (final event in service.streamOwnedSessionChat(
+    final turn = _ActiveTurn();
+    _turns[channelId] = turn;
+    final stream = service.streamOwnedSessionChat(
       channelId: channelId,
       sessionId: sessionId,
       message: message,
-    )) {
-      _emit(event);
+      onRunId: (runId) => turn.runId ??= runId,
+    );
+    turn.subscription = stream.listen(
+      (event) {
+        if (!turn.cancelled) _emit(event);
+      },
+      onError: (Object error) {
+        if (!turn.cancelled) {
+          _emit(HarnessError(
+            channelId: channelId,
+            message: 'The agent stream failed.',
+            retryable: true,
+          ));
+        }
+        turn.finish();
+      },
+      onDone: turn.finish,
+      cancelOnError: true,
+    );
+    try {
+      await turn.done.future;
+    } finally {
+      if (identical(_turns[channelId], turn)) _turns.remove(channelId);
+    }
+  }
+
+  final Map<String, _ActiveTurn> _turns = {};
+
+  /// Stops the running turn: asks Hermes to stop the run
+  /// (`POST /v1/runs/{run_id}/stop`) when the stream has told us its run id,
+  /// then closes the stream, which makes Hermes interrupt the run as well.
+  /// Events that arrive after this call are dropped. Without a run id yet
+  /// (the stop came before `run.started`), closing the stream is the stop.
+  @override
+  Future<void> cancelTurn(String channelId) async {
+    final turn = _turns[channelId];
+    if (turn == null || turn.cancelled) return;
+    turn.cancelled = true;
+    try {
+      final runId = turn.runId;
+      if (runId != null) await service.stopOwnedRun(runId);
+    } finally {
+      final subscription = turn.subscription;
+      turn.finish();
+      if (subscription != null) unawaited(subscription.cancel());
     }
   }
 
@@ -180,4 +228,16 @@ class HermesHarnessAdapter implements HarnessAdapter {
         MessageRole.assistant => HarnessRole.assistant,
         MessageRole.system => HarnessRole.system,
       };
+}
+
+/// One streamed turn in flight on a channel.
+class _ActiveTurn {
+  StreamSubscription<HarnessEvent>? subscription;
+  String? runId;
+  bool cancelled = false;
+  final Completer<void> done = Completer<void>();
+
+  void finish() {
+    if (!done.isCompleted) done.complete();
+  }
 }
