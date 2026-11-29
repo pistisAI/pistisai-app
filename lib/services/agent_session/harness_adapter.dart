@@ -14,6 +14,7 @@ class HarnessCapabilities {
     this.agentEvents = false,
     this.proactive = false,
     this.toolApproval = false,
+    this.cancel = false,
   });
 
   /// [HarnessAdapter.events] carries real [HarnessDelta]s as they are
@@ -32,17 +33,23 @@ class HarnessCapabilities {
   /// can answer it, so a paused tool call runs once or is refused (#1188).
   final bool toolApproval;
 
+  /// [HarnessAdapter.cancelTurn] really stops the running turn in the
+  /// runtime, so the agent stops working. When false, the chat can only stop
+  /// showing the reply; the runtime may keep running.
+  final bool cancel;
+
   @override
   bool operator ==(Object other) =>
       other is HarnessCapabilities &&
       other.streaming == streaming &&
       other.agentEvents == agentEvents &&
       other.proactive == proactive &&
-      other.toolApproval == toolApproval;
+      other.toolApproval == toolApproval &&
+      other.cancel == cancel;
 
   @override
   int get hashCode =>
-      Object.hash(streaming, agentEvents, proactive, toolApproval);
+      Object.hash(streaming, agentEvents, proactive, toolApproval, cancel);
 }
 
 /// The harness could not be reached or its answer could not be read. Not
@@ -75,6 +82,13 @@ abstract interface class HarnessAdapter {
   /// Sends one user turn to the harness. Completes once the harness has
   /// accepted it; the reply arrives on [events].
   Future<void> sendTurn(String channelId, String message);
+
+  /// Stops the turn running on [channelId] in the runtime. Only an adapter
+  /// with [HarnessCapabilities.cancel] does this; others do nothing. After
+  /// the call no further event of that turn is emitted on [events], whether
+  /// or not the runtime acknowledged the stop. Does not throw when no turn
+  /// is running.
+  Future<void> cancelTurn(String channelId);
 
   /// Events for [channelId]. An adapter without [HarnessCapabilities.streaming]
   /// may emit only [HarnessMessageCompleted] and [HarnessError].

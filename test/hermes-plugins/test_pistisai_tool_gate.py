@@ -113,6 +113,54 @@ class ToolGateTest(unittest.TestCase):
         self._write_consent(True)
         self.assertEqual(self._call("terminal", {"command": "ls"})["action"], "approve")
 
+    # -- self-improvement consent -------------------------------------------
+
+    def _write_self_improvement(self, value):
+        path = Path(self.home.name) / "pistisai" / "self-improvement-consent.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"version": 1, "self_improvement": value}))
+        return path
+
+    def test_skill_manage_blocked_without_state_file(self):
+        for args in ({"action": "create", "name": "x"},
+                     {"operations": [{"action": "delete", "name": "x"}]}, {}):
+            result = self._call("skill_manage", args)
+            self.assertEqual(result["action"], "block", msg=repr(args))
+            self.assertTrue(result["message"])
+
+    def test_skill_manage_blocked_on_false_and_wrong_types(self):
+        for bad in (False, "true", 1, None, [True]):
+            self._write_self_improvement(bad)
+            self.assertEqual(self._call("skill_manage")["action"], "block", msg=repr(bad))
+
+    def test_skill_manage_blocked_on_unreadable_state(self):
+        self._write_self_improvement(True).write_text("{nope")
+        self.assertEqual(self._call("skill_manage")["action"], "block")
+
+    def test_skill_manage_allowed_when_consent_true(self):
+        self._write_self_improvement(True)
+        self.assertIsNone(self._call("skill_manage", {"action": "create", "name": "x"}))
+
+    def test_screen_consent_does_not_unlock_skill_manage(self):
+        self._write_consent(True)
+        self.assertEqual(self._call("skill_manage")["action"], "block")
+        self._write_self_improvement(True)
+        self.assertIsNone(self._call("skill_manage"))
+        # And self-improvement consent does not unlock the screen.
+        self._write_consent(False)
+        self.assertEqual(self._call("computer_use")["action"], "block")
+
+    def test_skill_read_tools_always_allowed(self):
+        for name in ("skills_list", "skill_view"):
+            self.assertIsNone(self._call(name, {"name": "x"}), msg=name)
+
+    def test_memory_tool_is_not_gated(self):
+        self.assertIsNone(self._call("memory", {"action": "add"}))
+
+    def test_skill_manage_blocks_when_check_raises(self):
+        with mock.patch.object(self.mod, "_self_improvement_allowed", side_effect=RuntimeError("boom")):
+            self.assertEqual(self._call("skill_manage")["action"], "block")
+
     # -- critical actions ---------------------------------------------------
 
     def test_shell_tools_need_approval(self):

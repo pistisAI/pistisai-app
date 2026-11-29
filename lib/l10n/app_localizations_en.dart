@@ -3834,6 +3834,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Chat history is not being saved on this device. Check that the system keyring is available, then restart the app.';
 
   @override
+  String get chatStopReply => 'Stop';
+
+  @override
+  String get chatStopShowingReply => 'Stop showing reply';
+
+  @override
+  String get chatReplyStopped => 'Stopped';
+
+  @override
   String get sessionsTabAgents => 'Agent sessions';
 
   @override
@@ -4373,6 +4382,166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminBackupErrorNetwork =>
       'Backup status could not be loaded. Check the connection and try again.';
+
+  @override
+  String get configPageBookkeeping => 'Bookkeeping';
+
+  @override
+  String get configPageBookkeepingSubtitle =>
+      'Receipts and bank CSV into reviewed drafts';
+
+  @override
+  String get bookkeepingTitle => 'Bookkeeping drafts';
+
+  @override
+  String get bookkeepingLocalNote =>
+      'Everything stays on this device. Nothing is posted or sent: only drafts you confirm are exported to a CSV file you save.';
+
+  @override
+  String get bookkeepingOcrNote =>
+      'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from keyword rules, not from a model.';
+
+  @override
+  String get bookkeepingImportReceipts => 'Import receipts';
+
+  @override
+  String get bookkeepingImportBankCsv => 'Import bank CSV';
+
+  @override
+  String bookkeepingExportConfirmed(int count) {
+    return 'Export confirmed ($count)';
+  }
+
+  @override
+  String get bookkeepingChartOfAccounts => 'Chart of accounts';
+
+  @override
+  String get bookkeepingEmpty =>
+      'No drafts yet. Import receipt images or a bank CSV.';
+
+  @override
+  String get bookkeepingSuggested => 'Suggested';
+
+  @override
+  String get bookkeepingConfirmed => 'Confirmed';
+
+  @override
+  String get bookkeepingNeedsReview => 'Needs review';
+
+  @override
+  String get bookkeepingConfirm => 'Confirm';
+
+  @override
+  String get bookkeepingReopen => 'Reopen';
+
+  @override
+  String get bookkeepingEdit => 'Edit';
+
+  @override
+  String get bookkeepingDelete => 'Delete';
+
+  @override
+  String get bookkeepingFieldVendor => 'Vendor or description';
+
+  @override
+  String get bookkeepingFieldDate => 'Date (YYYY-MM-DD)';
+
+  @override
+  String get bookkeepingFieldTotal => 'Total';
+
+  @override
+  String get bookkeepingFieldGst => 'GST (TPS)';
+
+  @override
+  String get bookkeepingFieldQst => 'QST (TVQ)';
+
+  @override
+  String get bookkeepingFieldCategory => 'Category';
+
+  @override
+  String get bookkeepingUncategorised => 'Uncategorised';
+
+  @override
+  String get bookkeepingInvalidValue => 'Check the date and amounts.';
+
+  @override
+  String get bookkeepingSave => 'Save';
+
+  @override
+  String get bookkeepingCancel => 'Cancel';
+
+  @override
+  String get bookkeepingNeedsCategory =>
+      'Choose a category and enter a non-zero total before confirming.';
+
+  @override
+  String bookkeepingImported(int count) {
+    return '$count drafts added';
+  }
+
+  @override
+  String bookkeepingSkippedPdf(String name) {
+    return '$name: PDF text cannot be read yet, not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedOcr(String name) {
+    return '$name: text recognition is not available on this device, not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedNoText(String name) {
+    return '$name: no text found, not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedUnsupported(String name) {
+    return '$name: unsupported file type, not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedCsv(String name) {
+    return '$name: columns not recognised (a date, a description and an amount or debit column are needed).';
+  }
+
+  @override
+  String bookkeepingCsvSkipped(int credits, int unreadable) {
+    return '$credits deposits and $unreadable unreadable rows skipped.';
+  }
+
+  @override
+  String bookkeepingImportFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get bookkeepingExportNone => 'No confirmed drafts to export.';
+
+  @override
+  String bookkeepingExported(int count, String filename) {
+    return 'Exported $count confirmed drafts as $filename';
+  }
+
+  @override
+  String bookkeepingExportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get bookkeepingAccountCode => 'Code';
+
+  @override
+  String get bookkeepingAccountName => 'Name';
+
+  @override
+  String get bookkeepingAccountKeywords =>
+      'Suggestion keywords (comma separated)';
+
+  @override
+  String get bookkeepingAddAccount => 'Add account';
+
+  @override
+  String get bookkeepingAccountCodeTaken => 'That code is already used.';
 
   @override
   String get deploymentProfileTitle => 'Deployment profile';

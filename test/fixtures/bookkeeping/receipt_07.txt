@@ -1,0 +1,5 @@
+Bistro Exemple
+03-11-2026
+Pizza 18.00
+Burger 15.00
+Total 33.00

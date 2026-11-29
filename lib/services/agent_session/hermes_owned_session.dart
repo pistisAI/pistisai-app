@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -181,10 +182,7 @@ HarnessEvent? harnessEventForSse({
         retryable: event.name == 'error',
       );
     case 'run.cancelled':
-      return HarnessError(
-        channelId: channelId,
-        message: 'The agent stopped that turn.',
-      );
+      return HarnessCancelled(channelId: channelId);
     default:
       return null;
   }
@@ -286,48 +284,118 @@ class HermesOwnedSessionApi {
         response.statusCode == 404;
   }
 
+  /// `POST /v1/runs/{run_id}/stop`. True when Hermes accepted the stop, or
+  /// the run had already ended.
+  Future<bool> stopRun(String runId) async {
+    final response = await client
+        .post(
+          Uri.parse('$baseUrl/v1/runs/${Uri.encodeComponent(runId)}/stop'),
+          headers: headers(),
+        )
+        .timeout(const Duration(seconds: 5));
+    return response.statusCode == 200 ||
+        response.statusCode == 202 ||
+        response.statusCode == 409;
+  }
+
   /// Opens `POST /api/sessions/{id}/chat/stream` and yields harness events.
+  ///
+  /// [onRunId] receives the run id Hermes puts in every event of the turn
+  /// (the first one is `run.started`), so the turn can be stopped.
+  ///
+  /// Cancelling the returned subscription closes the HTTP response at once
+  /// (an `async*` generator would only notice at its next event), which also
+  /// makes Hermes interrupt the run.
   Stream<HarnessEvent> chatStream({
     required String channelId,
     required String sessionId,
     required String message,
-  }) async* {
-    final request = http.Request(
-      'POST',
-      Uri.parse(
-        '$baseUrl/api/sessions/${Uri.encodeComponent(sessionId)}/chat/stream',
-      ),
-    );
-    request.headers.addAll(headers());
-    request.headers['Accept'] = 'text/event-stream';
-    request.body = jsonEncode(<String, Object?>{'message': message});
-    final response = await client.send(request);
-    if (response.statusCode != 200) {
-      yield HarnessError(
-        channelId: channelId,
-        message: 'Hermes did not start the turn (${response.statusCode}).',
-        retryable: response.statusCode >= 500,
-      );
-      return;
+    void Function(String runId)? onRunId,
+  }) {
+    late final StreamController<HarnessEvent> out;
+    StreamSubscription<List<int>>? body;
+    var closed = false;
+
+    void finish() {
+      if (!out.isClosed) unawaited(out.close());
     }
-    final parser = HermesSseParser();
-    var sawTerminal = false;
-    await for (final bytes in response.stream) {
-      for (final event in parser.add(utf8.decode(bytes))) {
-        final harness = harnessEventForSse(channelId: channelId, event: event);
-        if (harness == null) continue;
-        if (harness is HarnessMessageCompleted || harness is HarnessError) {
-          sawTerminal = true;
+
+    Future<void> run() async {
+      try {
+        final request = http.Request(
+          'POST',
+          Uri.parse(
+            '$baseUrl/api/sessions/${Uri.encodeComponent(sessionId)}'
+            '/chat/stream',
+          ),
+        );
+        request.headers.addAll(headers());
+        request.headers['Accept'] = 'text/event-stream';
+        request.body = jsonEncode(<String, Object?>{'message': message});
+        final response = await client.send(request);
+        if (closed) {
+          unawaited(response.stream.listen(null).cancel());
+          return;
         }
-        yield harness;
+        if (response.statusCode != 200) {
+          out.add(HarnessError(
+            channelId: channelId,
+            message: 'Hermes did not start the turn (${response.statusCode}).',
+            retryable: response.statusCode >= 500,
+          ));
+          finish();
+          return;
+        }
+        final parser = HermesSseParser();
+        var sawTerminal = false;
+        body = response.stream.listen(
+          (bytes) {
+            for (final event in parser.add(utf8.decode(bytes))) {
+              if (closed) return;
+              final runId = event.data['run_id'];
+              if (onRunId != null && runId is String && runId.isNotEmpty) {
+                onRunId(runId);
+              }
+              final harness =
+                  harnessEventForSse(channelId: channelId, event: event);
+              if (harness == null) continue;
+              if (harness is HarnessMessageCompleted ||
+                  harness is HarnessError ||
+                  harness is HarnessCancelled) {
+                sawTerminal = true;
+              }
+              out.add(harness);
+            }
+          },
+          onError: (Object error, StackTrace stack) {
+            if (!closed) out.addError(error, stack);
+            finish();
+          },
+          onDone: () {
+            if (!sawTerminal && !closed) {
+              out.add(HarnessError(
+                channelId: channelId,
+                message: 'The agent stream ended before a reply.',
+                retryable: true,
+              ));
+            }
+            finish();
+          },
+          cancelOnError: true,
+        );
+      } catch (error, stack) {
+        if (!closed) out.addError(error, stack);
+        finish();
       }
     }
-    if (!sawTerminal) {
-      yield HarnessError(
-        channelId: channelId,
-        message: 'The agent stream ended before a reply.',
-        retryable: true,
-      );
-    }
+
+    out = StreamController<HarnessEvent>(
+      onListen: () => unawaited(run()),
+      onCancel: () async {
+        closed = true;
+        await body?.cancel();
+      },
+    );
+    return out.stream;
   }
 }

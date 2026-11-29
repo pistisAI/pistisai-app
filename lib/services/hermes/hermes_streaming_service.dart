@@ -336,29 +336,71 @@ class HermesStreamingService extends StreamingService {
     required String channelId,
     required String sessionId,
     required String message,
-  }) async* {
-    try {
-      await for (final event in _ownedApi().chatStream(
-        channelId: channelId,
-        sessionId: sessionId,
-        message: message,
-      )) {
-        if (event is HarnessApprovalRequested) {
-          final sink = approvalSink;
-          if (sink == null) {
-            unawaited(respondApproval(
-              runId: event.runId,
-              requestId: event.requestId,
-              approve: false,
-            ));
-          } else {
-            unawaited(sink.onApprovalRequested(event));
-          }
-        }
-        yield event;
-      }
-    } finally {
+    void Function(String runId)? onRunId,
+  }) {
+    // A controller, not async*: cancelling the listener must close the HTTP
+    // stream at once (that is how a stop interrupts the run).
+    StreamSubscription<HarnessEvent>? inner;
+    late final StreamController<HarnessEvent> out;
+    var ended = false;
+    void end() {
+      if (ended) return;
+      ended = true;
       approvalSink?.onRunEnded(channelId);
+    }
+
+    out = StreamController<HarnessEvent>(
+      onListen: () {
+        inner = _ownedApi()
+            .chatStream(
+              channelId: channelId,
+              sessionId: sessionId,
+              message: message,
+              onRunId: onRunId,
+            )
+            .listen(
+          (event) {
+            if (event is HarnessApprovalRequested) {
+              final sink = approvalSink;
+              if (sink == null) {
+                unawaited(respondApproval(
+                  runId: event.runId,
+                  requestId: event.requestId,
+                  approve: false,
+                ));
+              } else {
+                unawaited(sink.onApprovalRequested(event));
+              }
+            }
+            out.add(event);
+          },
+          onError: out.addError,
+          onDone: () {
+            end();
+            out.close();
+          },
+        );
+      },
+      onPause: () => inner?.pause(),
+      onResume: () => inner?.resume(),
+      onCancel: () async {
+        end();
+        await inner?.cancel();
+      },
+    );
+    return out.stream;
+  }
+
+  /// Asks Hermes to stop a running turn (`POST /v1/runs/{run_id}/stop`) with
+  /// the same loopback client and key as the turn itself. False when the
+  /// request failed; the caller still closes the stream, which interrupts
+  /// the run too.
+  Future<bool> stopOwnedRun(String runId) async {
+    try {
+      return await _ownedApi().stopRun(runId);
+    } catch (e) {
+      appLogger.error('[Hermes] Could not stop the run', error: e);
+      return false;
     }
   }
 
@@ -487,6 +529,16 @@ class HermesStreamingService extends StreamingService {
           // A person answers through approvalSink; nothing to show here.
           break;
         case HarnessMessageCompleted():
+          final complete = StreamingMessage.complete(
+            id: messageId,
+            conversationId: conversationId,
+            sequence: sequence++,
+            model: model == 'default' ? 'hermes-agent' : model,
+          );
+          _messageController.add(complete);
+          yield complete;
+          return;
+        case HarnessCancelled():
           final complete = StreamingMessage.complete(
             id: messageId,
             conversationId: conversationId,

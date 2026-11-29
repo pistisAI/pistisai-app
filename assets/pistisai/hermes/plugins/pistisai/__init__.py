@@ -752,6 +752,12 @@ def _api_server_route_factory(native, adapter):
 # ---------------------------------------------------------------------------
 
 _CONSENT_FILE = "screen-consent.json"
+_SELF_IMPROVEMENT_FILE = "self-improvement-consent.json"
+
+# skill_manage lets the agent create, patch, delete and add files to its own
+# skills (upstream tools/skill_manager_tool.py). Every action it has writes, so
+# the whole tool needs consent. Reading skills is skills_list / skill_view.
+_SELF_MODIFY_TOOLS = frozenset({"skill_manage"})
 
 # Hermes tool that captures the screen or drives the desktop (tools/computer_use).
 _SCREEN_TOOLS = frozenset({"computer_use"})
@@ -792,18 +798,27 @@ def _consent_path() -> str:
     return os.path.join(home, "pistisai", _CONSENT_FILE)
 
 
-def _screen_control_allowed() -> bool:
-    """True only when the state file says the user allowed screen control.
+def _consent_flag(filename: str, key: str) -> bool:
+    """True only when the state file holds the JSON boolean true for ``key``.
 
-    Missing file, unreadable file, bad JSON or any value other than the JSON
-    boolean true all mean "not allowed" (fail closed).
+    Missing file, unreadable file, bad JSON or any other value all mean "not
+    allowed" (fail closed).
     """
+    home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
     try:
-        with open(_consent_path(), encoding="utf-8") as f:
+        with open(os.path.join(home, "pistisai", filename), encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError):
         return False
-    return isinstance(data, dict) and data.get("screen_control") is True
+    return isinstance(data, dict) and data.get(key) is True
+
+
+def _screen_control_allowed() -> bool:
+    return _consent_flag(_CONSENT_FILE, "screen_control")
+
+
+def _self_improvement_allowed() -> bool:
+    return _consent_flag(_SELF_IMPROVEMENT_FILE, "self_improvement")
 
 
 def _name_tokens(tool_name: str) -> set:
@@ -907,6 +922,16 @@ def _screen_block() -> dict:
     }
 
 
+def _self_improvement_block() -> dict:
+    return {
+        "action": "block",
+        "message": (
+            "BLOCKED: self-improvement is off. The user has not allowed this "
+            "assistant to create or change its own skills. Do not retry; you "
+            "may still read skills with skills_list and skill_view."),
+    }
+
+
 def _on_pre_tool_call(**kw) -> dict | None:
     """Block screen tools without consent; escalate critical tools to a human."""
     tool_name = kw.get("tool_name")
@@ -917,6 +942,8 @@ def _on_pre_tool_call(**kw) -> dict | None:
         args = args if isinstance(args, dict) else {}
         if _is_screen_tool(tool_name):
             return None if _screen_control_allowed() else _screen_block()
+        if tool_name in _SELF_MODIFY_TOOLS:
+            return None if _self_improvement_allowed() else _self_improvement_block()
         if tool_name in _FILE_WRITE_TOOLS:
             category = _file_write_category(args)
         else:
@@ -930,6 +957,8 @@ def _on_pre_tool_call(**kw) -> dict | None:
         _log.exception("pistisai: tool gate failed for %s", tool_name)
         if _is_screen_tool(tool_name):
             return _screen_block()
+        if tool_name in _SELF_MODIFY_TOOLS:
+            return _self_improvement_block()
         category = "file_write" if tool_name in _FILE_WRITE_TOOLS else _category_for_name(tool_name)
         if category is None:
             return None

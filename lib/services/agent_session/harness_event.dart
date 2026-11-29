@@ -164,6 +164,13 @@ final class HarnessApprovalRequested extends HarnessEvent {
   bool get canApproveOnce => choices.contains('once');
 }
 
+/// The runtime ended the turn because it was stopped (by
+/// [HarnessAdapter.cancelTurn] or from elsewhere). Not an error: the text
+/// already received stays valid.
+final class HarnessCancelled extends HarnessEvent {
+  const HarnessCancelled({required super.channelId});
+}
+
 /// The harness could not do what was asked.
 final class HarnessError extends HarnessEvent {
   const HarnessError({
