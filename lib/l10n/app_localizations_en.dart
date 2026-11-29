@@ -4562,4 +4562,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sealedLocalModelUnknownBody =>
       'The hardware check is not available here, so we cannot say whether this computer can host a local model. If it cannot, a local machine we provide can host the model.';
+
+  @override
+  String get codeBlockCopyTooltip => 'Copy code';
+
+  @override
+  String get codeBlockCopied => 'Code copied to the clipboard';
 }

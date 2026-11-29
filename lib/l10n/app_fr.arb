@@ -1321,5 +1321,7 @@
   "sealedLocalModelNotReadyTitle": "Modèle local : pas prêt",
   "sealedLocalModelNotReadyBody": "Cet ordinateur est en dessous de ce que demande un modèle local. Une machine locale que nous fournissons peut héberger le modèle.",
   "sealedLocalModelUnknownTitle": "Modèle local : inconnu",
-  "sealedLocalModelUnknownBody": "La vérification du matériel n'est pas disponible ici ; nous ne pouvons donc pas dire si cet ordinateur peut héberger un modèle local. S'il ne le peut pas, une machine locale que nous fournissons peut héberger le modèle."
+  "sealedLocalModelUnknownBody": "La vérification du matériel n'est pas disponible ici ; nous ne pouvons donc pas dire si cet ordinateur peut héberger un modèle local. S'il ne le peut pas, une machine locale que nous fournissons peut héberger le modèle.",
+  "codeBlockCopyTooltip": "Copier le code",
+  "codeBlockCopied": "Code copié dans le presse-papiers"
 }

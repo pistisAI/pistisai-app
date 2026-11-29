@@ -7904,6 +7904,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The hardware check is not available here, so we cannot say whether this computer can host a local model. If it cannot, a local machine we provide can host the model.'**
   String get sealedLocalModelUnknownBody;
+
+  /// No description provided for @codeBlockCopyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get codeBlockCopyTooltip;
+
+  /// No description provided for @codeBlockCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied to the clipboard'**
+  String get codeBlockCopied;
 }
 
 class _AppLocalizationsDelegate

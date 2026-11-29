@@ -97,6 +97,7 @@ flutter test \
   test/widgets/overview_screen_test.dart \
   test/widgets/logout_token_clearing_timing_test.dart \
   test/widgets/voice/ \
+  test/widgets/message_content_code_block_test.dart \
   test/integration/navigation_test.dart \
   test/integration/settings_integration_test.dart \
   test/integration/evolution_flow_test.dart \

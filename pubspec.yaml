@@ -85,6 +85,8 @@ dependencies:
 
   # Rich message rendering
   flutter_markdown_plus: ^1.0.10
+  markdown: ^7.3.1
+  re_highlight: 0.0.3
 
   # Web interop for dart:js_interop
   web: ^1.0.0

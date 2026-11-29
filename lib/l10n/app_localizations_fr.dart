@@ -4623,4 +4623,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sealedLocalModelUnknownBody =>
       'La vérification du matériel n\'est pas disponible ici ; nous ne pouvons donc pas dire si cet ordinateur peut héberger un modèle local. S\'il ne le peut pas, une machine locale que nous fournissons peut héberger le modèle.';
+
+  @override
+  String get codeBlockCopyTooltip => 'Copier le code';
+
+  @override
+  String get codeBlockCopied => 'Code copié dans le presse-papiers';
 }
