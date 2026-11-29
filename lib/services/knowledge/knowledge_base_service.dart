@@ -244,12 +244,12 @@ class KnowledgeBaseService {
         outside++;
         continue;
       }
-      if (seen.length >= limits.maxFilesPerFolder) {
-        over++;
-        continue;
-      }
       if (info.size > limits.maxFileBytes) {
         tooLarge++;
+        continue;
+      }
+      if (seen.length >= limits.maxFilesPerFolder) {
+        over++;
         continue;
       }
       final bytes = await _fs.readBytes(real, maxBytes: limits.maxFileBytes);
