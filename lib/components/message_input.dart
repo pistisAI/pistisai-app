@@ -8,6 +8,15 @@ import '../config/theme.dart';
 class MessageInput extends StatefulWidget {
   final Function(String) onSendMessage;
   final bool isLoading;
+
+  /// Stops the running reply. When set, the stop button replaces the send
+  /// button while [isLoading]. The text field stays editable meanwhile, but
+  /// nothing is sent until the reply ends or is stopped (no queue).
+  final VoidCallback? onStop;
+
+  /// True when stopping really stops the agent in its runtime. Decides the
+  /// label: "Stop", or "Stop showing reply" when the runtime keeps working.
+  final bool stopCancelsRuntime;
   final String? placeholder;
   final int maxLines;
 
@@ -15,6 +24,8 @@ class MessageInput extends StatefulWidget {
     super.key,
     required this.onSendMessage,
     this.isLoading = false,
+    this.onStop,
+    this.stopCancelsRuntime = false,
     this.placeholder,
     this.maxLines = 4,
   });
@@ -127,7 +138,6 @@ class _MessageInputState extends State<MessageInput> {
                       focusNode: _focusNode,
                       maxLines: null,
                       textInputAction: TextInputAction.send,
-                      enabled: !widget.isLoading,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: AppTheme.colorsOf(context).textColor,
                             height: 1.5,
@@ -163,7 +173,39 @@ class _MessageInputState extends State<MessageInput> {
     );
   }
 
+  Widget _buildStopButton() {
+    final l10n = AppLocalizations.of(context);
+    final label = widget.stopCancelsRuntime
+        ? l10n.chatStopReply
+        : l10n.chatStopShowingReply;
+    final colors = AppTheme.colorsOf(context);
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: SizedBox(
+          key: const ValueKey('message-input-stop'),
+          width: 48,
+          height: 48,
+          child: Material(
+            color: colors.primary,
+            borderRadius: BorderRadius.circular(AppTheme.borderRadiusM),
+            child: InkWell(
+              onTap: widget.onStop,
+              borderRadius: BorderRadius.circular(AppTheme.borderRadiusM),
+              child: Center(
+                child: Icon(Icons.stop, color: colors.textColor, size: 22),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSendButton() {
+    if (widget.isLoading && widget.onStop != null) return _buildStopButton();
     final canSend = !_isEmpty && !widget.isLoading;
 
     return AnimatedContainer(

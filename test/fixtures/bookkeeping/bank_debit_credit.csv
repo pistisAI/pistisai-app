@@ -1,0 +1,6 @@
+Date,Description,Debit,Credit
+2026-11-01,Example Insurance Co,120.00,
+2026-11-02,"Cafe Exemple, Main St",5.18,
+2026-11-03,Client deposit,,500.00
+2026-11-04,Example Rent Corp,1200.00,
+not-a-date,Broken row,10.00,

@@ -85,11 +85,13 @@ flutter test \
   test/services/agent_session/ \
   test/services/conversation_trash_test.dart \
   test/widgets/chat/ \
+  test/components/message_input_stop_test.dart \
   test/screens/instances/instances_screen_test.dart \
   test/screens/admin/ \
   test/services/admin_center_dns_validation_test.dart \
   test/screens/settings/daemon_settings_honest_test.dart \
   test/screens/settings/vision_settings_honest_test.dart \
+  test/screens/settings/bookkeeping_screen_test.dart \
   test/screens/avatar/avatar_settings_honest_test.dart \
   test/screens/desktop/file_paste_test.dart \
   test/services/vision/ocr_engine_service_test.dart \

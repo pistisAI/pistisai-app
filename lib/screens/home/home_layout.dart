@@ -489,6 +489,8 @@ class _ChatPaneState extends State<_ChatPane> {
                   onSendMessage: (message) =>
                       widget.onSendMessage(chatService, message),
                   isLoading: chatService.isLoading,
+                  onStop: chatService.stopGeneration,
+                  stopCancelsRuntime: chatService.canCancelRuntime,
                   placeholder: AppLocalizations.of(context)
                       .homeMessagePlaceholder(connectedAgentDisplayName()),
                 ),
