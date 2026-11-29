@@ -14,37 +14,53 @@ class WelcomeStep extends StatelessWidget {
   /// service locator.
   final HardwareCapabilityService? capabilityService;
 
-  static bool _isCompact(double maxHeight) => maxHeight < 620;
+  /// Content stops growing past this width so wide windows stay readable.
+  static const double _maxContentWidth = 960;
+
+  /// Below this width the feature cards stack in a single column.
+  static const double _stackedBelowWidth = 480;
+
+  /// Compact spacing applies to short or narrow viewports (#1225).
+  static bool _isCompact(double maxWidth, double maxHeight) =>
+      maxHeight < 620 || maxWidth < 600;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = _isCompact(constraints.maxHeight);
+        final compact = _isCompact(constraints.maxWidth, constraints.maxHeight);
         final padding = compact ? 16.0 : 24.0;
         final sectionGap = compact ? 12.0 : 20.0;
         final avatarSize = compact ? 72.0 : 96.0;
+        final stacked = constraints.maxWidth < _stackedBelowWidth;
 
+        // The page scrolls vertically when it does not fit; the Back/Next bar
+        // lives outside this step, so it stays reachable.
         return SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(padding, padding, padding, padding + 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(child: _AvatarCircle(size: avatarSize)),
-              SizedBox(height: sectionGap),
-              const Center(child: _TitleText()),
-              SizedBox(height: compact ? 8 : 12),
-              const Center(child: _SubtitleText()),
-              SizedBox(height: sectionGap),
-              _FeatureCards(compact: compact),
-              SizedBox(height: sectionGap),
-              const _InfoBox(),
-              if (capabilityService != null) ...[
-                SizedBox(height: compact ? 8 : 12),
-                LocalModelCapabilityCard(service: capabilityService!),
-              ],
-            ],
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _maxContentWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(child: _AvatarCircle(size: avatarSize)),
+                  SizedBox(height: sectionGap),
+                  const Center(child: _TitleText()),
+                  SizedBox(height: compact ? 8 : 12),
+                  const Center(child: _SubtitleText()),
+                  SizedBox(height: sectionGap),
+                  _FeatureCards(compact: compact, stacked: stacked),
+                  SizedBox(height: sectionGap),
+                  const _InfoBox(),
+                  if (capabilityService != null) ...[
+                    SizedBox(height: compact ? 8 : 12),
+                    LocalModelCapabilityCard(service: capabilityService!),
+                  ],
+                ],
+              ),
+            ),
           ),
         );
       },
@@ -106,17 +122,18 @@ class _SubtitleText extends StatelessWidget {
 }
 
 class _FeatureCards extends StatelessWidget {
-  const _FeatureCards({required this.compact});
+  const _FeatureCards({required this.compact, required this.stacked});
 
   final bool compact;
+  final bool stacked;
+
+  /// Narrowest a card may get before the grid drops a column.
+  static const double _minCardWidth = 150;
+  static const double _maxCardWidth = 220;
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: compact ? 10 : 16,
-      runSpacing: compact ? 10 : 16,
-      children: [
+    final cards = <Widget>[
         _FeatureCard(
           compact: compact,
           icon: Icons.chat_bubble_outline,
@@ -152,7 +169,29 @@ class _FeatureCards extends StatelessWidget {
           description:
               AppLocalizations.of(context).welcomeFeatureVisionDescription,
         ),
-      ],
+    ];
+    final gap = compact ? 10.0 : 16.0;
+
+    // Card width comes from the space available, not from fixed pixels.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxWidth;
+        final columns = stacked
+            ? 1
+            : ((available + gap) / (_minCardWidth + gap))
+                .floor()
+                .clamp(1, cards.length);
+        final cardWidth = ((available - gap * (columns - 1)) / columns)
+            .clamp(0.0, stacked ? double.infinity : _maxCardWidth);
+        return Wrap(
+          alignment: WrapAlignment.center,
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final card in cards) SizedBox(width: cardWidth, child: card),
+          ],
+        );
+      },
     );
   }
 }
@@ -207,12 +246,10 @@ class _FeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardWidth = compact ? 118.0 : 140.0;
     final cardPadding = compact ? 10.0 : 16.0;
     final iconSize = compact ? 24.0 : 32.0;
 
     return Container(
-      width: cardWidth,
       padding: EdgeInsets.all(cardPadding),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
