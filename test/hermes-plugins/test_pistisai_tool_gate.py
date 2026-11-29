@@ -8,8 +8,8 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
-from unittest import mock
 
 
 def _load_plugin():
@@ -41,7 +41,7 @@ class ToolGateTest(unittest.TestCase):
         self.workspace = tempfile.TemporaryDirectory()
         self.addCleanup(self.home.cleanup)
         self.addCleanup(self.workspace.cleanup)
-        env = mock.patch.dict(os.environ, {
+        env = unittest.mock.patch.dict(os.environ, {
             "HERMES_HOME": self.home.name,
             "TERMINAL_CWD": self.workspace.name,
         })
@@ -158,7 +158,7 @@ class ToolGateTest(unittest.TestCase):
         self.assertIsNone(self._call("memory", {"action": "add"}))
 
     def test_skill_manage_blocks_when_check_raises(self):
-        with mock.patch.object(self.mod, "_self_improvement_allowed", side_effect=RuntimeError("boom")):
+        with unittest.mock.patch.object(self.mod, "_self_improvement_allowed", side_effect=RuntimeError("boom")):
             self.assertEqual(self._call("skill_manage")["action"], "block")
 
     # -- critical actions ---------------------------------------------------
@@ -270,9 +270,9 @@ class ToolGateTest(unittest.TestCase):
         self.assertEqual(
             self.mod._on_pre_tool_call(tool_name="terminal", args="not a dict")["action"],
             "approve")
-        with mock.patch.object(self.mod, "_screen_control_allowed", side_effect=RuntimeError("boom")):
+        with unittest.mock.patch.object(self.mod, "_screen_control_allowed", side_effect=RuntimeError("boom")):
             self.assertEqual(self._call("computer_use")["action"], "block")
-        with mock.patch.object(self.mod, "_preview", side_effect=RuntimeError("boom")):
+        with unittest.mock.patch.object(self.mod, "_preview", side_effect=RuntimeError("boom")):
             self.assertEqual(self._call("terminal", {"command": "ls"})["action"], "approve")
 
     def test_directives_are_valid_for_hermes(self):
