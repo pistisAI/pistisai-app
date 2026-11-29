@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/services/deployment_profile.dart';
 import 'package:pistisai/services/hardware/hardware_capability_service.dart';
-import 'package:pistisai/services/hardware/local_model_capability.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
 import 'package:pistisai/widgets/settings/deployment_profile_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';

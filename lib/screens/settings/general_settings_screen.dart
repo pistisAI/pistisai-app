@@ -58,9 +58,9 @@ class GeneralSettingsScreen extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 // Privacy: crash reports and cloud outbound are opt-in
-                const DeploymentProfileTile(),
-                const SizedBox(height: 8),
                 const CloudServicesTile(),
+                const SizedBox(height: 8),
+                const DeploymentProfileTile(),
                 const SizedBox(height: 8),
                 const CrashReportingTile(),
                 const SizedBox(height: 8),
