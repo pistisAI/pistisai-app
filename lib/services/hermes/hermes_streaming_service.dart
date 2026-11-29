@@ -447,11 +447,11 @@ class HermesStreamingService extends StreamingService {
           _messageController.add(complete);
           yield complete;
           return;
-        case HarnessError(:final message):
+        case HarnessError(:final code, :final message):
           final errorMsg = StreamingMessage.error(
             id: messageId,
             conversationId: conversationId,
-            error: message,
+            error: message ?? code.name,
             sequence: sequence++,
           );
           _messageController.add(errorMsg);

@@ -2787,5 +2787,164 @@
   "adminBackupErrorUnauthorized": "Your session has expired. Sign in again to see backup status.",
   "adminBackupErrorForbidden": "Your account is not allowed to see backup status.",
   "adminBackupErrorCloudOff": "Cloud services are off, so backup status was not requested. Turn them on in Settings to see it.",
-  "adminBackupErrorNetwork": "Backup status could not be loaded. Check the connection and try again."
+  "adminBackupErrorNetwork": "Backup status could not be loaded. Check the connection and try again.",
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Sidebar entry for the chat home."
+  },
+  "navSectionNavigation": "Navigation",
+  "@navSectionNavigation": {
+    "description": "Sidebar section title."
+  },
+  "navOverview": "Overview",
+  "@navOverview": {
+    "description": "Sidebar entry."
+  },
+  "navChannels": "Channels",
+  "@navChannels": {
+    "description": "Sidebar entry."
+  },
+  "navSessions": "Sessions",
+  "@navSessions": {
+    "description": "Sidebar entry."
+  },
+  "navRuntimes": "Runtimes",
+  "@navRuntimes": {
+    "description": "Sidebar entry for agent runtimes."
+  },
+  "navUsage": "Usage",
+  "@navUsage": {
+    "description": "Sidebar entry."
+  },
+  "navSectionManagement": "Management",
+  "@navSectionManagement": {
+    "description": "Sidebar section title."
+  },
+  "navAgents": "Agents",
+  "@navAgents": {
+    "description": "Sidebar entry."
+  },
+  "navSkills": "Skills",
+  "@navSkills": {
+    "description": "Sidebar entry."
+  },
+  "navNodes": "Nodes",
+  "@navNodes": {
+    "description": "Sidebar entry."
+  },
+  "navCronJobs": "Cron Jobs",
+  "@navCronJobs": {
+    "description": "Sidebar entry for scheduled jobs."
+  },
+  "navSectionAdvanced": "Advanced",
+  "@navSectionAdvanced": {
+    "description": "Sidebar section title."
+  },
+  "navConfig": "Config",
+  "@navConfig": {
+    "description": "Sidebar entry."
+  },
+  "navDebug": "Debug",
+  "@navDebug": {
+    "description": "Sidebar entry."
+  },
+  "navLogs": "Logs",
+  "@navLogs": {
+    "description": "Sidebar entry."
+  },
+  "navDocs": "Docs",
+  "@navDocs": {
+    "description": "Sidebar link to the online documentation."
+  },
+  "bannerNoAgentRuntime": "No agent runtime",
+  "@bannerNoAgentRuntime": {
+    "description": "Top banner text when no agent runtime is active."
+  },
+  "bannerRuntimeHealthy": "Runtime healthy",
+  "@bannerRuntimeHealthy": {
+    "description": "Top banner chip: the runtime answers."
+  },
+  "bannerRuntimeOffline": "Runtime offline",
+  "@bannerRuntimeOffline": {
+    "description": "Top banner chip: the runtime does not answer."
+  },
+  "bannerRuntimeModelCount": "{count, plural, =1{1 runtime model} other{{count} runtime models}}",
+  "@bannerRuntimeModelCount": {
+    "description": "Top banner chip with the number of models the runtime offers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trayShow": "Show {productName}",
+  "@trayShow": {
+    "description": "System tray menu item that shows the main window.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "trayHide": "Hide to Tray",
+  "@trayHide": {
+    "description": "System tray menu item that hides the window."
+  },
+  "trayStatusLine": "Status: {status}",
+  "@trayStatusLine": {
+    "description": "Disabled system tray menu line showing the connection state.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "trayStatusConnected": "Connected",
+  "@trayStatusConnected": {
+    "description": "Tray connection state."
+  },
+  "trayStatusPartiallyConnected": "Partially Connected",
+  "@trayStatusPartiallyConnected": {
+    "description": "Tray connection state."
+  },
+  "trayStatusConnecting": "Connecting...",
+  "@trayStatusConnecting": {
+    "description": "Tray connection state."
+  },
+  "trayStatusDisconnected": "Disconnected",
+  "@trayStatusDisconnected": {
+    "description": "Tray connection state."
+  },
+  "traySettings": "Settings",
+  "@traySettings": {
+    "description": "System tray menu item that opens settings."
+  },
+  "trayQuit": "Quit",
+  "@trayQuit": {
+    "description": "System tray menu item that quits the app."
+  },
+  "trayTooltip": "{productName} - {status}",
+  "@trayTooltip": {
+    "description": "Tooltip of the system tray icon.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "harnessErrorSessionNotOpened": "Could not open a Hermes session for this chat.",
+  "@harnessErrorSessionNotOpened": {
+    "description": "Shown when the Hermes runtime did not open a session."
+  },
+  "harnessErrorTurnNotAccepted": "Hermes did not accept that turn.",
+  "@harnessErrorTurnNotAccepted": {
+    "description": "Shown when the Hermes runtime refused a chat turn."
+  },
+  "harnessErrorUnknown": "The agent could not complete that request.",
+  "@harnessErrorUnknown": {
+    "description": "Shown for a harness error without a more specific code."
+  }
 }

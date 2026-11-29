@@ -61,7 +61,7 @@ class HermesHarnessAdapter implements HarnessAdapter {
     if (sessionId == null) {
       _emit(HarnessError(
         channelId: channelId,
-        message: 'Could not open a Hermes session for this chat.',
+        code: HarnessErrorCode.sessionNotOpened,
         retryable: true,
       ));
       return;
@@ -74,7 +74,7 @@ class HermesHarnessAdapter implements HarnessAdapter {
       if (text == null) {
         _emit(HarnessError(
           channelId: channelId,
-          message: 'Hermes did not accept that turn.',
+          code: HarnessErrorCode.turnNotAccepted,
           retryable: true,
         ));
         return;

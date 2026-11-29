@@ -869,8 +869,8 @@ class StreamingChatService extends ChangeNotifier {
           }
           _handleStreamingComplete();
           if (!done.isCompleted) done.complete();
-        case HarnessError(:final message):
-          _handleStreamingError(message);
+        case HarnessError(:final code, :final message):
+          _handleStreamingError(message ?? code.name);
           if (!done.isCompleted) done.complete();
         case HarnessToolStarted(:final toolName):
           _handleAgentEvent(AgentToolStarted(
