@@ -118,9 +118,12 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     );
   }
 
+  /// Side padding of the wizard chrome; tighter on narrow windows.
+  double get _edgePadding => MediaQuery.sizeOf(context).width < 600 ? 16 : 24;
+
   Widget _buildProgressIndicator(int currentStep, int totalSteps) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
+      padding: EdgeInsets.fromLTRB(_edgePadding, 16, _edgePadding, 12),
       child: Column(
         children: [
           Row(
@@ -207,7 +210,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     final isLastStep = currentStep == totalSteps - 1;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+      padding: EdgeInsets.fromLTRB(_edgePadding, 12, _edgePadding, 16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border(
