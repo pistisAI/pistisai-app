@@ -87,6 +87,7 @@ void main() {
       expect(caps.streaming, isFalse);
       expect(caps.agentEvents, isFalse);
       expect(caps.proactive, isFalse);
+      expect(caps.toolApproval, isFalse);
       expect(caps.cancel, isFalse);
     });
   });
@@ -107,6 +108,8 @@ void main() {
         const HarnessToolFinished(
             channelId: 'c', toolCallId: 't1', toolName: 'search'),
         const HarnessError(channelId: 'c', message: 'down'),
+        const HarnessApprovalRequested(
+            channelId: 'c', runId: 'run_1', requestId: 'r1'),
         const HarnessCancelled(channelId: 'c'),
       ];
       final labels = events
@@ -117,16 +120,17 @@ void main() {
                 HarnessToolFinished(:final failed) =>
                   failed ? 'toolFailed' : 'toolFinished',
                 HarnessError() => 'error',
+                HarnessApprovalRequested() => 'approval',
                 HarnessCancelled() => 'cancelled',
               })
           .toList();
-      expect(labels,
-          [
+      expect(labels, [
         'delta',
         'completed',
         'toolStarted',
         'toolFinished',
         'error',
+        'approval',
         'cancelled',
       ]);
       expect(events.every((e) => e.channelId == 'c'), isTrue);

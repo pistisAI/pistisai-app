@@ -10,6 +10,14 @@ enum CriticalActionCategory {
   dataExport,
   integrationCall,
   custom,
+
+  /// Agent tool calls (#1188): run a command, write a file outside the
+  /// workspace, send an email or message, pay, delete.
+  shellCommand,
+  fileWrite,
+  emailSend,
+  payment,
+  deletion,
 }
 
 /// What the agent or workflow wants to do before it runs.
@@ -23,6 +31,7 @@ class CriticalAction {
     this.workflowId,
     this.actionType,
     this.requiresApproval = false,
+    this.inline = false,
     String? id,
     DateTime? createdAt,
   })  : id = id ?? const Uuid().v4(),
@@ -36,6 +45,10 @@ class CriticalAction {
   final String? workflowId;
   final String? actionType;
   final bool requiresApproval;
+
+  /// True when the request is shown inside the chat next to the tool it
+  /// belongs to. The app-wide dialog skips it.
+  final bool inline;
   final DateTime createdAt;
 }
 
@@ -163,8 +176,13 @@ class ApprovalGateService extends ChangeNotifier {
   /// Pause until the user approves or denies. Non-critical actions auto-approve.
   ///
   /// Pending requests time out to [ApprovalVerdict.denied] after
-  /// [approvalTimeout]. [dispose] also denies any still-pending requests.
-  Future<ApprovalDecision> requestApproval(CriticalAction action) async {
+  /// [approvalTimeout], or after [timeout] when it is given; [Duration.zero]
+  /// means the request waits until the user decides (an interactive chat
+  /// request). [dispose] also denies any still-pending requests.
+  Future<ApprovalDecision> requestApproval(
+    CriticalAction action, {
+    Duration? timeout,
+  }) async {
     if (_disposed) {
       final decision = ApprovalDecision(
         requestId: action.id,
@@ -189,8 +207,9 @@ class ApprovalGateService extends ChangeNotifier {
 
     final completer = Completer<ApprovalDecision>();
     Timer? timeoutTimer;
-    if (_approvalTimeout > Duration.zero) {
-      timeoutTimer = Timer(_approvalTimeout, () {
+    final effectiveTimeout = timeout ?? _approvalTimeout;
+    if (effectiveTimeout > Duration.zero) {
+      timeoutTimer = Timer(effectiveTimeout, () {
         resolve(
           action.id,
           ApprovalVerdict.denied,

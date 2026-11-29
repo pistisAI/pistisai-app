@@ -1,5 +1,7 @@
 // Regression tests for #860 (chat tools sheet, Brain insights) and #861
 // (roadmap links, GUI automation execute, setup wizard wording).
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +15,7 @@ import 'package:pistisai/screens/onboarding/steps/completion_step.dart';
 import 'package:pistisai/services/agent_action_audit_service.dart';
 import 'package:pistisai/services/agent_runtime/agent_runtime_client.dart';
 import 'package:pistisai/services/gui_automation_service.dart';
+import 'package:pistisai/services/hermes/gui_consent_state_store.dart';
 import 'package:pistisai/services/auth_service.dart';
 import 'package:pistisai/services/onboarding/setup_wizard_service.dart';
 import 'package:pistisai/services/provider_configuration_manager.dart';
@@ -262,17 +265,17 @@ void main() {
 
   testWidgets('Hermes GUI control is consent for the harness plugin',
       (tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    final prefs = await SharedPreferences.getInstance();
+    final home = Directory.systemTemp.createTempSync('pistisai-gui-ui');
+    addTearDown(() => home.deleteSync(recursive: true));
     final service = GuiAutomationService(
       harness: AgentRuntimeKind.hermes,
-      preferences: prefs,
+      stateStore: FileGuiConsentStateStore(readHome: () => home.path),
       recordAudit: ({
         required bool granted,
         required String harnessName,
       }) async {},
     );
-    await service.load();
+    await tester.runAsync(service.load);
 
     await tester.pumpWidget(
       _app(GuiAutomationScreen(service: service)),
@@ -284,11 +287,37 @@ void main() {
     expect(find.text('Screenshot'), findsNothing);
     expect(find.text('Analyze'), findsNothing);
 
-    await tester.tap(find.byType(Switch));
-    await tester.pumpAndSettle();
+    await tester.runAsync(() => service.setConsent(true));
+    await tester.pump();
 
     expect(service.consentGranted, isTrue);
     expect(find.textContaining('Allowed.'), findsOneWidget);
+    final state = File(
+      '${home.path}/${FileGuiConsentStateStore.directoryName}/'
+      '${FileGuiConsentStateStore.fileName}',
+    );
+    expect(state.readAsStringSync(), contains('"screen_control":true'));
+  });
+
+  testWidgets('the switch is disabled and says why when the state cannot be '
+      'stored', (tester) async {
+    final service = GuiAutomationService(
+      harness: AgentRuntimeKind.hermes,
+      stateStore: FileGuiConsentStateStore(readHome: () => null),
+      recordAudit: ({
+        required bool granted,
+        required String harnessName,
+      }) async {},
+    );
+    await service.load();
+
+    await tester.pumpWidget(_app(GuiAutomationScreen(service: service)));
+    await tester.pump();
+
+    final tile = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+    expect(tile.value, isFalse);
+    expect(tile.onChanged, isNull);
+    expect(find.textContaining('Screen control stays off'), findsOneWidget);
   });
 
   testWidgets('wizard final step does not claim setup is saved (#861)',

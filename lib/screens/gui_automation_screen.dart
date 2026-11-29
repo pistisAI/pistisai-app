@@ -139,9 +139,20 @@ class _GuiAutomationScreenState extends State<GuiAutomationScreen> {
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.guiHarnessConsent),
           value: _service.consentGranted,
-          onChanged: (value) => _service.setConsent(value),
+          onChanged:
+              _service.stateAvailable ? (value) => _service.setConsent(value) : null,
         ),
+        if (!_service.stateAvailable)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.guiStateUnavailable),
+          ),
         if (_service.consentGranted) Text(l10n.guiHarnessAllowed),
+        if (_service.stateFailed)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.guiStateWriteFailed),
+          ),
         if (_service.auditFailed)
           Padding(
             padding: const EdgeInsets.only(top: 8),

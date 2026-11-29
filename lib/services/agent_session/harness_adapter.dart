@@ -13,6 +13,7 @@ class HarnessCapabilities {
     this.streaming = false,
     this.agentEvents = false,
     this.proactive = false,
+    this.toolApproval = false,
     this.cancel = false,
   });
 
@@ -28,6 +29,10 @@ class HarnessCapabilities {
   /// arrive on [HarnessAdapter.events] without a poll.
   final bool proactive;
 
+  /// [HarnessAdapter.events] carries [HarnessApprovalRequested] and a person
+  /// can answer it, so a paused tool call runs once or is refused (#1188).
+  final bool toolApproval;
+
   /// [HarnessAdapter.cancelTurn] really stops the running turn in the
   /// runtime, so the agent stops working. When false, the chat can only stop
   /// showing the reply; the runtime may keep running.
@@ -39,10 +44,12 @@ class HarnessCapabilities {
       other.streaming == streaming &&
       other.agentEvents == agentEvents &&
       other.proactive == proactive &&
+      other.toolApproval == toolApproval &&
       other.cancel == cancel;
 
   @override
-  int get hashCode => Object.hash(streaming, agentEvents, proactive, cancel);
+  int get hashCode =>
+      Object.hash(streaming, agentEvents, proactive, toolApproval, cancel);
 }
 
 /// The harness could not be reached or its answer could not be read. Not

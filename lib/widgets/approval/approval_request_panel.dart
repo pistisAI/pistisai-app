@@ -37,7 +37,9 @@ class _ApprovalGateHostState extends State<ApprovalGateHost> {
   Widget build(BuildContext context) {
     return Consumer<ApprovalGateService>(
       builder: (context, gate, _) {
-        final pending = gate.pendingRequests;
+        // Requests shown inline in the chat do not also open this dialog.
+        final pending =
+            gate.pendingRequests.where((a) => !a.inline).toList(growable: false);
         return Stack(
           children: [
             widget.child,
@@ -68,6 +70,29 @@ class _ApprovalGateHostState extends State<ApprovalGateHost> {
   }
 }
 
+/// Localized name of a critical-action category.
+String approvalCategoryLabel(
+    AppLocalizations l10n, CriticalActionCategory category) {
+  switch (category) {
+    case CriticalActionCategory.dataExport:
+      return l10n.approvalCategoryDataExport;
+    case CriticalActionCategory.integrationCall:
+      return l10n.approvalCategoryIntegrationCall;
+    case CriticalActionCategory.custom:
+      return l10n.approvalCategoryCustom;
+    case CriticalActionCategory.shellCommand:
+      return l10n.approvalCategoryShell;
+    case CriticalActionCategory.fileWrite:
+      return l10n.approvalCategoryFileWrite;
+    case CriticalActionCategory.emailSend:
+      return l10n.approvalCategoryEmailSend;
+    case CriticalActionCategory.payment:
+      return l10n.approvalCategoryPayment;
+    case CriticalActionCategory.deletion:
+      return l10n.approvalCategoryDeletion;
+  }
+}
+
 /// Clear summary of a pending critical action with Approve / Deny controls.
 class ApprovalRequestPanel extends StatelessWidget {
   const ApprovalRequestPanel({
@@ -81,16 +106,8 @@ class ApprovalRequestPanel extends StatelessWidget {
   final VoidCallback onApprove;
   final VoidCallback onDeny;
 
-  String _categoryLabel(AppLocalizations l10n) {
-    switch (action.category) {
-      case CriticalActionCategory.dataExport:
-        return l10n.approvalCategoryDataExport;
-      case CriticalActionCategory.integrationCall:
-        return l10n.approvalCategoryIntegrationCall;
-      case CriticalActionCategory.custom:
-        return l10n.approvalCategoryCustom;
-    }
-  }
+  String _categoryLabel(AppLocalizations l10n) =>
+      approvalCategoryLabel(l10n, action.category);
 
   @override
   Widget build(BuildContext context) {
