@@ -16,6 +16,7 @@ flutter test \
   test/services/hardware/ \
   test/screens/ui_gaps_860_861_test.dart \
   test/models/ \
+  test/services/bookkeeping/ \
   test/utils/ \
   test/helpers/ \
   test/services/local_conversation_storage_test.dart \
