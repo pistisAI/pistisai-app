@@ -7545,6 +7545,210 @@ abstract class AppLocalizations {
   /// **'Backup status could not be loaded. Check the connection and try again.'**
   String get adminBackupErrorNetwork;
 
+  /// Sidebar entry for the chat home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Sidebar section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get navSectionNavigation;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get navOverview;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels'**
+  String get navChannels;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get navSessions;
+
+  /// Sidebar entry for agent runtimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtimes'**
+  String get navRuntimes;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage'**
+  String get navUsage;
+
+  /// Sidebar section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Management'**
+  String get navSectionManagement;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get navAgents;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get navSkills;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes'**
+  String get navNodes;
+
+  /// Sidebar entry for scheduled jobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Cron Jobs'**
+  String get navCronJobs;
+
+  /// Sidebar section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get navSectionAdvanced;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Config'**
+  String get navConfig;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug'**
+  String get navDebug;
+
+  /// Sidebar entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get navLogs;
+
+  /// Sidebar link to the online documentation.
+  ///
+  /// In en, this message translates to:
+  /// **'Docs'**
+  String get navDocs;
+
+  /// Top banner text when no agent runtime is active.
+  ///
+  /// In en, this message translates to:
+  /// **'No agent runtime'**
+  String get bannerNoAgentRuntime;
+
+  /// Top banner chip: the runtime answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime healthy'**
+  String get bannerRuntimeHealthy;
+
+  /// Top banner chip: the runtime does not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime offline'**
+  String get bannerRuntimeOffline;
+
+  /// Top banner chip with the number of models the runtime offers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 runtime model} other{{count} runtime models}}'**
+  String bannerRuntimeModelCount(int count);
+
+  /// System tray menu item that shows the main window.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {productName}'**
+  String trayShow(String productName);
+
+  /// System tray menu item that hides the window.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide to Tray'**
+  String get trayHide;
+
+  /// Disabled system tray menu line showing the connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Status: {status}'**
+  String trayStatusLine(String status);
+
+  /// Tray connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get trayStatusConnected;
+
+  /// Tray connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Partially Connected'**
+  String get trayStatusPartiallyConnected;
+
+  /// Tray connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get trayStatusConnecting;
+
+  /// Tray connection state.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get trayStatusDisconnected;
+
+  /// System tray menu item that opens settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get traySettings;
+
+  /// System tray menu item that quits the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get trayQuit;
+
+  /// Tooltip of the system tray icon.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName} - {status}'**
+  String trayTooltip(String productName, String status);
+
+  /// Shown when the Hermes runtime did not open a session.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open a Hermes session for this chat.'**
+  String get harnessErrorSessionNotOpened;
+
+  /// Shown when the Hermes runtime refused a chat turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes did not accept that turn.'**
+  String get harnessErrorTurnNotAccepted;
+
+  /// Shown for a harness error without a more specific code.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent could not complete that request.'**
+  String get harnessErrorUnknown;
+
   /// No description provided for @configPageBookkeeping.
   ///
   /// In en, this message translates to:

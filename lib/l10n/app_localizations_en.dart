@@ -4349,6 +4349,124 @@ class AppLocalizationsEn extends AppLocalizations {
       'Backup status could not be loaded. Check the connection and try again.';
 
   @override
+  String get navHome => 'Home';
+
+  @override
+  String get navSectionNavigation => 'Navigation';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String get navChannels => 'Channels';
+
+  @override
+  String get navSessions => 'Sessions';
+
+  @override
+  String get navRuntimes => 'Runtimes';
+
+  @override
+  String get navUsage => 'Usage';
+
+  @override
+  String get navSectionManagement => 'Management';
+
+  @override
+  String get navAgents => 'Agents';
+
+  @override
+  String get navSkills => 'Skills';
+
+  @override
+  String get navNodes => 'Nodes';
+
+  @override
+  String get navCronJobs => 'Cron Jobs';
+
+  @override
+  String get navSectionAdvanced => 'Advanced';
+
+  @override
+  String get navConfig => 'Config';
+
+  @override
+  String get navDebug => 'Debug';
+
+  @override
+  String get navLogs => 'Logs';
+
+  @override
+  String get navDocs => 'Docs';
+
+  @override
+  String get bannerNoAgentRuntime => 'No agent runtime';
+
+  @override
+  String get bannerRuntimeHealthy => 'Runtime healthy';
+
+  @override
+  String get bannerRuntimeOffline => 'Runtime offline';
+
+  @override
+  String bannerRuntimeModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count runtime models',
+      one: '1 runtime model',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trayShow(String productName) {
+    return 'Show $productName';
+  }
+
+  @override
+  String get trayHide => 'Hide to Tray';
+
+  @override
+  String trayStatusLine(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get trayStatusConnected => 'Connected';
+
+  @override
+  String get trayStatusPartiallyConnected => 'Partially Connected';
+
+  @override
+  String get trayStatusConnecting => 'Connecting...';
+
+  @override
+  String get trayStatusDisconnected => 'Disconnected';
+
+  @override
+  String get traySettings => 'Settings';
+
+  @override
+  String get trayQuit => 'Quit';
+
+  @override
+  String trayTooltip(String productName, String status) {
+    return '$productName - $status';
+  }
+
+  @override
+  String get harnessErrorSessionNotOpened =>
+      'Could not open a Hermes session for this chat.';
+
+  @override
+  String get harnessErrorTurnNotAccepted => 'Hermes did not accept that turn.';
+
+  @override
+  String get harnessErrorUnknown =>
+      'The agent could not complete that request.';
+
+  @override
   String get configPageBookkeeping => 'Bookkeeping';
 
   @override

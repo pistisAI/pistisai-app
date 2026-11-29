@@ -51,6 +51,7 @@ flutter test \
   test/widgets/common/refreshable_screen_test.dart \
   test/widgets/management_screens_test.dart \
   test/widgets/navigation/popout_button_test.dart \
+  test/widgets/navigation/app_navigation_shell_l10n_test.dart \
   test/screens/usage_screen_test.dart \
   test/screens/skills_screen_test.dart \
   test/connectors/ \

@@ -92,6 +92,20 @@ final class HarnessToolFinished extends HarnessEvent {
   final bool failed;
 }
 
+/// Why a harness could not do what was asked. A stable code, not text: the UI
+/// maps it to a localized string (`harnessErrorText` in
+/// `lib/utils/harness_error_text.dart`), so services never carry user-facing wording.
+enum HarnessErrorCode {
+  /// The runtime did not open a session for the channel.
+  sessionNotOpened,
+
+  /// The runtime did not accept the turn.
+  turnNotAccepted,
+
+  /// Any other failure; see [HarnessError.message] for the runtime's detail.
+  unknown,
+}
+
 /// The runtime ended the turn because it was stopped (by
 /// [HarnessAdapter.cancelTurn] or from elsewhere). Not an error: the text
 /// already received stays valid.
@@ -103,10 +117,16 @@ final class HarnessCancelled extends HarnessEvent {
 final class HarnessError extends HarnessEvent {
   const HarnessError({
     required super.channelId,
-    required this.message,
+    this.code = HarnessErrorCode.unknown,
+    this.message,
     this.retryable = false,
   });
 
-  final String message;
+  /// What went wrong, as a stable code for the UI to localize.
+  final HarnessErrorCode code;
+
+  /// Detail from the runtime, for logs and diagnostics. Not localized; show
+  /// [code] to the user instead.
+  final String? message;
   final bool retryable;
 }
