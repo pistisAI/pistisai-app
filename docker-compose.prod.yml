@@ -36,8 +36,10 @@ services:
       - REDIS_PORT=6379
       - AGENT_WEBHOOK_SECRET=${AGENT_WEBHOOK_SECRET}
       - OPENCLAW_WEBHOOK_SECRET=${OPENCLAW_WEBHOOK_SECRET}
+      - BACKUP_DIR=/app/backups
     volumes:
       - api-data:/data
+      - pistisai_backups:/app/backups
       - /etc/pistisai:/etc/pistisai:ro
     networks:
       - backend
@@ -252,6 +254,7 @@ networks:
 
 volumes:
   api-data:
+  pistisai_backups:
   redis-data:
   traefik-letsencrypt:
   prometheus-data:

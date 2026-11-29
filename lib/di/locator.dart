@@ -33,6 +33,7 @@ import 'package:pistisai/services/settings_preference_service.dart';
 import 'package:pistisai/services/settings_import_export_service.dart';
 import 'package:pistisai/services/agent_backup_service.dart';
 import 'package:pistisai/services/local_agent_data_portability_service.dart';
+import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
 import 'package:pistisai/services/local_conversation_storage.dart';
 import 'package:pistisai/services/agent_session/drift_channel_store.dart';
 import 'package:pistisai/models/conversation.dart' as models;
@@ -545,6 +546,11 @@ Future<void> setupCoreServices() async {
           }
         };
       }
+      // Permissioned local business knowledge (#1178). No embedding client is
+      // set: search is keyword search until a loopback one is opted into.
+      serviceLocator.registerSingleton<KnowledgeBaseService>(
+        KnowledgeBaseService(brain: portabilityBrain),
+      );
       serviceLocator.registerSingleton<AgentBackupService>(
         AgentBackupService(
           brain: portabilityBrain,

@@ -71,6 +71,25 @@ Set these in the Dokploy environment for the Compose service. They are interpola
 
 The streaming-proxy verifies the Cloudflare Access token itself (in addition to Access in front of the hostname) when `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are both set. If both are empty it does not validate and logs a startup warning; if only one is set the container exits at startup.
 
+### Backup volume
+
+`api-backend` writes database backups and `backup-metadata.json` to `BACKUP_DIR`. The Compose file sets `BACKUP_DIR=/app/backups` and mounts the Docker named volume `pistisai_backups` there, so backups survive container recreation and redeploys. It is a named volume, not a bind mount, because Dokploy Volume Backups only work on named volumes. Dokploy prefixes the actual volume name with the Compose project name; pick the volume from the list in the Dokploy UI.
+
+The Compose file only provides the volume. Nothing is copied off the host until the operator configures a Volume Backup in Dokploy:
+
+1. In the Compose service, open Volume Backups and add one for `pistisai_backups`.
+2. Choose an S3 destination (configured under Dokploy destinations), a schedule and a retention count. Credentials and bucket details live in Dokploy only, never in this repository.
+3. Run it once manually and confirm the run is recorded as successful.
+
+Restore procedure:
+
+1. Stop the `api-backend` service in Dokploy.
+2. Restore the `pistisai_backups` volume from the chosen Volume Backup using Dokploy's restore action.
+3. Start `api-backend`.
+4. Call `GET /backup/status` (see [Backup and recovery quick reference](../operations/backend/BACKUP_RECOVERY_QUICK_REFERENCE.md)) and check that the expected backups are listed and their files are not `missing`.
+
+Until the operator has configured the Volume Backup and run a restore test, the volume protects against container recreation only, not against loss of the host.
+
 Validate the file locally before changing it:
 
 ```bash

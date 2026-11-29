@@ -16,6 +16,7 @@ flutter test \
   test/services/hardware/ \
   test/screens/ui_gaps_860_861_test.dart \
   test/models/ \
+  test/services/bookkeeping/ \
   test/utils/ \
   test/helpers/ \
   test/services/local_conversation_storage_test.dart \
@@ -37,6 +38,7 @@ flutter test \
   test/services/provider_discovery_service_test.dart \
   test/services/local_agent_data_portability_service_test.dart \
   test/services/agent_backup_service_test.dart \
+  test/services/knowledge/ \
   test/services/agent_backup_restore_refresh_test.dart \
   test/widgets/agent_backup_dialogs_test.dart \
   test/screens/config/agent_backup_restore_wiring_test.dart \
