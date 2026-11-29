@@ -4338,4 +4338,83 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminBackupErrorNetwork =>
       'Backup status could not be loaded. Check the connection and try again.';
+
+  @override
+  String get conversationsTooltip => 'Conversations';
+
+  @override
+  String get conversationsTitle => 'Conversations';
+
+  @override
+  String get conversationsNew => 'New conversation';
+
+  @override
+  String get conversationsMain => 'Main';
+
+  @override
+  String get conversationsRename => 'Rename';
+
+  @override
+  String get conversationsRenameTitle => 'Rename conversation';
+
+  @override
+  String get conversationsMoveToTrash => 'Move to Trash';
+
+  @override
+  String conversationsTrashSection(int count) {
+    return 'Trash ($count)';
+  }
+
+  @override
+  String get conversationsTrashEmpty => 'Trash is empty.';
+
+  @override
+  String get conversationsRestore => 'Restore';
+
+  @override
+  String get conversationsPurge => 'Delete permanently';
+
+  @override
+  String get conversationsTrashed =>
+      'Moved to Trash on this device. The runtime keeps its own copy and has no Trash; it is only asked to end it if you delete permanently.';
+
+  @override
+  String get conversationsRestored => 'Restored from Trash.';
+
+  @override
+  String get conversationsBusy =>
+      'Wait for the reply to finish before switching conversations.';
+
+  @override
+  String get conversationsPurgeApprovalTitle =>
+      'Delete a conversation permanently';
+
+  @override
+  String conversationsPurgeApprovalSummary(String title, int count) {
+    return 'Permanently delete \"$title\" ($count messages) from this device. This cannot be undone.';
+  }
+
+  @override
+  String get conversationsPurgedNoRuntime =>
+      'Deleted permanently from this device. No runtime copy was linked to it.';
+
+  @override
+  String get conversationsPurgedRuntimeEnded =>
+      'Deleted permanently from this device, and the runtime ended its copy.';
+
+  @override
+  String get conversationsPurgedRuntimeNotReached =>
+      'Deleted permanently from this device. The runtime could not be reached, so its copy may remain there.';
+
+  @override
+  String get conversationsPurgeDenied =>
+      'Not deleted: the approval was denied.';
+
+  @override
+  String get conversationsPurgeUnavailable =>
+      'Not deleted: approvals are not available.';
+
+  @override
+  String get conversationsPurgeNotInTrash =>
+      'Not deleted: the conversation is no longer in Trash.';
 }

@@ -22,6 +22,7 @@ import '../../models/avatar/personality_models.dart';
 import '../../di/locator.dart' as di;
 import '../../l10n/app_localizations.dart';
 import '../../services/agent_display_name.dart';
+import '../../widgets/chat/conversations_sheet.dart';
 import 'chat_tools_panel.dart';
 
 /// Main layout — clean chat interface, nothing else.
@@ -174,13 +175,29 @@ class _ChatPaneState extends State<_ChatPane> {
                 ),
               ],
             ),
-            IconButton(
-              icon: const Icon(Icons.settings_outlined),
-              onPressed: () => context.go('/config'),
-              tooltip: AppLocalizations.of(context).homeSettings,
-              style: IconButton.styleFrom(
-                hoverColor: theme.colorScheme.primary.withValues(alpha: 0.1),
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  key: const Key('home-conversations'),
+                  icon: const Icon(Icons.forum_outlined),
+                  onPressed: () => showConversationsSheet(context),
+                  tooltip: AppLocalizations.of(context).conversationsTooltip,
+                  style: IconButton.styleFrom(
+                    hoverColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.1),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.settings_outlined),
+                  onPressed: () => context.go('/config'),
+                  tooltip: AppLocalizations.of(context).homeSettings,
+                  style: IconButton.styleFrom(
+                    hoverColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.1),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

@@ -199,4 +199,26 @@ class DriftChannelStore implements ChannelStore {
       [channelId],
     );
   }
+
+  @override
+  Future<String?> selectedChannelId() async {
+    await _ensure();
+    final rows = await _db.customSelect(
+      'SELECT flag_value FROM hub_store_flags WHERE flag_key = ?',
+      variables: [Variable<String>(hubSelectedChannelFlag)],
+    ).get();
+    if (rows.isEmpty) return null;
+    final value = rows.single.read<String>('flag_value');
+    return value.isEmpty ? null : value;
+  }
+
+  @override
+  Future<void> saveSelectedChannelId(String channelId) async {
+    await _ensure();
+    await _db.customStatement(
+      'INSERT INTO hub_store_flags (flag_key, flag_value) VALUES (?, ?) '
+      'ON CONFLICT(flag_key) DO UPDATE SET flag_value = excluded.flag_value',
+      [hubSelectedChannelFlag, channelId],
+    );
+  }
 }
