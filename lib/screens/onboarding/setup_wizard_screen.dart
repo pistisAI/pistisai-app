@@ -38,11 +38,6 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     super.dispose();
   }
 
-  /// Get total steps based on connection method
-  int _getTotalSteps(ConnectionMethod? method, HermesLocation? hermesLocation) {
-    return _buildSteps(method, hermesLocation).length;
-  }
-
   bool _stepListChanged(
       ConnectionMethod? method, HermesLocation? hermesLocation) {
     return _lastMethod != method || _lastHermesLocation != hermesLocation;
@@ -54,7 +49,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
       builder: (context, wizard, child) {
         final method = wizard.state.selectedMethod;
         final hermesLocation = wizard.state.hermesLocation;
-        final totalSteps = _getTotalSteps(method, hermesLocation);
+        final totalSteps = wizard.totalSteps;
         final currentStep = wizard.state.currentStep;
 
         if (_stepListChanged(method, hermesLocation)) {
@@ -95,7 +90,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                     onPageChanged: (index) {
                       wizard.goToStep(index);
                     },
-                    children: _buildSteps(method, hermesLocation),
+                    children: _buildSteps(wizard.stepKinds),
                   ),
                 ),
                 if (wizard.state.errorMessage != null &&
@@ -156,33 +151,28 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
     );
   }
 
-  List<Widget> _buildSteps(
-    ConnectionMethod? method,
-    HermesLocation? hermesLocation,
-  ) {
-    final steps = <Widget>[
-      WelcomeStep(
-        capabilityService:
-            serviceLocator.isRegistered<HardwareCapabilityService>()
-                ? serviceLocator.get<HardwareCapabilityService>()
-                : null,
-      ),
-      const HermesLocationStep(),
+  /// Pages come from the service's step list, the single source of truth for
+  /// both the pages and the "Step X of Y" counter. The exhaustive switch makes
+  /// a new [WizardStepKind] without a page a compile error.
+  List<Widget> _buildSteps(List<WizardStepKind> kinds) {
+    return [
+      for (final kind in kinds)
+        switch (kind) {
+          WizardStepKind.welcome => WelcomeStep(
+              capabilityService:
+                  serviceLocator.isRegistered<HardwareCapabilityService>()
+                      ? serviceLocator.get<HardwareCapabilityService>()
+                      : null,
+            ),
+          WizardStepKind.location => const HermesLocationStep(),
+          WizardStepKind.tailscaleDiscovery => const TailscaleDiscoveryStep(),
+          WizardStepKind.hermesUrl => const HermesUrlStep(),
+          WizardStepKind.connectionTest => const ConnectionTestStep(),
+          WizardStepKind.hermesBot => const HermesBotStep(),
+          WizardStepKind.accessProfile => const AccessProfileStep(),
+          WizardStepKind.completion => const CompletionStep(),
+        },
     ];
-    if (method == ConnectionMethod.hermes &&
-        hermesLocation == HermesLocation.tailscale) {
-      steps.add(const TailscaleDiscoveryStep());
-    }
-    steps.addAll(const [
-      HermesUrlStep(),
-      ConnectionTestStep(),
-    ]);
-    if (hermesLocation == HermesLocation.local) {
-      steps.add(const HermesBotStep());
-    }
-    steps.add(const AccessProfileStep());
-    steps.add(const CompletionStep());
-    return steps;
   }
 
   void _showCompletionError(String message) {
