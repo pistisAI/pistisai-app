@@ -271,8 +271,11 @@ Future<void> setupCoreServices() async {
       const kimiKey = String.fromEnvironment('KIMI_API_KEY');
       final cloudLlmConsent =
           await settingsPreferenceService.isCloudModelApiAllowed();
+      final deploymentProfile =
+          await settingsPreferenceService.getDeploymentProfile();
       final cloudKeys = CloudOutboundPolicy.selectCloudProviders(
         consentGranted: cloudLlmConsent,
+        profile: deploymentProfile,
         glmKey: glmKey,
         geminiKey: geminiKey,
         kimiKey: kimiKey,
@@ -317,6 +320,7 @@ Future<void> setupCoreServices() async {
                     .isMicrosoftSpeechOutboundAllowed,
               ),
         cloudLlmAllowed: settingsPreferenceService.isCloudModelApiAllowed,
+        deploymentProfile: settingsPreferenceService.getDeploymentProfile,
         microsoftSpeechAllowed:
             settingsPreferenceService.isMicrosoftSpeechOutboundAllowed,
         // Remote access (LAN/Tailscale mobile) is opt-in; default is loopback (#645).

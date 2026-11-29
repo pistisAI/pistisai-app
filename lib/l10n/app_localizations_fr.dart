@@ -4398,4 +4398,60 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get adminBackupErrorNetwork =>
       'Impossible de charger l\'état des sauvegardes. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get deploymentProfileTitle => 'Profil de déploiement';
+
+  @override
+  String get deploymentProfileExplanation =>
+      'Personnel : les fournisseurs de modèles cloud facultatifs suivent les interrupteurs Services cloud et modèles cloud, comme avant. Scellé : le modèle fonctionne sur cet ordinateur ou sur une machine locale que nous fournissons, et l\'inférence cloud plus puissante est limitée aux fournisseurs d\'entreprise couverts par un accord de traitement des données. Les services cloud doivent rester activés pour toute inférence cloud. Aucun fournisseur n\'est encore marqué comme couvert par un tel accord : une configuration scellée n\'utilise donc pour l\'instant aucune inférence cloud. Un changement s\'applique pleinement après le redémarrage de l\'application.';
+
+  @override
+  String get deploymentProfilePersonal => 'Personnel';
+
+  @override
+  String get deploymentProfileSealed => 'Scellé';
+
+  @override
+  String get deploymentProfileSaveFailed =>
+      'Le profil n\'a pas pu être enregistré. Il n\'a pas été modifié.';
+
+  @override
+  String get deploymentProfileConfirmTitle =>
+      'Passer à une configuration scellée ?';
+
+  @override
+  String get deploymentProfileConfirmBody =>
+      'Une configuration scellée garde le modèle en local et limite l\'inférence cloud plus puissante aux fournisseurs d\'entreprise couverts par un accord de traitement des données. Aucun fournisseur n\'est encore marqué comme couvert par un tel accord : aucun modèle cloud ne sera donc proposé. Vous pouvez revenir à Personnel à tout moment.';
+
+  @override
+  String get deploymentProfileConfirmCancel => 'Annuler';
+
+  @override
+  String get deploymentProfileConfirmAction => 'Passer à scellé';
+
+  @override
+  String get sealedLocalModelChecking =>
+      'Vérification de la capacité de cet ordinateur à charger un modèle local...';
+
+  @override
+  String get sealedLocalModelReadyTitle => 'Modèle local : prêt';
+
+  @override
+  String get sealedLocalModelReadyBody =>
+      'Cet ordinateur peut héberger un modèle local de bonne qualité, comme l\'exige une configuration scellée.';
+
+  @override
+  String get sealedLocalModelNotReadyTitle => 'Modèle local : pas prêt';
+
+  @override
+  String get sealedLocalModelNotReadyBody =>
+      'Cet ordinateur est en dessous de ce que demande un modèle local. Une machine locale que nous fournissons peut héberger le modèle.';
+
+  @override
+  String get sealedLocalModelUnknownTitle => 'Modèle local : inconnu';
+
+  @override
+  String get sealedLocalModelUnknownBody =>
+      'La vérification du matériel n\'est pas disponible ici ; nous ne pouvons donc pas dire si cet ordinateur peut héberger un modèle local. S\'il ne le peut pas, une machine locale que nous fournissons peut héberger le modèle.';
 }
