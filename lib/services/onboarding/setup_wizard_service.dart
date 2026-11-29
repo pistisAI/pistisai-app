@@ -128,7 +128,9 @@ enum _WizardOperation {
   completeSetup,
 }
 
-enum _HermesStepKind {
+/// One page of the setup wizard. The service owns the ordered list of these
+/// (see [SetupWizardService.stepKinds]); the screen maps each to a widget.
+enum WizardStepKind {
   welcome,
   location,
   tailscaleDiscovery,
@@ -183,12 +185,12 @@ class SetupWizardService extends ChangeNotifier {
     if (_state.selectedMethod != ConnectionMethod.hermes) {
       return false;
     }
-    final steps = _hermesStepKinds();
+    final steps = stepKinds;
     final index = _state.currentStep;
     if (index < 0 || index >= steps.length) {
       return false;
     }
-    return steps[index] == _HermesStepKind.connectionTest;
+    return steps[index] == WizardStepKind.connectionTest;
   }
 
   /// True on the local-only pistisai package step.
@@ -196,12 +198,12 @@ class SetupWizardService extends ChangeNotifier {
     if (_state.hermesLocation != HermesLocation.local) {
       return false;
     }
-    final steps = _hermesStepKinds();
+    final steps = stepKinds;
     final index = _state.currentStep;
     if (index < 0 || index >= steps.length) {
       return false;
     }
-    return steps[index] == _HermesStepKind.hermesBot;
+    return steps[index] == WizardStepKind.hermesBot;
   }
 
   AccessProfileDraft? _accessDraft;
@@ -324,7 +326,6 @@ class SetupWizardService extends ChangeNotifier {
 
     // If current step is beyond the new total, reset to step 0 (WelcomeStep)
     // This can happen if user goes back and changes method after progressing
-    final totalSteps = _getTotalSteps();
     if (_state.currentStep >= totalSteps) {
       _state = _state.copyWith(currentStep: 0);
     }
@@ -370,7 +371,6 @@ class SetupWizardService extends ChangeNotifier {
       errorMessage: null,
       lastBotInstall: null,
     );
-    final totalSteps = _getTotalSteps();
     if (_state.currentStep >= totalSteps) {
       _state = _state.copyWith(currentStep: 1);
     }
@@ -408,23 +408,23 @@ class SetupWizardService extends ChangeNotifier {
 
   /// Returns a user-visible error when Next should be blocked, or null if OK.
   String? validateCurrentStep() {
-    final steps = _hermesStepKinds();
+    final steps = stepKinds;
     if (_state.currentStep < 0 || _state.currentStep >= steps.length) {
       return null;
     }
 
     switch (steps[_state.currentStep]) {
-      case _HermesStepKind.location:
+      case WizardStepKind.location:
         if (_state.hermesLocation == null) {
           return 'Choose where Hermes is running before continuing.';
         }
         return null;
-      case _HermesStepKind.tailscaleDiscovery:
+      case WizardStepKind.tailscaleDiscovery:
         if (_state.hermesUrl == null || _state.hermesUrl!.trim().isEmpty) {
           return 'Select a Tailscale device running Hermes.';
         }
         return null;
-      case _HermesStepKind.connectionTest:
+      case WizardStepKind.connectionTest:
         if (_state.selectedMethod == ConnectionMethod.hermes &&
             _hermesAgentApiConnected) {
           return null;
@@ -433,7 +433,7 @@ class SetupWizardService extends ChangeNotifier {
           return 'Choose Hermes Agent before continuing.';
         }
         return _state.errorMessage ?? hermesUnreachableMessage;
-      case _HermesStepKind.accessProfile:
+      case WizardStepKind.accessProfile:
         if (_accessResult == null) {
           return 'Apply your access settings before continuing.';
         }
@@ -452,7 +452,6 @@ class SetupWizardService extends ChangeNotifier {
       return;
     }
 
-    final totalSteps = _getTotalSteps();
     if (_state.currentStep < totalSteps - 1) {
       _state = _state.copyWith(
         currentStep: _state.currentStep + 1,
@@ -475,7 +474,7 @@ class SetupWizardService extends ChangeNotifier {
 
   /// Jump to specific step
   void goToStep(int step) {
-    if (step >= 0 && step < _getTotalSteps()) {
+    if (step >= 0 && step < totalSteps) {
       _state = _state.copyWith(
         currentStep: step,
         errorMessage: null,
@@ -953,27 +952,29 @@ class SetupWizardService extends ChangeNotifier {
     return shouldShowWizard();
   }
 
-  int _getTotalSteps() {
-    return _hermesStepKinds().length;
-  }
+  /// Number of steps in the current flow. Derived from [stepKinds], which is
+  /// the only list of wizard steps: the screen builds its pages and the
+  /// "Step X of Y" counter from it too, so the three cannot drift.
+  int get totalSteps => stepKinds.length;
 
-  List<_HermesStepKind> _hermesStepKinds() {
-    final kinds = <_HermesStepKind>[
-      _HermesStepKind.welcome,
-      _HermesStepKind.location,
+  /// The ordered steps of the wizard for the current choices.
+  List<WizardStepKind> get stepKinds {
+    final kinds = <WizardStepKind>[
+      WizardStepKind.welcome,
+      WizardStepKind.location,
     ];
     if (_state.hermesLocation == HermesLocation.tailscale) {
-      kinds.add(_HermesStepKind.tailscaleDiscovery);
+      kinds.add(WizardStepKind.tailscaleDiscovery);
     }
     kinds.addAll([
-      _HermesStepKind.hermesUrl,
-      _HermesStepKind.connectionTest,
+      WizardStepKind.hermesUrl,
+      WizardStepKind.connectionTest,
     ]);
     if (_state.hermesLocation == HermesLocation.local) {
-      kinds.add(_HermesStepKind.hermesBot);
+      kinds.add(WizardStepKind.hermesBot);
     }
-    kinds.add(_HermesStepKind.accessProfile);
-    kinds.add(_HermesStepKind.completion);
+    kinds.add(WizardStepKind.accessProfile);
+    kinds.add(WizardStepKind.completion);
     return kinds;
   }
 
