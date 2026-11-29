@@ -342,7 +342,7 @@ void main() {
           contains('from the backup'));
       // Saves work again after the reload.
       chat.updateConversationTitle(chat.currentConversation!, 'after reload');
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await _waitFor(() => store.writes > before);
       expect(store.writes, greaterThan(before));
     });
 
@@ -356,7 +356,7 @@ void main() {
       );
       final before = store.writes;
       chat.updateConversationTitle(chat.currentConversation!, 'still saving');
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await _waitFor(() => store.writes > before);
 
       expect(store.writes, greaterThan(before));
       expect(chat.currentConversation!.messages.map((m) => m.content),
@@ -377,4 +377,14 @@ void main() {
       expect(store.writes, before);
     });
   });
+}
+
+/// Polls [condition] until it holds or [timeout] passes. A fixed short sleep
+/// flaked under load (#1199); the assertion after the call still decides.
+Future<void> _waitFor(bool Function() condition,
+    {Duration timeout = const Duration(seconds: 5)}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (!condition() && DateTime.now().isBefore(deadline)) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }
