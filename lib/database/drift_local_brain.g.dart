@@ -4915,6 +4915,694 @@ class FileContentCacheCompanion extends UpdateCompanion<FileContentCacheData> {
   }
 }
 
+class $KnowledgeFoldersTable extends KnowledgeFolders
+    with TableInfo<$KnowledgeFoldersTable, KnowledgeFolder> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KnowledgeFoldersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+      'path', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _addedAtMeta =
+      const VerificationMeta('addedAt');
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+      'added_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns => [id, path, addedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'knowledge_folders';
+  @override
+  VerificationContext validateIntegrity(Insertable<KnowledgeFolder> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+          _pathMeta, path.isAcceptableOrUnknown(data['path']!, _pathMeta));
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(_addedAtMeta,
+          addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  KnowledgeFolder map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KnowledgeFolder(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      path: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}path'])!,
+      addedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}added_at'])!,
+    );
+  }
+
+  @override
+  $KnowledgeFoldersTable createAlias(String alias) {
+    return $KnowledgeFoldersTable(attachedDatabase, alias);
+  }
+}
+
+class KnowledgeFolder extends DataClass implements Insertable<KnowledgeFolder> {
+  final int id;
+  final String path;
+  final DateTime addedAt;
+  const KnowledgeFolder(
+      {required this.id, required this.path, required this.addedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['path'] = Variable<String>(path);
+    map['added_at'] = Variable<DateTime>(addedAt);
+    return map;
+  }
+
+  KnowledgeFoldersCompanion toCompanion(bool nullToAbsent) {
+    return KnowledgeFoldersCompanion(
+      id: Value(id),
+      path: Value(path),
+      addedAt: Value(addedAt),
+    );
+  }
+
+  factory KnowledgeFolder.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KnowledgeFolder(
+      id: serializer.fromJson<int>(json['id']),
+      path: serializer.fromJson<String>(json['path']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'path': serializer.toJson<String>(path),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+    };
+  }
+
+  KnowledgeFolder copyWith({int? id, String? path, DateTime? addedAt}) =>
+      KnowledgeFolder(
+        id: id ?? this.id,
+        path: path ?? this.path,
+        addedAt: addedAt ?? this.addedAt,
+      );
+  KnowledgeFolder copyWithCompanion(KnowledgeFoldersCompanion data) {
+    return KnowledgeFolder(
+      id: data.id.present ? data.id.value : this.id,
+      path: data.path.present ? data.path.value : this.path,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KnowledgeFolder(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, path, addedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KnowledgeFolder &&
+          other.id == this.id &&
+          other.path == this.path &&
+          other.addedAt == this.addedAt);
+}
+
+class KnowledgeFoldersCompanion extends UpdateCompanion<KnowledgeFolder> {
+  final Value<int> id;
+  final Value<String> path;
+  final Value<DateTime> addedAt;
+  const KnowledgeFoldersCompanion({
+    this.id = const Value.absent(),
+    this.path = const Value.absent(),
+    this.addedAt = const Value.absent(),
+  });
+  KnowledgeFoldersCompanion.insert({
+    this.id = const Value.absent(),
+    required String path,
+    this.addedAt = const Value.absent(),
+  }) : path = Value(path);
+  static Insertable<KnowledgeFolder> custom({
+    Expression<int>? id,
+    Expression<String>? path,
+    Expression<DateTime>? addedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (path != null) 'path': path,
+      if (addedAt != null) 'added_at': addedAt,
+    });
+  }
+
+  KnowledgeFoldersCompanion copyWith(
+      {Value<int>? id, Value<String>? path, Value<DateTime>? addedAt}) {
+    return KnowledgeFoldersCompanion(
+      id: id ?? this.id,
+      path: path ?? this.path,
+      addedAt: addedAt ?? this.addedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KnowledgeFoldersCompanion(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('addedAt: $addedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $KnowledgeChunksTable extends KnowledgeChunks
+    with TableInfo<$KnowledgeChunksTable, KnowledgeChunk> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $KnowledgeChunksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _folderPathMeta =
+      const VerificationMeta('folderPath');
+  @override
+  late final GeneratedColumn<String> folderPath = GeneratedColumn<String>(
+      'folder_path', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _filePathMeta =
+      const VerificationMeta('filePath');
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+      'file_path', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _chunkIndexMeta =
+      const VerificationMeta('chunkIndex');
+  @override
+  late final GeneratedColumn<int> chunkIndex = GeneratedColumn<int>(
+      'chunk_index', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _startOffsetMeta =
+      const VerificationMeta('startOffset');
+  @override
+  late final GeneratedColumn<int> startOffset = GeneratedColumn<int>(
+      'start_offset', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _endOffsetMeta =
+      const VerificationMeta('endOffset');
+  @override
+  late final GeneratedColumn<int> endOffset = GeneratedColumn<int>(
+      'end_offset', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _chunkTextMeta =
+      const VerificationMeta('chunkText');
+  @override
+  late final GeneratedColumn<String> chunkText = GeneratedColumn<String>(
+      'chunk_text', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _embeddingMeta =
+      const VerificationMeta('embedding');
+  @override
+  late final GeneratedColumn<String> embedding = GeneratedColumn<String>(
+      'embedding', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _embeddingModelMeta =
+      const VerificationMeta('embeddingModel');
+  @override
+  late final GeneratedColumn<String> embeddingModel = GeneratedColumn<String>(
+      'embedding_model', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        folderPath,
+        filePath,
+        chunkIndex,
+        startOffset,
+        endOffset,
+        chunkText,
+        embedding,
+        embeddingModel
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'knowledge_chunks';
+  @override
+  VerificationContext validateIntegrity(Insertable<KnowledgeChunk> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('folder_path')) {
+      context.handle(
+          _folderPathMeta,
+          folderPath.isAcceptableOrUnknown(
+              data['folder_path']!, _folderPathMeta));
+    } else if (isInserting) {
+      context.missing(_folderPathMeta);
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(_filePathMeta,
+          filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta));
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('chunk_index')) {
+      context.handle(
+          _chunkIndexMeta,
+          chunkIndex.isAcceptableOrUnknown(
+              data['chunk_index']!, _chunkIndexMeta));
+    } else if (isInserting) {
+      context.missing(_chunkIndexMeta);
+    }
+    if (data.containsKey('start_offset')) {
+      context.handle(
+          _startOffsetMeta,
+          startOffset.isAcceptableOrUnknown(
+              data['start_offset']!, _startOffsetMeta));
+    } else if (isInserting) {
+      context.missing(_startOffsetMeta);
+    }
+    if (data.containsKey('end_offset')) {
+      context.handle(_endOffsetMeta,
+          endOffset.isAcceptableOrUnknown(data['end_offset']!, _endOffsetMeta));
+    } else if (isInserting) {
+      context.missing(_endOffsetMeta);
+    }
+    if (data.containsKey('chunk_text')) {
+      context.handle(_chunkTextMeta,
+          chunkText.isAcceptableOrUnknown(data['chunk_text']!, _chunkTextMeta));
+    } else if (isInserting) {
+      context.missing(_chunkTextMeta);
+    }
+    if (data.containsKey('embedding')) {
+      context.handle(_embeddingMeta,
+          embedding.isAcceptableOrUnknown(data['embedding']!, _embeddingMeta));
+    }
+    if (data.containsKey('embedding_model')) {
+      context.handle(
+          _embeddingModelMeta,
+          embeddingModel.isAcceptableOrUnknown(
+              data['embedding_model']!, _embeddingModelMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  KnowledgeChunk map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return KnowledgeChunk(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      folderPath: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}folder_path'])!,
+      filePath: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}file_path'])!,
+      chunkIndex: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}chunk_index'])!,
+      startOffset: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}start_offset'])!,
+      endOffset: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}end_offset'])!,
+      chunkText: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}chunk_text'])!,
+      embedding: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}embedding']),
+      embeddingModel: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}embedding_model']),
+    );
+  }
+
+  @override
+  $KnowledgeChunksTable createAlias(String alias) {
+    return $KnowledgeChunksTable(attachedDatabase, alias);
+  }
+}
+
+class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
+  final int id;
+  final String folderPath;
+  final String filePath;
+  final int chunkIndex;
+  final int startOffset;
+  final int endOffset;
+  final String chunkText;
+  final String? embedding;
+  final String? embeddingModel;
+  const KnowledgeChunk(
+      {required this.id,
+      required this.folderPath,
+      required this.filePath,
+      required this.chunkIndex,
+      required this.startOffset,
+      required this.endOffset,
+      required this.chunkText,
+      this.embedding,
+      this.embeddingModel});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['folder_path'] = Variable<String>(folderPath);
+    map['file_path'] = Variable<String>(filePath);
+    map['chunk_index'] = Variable<int>(chunkIndex);
+    map['start_offset'] = Variable<int>(startOffset);
+    map['end_offset'] = Variable<int>(endOffset);
+    map['chunk_text'] = Variable<String>(chunkText);
+    if (!nullToAbsent || embedding != null) {
+      map['embedding'] = Variable<String>(embedding);
+    }
+    if (!nullToAbsent || embeddingModel != null) {
+      map['embedding_model'] = Variable<String>(embeddingModel);
+    }
+    return map;
+  }
+
+  KnowledgeChunksCompanion toCompanion(bool nullToAbsent) {
+    return KnowledgeChunksCompanion(
+      id: Value(id),
+      folderPath: Value(folderPath),
+      filePath: Value(filePath),
+      chunkIndex: Value(chunkIndex),
+      startOffset: Value(startOffset),
+      endOffset: Value(endOffset),
+      chunkText: Value(chunkText),
+      embedding: embedding == null && nullToAbsent
+          ? const Value.absent()
+          : Value(embedding),
+      embeddingModel: embeddingModel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(embeddingModel),
+    );
+  }
+
+  factory KnowledgeChunk.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return KnowledgeChunk(
+      id: serializer.fromJson<int>(json['id']),
+      folderPath: serializer.fromJson<String>(json['folderPath']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      chunkIndex: serializer.fromJson<int>(json['chunkIndex']),
+      startOffset: serializer.fromJson<int>(json['startOffset']),
+      endOffset: serializer.fromJson<int>(json['endOffset']),
+      chunkText: serializer.fromJson<String>(json['chunkText']),
+      embedding: serializer.fromJson<String?>(json['embedding']),
+      embeddingModel: serializer.fromJson<String?>(json['embeddingModel']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'folderPath': serializer.toJson<String>(folderPath),
+      'filePath': serializer.toJson<String>(filePath),
+      'chunkIndex': serializer.toJson<int>(chunkIndex),
+      'startOffset': serializer.toJson<int>(startOffset),
+      'endOffset': serializer.toJson<int>(endOffset),
+      'chunkText': serializer.toJson<String>(chunkText),
+      'embedding': serializer.toJson<String?>(embedding),
+      'embeddingModel': serializer.toJson<String?>(embeddingModel),
+    };
+  }
+
+  KnowledgeChunk copyWith(
+          {int? id,
+          String? folderPath,
+          String? filePath,
+          int? chunkIndex,
+          int? startOffset,
+          int? endOffset,
+          String? chunkText,
+          Value<String?> embedding = const Value.absent(),
+          Value<String?> embeddingModel = const Value.absent()}) =>
+      KnowledgeChunk(
+        id: id ?? this.id,
+        folderPath: folderPath ?? this.folderPath,
+        filePath: filePath ?? this.filePath,
+        chunkIndex: chunkIndex ?? this.chunkIndex,
+        startOffset: startOffset ?? this.startOffset,
+        endOffset: endOffset ?? this.endOffset,
+        chunkText: chunkText ?? this.chunkText,
+        embedding: embedding.present ? embedding.value : this.embedding,
+        embeddingModel:
+            embeddingModel.present ? embeddingModel.value : this.embeddingModel,
+      );
+  KnowledgeChunk copyWithCompanion(KnowledgeChunksCompanion data) {
+    return KnowledgeChunk(
+      id: data.id.present ? data.id.value : this.id,
+      folderPath:
+          data.folderPath.present ? data.folderPath.value : this.folderPath,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      chunkIndex:
+          data.chunkIndex.present ? data.chunkIndex.value : this.chunkIndex,
+      startOffset:
+          data.startOffset.present ? data.startOffset.value : this.startOffset,
+      endOffset: data.endOffset.present ? data.endOffset.value : this.endOffset,
+      chunkText: data.chunkText.present ? data.chunkText.value : this.chunkText,
+      embedding: data.embedding.present ? data.embedding.value : this.embedding,
+      embeddingModel: data.embeddingModel.present
+          ? data.embeddingModel.value
+          : this.embeddingModel,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KnowledgeChunk(')
+          ..write('id: $id, ')
+          ..write('folderPath: $folderPath, ')
+          ..write('filePath: $filePath, ')
+          ..write('chunkIndex: $chunkIndex, ')
+          ..write('startOffset: $startOffset, ')
+          ..write('endOffset: $endOffset, ')
+          ..write('chunkText: $chunkText, ')
+          ..write('embedding: $embedding, ')
+          ..write('embeddingModel: $embeddingModel')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, folderPath, filePath, chunkIndex,
+      startOffset, endOffset, chunkText, embedding, embeddingModel);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is KnowledgeChunk &&
+          other.id == this.id &&
+          other.folderPath == this.folderPath &&
+          other.filePath == this.filePath &&
+          other.chunkIndex == this.chunkIndex &&
+          other.startOffset == this.startOffset &&
+          other.endOffset == this.endOffset &&
+          other.chunkText == this.chunkText &&
+          other.embedding == this.embedding &&
+          other.embeddingModel == this.embeddingModel);
+}
+
+class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
+  final Value<int> id;
+  final Value<String> folderPath;
+  final Value<String> filePath;
+  final Value<int> chunkIndex;
+  final Value<int> startOffset;
+  final Value<int> endOffset;
+  final Value<String> chunkText;
+  final Value<String?> embedding;
+  final Value<String?> embeddingModel;
+  const KnowledgeChunksCompanion({
+    this.id = const Value.absent(),
+    this.folderPath = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.chunkIndex = const Value.absent(),
+    this.startOffset = const Value.absent(),
+    this.endOffset = const Value.absent(),
+    this.chunkText = const Value.absent(),
+    this.embedding = const Value.absent(),
+    this.embeddingModel = const Value.absent(),
+  });
+  KnowledgeChunksCompanion.insert({
+    this.id = const Value.absent(),
+    required String folderPath,
+    required String filePath,
+    required int chunkIndex,
+    required int startOffset,
+    required int endOffset,
+    required String chunkText,
+    this.embedding = const Value.absent(),
+    this.embeddingModel = const Value.absent(),
+  })  : folderPath = Value(folderPath),
+        filePath = Value(filePath),
+        chunkIndex = Value(chunkIndex),
+        startOffset = Value(startOffset),
+        endOffset = Value(endOffset),
+        chunkText = Value(chunkText);
+  static Insertable<KnowledgeChunk> custom({
+    Expression<int>? id,
+    Expression<String>? folderPath,
+    Expression<String>? filePath,
+    Expression<int>? chunkIndex,
+    Expression<int>? startOffset,
+    Expression<int>? endOffset,
+    Expression<String>? chunkText,
+    Expression<String>? embedding,
+    Expression<String>? embeddingModel,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (folderPath != null) 'folder_path': folderPath,
+      if (filePath != null) 'file_path': filePath,
+      if (chunkIndex != null) 'chunk_index': chunkIndex,
+      if (startOffset != null) 'start_offset': startOffset,
+      if (endOffset != null) 'end_offset': endOffset,
+      if (chunkText != null) 'chunk_text': chunkText,
+      if (embedding != null) 'embedding': embedding,
+      if (embeddingModel != null) 'embedding_model': embeddingModel,
+    });
+  }
+
+  KnowledgeChunksCompanion copyWith(
+      {Value<int>? id,
+      Value<String>? folderPath,
+      Value<String>? filePath,
+      Value<int>? chunkIndex,
+      Value<int>? startOffset,
+      Value<int>? endOffset,
+      Value<String>? chunkText,
+      Value<String?>? embedding,
+      Value<String?>? embeddingModel}) {
+    return KnowledgeChunksCompanion(
+      id: id ?? this.id,
+      folderPath: folderPath ?? this.folderPath,
+      filePath: filePath ?? this.filePath,
+      chunkIndex: chunkIndex ?? this.chunkIndex,
+      startOffset: startOffset ?? this.startOffset,
+      endOffset: endOffset ?? this.endOffset,
+      chunkText: chunkText ?? this.chunkText,
+      embedding: embedding ?? this.embedding,
+      embeddingModel: embeddingModel ?? this.embeddingModel,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (folderPath.present) {
+      map['folder_path'] = Variable<String>(folderPath.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (chunkIndex.present) {
+      map['chunk_index'] = Variable<int>(chunkIndex.value);
+    }
+    if (startOffset.present) {
+      map['start_offset'] = Variable<int>(startOffset.value);
+    }
+    if (endOffset.present) {
+      map['end_offset'] = Variable<int>(endOffset.value);
+    }
+    if (chunkText.present) {
+      map['chunk_text'] = Variable<String>(chunkText.value);
+    }
+    if (embedding.present) {
+      map['embedding'] = Variable<String>(embedding.value);
+    }
+    if (embeddingModel.present) {
+      map['embedding_model'] = Variable<String>(embeddingModel.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('KnowledgeChunksCompanion(')
+          ..write('id: $id, ')
+          ..write('folderPath: $folderPath, ')
+          ..write('filePath: $filePath, ')
+          ..write('chunkIndex: $chunkIndex, ')
+          ..write('startOffset: $startOffset, ')
+          ..write('endOffset: $endOffset, ')
+          ..write('chunkText: $chunkText, ')
+          ..write('embedding: $embedding, ')
+          ..write('embeddingModel: $embeddingModel')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LlmProvidersTable extends LlmProviders
     with TableInfo<$LlmProvidersTable, LlmProvider> {
   @override
@@ -13293,6 +13981,10 @@ abstract class _$LocalBrain extends GeneratedDatabase {
   late final $FileIndexTable fileIndex = $FileIndexTable(this);
   late final $FileContentCacheTable fileContentCache =
       $FileContentCacheTable(this);
+  late final $KnowledgeFoldersTable knowledgeFolders =
+      $KnowledgeFoldersTable(this);
+  late final $KnowledgeChunksTable knowledgeChunks =
+      $KnowledgeChunksTable(this);
   late final $LlmProvidersTable llmProviders = $LlmProvidersTable(this);
   late final $ModelCapacityTable modelCapacity = $ModelCapacityTable(this);
   late final $LlmRequestsTable llmRequests = $LlmRequestsTable(this);
@@ -13338,6 +14030,8 @@ abstract class _$LocalBrain extends GeneratedDatabase {
         syncQueue,
         fileIndex,
         fileContentCache,
+        knowledgeFolders,
+        knowledgeChunks,
         llmProviders,
         modelCapacity,
         llmRequests,
@@ -16537,6 +17231,382 @@ typedef $$FileContentCacheTableProcessedTableManager = ProcessedTableManager<
     (FileContentCacheData, $$FileContentCacheTableReferences),
     FileContentCacheData,
     PrefetchHooks Function({bool filePath})>;
+typedef $$KnowledgeFoldersTableCreateCompanionBuilder
+    = KnowledgeFoldersCompanion Function({
+  Value<int> id,
+  required String path,
+  Value<DateTime> addedAt,
+});
+typedef $$KnowledgeFoldersTableUpdateCompanionBuilder
+    = KnowledgeFoldersCompanion Function({
+  Value<int> id,
+  Value<String> path,
+  Value<DateTime> addedAt,
+});
+
+class $$KnowledgeFoldersTableFilterComposer
+    extends Composer<_$LocalBrain, $KnowledgeFoldersTable> {
+  $$KnowledgeFoldersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get path => $composableBuilder(
+      column: $table.path, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+      column: $table.addedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$KnowledgeFoldersTableOrderingComposer
+    extends Composer<_$LocalBrain, $KnowledgeFoldersTable> {
+  $$KnowledgeFoldersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get path => $composableBuilder(
+      column: $table.path, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+      column: $table.addedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$KnowledgeFoldersTableAnnotationComposer
+    extends Composer<_$LocalBrain, $KnowledgeFoldersTable> {
+  $$KnowledgeFoldersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+}
+
+class $$KnowledgeFoldersTableTableManager extends RootTableManager<
+    _$LocalBrain,
+    $KnowledgeFoldersTable,
+    KnowledgeFolder,
+    $$KnowledgeFoldersTableFilterComposer,
+    $$KnowledgeFoldersTableOrderingComposer,
+    $$KnowledgeFoldersTableAnnotationComposer,
+    $$KnowledgeFoldersTableCreateCompanionBuilder,
+    $$KnowledgeFoldersTableUpdateCompanionBuilder,
+    (
+      KnowledgeFolder,
+      BaseReferences<_$LocalBrain, $KnowledgeFoldersTable, KnowledgeFolder>
+    ),
+    KnowledgeFolder,
+    PrefetchHooks Function()> {
+  $$KnowledgeFoldersTableTableManager(
+      _$LocalBrain db, $KnowledgeFoldersTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KnowledgeFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KnowledgeFoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KnowledgeFoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> path = const Value.absent(),
+            Value<DateTime> addedAt = const Value.absent(),
+          }) =>
+              KnowledgeFoldersCompanion(
+            id: id,
+            path: path,
+            addedAt: addedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String path,
+            Value<DateTime> addedAt = const Value.absent(),
+          }) =>
+              KnowledgeFoldersCompanion.insert(
+            id: id,
+            path: path,
+            addedAt: addedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$KnowledgeFoldersTable, KnowledgeFolder>(table),
+                    BaseReferences<_$LocalBrain, $KnowledgeFoldersTable,
+                        KnowledgeFolder>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$KnowledgeFoldersTableProcessedTableManager = ProcessedTableManager<
+    _$LocalBrain,
+    $KnowledgeFoldersTable,
+    KnowledgeFolder,
+    $$KnowledgeFoldersTableFilterComposer,
+    $$KnowledgeFoldersTableOrderingComposer,
+    $$KnowledgeFoldersTableAnnotationComposer,
+    $$KnowledgeFoldersTableCreateCompanionBuilder,
+    $$KnowledgeFoldersTableUpdateCompanionBuilder,
+    (
+      KnowledgeFolder,
+      BaseReferences<_$LocalBrain, $KnowledgeFoldersTable, KnowledgeFolder>
+    ),
+    KnowledgeFolder,
+    PrefetchHooks Function()>;
+typedef $$KnowledgeChunksTableCreateCompanionBuilder = KnowledgeChunksCompanion
+    Function({
+  Value<int> id,
+  required String folderPath,
+  required String filePath,
+  required int chunkIndex,
+  required int startOffset,
+  required int endOffset,
+  required String chunkText,
+  Value<String?> embedding,
+  Value<String?> embeddingModel,
+});
+typedef $$KnowledgeChunksTableUpdateCompanionBuilder = KnowledgeChunksCompanion
+    Function({
+  Value<int> id,
+  Value<String> folderPath,
+  Value<String> filePath,
+  Value<int> chunkIndex,
+  Value<int> startOffset,
+  Value<int> endOffset,
+  Value<String> chunkText,
+  Value<String?> embedding,
+  Value<String?> embeddingModel,
+});
+
+class $$KnowledgeChunksTableFilterComposer
+    extends Composer<_$LocalBrain, $KnowledgeChunksTable> {
+  $$KnowledgeChunksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get folderPath => $composableBuilder(
+      column: $table.folderPath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+      column: $table.filePath, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get chunkIndex => $composableBuilder(
+      column: $table.chunkIndex, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get startOffset => $composableBuilder(
+      column: $table.startOffset, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get endOffset => $composableBuilder(
+      column: $table.endOffset, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get chunkText => $composableBuilder(
+      column: $table.chunkText, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get embedding => $composableBuilder(
+      column: $table.embedding, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get embeddingModel => $composableBuilder(
+      column: $table.embeddingModel,
+      builder: (column) => ColumnFilters(column));
+}
+
+class $$KnowledgeChunksTableOrderingComposer
+    extends Composer<_$LocalBrain, $KnowledgeChunksTable> {
+  $$KnowledgeChunksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get folderPath => $composableBuilder(
+      column: $table.folderPath, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+      column: $table.filePath, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get chunkIndex => $composableBuilder(
+      column: $table.chunkIndex, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get startOffset => $composableBuilder(
+      column: $table.startOffset, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get endOffset => $composableBuilder(
+      column: $table.endOffset, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get chunkText => $composableBuilder(
+      column: $table.chunkText, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get embedding => $composableBuilder(
+      column: $table.embedding, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get embeddingModel => $composableBuilder(
+      column: $table.embeddingModel,
+      builder: (column) => ColumnOrderings(column));
+}
+
+class $$KnowledgeChunksTableAnnotationComposer
+    extends Composer<_$LocalBrain, $KnowledgeChunksTable> {
+  $$KnowledgeChunksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get folderPath => $composableBuilder(
+      column: $table.folderPath, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<int> get chunkIndex => $composableBuilder(
+      column: $table.chunkIndex, builder: (column) => column);
+
+  GeneratedColumn<int> get startOffset => $composableBuilder(
+      column: $table.startOffset, builder: (column) => column);
+
+  GeneratedColumn<int> get endOffset =>
+      $composableBuilder(column: $table.endOffset, builder: (column) => column);
+
+  GeneratedColumn<String> get chunkText =>
+      $composableBuilder(column: $table.chunkText, builder: (column) => column);
+
+  GeneratedColumn<String> get embedding =>
+      $composableBuilder(column: $table.embedding, builder: (column) => column);
+
+  GeneratedColumn<String> get embeddingModel => $composableBuilder(
+      column: $table.embeddingModel, builder: (column) => column);
+}
+
+class $$KnowledgeChunksTableTableManager extends RootTableManager<
+    _$LocalBrain,
+    $KnowledgeChunksTable,
+    KnowledgeChunk,
+    $$KnowledgeChunksTableFilterComposer,
+    $$KnowledgeChunksTableOrderingComposer,
+    $$KnowledgeChunksTableAnnotationComposer,
+    $$KnowledgeChunksTableCreateCompanionBuilder,
+    $$KnowledgeChunksTableUpdateCompanionBuilder,
+    (
+      KnowledgeChunk,
+      BaseReferences<_$LocalBrain, $KnowledgeChunksTable, KnowledgeChunk>
+    ),
+    KnowledgeChunk,
+    PrefetchHooks Function()> {
+  $$KnowledgeChunksTableTableManager(
+      _$LocalBrain db, $KnowledgeChunksTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KnowledgeChunksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KnowledgeChunksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KnowledgeChunksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> folderPath = const Value.absent(),
+            Value<String> filePath = const Value.absent(),
+            Value<int> chunkIndex = const Value.absent(),
+            Value<int> startOffset = const Value.absent(),
+            Value<int> endOffset = const Value.absent(),
+            Value<String> chunkText = const Value.absent(),
+            Value<String?> embedding = const Value.absent(),
+            Value<String?> embeddingModel = const Value.absent(),
+          }) =>
+              KnowledgeChunksCompanion(
+            id: id,
+            folderPath: folderPath,
+            filePath: filePath,
+            chunkIndex: chunkIndex,
+            startOffset: startOffset,
+            endOffset: endOffset,
+            chunkText: chunkText,
+            embedding: embedding,
+            embeddingModel: embeddingModel,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String folderPath,
+            required String filePath,
+            required int chunkIndex,
+            required int startOffset,
+            required int endOffset,
+            required String chunkText,
+            Value<String?> embedding = const Value.absent(),
+            Value<String?> embeddingModel = const Value.absent(),
+          }) =>
+              KnowledgeChunksCompanion.insert(
+            id: id,
+            folderPath: folderPath,
+            filePath: filePath,
+            chunkIndex: chunkIndex,
+            startOffset: startOffset,
+            endOffset: endOffset,
+            chunkText: chunkText,
+            embedding: embedding,
+            embeddingModel: embeddingModel,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$KnowledgeChunksTable, KnowledgeChunk>(table),
+                    BaseReferences<_$LocalBrain, $KnowledgeChunksTable,
+                        KnowledgeChunk>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$KnowledgeChunksTableProcessedTableManager = ProcessedTableManager<
+    _$LocalBrain,
+    $KnowledgeChunksTable,
+    KnowledgeChunk,
+    $$KnowledgeChunksTableFilterComposer,
+    $$KnowledgeChunksTableOrderingComposer,
+    $$KnowledgeChunksTableAnnotationComposer,
+    $$KnowledgeChunksTableCreateCompanionBuilder,
+    $$KnowledgeChunksTableUpdateCompanionBuilder,
+    (
+      KnowledgeChunk,
+      BaseReferences<_$LocalBrain, $KnowledgeChunksTable, KnowledgeChunk>
+    ),
+    KnowledgeChunk,
+    PrefetchHooks Function()>;
 typedef $$LlmProvidersTableCreateCompanionBuilder = LlmProvidersCompanion
     Function({
   required String id,
@@ -22093,6 +23163,10 @@ class $LocalBrainManager {
       $$FileIndexTableTableManager(_db, _db.fileIndex);
   $$FileContentCacheTableTableManager get fileContentCache =>
       $$FileContentCacheTableTableManager(_db, _db.fileContentCache);
+  $$KnowledgeFoldersTableTableManager get knowledgeFolders =>
+      $$KnowledgeFoldersTableTableManager(_db, _db.knowledgeFolders);
+  $$KnowledgeChunksTableTableManager get knowledgeChunks =>
+      $$KnowledgeChunksTableTableManager(_db, _db.knowledgeChunks);
   $$LlmProvidersTableTableManager get llmProviders =>
       $$LlmProvidersTableTableManager(_db, _db.llmProviders);
   $$ModelCapacityTableTableManager get modelCapacity =>
