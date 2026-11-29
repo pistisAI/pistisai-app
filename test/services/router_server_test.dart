@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:pistisai/database/drift_local_brain.dart' as brain;
 import 'package:pistisai/services/providers/base_provider.dart' as provider;
 import 'package:pistisai/services/rate_limit_manager.dart';
+import 'package:pistisai/services/deployment_profile.dart';
 import 'package:pistisai/services/router_server.dart';
 import 'package:pistisai/services/voice/cloud_tts_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -473,6 +474,57 @@ void main() {
       expect(error['code'], 'cloud_llm_consent_required');
     });
 
+    test('sealed profile refuses a cloud provider that is not DPA-backed',
+        () async {
+      final baseUrl = await _startRouter(
+        serverRef: (value) => server = value,
+        deploymentProfile: () async => DeploymentProfile.sealed,
+      );
+
+      final response = await http.post(
+        baseUrl.replace(path: '/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer router-secret',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'model': 'glm-4-flash',
+          'messages': [
+            {'role': 'user', 'content': 'hello'},
+          ],
+        }),
+      );
+
+      expect(response.statusCode, HttpStatus.forbidden);
+      final error = (jsonDecode(response.body)
+          as Map<String, dynamic>)['error'] as Map<String, dynamic>;
+      expect(error['code'], 'sealed_profile_provider_not_allowed');
+    });
+
+    test('personal profile still serves a consented cloud provider',
+        () async {
+      final baseUrl = await _startRouter(
+        serverRef: (value) => server = value,
+        deploymentProfile: () async => DeploymentProfile.personal,
+      );
+
+      final response = await http.post(
+        baseUrl.replace(path: '/v1/chat/completions'),
+        headers: {
+          'Authorization': 'Bearer router-secret',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'model': 'glm-4-flash',
+          'messages': [
+            {'role': 'user', 'content': 'hello'},
+          ],
+        }),
+      );
+
+      expect(response.statusCode, HttpStatus.ok);
+    });
+
     test('refuses Microsoft speech when consent is not granted', () async {
       var edgeTtsInvoked = false;
       final baseUrl = await _startRouter(
@@ -513,6 +565,7 @@ void main() {
 RouterServer _buildRouter({
   required int port,
   Future<bool> Function()? cloudLlmAllowed,
+  Future<DeploymentProfile> Function()? deploymentProfile,
   Future<bool> Function()? microsoftSpeechAllowed,
   CloudTtsService? ttsService,
 }) {
@@ -523,6 +576,7 @@ RouterServer _buildRouter({
     authSecret: 'router-secret',
     // Existing suite exercises registered providers with consent granted.
     cloudLlmAllowed: cloudLlmAllowed ?? () async => true,
+    deploymentProfile: deploymentProfile,
     microsoftSpeechAllowed: microsoftSpeechAllowed,
     ttsService: ttsService,
   );
@@ -531,6 +585,7 @@ RouterServer _buildRouter({
 Future<Uri> _startRouter({
   required void Function(RouterServer server) serverRef,
   Future<bool> Function()? cloudLlmAllowed,
+  Future<DeploymentProfile> Function()? deploymentProfile,
   Future<bool> Function()? microsoftSpeechAllowed,
   CloudTtsService? ttsService,
 }) async {
@@ -538,6 +593,7 @@ Future<Uri> _startRouter({
   final server = _buildRouter(
     port: port,
     cloudLlmAllowed: cloudLlmAllowed,
+    deploymentProfile: deploymentProfile,
     microsoftSpeechAllowed: microsoftSpeechAllowed,
     ttsService: ttsService,
   );

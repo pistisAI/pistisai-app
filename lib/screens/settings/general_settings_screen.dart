@@ -6,6 +6,7 @@ import '../../widgets/navigation/breadcrumb_bar.dart';
 import '../../widgets/settings/account_deletion_tile.dart';
 import '../../widgets/settings/cloud_llm_providers_tile.dart';
 import '../../widgets/settings/cloud_services_tile.dart';
+import '../../widgets/settings/deployment_profile_tile.dart';
 import '../../widgets/settings/crash_reporting_tile.dart';
 import '../../widgets/settings/microsoft_speech_tile.dart';
 
@@ -58,6 +59,8 @@ class GeneralSettingsScreen extends StatelessWidget {
 
                 // Privacy: crash reports and cloud outbound are opt-in
                 const CloudServicesTile(),
+                const SizedBox(height: 8),
+                const DeploymentProfileTile(),
                 const SizedBox(height: 8),
                 const CrashReportingTile(),
                 const SizedBox(height: 8),

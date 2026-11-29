@@ -4347,4 +4347,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminBackupErrorNetwork =>
       'Backup status could not be loaded. Check the connection and try again.';
+
+  @override
+  String get deploymentProfileTitle => 'Deployment profile';
+
+  @override
+  String get deploymentProfileExplanation =>
+      'Personal: optional cloud model providers follow the Cloud services and cloud model switches, as before. Sealed: the model runs on this computer or on a local machine we provide, and larger cloud inference is limited to enterprise providers under a data processing agreement. Cloud services must still be on for any cloud inference. No provider is marked as covered by such an agreement yet, so a sealed setup uses no cloud inference for now. A change applies fully after the app restarts.';
+
+  @override
+  String get deploymentProfilePersonal => 'Personal';
+
+  @override
+  String get deploymentProfileSealed => 'Sealed';
+
+  @override
+  String get deploymentProfileSaveFailed =>
+      'The profile could not be saved. It was not changed.';
+
+  @override
+  String get deploymentProfileConfirmTitle => 'Switch to a sealed setup?';
+
+  @override
+  String get deploymentProfileConfirmBody =>
+      'A sealed setup keeps the model local and limits larger cloud inference to enterprise providers under a data processing agreement. No provider is marked as covered by such an agreement yet, so no cloud model will be offered. You can switch back to Personal at any time.';
+
+  @override
+  String get deploymentProfileConfirmCancel => 'Cancel';
+
+  @override
+  String get deploymentProfileConfirmAction => 'Switch to sealed';
+
+  @override
+  String get sealedLocalModelChecking =>
+      'Checking whether this computer can load a local model...';
+
+  @override
+  String get sealedLocalModelReadyTitle => 'Local model: ready';
+
+  @override
+  String get sealedLocalModelReadyBody =>
+      'This computer can host a decent local model, as a sealed setup needs.';
+
+  @override
+  String get sealedLocalModelNotReadyTitle => 'Local model: not ready';
+
+  @override
+  String get sealedLocalModelNotReadyBody =>
+      'This computer is below what a local model needs. A local machine we provide can host the model.';
+
+  @override
+  String get sealedLocalModelUnknownTitle => 'Local model: unknown';
+
+  @override
+  String get sealedLocalModelUnknownBody =>
+      'The hardware check is not available here, so we cannot say whether this computer can host a local model. If it cannot, a local machine we provide can host the model.';
 }
