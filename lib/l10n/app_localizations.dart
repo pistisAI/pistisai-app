@@ -6662,6 +6662,24 @@ abstract class AppLocalizations {
   /// **'Chat history is not being saved on this device. Check that the system keyring is available, then restart the app.'**
   String get chatHistoryNotSaved;
 
+  /// Label of the button that stops a reply while it is written. Used only when the agent runtime really cancels the work.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get chatStopReply;
+
+  /// Label of the stop button when the agent runtime cannot cancel: the app stops showing the reply but the agent may keep working.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop showing reply'**
+  String get chatStopShowingReply;
+
+  /// Small note under a reply the user stopped; the text above it is what had arrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get chatReplyStopped;
+
   /// No description provided for @sessionsTabAgents.
   ///
   /// In en, this message translates to:

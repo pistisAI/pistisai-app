@@ -3799,6 +3799,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Chat history is not being saved on this device. Check that the system keyring is available, then restart the app.';
 
   @override
+  String get chatStopReply => 'Stop';
+
+  @override
+  String get chatStopShowingReply => 'Stop showing reply';
+
+  @override
+  String get chatReplyStopped => 'Stopped';
+
+  @override
   String get sessionsTabAgents => 'Agent sessions';
 
   @override
