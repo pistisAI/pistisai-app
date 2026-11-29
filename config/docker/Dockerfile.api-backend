@@ -31,8 +31,10 @@ COPY --from=builder /app/node_modules ./node_modules
 # Copy application code
 COPY services/api-backend/ ./
 
+# BACKUP_DIR mount point: created here so a new named volume mounted at
+# /app/backups inherits this ownership and is writable by the non-root user.
 # Set proper ownership
-RUN chown -R nodejs:nodejs /app
+RUN mkdir -p /app/backups && chown -R nodejs:nodejs /app
 
 # Security: Run as non-root user
 USER nodejs
