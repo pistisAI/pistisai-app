@@ -237,8 +237,18 @@ class KnowledgeBaseService {
     var embedded = 0;
     final seen = <String>{};
 
+    // Sorted by path (case-sensitive) so that, when the file-count limit
+    // applies, every machine indexes the same subset whatever the listing
+    // order of the file system.
+    final candidates = <KnowledgeFileInfo>[];
     await for (final info in _fs.listFiles(root)) {
-      if (!indexedExtensions.contains(_extension(info.path))) continue;
+      if (indexedExtensions.contains(_extension(info.path))) {
+        candidates.add(info);
+      }
+    }
+    candidates.sort((a, b) => a.path.compareTo(b.path));
+
+    for (final info in candidates) {
       final real = await _fs.resolveRealPath(info.path);
       if (real == null || !isWithin(root, real)) {
         outside++;

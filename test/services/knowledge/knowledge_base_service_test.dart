@@ -190,6 +190,27 @@ void main() {
     expect(await count('file_index'), 2);
   });
 
+  test('file-count limit keeps the first N files by path, not listing order',
+      () async {
+    final limited = KnowledgeBaseService(
+      brain: brain,
+      limits: const KnowledgeLimits(maxFilesPerFolder: 2),
+    );
+    await Directory('${docs.path}/sub').create();
+    for (final name in ['d.txt', 'sub/a.txt', 'b.txt', 'a.txt', 'c.txt']) {
+      await File('${docs.path}/$name').writeAsString('invoice $name');
+    }
+    await limited.addFolder(docs.path);
+    final report = await limited.indexAll();
+    expect(report.indexed, 2);
+    expect(report.skippedOverLimit, 3);
+    final names = (await limited.search('invoice', limit: 10))
+        .results
+        .map((r) => r.filePath.split('/docs/').last)
+        .toSet();
+    expect(names, {'a.txt', 'b.txt'});
+  });
+
   test('keyword search returns path and position for citations', () async {
     final body = '${'filler ' * 400}\n\nThe lease renewal clause is here.\n\n'
         '${'more ' * 400}';
