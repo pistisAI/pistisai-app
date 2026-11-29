@@ -2406,6 +2406,18 @@
   "@chatHistoryNotSaved": {
     "description": "Warning above the chat when saving the conversation history failed."
   },
+  "chatStopReply": "Stop",
+  "@chatStopReply": {
+    "description": "Label of the button that stops a reply while it is written. Used only when the agent runtime really cancels the work."
+  },
+  "chatStopShowingReply": "Stop showing reply",
+  "@chatStopShowingReply": {
+    "description": "Label of the stop button when the agent runtime cannot cancel: the app stops showing the reply but the agent may keep working."
+  },
+  "chatReplyStopped": "Stopped",
+  "@chatReplyStopped": {
+    "description": "Small note under a reply the user stopped; the text above it is what had arrived."
+  },
   "sessionsTabAgents": "Agent sessions",
   "sessionsTabScheduled": "Scheduled",
   "sessionsPreview": "Last message",

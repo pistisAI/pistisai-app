@@ -83,6 +83,7 @@ flutter test \
   test/services/desktop_control/ \
   test/services/agent_runtime/runtime_status_snapshot_test.dart \
   test/services/agent_session/ \
+  test/components/message_input_stop_test.dart \
   test/screens/instances/instances_screen_test.dart \
   test/screens/admin/ \
   test/services/admin_center_dns_validation_test.dart \

@@ -3854,6 +3854,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'historique du chat n\'est pas enregistré sur cet appareil. Vérifiez que le trousseau du système est disponible, puis redémarrez l\'application.';
 
   @override
+  String get chatStopReply => 'Arrêter';
+
+  @override
+  String get chatStopShowingReply => 'Arrêter l\'affichage de la réponse';
+
+  @override
+  String get chatReplyStopped => 'Arrêtée';
+
+  @override
   String get sessionsTabAgents => 'Sessions d\'agent';
 
   @override
