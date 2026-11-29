@@ -1,0 +1,78 @@
+name: "🖥️ Desktop E2E"
+
+# First start, onboarding, one chat, encrypted agent backup, local data wipe,
+# restore, then a check that conversations, Trash and the audit log are
+# intact (#1191). Runs the Flutter integration test on Linux desktop under a
+# virtual display. The Hermes runtime is a loopback fake. No secrets, no
+# network beyond loopback (apart from fetching dependencies), and nothing is
+# deployed.
+
+on:
+  pull_request:
+    paths:
+      - "lib/**"
+      - "integration_test/**"
+      - "test/helpers/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "linux/**"
+      - "scripts/run_desktop_e2e.sh"
+      - ".github/workflows/desktop-e2e.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-e2e:
+    name: "Desktop E2E (Linux, xvfb)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+
+      - name: Ensure cnativeapi native sources
+        shell: bash
+        run: bash scripts/ci/ensure_cnativeapi_sources.sh
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            clang cmake ninja-build pkg-config xvfb \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libayatana-appindicator3-dev libsecret-1-dev \
+            libcurl4-openssl-dev libnotify-dev libjsoncpp-dev \
+            libsqlite3-dev libgstreamer1.0-dev \
+            libgstreamer-plugins-base1.0-dev
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: Prepare
+        run: |
+          flutter pub get
+          bash tool/brand.sh pistisai
+
+      - name: Run the desktop E2E twice in a row
+        env:
+          RUNS: "2"
+          LOG_DIR: build/desktop-e2e
+        run: bash scripts/run_desktop_e2e.sh
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: desktop-e2e-logs
+          path: build/desktop-e2e/
+          if-no-files-found: ignore
