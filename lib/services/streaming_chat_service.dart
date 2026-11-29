@@ -21,7 +21,6 @@ import 'agent_session/harness_event.dart';
 import 'agent_session/hermes_harness_adapter.dart';
 import 'agent_session/runtime_session_map.dart';
 import 'agent_session/tool_approval_coordinator.dart';
-import 'approval_gate_service.dart';
 import 'hermes/hermes_streaming_service.dart';
 import 'hermes/transcript_import_floor.dart';
 import 'streaming_content_update.dart';
