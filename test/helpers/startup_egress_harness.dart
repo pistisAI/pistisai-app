@@ -135,6 +135,8 @@ Future<EgressRecorder> startUpWithCloudOff(DeploymentProfile profile) async {
   expect(await settings.isCloudServicesEnabled(), isFalse);
   expect(await settings.getDeploymentProfile(), profile);
 
+  // An ephemeral port keeps concurrent test files off the router's 1337.
+  routerPortForTest = 0;
   final recorder = EgressRecorder();
   try {
     await HttpOverrides.runZoned(() async {
