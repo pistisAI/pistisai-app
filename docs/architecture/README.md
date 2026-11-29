@@ -15,6 +15,7 @@ This directory contains current architecture references for Pistisai.
 - [Desktop Control](DESKTOP_CONTROL.md)
 - [Vision System](VISION_SYSTEM.md)
 - [Professional Profile Boundary](PROFESSIONAL_PROFILE_BOUNDARY.md) — generic preparation in core, licensed-professional acts only in planned gated profiles (issue #1129)
+- [Deployment Profiles](DEPLOYMENT_PROFILES.md) — personal (default) and sealed profile, DPA-backed cloud allowlist, local model readiness (issue #1128)
 - [Bookkeeping CSV Export](BOOKKEEPING_CSV_EXPORT.md) — drafts-only CSV with GST/QST as the universal fallback (issue #1125)
 - [Tunnel System](../archive/historical-reports/architecture/TUNNEL_SYSTEM.md)
 
