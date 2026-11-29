@@ -7,6 +7,7 @@ String harnessErrorText(AppLocalizations l10n, HarnessErrorCode code) {
   return switch (code) {
     HarnessErrorCode.sessionNotOpened => l10n.harnessErrorSessionNotOpened,
     HarnessErrorCode.turnNotAccepted => l10n.harnessErrorTurnNotAccepted,
+    HarnessErrorCode.approvalUnreadable => l10n.harnessErrorApprovalUnreadable,
     HarnessErrorCode.unknown => l10n.harnessErrorUnknown,
   };
 }

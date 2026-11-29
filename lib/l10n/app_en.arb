@@ -2994,6 +2994,10 @@
   "@harnessErrorTurnNotAccepted": {
     "description": "Shown when the Hermes runtime refused a chat turn."
   },
+  "harnessErrorApprovalUnreadable": "The agent asked for approval in a form this app could not read, so that action did not run.",
+  "@harnessErrorApprovalUnreadable": {
+    "description": "Shown when the runtime sent an approval request without the ids needed to answer it. Nothing was approved."
+  },
   "harnessErrorUnknown": "The agent could not complete that request.",
   "@harnessErrorUnknown": {
     "description": "Shown for a harness error without a more specific code."

@@ -174,6 +174,10 @@ enum HarnessErrorCode {
   /// The runtime did not accept the turn.
   turnNotAccepted,
 
+  /// The runtime sent an approval request the app could not read (no run id
+  /// or request id), so nothing was approved and the action did not run.
+  approvalUnreadable,
+
   /// Any other failure; see [HarnessError.message] for the runtime's detail.
   unknown,
 }

@@ -4560,6 +4560,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Hermes n\'a pas accepté ce message.';
 
   @override
+  String get harnessErrorApprovalUnreadable =>
+      'L\'agent a demandé une approbation sous une forme que cette application n\'a pas pu lire, donc cette action n\'a pas été exécutée.';
+
+  @override
   String get harnessErrorUnknown =>
       'L\'agent n\'a pas pu traiter cette demande.';
 
