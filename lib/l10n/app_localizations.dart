@@ -7586,6 +7586,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup status could not be loaded. Check the connection and try again.'**
   String get adminBackupErrorNetwork;
+
+  /// No description provided for @deploymentProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deployment profile'**
+  String get deploymentProfileTitle;
+
+  /// No description provided for @deploymentProfileExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal: optional cloud model providers follow the Cloud services and cloud model switches, as before. Sealed: the model runs on this computer or on a local machine we provide, and larger cloud inference is limited to enterprise providers under a data processing agreement. Cloud services must still be on for any cloud inference. No provider is marked as covered by such an agreement yet, so a sealed setup uses no cloud inference for now. A change applies fully after the app restarts.'**
+  String get deploymentProfileExplanation;
+
+  /// No description provided for @deploymentProfilePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get deploymentProfilePersonal;
+
+  /// No description provided for @deploymentProfileSealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed'**
+  String get deploymentProfileSealed;
+
+  /// No description provided for @deploymentProfileSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile could not be saved. It was not changed.'**
+  String get deploymentProfileSaveFailed;
+
+  /// No description provided for @deploymentProfileConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to a sealed setup?'**
+  String get deploymentProfileConfirmTitle;
+
+  /// No description provided for @deploymentProfileConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A sealed setup keeps the model local and limits larger cloud inference to enterprise providers under a data processing agreement. No provider is marked as covered by such an agreement yet, so no cloud model will be offered. You can switch back to Personal at any time.'**
+  String get deploymentProfileConfirmBody;
+
+  /// No description provided for @deploymentProfileConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get deploymentProfileConfirmCancel;
+
+  /// No description provided for @deploymentProfileConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to sealed'**
+  String get deploymentProfileConfirmAction;
+
+  /// No description provided for @sealedLocalModelChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking whether this computer can load a local model...'**
+  String get sealedLocalModelChecking;
+
+  /// No description provided for @sealedLocalModelReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model: ready'**
+  String get sealedLocalModelReadyTitle;
+
+  /// No description provided for @sealedLocalModelReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer can host a decent local model, as a sealed setup needs.'**
+  String get sealedLocalModelReadyBody;
+
+  /// No description provided for @sealedLocalModelNotReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model: not ready'**
+  String get sealedLocalModelNotReadyTitle;
+
+  /// No description provided for @sealedLocalModelNotReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer is below what a local model needs. A local machine we provide can host the model.'**
+  String get sealedLocalModelNotReadyBody;
+
+  /// No description provided for @sealedLocalModelUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model: unknown'**
+  String get sealedLocalModelUnknownTitle;
+
+  /// No description provided for @sealedLocalModelUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The hardware check is not available here, so we cannot say whether this computer can host a local model. If it cannot, a local machine we provide can host the model.'**
+  String get sealedLocalModelUnknownBody;
 }
 
 class _AppLocalizationsDelegate
