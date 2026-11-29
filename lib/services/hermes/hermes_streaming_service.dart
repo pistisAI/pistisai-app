@@ -308,12 +308,27 @@ class HermesStreamingService extends StreamingService {
     required String channelId,
     required String sessionId,
     required String message,
+    void Function(String runId)? onRunId,
   }) {
     return _ownedApi().chatStream(
       channelId: channelId,
       sessionId: sessionId,
       message: message,
+      onRunId: onRunId,
     );
+  }
+
+  /// Asks Hermes to stop a running turn (`POST /v1/runs/{run_id}/stop`) with
+  /// the same loopback client and key as the turn itself. False when the
+  /// request failed; the caller still closes the stream, which interrupts
+  /// the run too.
+  Future<bool> stopOwnedRun(String runId) async {
+    try {
+      return await _ownedApi().stopRun(runId);
+    } catch (e) {
+      appLogger.error('[Hermes] Could not stop the run', error: e);
+      return false;
+    }
   }
 
   /// The pre-migration pistisai transcript, ignoring any API-server session
@@ -438,6 +453,16 @@ class HermesStreamingService extends StreamingService {
             isError: failed,
           ));
         case HarnessMessageCompleted():
+          final complete = StreamingMessage.complete(
+            id: messageId,
+            conversationId: conversationId,
+            sequence: sequence++,
+            model: model == 'default' ? 'hermes-agent' : model,
+          );
+          _messageController.add(complete);
+          yield complete;
+          return;
+        case HarnessCancelled():
           final complete = StreamingMessage.complete(
             id: messageId,
             conversationId: conversationId,

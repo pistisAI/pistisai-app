@@ -61,6 +61,10 @@ flutter test \
   test/services/cloud_zero_egress_test.dart \
   test/services/cloud_connector_tailscale_address_test.dart \
   test/widgets/settings/cloud_services_tile_test.dart \
+  test/services/deployment_profile_test.dart \
+  test/services/router_server_test.dart \
+  test/services/cloud_outbound_policy_test.dart \
+  test/widgets/settings/deployment_profile_tile_test.dart \
   test/widgets/settings/account_deletion_tile_test.dart \
   test/services/avatar/avatar_progress_test.dart \
   test/services/avatar/avatar_appearance_test.dart \
@@ -80,11 +84,13 @@ flutter test \
   test/services/desktop_control/ \
   test/services/agent_runtime/runtime_status_snapshot_test.dart \
   test/services/agent_session/ \
+  test/components/message_input_stop_test.dart \
   test/screens/instances/instances_screen_test.dart \
   test/screens/admin/ \
   test/services/admin_center_dns_validation_test.dart \
   test/screens/settings/daemon_settings_honest_test.dart \
   test/screens/settings/vision_settings_honest_test.dart \
+  test/screens/settings/bookkeeping_screen_test.dart \
   test/screens/avatar/avatar_settings_honest_test.dart \
   test/screens/desktop/file_paste_test.dart \
   test/services/vision/ocr_engine_service_test.dart \

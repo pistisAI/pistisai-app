@@ -13,6 +13,7 @@ import 'avatar/personality_engine.dart';
 import 'avatar/evolution_tracker.dart';
 import 'conscience_storage_service.dart';
 import 'cloud_outbound_policy.dart';
+import 'deployment_profile.dart';
 import 'voice/cloud_tts_service.dart';
 import 'package:pistisai/brand/brand.dart';
 import 'package:pistisai/config/app_config.dart';
@@ -50,6 +51,11 @@ class RouterServer {
 
   /// When false, Zhipu / Moonshot / Gemini calls are refused even if registered.
   final CloudConsentChecker? cloudLlmAllowed;
+
+  /// Current deployment profile, read per request. Under sealed, cloud LLM
+  /// providers outside `CloudOutboundPolicy.dpaBackedProviders` are refused.
+  /// Null reads as personal.
+  final Future<DeploymentProfile> Function()? deploymentProfile;
 
   /// When false, Microsoft online speech synthesis is refused.
   final CloudConsentChecker? microsoftSpeechAllowed;
@@ -90,6 +96,7 @@ class RouterServer {
     this.conscienceStorage,
     this.ttsService,
     this.cloudLlmAllowed,
+    this.deploymentProfile,
     this.microsoftSpeechAllowed,
     String? authSecret,
     this.allowRemoteAccess = false,
@@ -647,6 +654,25 @@ class RouterServer {
             headers: {'Content-Type': 'application/json'},
           );
         }
+      }
+
+      if (CloudOutboundPolicy.isCloudLlmProvider(config.provider) &&
+          deploymentProfile != null &&
+          await deploymentProfile!() == DeploymentProfile.sealed &&
+          !CloudOutboundPolicy.isDpaBacked(config.provider)) {
+        return Response.forbidden(
+          jsonEncode({
+            'error': {
+              'message': 'This setup is sealed: cloud inference is limited '
+                  'to providers under a data processing agreement, and '
+                  '${config.provider} is not one of them.',
+              'type': 'permission_error',
+              'param': 'model',
+              'code': 'sealed_profile_provider_not_allowed',
+            },
+          }),
+          headers: {'Content-Type': 'application/json'},
+        );
       }
 
       // 2. Start request tracking
