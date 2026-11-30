@@ -114,6 +114,25 @@ class KnowledgeSearchResponse {
   final List<KnowledgeSearchResult> results;
 }
 
+/// What is indexed for one permitted folder, read from the local index.
+class KnowledgeFolderStatus {
+  const KnowledgeFolderStatus({
+    required this.path,
+    required this.fileCount,
+    required this.chunkCount,
+    this.lastIndexedAt,
+  });
+
+  final String path;
+  final int fileCount;
+  final int chunkCount;
+
+  /// When a file of this folder was last (re)indexed; null if none yet.
+  /// Unchanged files are skipped, so this is the last run that changed
+  /// something, not necessarily the last run.
+  final DateTime? lastIndexedAt;
+}
+
 class KnowledgeBaseService {
   KnowledgeBaseService({
     required LocalBrain brain,
@@ -151,6 +170,28 @@ class KnowledgeBaseService {
           ..orderBy([(t) => OrderingTerm.asc(t.path)]))
         .get();
     return [for (final r in rows) r.path];
+  }
+
+  /// File and passage counts per permitted folder.
+  Future<List<KnowledgeFolderStatus>> folderStatuses() async {
+    final folders = await listFolders();
+    final files = await _brain.select(_brain.fileIndex).get();
+    final chunks = await _brain.select(_brain.knowledgeChunks).get();
+    final out = <KnowledgeFolderStatus>[];
+    for (final root in folders) {
+      final own = files.where((f) => isWithin(root, f.path)).toList();
+      DateTime? last;
+      for (final f in own) {
+        if (last == null || f.indexedAt.isAfter(last)) last = f.indexedAt;
+      }
+      out.add(KnowledgeFolderStatus(
+        path: root,
+        fileCount: own.length,
+        chunkCount: chunks.where((c) => c.folderPath == root).length,
+        lastIndexedAt: last,
+      ));
+    }
+    return out;
   }
 
   Future<KnowledgeAddResult> addFolder(String path) async {

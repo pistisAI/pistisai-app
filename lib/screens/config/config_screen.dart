@@ -73,6 +73,12 @@ List<_SettingsPageLink> _settingsPages(AppLocalizations l10n) => [
         Icons.visibility_outlined,
       ),
       _SettingsPageLink(
+        l10n.configPageKnowledge,
+        l10n.configPageKnowledgeSubtitle,
+        '/settings/knowledge',
+        Icons.folder_open_outlined,
+      ),
+      _SettingsPageLink(
         l10n.configPageBookkeeping,
         l10n.configPageBookkeepingSubtitle,
         '/settings/bookkeeping',

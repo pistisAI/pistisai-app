@@ -4986,4 +4986,129 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selfImprovementConfirmCancel => 'Cancel';
+
+  @override
+  String get configPageKnowledge => 'Business documents';
+
+  @override
+  String get configPageKnowledgeSubtitle =>
+      'Folders you allow to be searched on this device';
+
+  @override
+  String get knowledgeTitle => 'Business documents';
+
+  @override
+  String get knowledgeIntro =>
+      'Choose the folders the app may read. Only these folders are indexed, on this device. Remove a folder to delete its index.';
+
+  @override
+  String get knowledgeUnsupported =>
+      'Not available in the web app. Open the desktop app to index local folders.';
+
+  @override
+  String get knowledgeAddFolder => 'Add folder';
+
+  @override
+  String get knowledgeNoFolders => 'No folder allowed yet. Nothing is read.';
+
+  @override
+  String get knowledgeReindexAll => 'Re-index all';
+
+  @override
+  String get knowledgeReindexFolder => 'Re-index';
+
+  @override
+  String get knowledgeRemoveFolder => 'Remove';
+
+  @override
+  String knowledgeFolderFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files indexed',
+      one: '1 file indexed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String knowledgeFolderChunks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passages',
+      one: '1 passage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String knowledgeLastIndexed(String when) {
+    return 'Last file indexed: $when';
+  }
+
+  @override
+  String get knowledgeNeverIndexed => 'Nothing indexed yet';
+
+  @override
+  String knowledgeLastRun(
+      int indexed, int unchanged, int removed, int skipped) {
+    return 'Last re-index: $indexed new or changed, $unchanged unchanged, $removed removed, $skipped skipped';
+  }
+
+  @override
+  String get knowledgeSearchKeyword =>
+      'Search mode: keywords. Local embeddings are not turned on.';
+
+  @override
+  String get knowledgeSearchSemantic => 'Search mode: local embeddings.';
+
+  @override
+  String get knowledgeLimits =>
+      'Plain text and Markdown files (.txt, .md) only, up to 1 MiB each and 2000 files per folder. Links that lead outside a folder are skipped.';
+
+  @override
+  String get knowledgePdfNotSupported => 'PDF files are not indexed yet.';
+
+  @override
+  String get knowledgeChatNotConnected =>
+      'Chat does not use these documents yet, so no answer cites them yet.';
+
+  @override
+  String get knowledgeAddedFolder => 'Folder added. Re-index to read it.';
+
+  @override
+  String get knowledgeAlreadyPermitted => 'This folder is already allowed.';
+
+  @override
+  String get knowledgeOverlaps =>
+      'This folder overlaps a folder that is already allowed.';
+
+  @override
+  String get knowledgeFolderNotFound => 'That folder could not be found.';
+
+  @override
+  String get knowledgeAddNotAvailable =>
+      'Folders cannot be added on this platform.';
+
+  @override
+  String get knowledgeRemoved => 'Folder removed and its index deleted.';
+
+  @override
+  String knowledgeReindexFailed(String error) {
+    return 'Re-index failed: $error';
+  }
+
+  @override
+  String get knowledgeReindexing => 'Indexing...';
+
+  @override
+  String get knowledgeRemoveConfirmTitle => 'Remove this folder?';
+
+  @override
+  String get knowledgeRemoveConfirmBody =>
+      'Its index on this device is deleted. The files themselves are not touched.';
+
+  @override
+  String get knowledgeCancel => 'Cancel';
 }

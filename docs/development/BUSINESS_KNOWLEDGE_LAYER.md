@@ -1,12 +1,20 @@
-# Business knowledge layer (v1, service only)
+# Business knowledge layer (v1)
 
 Tracking issue: #1178.
 
 ## What exists
 
 `lib/services/knowledge/knowledge_base_service.dart` indexes documents from
-folders the person explicitly permits. There is no Settings screen yet, so the
-service is registered in the service locator but nothing calls it from the UI.
+folders the person explicitly permits. Settings, "Business documents"
+(`lib/screens/settings/knowledge_settings_screen.dart`, route
+`/settings/knowledge`) lets the person add a folder with the system folder
+picker, remove it (after a confirmation; its index rows are deleted, the files
+are not touched), re-index one folder or all, and see per folder the number of
+indexed files and passages and when a file was last indexed. It labels the
+search mode (keywords or local embeddings), the file types and limits, that PDF
+is not indexed yet, and that chat does not use the documents yet. On web the
+page says the feature is not available. Nothing else in the app calls the
+service yet.
 
 - **Permission.** A folder is stored by its resolved real path in the
   `knowledge_folders` table. Only permitted folders are read. Revoking a folder
@@ -34,5 +42,4 @@ service is registered in the service locator but nothing calls it from the UI.
 
 ## Not yet
 
-Settings UI (add/remove folders, honest keyword/semantic label, opt-in for local
-embeddings), PDF text, injecting results into chat prompts, cloud connectors.
+Opt-in switch for local embeddings, PDF text, injecting results into chat prompts, cloud connectors.
