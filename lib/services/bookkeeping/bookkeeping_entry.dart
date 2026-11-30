@@ -1,6 +1,15 @@
 import 'bookkeeping_draft.dart';
 import 'chart_of_accounts.dart';
 
+/// Where a suggested category came from.
+enum CategorySource {
+  /// Keyword rules over the chart of accounts.
+  rules,
+
+  /// A model running on this computer (loopback only).
+  localModel,
+}
+
 /// A stored bookkeeping draft with its review state. Amounts are integer
 /// cents; the subtotal is the total minus GST and QST.
 class BookkeepingEntry {
@@ -13,6 +22,7 @@ class BookkeepingEntry {
     this.qstCents = 0,
     this.accountCode,
     this.categorySuggested = false,
+    this.categorySource,
     this.confirmed = false,
     this.currency = 'CAD',
     this.sourceReference = '',
@@ -29,6 +39,9 @@ class BookkeepingEntry {
         qstCents: (json['qstCents'] as num?)?.toInt() ?? 0,
         accountCode: json['accountCode'] as String?,
         categorySuggested: json['categorySuggested'] as bool? ?? false,
+        categorySource: CategorySource.values
+            .where((c) => c.name == json['categorySource'])
+            .firstOrNull,
         confirmed: json['confirmed'] as bool? ?? false,
         currency: json['currency'] as String? ?? 'CAD',
         sourceReference: json['sourceReference'] as String? ?? '',
@@ -46,6 +59,10 @@ class BookkeepingEntry {
 
   /// True while [accountCode] is a rule-based suggestion nobody has accepted.
   final bool categorySuggested;
+
+  /// Who suggested [accountCode]; null for drafts saved before this was
+  /// recorded, or with no suggestion.
+  final CategorySource? categorySource;
 
   /// True once a person has confirmed this entry. Only confirmed entries are
   /// exported.
@@ -66,6 +83,7 @@ class BookkeepingEntry {
     String? accountCode,
     bool clearAccount = false,
     bool? categorySuggested,
+    CategorySource? categorySource,
     bool? confirmed,
   }) =>
       BookkeepingEntry(
@@ -77,6 +95,7 @@ class BookkeepingEntry {
         qstCents: qstCents ?? this.qstCents,
         accountCode: clearAccount ? null : (accountCode ?? this.accountCode),
         categorySuggested: categorySuggested ?? this.categorySuggested,
+        categorySource: categorySource ?? this.categorySource,
         confirmed: confirmed ?? this.confirmed,
         currency: currency,
         sourceReference: sourceReference,
@@ -111,6 +130,7 @@ class BookkeepingEntry {
         'qstCents': qstCents,
         'accountCode': accountCode,
         'categorySuggested': categorySuggested,
+        'categorySource': categorySource?.name,
         'confirmed': confirmed,
         'currency': currency,
         'sourceReference': sourceReference,

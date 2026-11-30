@@ -7,6 +7,7 @@ import '../vision/ocr_engine_service.dart';
 import 'bookkeeping_csv_exporter.dart';
 import 'bookkeeping_entry.dart';
 import 'chart_of_accounts.dart';
+import 'local_category_model.dart';
 import 'receipt_parser.dart';
 
 /// Where bookkeeping state is kept on this device.
@@ -124,24 +125,45 @@ String baseName(String path) {
   return parts.isEmpty ? path : parts.last;
 }
 
+/// Most drafts in one import that are sent to the local model; the rest use
+/// the keyword rules. Drafts go to the model one at a time.
+const int maxModelSuggestionsPerImport = 50;
+
+/// Per-import state for model suggestions.
+class _ModelBatch {
+  bool? available;
+  bool failed = false;
+  int calls = 0;
+}
+
+class _Suggestion {
+  const _Suggestion(this.account, this.source);
+  final BookkeepingAccount account;
+  final CategorySource source;
+}
+
 /// Local bookkeeping: imports receipts and bank CSV into reviewable drafts,
 /// keeps the chart of accounts, and exports confirmed drafts only.
 ///
-/// Everything runs on this device: OCR is local, category suggestions are
-/// keyword rules, and no network call is made.
+/// Everything runs on this device: OCR is local, and category suggestions
+/// come from a model on a loopback address when one is found, otherwise from
+/// keyword rules. No cloud provider is ever used.
 class BookkeepingService extends ChangeNotifier {
   BookkeepingService({
     required BookkeepingStorage storage,
     ReceiptTextReader? reader,
+    LocalCategoryModel? categoryModel,
     DateTime Function()? now,
     bool french = false,
   })  : _storage = storage,
         _reader = reader,
+        _categoryModel = categoryModel,
         _now = now ?? DateTime.now,
         _french = french;
 
   final BookkeepingStorage _storage;
   final ReceiptTextReader? _reader;
+  final LocalCategoryModel? _categoryModel;
   final DateTime Function() _now;
   final bool _french;
 
@@ -195,7 +217,51 @@ class BookkeepingService extends ChangeNotifier {
 
   String _newId() => '${_now().microsecondsSinceEpoch}-${_idCounter++}';
 
-  BookkeepingEntry _build({
+  /// Asks the local model for a category code, one draft at a time. Any
+  /// failure (no model, timeout, error, a code not in the chart) returns
+  /// null so the caller uses the keyword rules. After a transport failure the
+  /// rest of the import skips the model.
+  Future<_Suggestion?> _askModel(
+    _ModelBatch batch, {
+    required String payee,
+    required String description,
+    required int totalCents,
+    required int gstCents,
+    required int qstCents,
+  }) async {
+    final LocalCategoryModel? model = _categoryModel;
+    if (model == null ||
+        batch.failed ||
+        _accounts.isEmpty ||
+        batch.calls >= maxModelSuggestionsPerImport) {
+      return null;
+    }
+    String? answer;
+    try {
+      batch.available ??= await model.isAvailable();
+      if (batch.available != true) return null;
+      batch.calls++;
+      answer = await model.complete(buildCategoryPrompt(
+        vendor: payee,
+        description: description,
+        totalCents: totalCents,
+        gstCents: gstCents,
+        qstCents: qstCents,
+        accounts: _accounts,
+      ));
+    } catch (_) {
+      answer = null;
+    }
+    if (answer == null) {
+      batch.failed = true;
+      return null;
+    }
+    final BookkeepingAccount? a = parseCategoryAnswer(answer, _accounts);
+    return a == null ? null : _Suggestion(a, CategorySource.localModel);
+  }
+
+  Future<BookkeepingEntry> _build(
+    _ModelBatch batch, {
     required DateTime date,
     required String payee,
     required int totalCents,
@@ -203,8 +269,19 @@ class BookkeepingService extends ChangeNotifier {
     int qstCents = 0,
     required String source,
     required String suggestionText,
-  }) {
-    final CategorySuggestion? s = suggestCategory(suggestionText, _accounts);
+  }) async {
+    _Suggestion? s = await _askModel(
+      batch,
+      payee: payee,
+      description: suggestionText,
+      totalCents: totalCents,
+      gstCents: gstCents,
+      qstCents: qstCents,
+    );
+    if (s == null) {
+      final CategorySuggestion? r = suggestCategory(suggestionText, _accounts);
+      s = r == null ? null : _Suggestion(r.account, CategorySource.rules);
+    }
     return BookkeepingEntry(
       id: _newId(),
       date: date,
@@ -214,6 +291,7 @@ class BookkeepingService extends ChangeNotifier {
       qstCents: qstCents,
       accountCode: s?.account.code,
       categorySuggested: s != null,
+      categorySource: s?.source,
       sourceReference: source,
     );
   }
@@ -224,6 +302,7 @@ class BookkeepingService extends ChangeNotifier {
     final List<ImportSkip> skipped = <ImportSkip>[];
     int added = 0;
     bool? ocrOk;
+    final _ModelBatch batch = _ModelBatch();
     for (final MapEntry<String, String> f in files.entries) {
       final String ext = _extension(f.key);
       if (ext == 'pdf') {
@@ -246,7 +325,8 @@ class BookkeepingService extends ChangeNotifier {
         continue;
       }
       final ParsedReceipt p = parseReceiptText(text);
-      _entries.add(_build(
+      _entries.add(await _build(
+        batch,
         date: p.date ?? _now(),
         payee: p.vendor ?? '',
         totalCents: p.totalCents ?? 0,
@@ -271,8 +351,10 @@ class BookkeepingService extends ChangeNotifier {
         ImportSkip(name, ImportSkipReason.unrecognisedCsv),
       ]);
     }
+    final _ModelBatch batch = _ModelBatch();
     for (final ParsedBankRow row in r.expenses) {
-      _entries.add(_build(
+      _entries.add(await _build(
+        batch,
         date: row.date,
         payee: row.description,
         totalCents: row.amountCents,

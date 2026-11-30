@@ -4588,7 +4588,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookkeepingOcrNote =>
-      'Le texte des reçus est lu sur cet appareil à partir d\'images (PNG, JPG, etc.). La reconnaissance de texte n\'est pas offerte sur toutes les plateformes et les PDF ne peuvent pas encore être lus. Les catégories suggérées viennent de règles par mots-clés, pas d\'un modèle.';
+      'Le texte des reçus est lu sur cet appareil à partir d\'images (PNG, JPG, etc.). La reconnaissance de texte n\'est pas offerte sur toutes les plateformes et les PDF ne peuvent pas encore être lus. Les catégories suggérées viennent d\'un modèle exécuté sur cet ordinateur lorsqu\'il y en a un, sinon de règles par mots-clés. Elles ne sont jamais envoyées à un service infonuagique.';
 
   @override
   String get bookkeepingImportReceipts => 'Importer des reçus';
@@ -4610,6 +4610,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookkeepingSuggested => 'Suggérée';
+
+  @override
+  String get bookkeepingSuggestedByModel => 'Suggérée par le modèle local';
+
+  @override
+  String get bookkeepingSuggestedByRules =>
+      'Suggérée par les règles de mots-clés';
 
   @override
   String get bookkeepingConfirmed => 'Confirmé';

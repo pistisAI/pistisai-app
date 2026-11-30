@@ -7853,7 +7853,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookkeepingOcrNote.
   ///
   /// In en, this message translates to:
-  /// **'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from keyword rules, not from a model.'**
+  /// **'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.'**
   String get bookkeepingOcrNote;
 
   /// No description provided for @bookkeepingImportReceipts.
@@ -7891,6 +7891,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggested'**
   String get bookkeepingSuggested;
+
+  /// No description provided for @bookkeepingSuggestedByModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested by the local model'**
+  String get bookkeepingSuggestedByModel;
+
+  /// No description provided for @bookkeepingSuggestedByRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested by keyword rules'**
+  String get bookkeepingSuggestedByRules;
 
   /// No description provided for @bookkeepingConfirmed.
   ///
