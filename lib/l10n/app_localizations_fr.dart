@@ -5050,4 +5050,132 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get selfImprovementConfirmCancel => 'Annuler';
+
+  @override
+  String get configPageKnowledge => 'Documents d\'entreprise';
+
+  @override
+  String get configPageKnowledgeSubtitle =>
+      'Dossiers que vous autorisez à interroger sur cet appareil';
+
+  @override
+  String get knowledgeTitle => 'Documents d\'entreprise';
+
+  @override
+  String get knowledgeIntro =>
+      'Choisissez les dossiers que l\'application peut lire. Seuls ces dossiers sont indexés, sur cet appareil. Retirez un dossier pour supprimer son index.';
+
+  @override
+  String get knowledgeUnsupported =>
+      'Non disponible dans l\'application web. Ouvrez l\'application de bureau pour indexer des dossiers locaux.';
+
+  @override
+  String get knowledgeAddFolder => 'Ajouter un dossier';
+
+  @override
+  String get knowledgeNoFolders =>
+      'Aucun dossier autorisé pour l\'instant. Rien n\'est lu.';
+
+  @override
+  String get knowledgeReindexAll => 'Tout réindexer';
+
+  @override
+  String get knowledgeReindexFolder => 'Réindexer';
+
+  @override
+  String get knowledgeRemoveFolder => 'Retirer';
+
+  @override
+  String knowledgeFolderFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers indexés',
+      one: '1 fichier indexé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String knowledgeFolderChunks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passages',
+      one: '1 passage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String knowledgeLastIndexed(String when) {
+    return 'Dernier fichier indexé : $when';
+  }
+
+  @override
+  String get knowledgeNeverIndexed => 'Rien d\'indexé pour l\'instant';
+
+  @override
+  String knowledgeLastRun(
+      int indexed, int unchanged, int removed, int skipped) {
+    return 'Dernière réindexation : $indexed nouveaux ou modifiés, $unchanged inchangés, $removed retirés, $skipped ignorés';
+  }
+
+  @override
+  String get knowledgeSearchKeyword =>
+      'Mode de recherche : mots-clés. Les embeddings locaux ne sont pas activés.';
+
+  @override
+  String get knowledgeSearchSemantic =>
+      'Mode de recherche : embeddings locaux.';
+
+  @override
+  String get knowledgeLimits =>
+      'Fichiers texte brut et Markdown (.txt, .md) uniquement, jusqu\'à 1 Mio chacun et 2000 fichiers par dossier. Les liens qui mènent hors d\'un dossier sont ignorés.';
+
+  @override
+  String get knowledgePdfNotSupported =>
+      'Les fichiers PDF ne sont pas encore indexés.';
+
+  @override
+  String get knowledgeChatNotConnected =>
+      'Le chat n\'utilise pas encore ces documents : aucune réponse ne les cite pour l\'instant.';
+
+  @override
+  String get knowledgeAddedFolder => 'Dossier ajouté. Réindexez pour le lire.';
+
+  @override
+  String get knowledgeAlreadyPermitted => 'Ce dossier est déjà autorisé.';
+
+  @override
+  String get knowledgeOverlaps =>
+      'Ce dossier chevauche un dossier déjà autorisé.';
+
+  @override
+  String get knowledgeFolderNotFound => 'Ce dossier est introuvable.';
+
+  @override
+  String get knowledgeAddNotAvailable =>
+      'Les dossiers ne peuvent pas être ajoutés sur cette plateforme.';
+
+  @override
+  String get knowledgeRemoved => 'Dossier retiré et son index supprimé.';
+
+  @override
+  String knowledgeReindexFailed(String error) {
+    return 'Échec de la réindexation : $error';
+  }
+
+  @override
+  String get knowledgeReindexing => 'Indexation...';
+
+  @override
+  String get knowledgeRemoveConfirmTitle => 'Retirer ce dossier ?';
+
+  @override
+  String get knowledgeRemoveConfirmBody =>
+      'Son index sur cet appareil est supprimé. Les fichiers eux-mêmes ne sont pas touchés.';
+
+  @override
+  String get knowledgeCancel => 'Annuler';
 }
