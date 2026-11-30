@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5139,7 +5140,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String knowledgeLastRun(
-      int indexed, int unchanged, int removed, int skipped) {
+    int indexed,
+    int unchanged,
+    int removed,
+    int skipped,
+  ) {
     return 'Dernière réindexation : $indexed nouveaux ou modifiés, $unchanged inchangés, $removed retirés, $skipped ignorés';
   }
 
