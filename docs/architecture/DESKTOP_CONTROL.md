@@ -2,15 +2,24 @@
 
 Desktop Control lets Pistisai inspect and operate the local desktop through explicit services and user-controlled actions.
 
-## Current Status
+## Ownership (owner decision) and status
 
-Clipboard, window management, and a file operations screen are implemented. GUI control is not implemented in the app: it belongs to the selected harness plugin (Hermes computer-use tools). When the harness has no GUI plugin, the feature stays off. The app keeps harness selection, consent before the first use, and the audit log. There is **no** `system_control_service.dart` / `SystemControlService` in the codebase. Macro recording is not currently present. Agent actions are recorded by `AgentActionAuditService`.
+The owner decision is that desktop control is **app-owned, with harness assist**: the app holds consent, policy, approval and audit, works with no harness, and a harness may call it through a token-protected bridge. **This is planned, not shipped.** The design is in [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). This decision supersedes the earlier rule that GUI control belongs to the harness plugin and that the app must not capture the screen.
+
+What the code does today:
+
+- The app has **no** service that captures the screen for GUI control or sends clicks and key presses for it. `GuiAutomationService` only checks the selected harness, stores consent and writes the audit log.
+- The only enforcement path for GUI control is the Hermes plugin consent gate (`assets/pistisai/hermes/plugins/pistisai/__init__.py`), described below. It applies to Hermes only.
+- Native screen-capture and input handlers exist in the Linux and Windows runners (see [Native handlers that exist today](#native-handlers-that-exist-today)). The app does not call the input handler today. They have no consent check, no approval step and no audit, and they are being hardened as planned work.
+- Clipboard, window management, and a file operations screen are implemented.
+- There is **no** `system_control_service.dart` / `SystemControlService` in the codebase. Macro recording is not currently present. Agent actions are recorded by `AgentActionAuditService`.
 
 ## Current Components
 
 | Component | Status | File |
 | --- | --- | --- |
-| GUI automation | Harness plugin | `lib/services/gui_automation_service.dart` checks the selected harness, consent, and the audit log. It does not capture the screen. |
+| GUI automation | Hermes plugin gate only | `lib/services/gui_automation_service.dart` checks the selected harness, consent, and the audit log. It does not capture the screen or send input. |
+| App-owned desktop control | Planned | Not present. See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). |
 | System control | Not present | No `system_control_service.dart` / `SystemControlService` in the codebase |
 | Clipboard service | Implemented | `lib/services/desktop_control/clipboard_service.dart` |
 | Desktop window manager | Implemented | `lib/services/desktop_control/window_manager_service.dart` |
@@ -24,9 +33,11 @@ Clipboard, window management, and a file operations screen are implemented. GUI 
 
 ### `GuiAutomationService`
 
-Checks whether the selected harness offers GUI control through its own plugin. Hermes does, via its computer-use tools. Other harnesses stay off. The first use requires consent, and that choice is written to the audit log. The service does not capture the screen, post screenshots, or run clicks and key presses.
+Offers the GUI-control switch only for Hermes (`lib/services/gui_automation_service.dart:59-60`), whose computer-use tools do the work. Other harnesses stay off. The first use requires consent, and that choice is written to the audit log. The service does not capture the screen, post screenshots, or run clicks and key presses. This is the state before the planned app-owned service exists.
 
 Consent is enforced by the Pistisai Hermes plugin, not only stored. `setConsent` writes `<HERMES_HOME>/pistisai/screen-consent.json` atomically, reads it back, and only then writes the audit entry; the switch shows what that file says. The plugin's `pre_tool_call` hook reads the file on every tool call and blocks the `computer_use` tool, and any tool whose name says it takes screenshots, unless it holds the JSON boolean `true`. A missing, unreadable or malformed file blocks. The app does not edit the user's Hermes `config.yaml`.
+
+Limit of the gate: once consent is on, the hook lets `computer_use` run (`__init__.py:943-944`), so its clicks and typing do not go through the per-action approval card. The planned design closes this gap.
 
 Limits: the switch needs a local Hermes home, so with a remote Hermes it is disabled and labelled. The hook only runs once the updated plugin is installed and the Hermes gateway has restarted; the app installs the plugin (and replaces an older copy, keeping a `.bak`) but does not yet confirm from Hermes that the hook is active.
 
@@ -42,7 +53,16 @@ Limits: the classification is by tool name (and file path for writes), so a crit
 
 ### System control
 
-There is no `SystemControlService` in the codebase. Shell and process control are not provided by a dedicated registered service. Do not add imports of a system-control service, and do not add GUI capture to the app.
+There is no `SystemControlService` in the codebase. Shell and process control are not provided by a dedicated registered service. Do not add imports of a system-control service.
+
+### Native handlers that exist today
+
+These are in the runners, not in a registered Dart service. No Dart code in `lib/` opens the `pistisai/gui_automation` channel; only a skipped native test does (`test/native/native_platform_e2e_test.dart`). Method channels are in-process, so this is a dormant capability, not a remote exposure. It has no consent check, approval or audit, and it is being hardened as planned work (see the design, slice 2).
+
+- Linux (`linux/runner/platform_channels.cc`): `takeScreenshot` and `executeAction` on `pistisai/gui_automation` (`:1091-1094`, channel at `:1150-1158`). X11 capture uses XGetImage and input uses XTest (`:450-497`). Wayland input is refused (`:423-425`). The Wayland portal screenshot path is unverified and may not work. The Wayland window list is always empty (`:506-520`).
+- Windows (`windows/runner/platform_channels.cpp`): GDI BitBlt capture (`:52-160`) and `mouse_event`/`keybd_event` input (`:719-771`). Coordinates are parsed with `std::stoi` without validation (`:715-716`), so a malformed value can crash the runner. This is a known defect to fix.
+- macOS: no native desktop-control channels (`macos/Runner/AppDelegate.swift`).
+- Region capture: `RegionCaptureService` (`lib/services/vision/region_capture_service.dart`) calls the native `captureRegion` method on `pistisai/region_capture`. It and the desktop `WindowManagerService` are registered in `lib/di/locator.dart:1159-1161,1180-1182` without a consent check or audit. Today its only consumer outside the service is the vision settings screen, which only initializes it and shows its status.
 
 ### `ClipboardService`
 
@@ -62,18 +82,18 @@ Check imports before editing to avoid mixing these responsibilities.
 GUI control flow:
 
 1. The user selects a harness.
-2. The app checks whether that harness's plugin offers GUI control.
+2. The app checks whether that harness's plugin offers GUI control (Hermes only).
 3. If it does not, the feature stays off.
 4. If it does, the user consents before the first use.
-5. The app writes that choice to the audit log.
-6. The harness plugin does the work. The app does not capture the screen.
+5. The app writes the consent file, reads it back, then writes the choice to the audit log.
+6. The Hermes plugin hook enforces the consent file on each tool call. The Hermes tool does the work. The app does not capture the screen for this path.
 
 ## Platform Support
 
 | Feature | Linux | Windows | Web |
 | --- | --- | --- | --- |
 | Shell commands | Full | Full | Not supported |
-| Screenshot for GUI control | Not in the app. The harness plugin does it. | Not in the app. The harness plugin does it. | Off |
+| Screenshot for GUI control | Not used by the app today. Native handler exists, ungated. Hermes tool does it. | Not used by the app today. Native handler exists, ungated. Hermes tool does it. | Off |
 | Window management | Desktop-only | Desktop-only | Not supported |
 | File operations | Full | Full | Browser-limited |
 | Clipboard | Full with optional monitoring | Full with optional monitoring | Limited |
@@ -88,10 +108,13 @@ GUI control flow:
 
 ## Planned Work
 
+- App-owned desktop control with harness assist (consent store, policy, approval, audit, per-OS backends, harness bridge). See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). None of it is shipped.
+- Hardening of the native Linux and Windows handlers.
 - Macro recording and replay are not in the app. They belong to a harness plugin when that plugin offers them.
 
 ## Related Documentation
 
 - [System Architecture](SYSTEM_ARCHITECTURE.md)
+- [Desktop Control Design (planned)](DESKTOP_CONTROL_DESIGN.md)
 - [Vision System](VISION_SYSTEM.md)
 - Product Specification: SPEC.md was deleted (see decision D-005).
