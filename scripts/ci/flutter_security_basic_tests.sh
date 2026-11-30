@@ -44,6 +44,7 @@ flutter test \
   test/services/agent_backup_service_test.dart \
   test/services/knowledge/ \
   test/screens/settings/knowledge_settings_screen_test.dart \
+  test/widgets/chat/knowledge_sources_test.dart \
   test/services/agent_backup_restore_refresh_test.dart \
   test/widgets/agent_backup_dialogs_test.dart \
   test/screens/config/agent_backup_restore_wiring_test.dart \

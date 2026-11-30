@@ -5160,8 +5160,51 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les fichiers PDF ne sont pas encore indexés.';
 
   @override
-  String get knowledgeChatNotConnected =>
-      'Le chat n\'utilise pas encore ces documents : aucune réponse ne les cite pour l\'instant.';
+  String get knowledgeUseDocumentsTitle =>
+      'Utiliser mes documents dans le chat';
+
+  @override
+  String get knowledgeUseDocumentsSubtitle =>
+      'Désactivé par défaut. Une fois activé, chaque message du chat est recherché dans les dossiers ci-dessus sur cet appareil, et les meilleurs passages correspondants sont envoyés à votre agent avec le message. La réponse les liste.';
+
+  @override
+  String get knowledgeUseDocumentsCloudNote =>
+      'Tant que les services cloud sont désactivés, aucun texte de document n\'est envoyé : l\'application ne peut pas vérifier que le modèle de votre agent s\'exécute sur cet appareil.';
+
+  @override
+  String get knowledgeUseDocumentsSaveFailed =>
+      'Le réglage n\'a pas pu être enregistré.';
+
+  @override
+  String get knowledgeSourcesTitle => 'Sources envoyées avec ce message';
+
+  @override
+  String knowledgeSourceLine(int n, String file, int start, int end) {
+    return '[$n] $file, caractères $start-$end';
+  }
+
+  @override
+  String get knowledgeSourceCited => 'citée dans la réponse';
+
+  @override
+  String get knowledgeSourceNotCited => 'envoyée, non citée';
+
+  @override
+  String knowledgeUnknownMarkers(String markers) {
+    return 'La réponse mentionne $markers, qui ne faisaient pas partie des passages envoyés.';
+  }
+
+  @override
+  String get knowledgeNoticeCloudOff =>
+      '« Utiliser mes documents » est activé, mais les services cloud sont désactivés et l\'application ne peut pas vérifier que le modèle de votre agent s\'exécute sur cet appareil : aucun texte de document n\'a été envoyé.';
+
+  @override
+  String get knowledgeNoticeNoPassages =>
+      'Aucun passage de vos dossiers autorisés ne correspond à ce message : aucun texte de document n\'a été envoyé.';
+
+  @override
+  String get knowledgeNoticeUnavailable =>
+      'La recherche dans vos documents a échoué : aucun texte de document n\'a été envoyé.';
 
   @override
   String get knowledgeAddedFolder => 'Dossier ajouté. Réindexez pour le lire.';
