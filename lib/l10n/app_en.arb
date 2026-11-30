@@ -2406,6 +2406,21 @@
   "@approvalApproveOnce": {
     "description": "Button that approves exactly one tool call."
   },
+  "approvalNoticeTimedOut": "Nobody answered in time, so {tool} was refused and did not run.",
+  "@approvalNoticeTimedOut": {
+    "description": "Chat notice: an agent tool call that needed approval was refused because no one answered within the time limit (unattended request).",
+    "placeholders": {"tool": {"type": "String"}}
+  },
+  "approvalNoticeNotDescribed": "{tool} was refused without asking you, because the app could not show what it would do. It did not run.",
+  "@approvalNoticeNotDescribed": {
+    "description": "Chat notice: an agent tool call was refused without asking because the request did not say what it is for.",
+    "placeholders": {"tool": {"type": "String"}}
+  },
+  "approvalNoticeRunEnded": "The request for {tool} ended before you decided, so it was refused and did not run.",
+  "@approvalNoticeRunEnded": {
+    "description": "Chat notice: the run ended while an approval card was waiting, so the tool call was refused.",
+    "placeholders": {"tool": {"type": "String"}}
+  },
   "approvalPendingBanner": "Pending approval",
   "@approvalPendingBanner": {
     "description": "Banner chip when a critical action awaits approval."

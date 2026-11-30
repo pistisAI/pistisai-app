@@ -244,6 +244,10 @@ class StreamingChatService extends ChangeNotifier {
   RuntimeSessionMap? _runtimeSessions;
   HermesHarnessAdapter? _hermesAdapterCache;
   ToolApprovalCoordinator? _toolApprovals;
+
+  /// Refusals made without a person pressing Deny during the current turn,
+  /// shown in the reply so they are not only in the audit log (#1188).
+  final List<Map<String, dynamic>> _approvalNotices = [];
   Timer? _sharedChannelTimer;
 
   /// Set by [dispose]. A transcript read that finishes afterwards must not
@@ -516,8 +520,16 @@ class StreamingChatService extends ChangeNotifier {
           ? di.serviceLocator<AgentActionAuditService>()
           : null,
       agentName: connectedAgentDisplayName,
+      onNotice: _addApprovalNotice,
     );
     service.approvalSink = coordinator;
+  }
+
+  void _addApprovalNotice(ToolApprovalNotice notice) {
+    if (!_isStreaming) return;
+    _approvalNotices.add(notice.toJson());
+    _updateStreamingMessageWithToolCalls();
+    notifyListeners();
   }
 
   void _startSharedChannelSync() {
@@ -1010,6 +1022,7 @@ class StreamingChatService extends ChangeNotifier {
       _streamingReasoningSubject.add('');
       _activeToolCalls.clear();
       _completedToolCalls.clear();
+      _approvalNotices.clear();
       _isAgentRunning = false;
 
       // If the streaming service is Hermes, the adapter owns the turn.
@@ -1020,6 +1033,7 @@ class StreamingChatService extends ChangeNotifier {
         _streamingReasoningSubject.add('');
         _activeToolCalls.clear();
         _completedToolCalls.clear();
+        _approvalNotices.clear();
         _isAgentRunning = false;
         _subscribeToAgentEvents(streamingService);
         await _sendViaAdapter(
@@ -1115,6 +1129,8 @@ class StreamingChatService extends ChangeNotifier {
       metadata: {
         'stopped': true,
         if (toolCallsMeta.isNotEmpty) 'tool_calls': toolCallsMeta,
+        if (_approvalNotices.isNotEmpty)
+          'approval_notices': List.of(_approvalNotices),
       },
     ));
     _agentEventSubscription?.cancel();
@@ -1125,6 +1141,7 @@ class StreamingChatService extends ChangeNotifier {
     _runCompletedOutput = '';
     _activeToolCalls.clear();
     _completedToolCalls.clear();
+    _approvalNotices.clear();
   }
 
   /// Sends one turn through the harness adapter and applies the events to
@@ -1289,8 +1306,13 @@ class StreamingChatService extends ChangeNotifier {
       final assistantMessage = Message.assistant(
         content: finalContent,
         model: completeModel,
-        metadata:
-            toolCallsMeta.isNotEmpty ? {'tool_calls': toolCallsMeta} : null,
+        metadata: toolCallsMeta.isNotEmpty || _approvalNotices.isNotEmpty
+            ? {
+                if (toolCallsMeta.isNotEmpty) 'tool_calls': toolCallsMeta,
+                if (_approvalNotices.isNotEmpty)
+                  'approval_notices': List.of(_approvalNotices),
+              }
+            : null,
       );
       _addMessageToCurrentConversation(assistantMessage);
 
@@ -1318,6 +1340,7 @@ class StreamingChatService extends ChangeNotifier {
     unawaited(_syncSharedChannel());
     _activeToolCalls.clear();
     _completedToolCalls.clear();
+    _approvalNotices.clear();
   }
 
   /// Subscribe to agent events if the streaming service supports them.
@@ -1454,13 +1477,15 @@ class StreamingChatService extends ChangeNotifier {
   /// Update the streaming message's metadata with tool calls for live UI.
   void _updateStreamingMessageWithToolCalls() {
     final toolCallsMeta = _serializeToolCalls(includeLive: true);
-    if (toolCallsMeta.isEmpty) return;
+    if (toolCallsMeta.isEmpty && _approvalNotices.isEmpty) return;
     _updateMessageInConversation(
       _currentStreamingMessageId,
       (msg) => msg.copyWith(
         metadata: {
           ...?msg.metadata,
-          'tool_calls': toolCallsMeta,
+          if (toolCallsMeta.isNotEmpty) 'tool_calls': toolCallsMeta,
+          if (_approvalNotices.isNotEmpty)
+            'approval_notices': List.of(_approvalNotices),
           'isAgentRunning': _isAgentRunning,
         },
       ),
@@ -1621,6 +1646,7 @@ class StreamingChatService extends ChangeNotifier {
     _isAgentRunning = false;
     _activeToolCalls.clear();
     _completedToolCalls.clear();
+    _approvalNotices.clear();
     _streamingContentSubject.add('');
     _streamingReasoningSubject.add('');
   }
@@ -1770,6 +1796,7 @@ class StreamingChatService extends ChangeNotifier {
     _currentStreamingMessageId = '';
     _activeToolCalls.clear();
     _completedToolCalls.clear();
+    _approvalNotices.clear();
     _isAgentRunning = false;
     _isStreaming = false;
     _isLoading = false;

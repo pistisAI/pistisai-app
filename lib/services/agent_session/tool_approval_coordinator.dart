@@ -15,7 +15,13 @@ import 'harness_event.dart';
 abstract final class CriticalTools {
   static const Set<String> shell = {'terminal', 'execute_code'};
   static const Set<String> fileWrite = {'write_file', 'patch'};
-  static const Set<String> _send = {'send', 'reply', 'forward', 'deliver', 'post'};
+  static const Set<String> _send = {
+    'send',
+    'reply',
+    'forward',
+    'deliver',
+    'post'
+  };
   static const Set<String> _mail = {
     'mail', 'email', 'emails', 'gmail', 'smtp', 'message', 'messages', 'sms',
     'invoice', 'invoices', 'estimate', 'estimates', 'reminder', //
@@ -82,6 +88,40 @@ class ToolApprovalRecord {
   final bool delivered;
 }
 
+/// Why a tool call was refused without a person pressing Deny.
+enum ToolApprovalNoticeReason {
+  /// Unattended request nobody answered within the timeout.
+  timedOut('timed_out'),
+
+  /// The request did not say what it is for, so it was denied without asking.
+  notDescribed('not_described'),
+
+  /// The run ended while the card waited, so nobody could answer any more.
+  runEnded('run_ended');
+
+  const ToolApprovalNoticeReason(this.slug);
+
+  /// Stable value stored in message metadata.
+  final String slug;
+}
+
+/// A refusal the chat must show, because no person pressed Deny (#1188).
+@immutable
+class ToolApprovalNotice {
+  const ToolApprovalNotice({
+    required this.channelId,
+    required this.tool,
+    required this.reason,
+  });
+
+  final String channelId;
+  final String tool;
+  final ToolApprovalNoticeReason reason;
+
+  Map<String, dynamic> toJson() =>
+      <String, dynamic>{'tool': tool, 'reason': reason.slug};
+}
+
 /// Puts a harness tool approval in front of a person and answers the harness
 /// with the decision (#1188).
 ///
@@ -99,16 +139,19 @@ class ToolApprovalCoordinator implements HarnessApprovalSink {
     required ApprovalResponder respond,
     AgentActionAuditService? Function()? audit,
     String? Function()? agentName,
+    void Function(ToolApprovalNotice notice)? onNotice,
     this.unattendedTimeout = const Duration(minutes: 5),
   })  : _gate = gate,
         _respond = respond,
         _audit = audit,
-        _agentName = agentName;
+        _agentName = agentName,
+        _onNotice = onNotice;
 
   final ApprovalGateService _gate;
   final ApprovalResponder _respond;
   final AgentActionAuditService? Function()? _audit;
   final String? Function()? _agentName;
+  final void Function(ToolApprovalNotice notice)? _onNotice;
   final Duration unattendedTimeout;
 
   final Map<String, Set<String>> _pendingByChannel = <String, Set<String>>{};
@@ -126,6 +169,16 @@ class ToolApprovalCoordinator implements HarnessApprovalSink {
     return record;
   }
 
+  void _notify(String channelId, String tool, ToolApprovalNoticeReason r) {
+    try {
+      _onNotice?.call(
+        ToolApprovalNotice(channelId: channelId, tool: tool, reason: r),
+      );
+    } catch (e) {
+      debugPrint('[ToolApproval] notice skipped: $e');
+    }
+  }
+
   @override
   Future<void> onApprovalRequested(HarnessApprovalRequested request) async {
     final tool = request.toolName ?? 'terminal';
@@ -133,6 +186,7 @@ class ToolApprovalCoordinator implements HarnessApprovalSink {
     final mode = request.attended ? 'interactive' : 'unattended';
 
     if (!request.describesAction || !request.canApproveOnce) {
+      _notify(request.channelId, tool, ToolApprovalNoticeReason.notDescribed);
       await _refuse(request, tool, category, mode);
       return;
     }
@@ -169,6 +223,7 @@ class ToolApprovalCoordinator implements HarnessApprovalSink {
     final approved = decision.verdict == ApprovalVerdict.approved;
     if (_endedActionIds.remove(action.id)) {
       // The run ended while the card waited; Hermes already failed it closed.
+      _notify(request.channelId, tool, ToolApprovalNoticeReason.runEnded);
       await _record(
         request: request,
         tool: tool,
@@ -183,6 +238,9 @@ class ToolApprovalCoordinator implements HarnessApprovalSink {
       return;
     }
 
+    if (!approved && decision.timedOut) {
+      _notify(request.channelId, tool, ToolApprovalNoticeReason.timedOut);
+    }
     var delivered = false;
     try {
       delivered = await _respond(
@@ -255,7 +313,8 @@ class ToolApprovalCoordinator implements HarnessApprovalSink {
       category: category,
       mode: mode,
       authorization: AgentAuditAuthorization.denied,
-      outcome: delivered ? AgentAuditOutcome.blocked : AgentAuditOutcome.failure,
+      outcome:
+          delivered ? AgentAuditOutcome.blocked : AgentAuditOutcome.failure,
       authorizedBy: 'none',
       note: 'denied without asking: the request did not say what it is for',
       delivered: delivered,

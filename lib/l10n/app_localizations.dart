@@ -6674,6 +6674,24 @@ abstract class AppLocalizations {
   /// **'Approve once'**
   String get approvalApproveOnce;
 
+  /// Chat notice: an agent tool call that needed approval was refused because no one answered within the time limit (unattended request).
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody answered in time, so {tool} was refused and did not run.'**
+  String approvalNoticeTimedOut(String tool);
+
+  /// Chat notice: an agent tool call was refused without asking because the request did not say what it is for.
+  ///
+  /// In en, this message translates to:
+  /// **'{tool} was refused without asking you, because the app could not show what it would do. It did not run.'**
+  String approvalNoticeNotDescribed(String tool);
+
+  /// Chat notice: the run ended while an approval card was waiting, so the tool call was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The request for {tool} ended before you decided, so it was refused and did not run.'**
+  String approvalNoticeRunEnded(String tool);
+
   /// Banner chip when a critical action awaits approval.
   ///
   /// In en, this message translates to:

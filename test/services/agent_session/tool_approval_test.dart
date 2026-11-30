@@ -166,6 +166,7 @@ void main() {
     late AgentActionAuditService audit;
     late List<({String runId, String requestId, bool approve})> responses;
     var delivered = true;
+    late List<ToolApprovalNotice> notices;
 
     ToolApprovalCoordinator build({Duration? unattended}) =>
         ToolApprovalCoordinator(
@@ -184,6 +185,7 @@ void main() {
           },
           audit: () => audit,
           agentName: () => 'agent',
+          onNotice: notices.add,
           unattendedTimeout: unattended ?? const Duration(minutes: 5),
         );
 
@@ -192,6 +194,7 @@ void main() {
       db = LocalBrain.withExecutor(NativeDatabase.memory());
       audit = AgentActionAuditService(database: db);
       responses = [];
+      notices = [];
       delivered = true;
     });
 
@@ -300,6 +303,21 @@ void main() {
 
       expect(gate.pendingRequests, isEmpty);
       expect(responses.single.approve, isFalse);
+      expect(notices.single.reason, ToolApprovalNoticeReason.notDescribed);
+    });
+
+    test('a person pressing Deny or Approve raises no notice', () async {
+      final coordinator = build();
+      final deny = coordinator.onApprovalRequested(request());
+      await Future<void>.delayed(Duration.zero);
+      gate.resolve(gate.pendingRequests.single.id, ApprovalVerdict.denied,
+          note: 'denied by user');
+      await deny;
+      final ok = coordinator.onApprovalRequested(request(requestId: 'req_2'));
+      await Future<void>.delayed(Duration.zero);
+      gate.resolve(gate.pendingRequests.single.id, ApprovalVerdict.approved);
+      await ok;
+      expect(notices, isEmpty);
     });
 
     test('an unattended request auto-denies after five minutes and says so',
@@ -318,6 +336,30 @@ void main() {
         expect(gate.pendingRequests, isEmpty);
         expect(responses.single.approve, isFalse);
         expect(gate.auditTrail.single.note, 'denied (timed out)');
+        expect(notices.single.reason, ToolApprovalNoticeReason.timedOut);
+        expect(notices.single.tool, 'terminal');
+        expect(notices.single.channelId, 'chan');
+      });
+    });
+
+    test('the timeout notice follows the gate flag, not the note wording', () {
+      fakeAsync((async) {
+        final coordinator = build();
+        unawaited(coordinator.onApprovalRequested(request(attended: false)));
+        async.flushMicrotasks();
+        async.elapse(const Duration(minutes: 5, seconds: 1));
+        async.flushMicrotasks();
+        expect(notices.single.reason, ToolApprovalNoticeReason.timedOut);
+
+        // Same wording without the flag is not a timeout.
+        notices.clear();
+        unawaited(coordinator
+            .onApprovalRequested(request(requestId: 'req_2', attended: false)));
+        async.flushMicrotasks();
+        gate.resolve(gate.pendingRequests.single.id, ApprovalVerdict.denied,
+            note: 'denied (timed out)');
+        async.flushMicrotasks();
+        expect(notices, isEmpty);
       });
     });
 
@@ -332,6 +374,7 @@ void main() {
 
       expect(gate.pendingRequests, isEmpty);
       expect(responses, isEmpty);
+      expect(notices.single.reason, ToolApprovalNoticeReason.runEnded);
       final row = (await audit.list()).single;
       expect(row.authorizationStatus, AgentAuditAuthorization.denied);
       expect(row.authorizedBy, 'none');
@@ -365,17 +408,22 @@ void main() {
 
     test('nothing is ever recorded as auto_allowed', () async {
       final coordinator = build();
-      for (final decision in [ApprovalVerdict.approved, ApprovalVerdict.denied]) {
+      for (final decision in [
+        ApprovalVerdict.approved,
+        ApprovalVerdict.denied
+      ]) {
         final done = coordinator.onApprovalRequested(request());
         await Future<void>.delayed(Duration.zero);
         gate.resolve(gate.pendingRequests.single.id, decision,
             note: decision == ApprovalVerdict.denied ? 'denied by user' : null);
         await done;
       }
-      await coordinator.onApprovalRequested(request(command: '', description: ''));
+      await coordinator
+          .onApprovalRequested(request(command: '', description: ''));
 
       for (final row in await audit.list()) {
-        expect(row.authorizationStatus, isNot(AgentAuditAuthorization.autoAllowed));
+        expect(row.authorizationStatus,
+            isNot(AgentAuditAuthorization.autoAllowed));
       }
     });
   });
@@ -384,7 +432,8 @@ void main() {
     String sse(String event, Map<String, Object?> data) =>
         'event: $event\ndata: ${jsonEncode(data)}\n\n';
 
-    test('a paused tool call blocks the stream consumer\'s answer until the '
+    test(
+        'a paused tool call blocks the stream consumer\'s answer until the '
         'user decides, then posts once', () async {
       final body = StreamController<List<int>>();
       final posts = <Map<String, Object?>>[];
@@ -393,9 +442,8 @@ void main() {
           return http.StreamedResponse(body.stream, 200);
         }
         if (req.url.path == '/v1/runs/run_1/approval') {
-          posts.add(
-              jsonDecode(await bodyStream.bytesToString())
-                  as Map<String, Object?>);
+          posts.add(jsonDecode(await bodyStream.bytesToString())
+              as Map<String, Object?>);
           return http.StreamedResponse(
               Stream.value(utf8.encode('{"resolved":true}')), 200);
         }
