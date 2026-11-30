@@ -10,10 +10,14 @@
 ///    and `knowledge_chunks` in the local brain; a PDF without a text layer
 ///    is recorded in `file_index` with no chunks and shown as skipped;
 ///  * skips files whose SHA-256 content hash is unchanged;
-///  * stores a chunk embedding only when a loopback Ollama embedding client
-///    is supplied, otherwise search is keyword search;
-///  * makes no network request by itself: the only network path is the
-///    injected loopback-only embedding client.
+///  * stores a chunk embedding, with the model that made it, only when a
+///    loopback embedding client is set (found by [embeddingDetector]: Ollama
+///    or LM Studio on this machine), otherwise search is keyword search;
+///  * re-embeds a file whose chunks were embedded by another model, and uses
+///    vectors for search only when every passage has one from the current
+///    model, so vectors of different models are never mixed;
+///  * makes no network request by itself: the only network paths are the
+///    loopback-only detector and embedding client.
 library;
 
 import 'dart:convert';
@@ -24,6 +28,7 @@ import 'package:drift/drift.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
 import 'package:pistisai/services/documents/pdf_text_extractor.dart';
 import 'package:pistisai/services/knowledge/knowledge_embedding_client.dart';
+import 'package:pistisai/services/knowledge/knowledge_embedding_detector.dart';
 import 'package:pistisai/services/knowledge/knowledge_file_system.dart';
 
 /// Result of adding a folder.
@@ -158,11 +163,40 @@ class KnowledgeFolderStatus {
   final List<String> noTextLayerFiles;
 }
 
+/// Which search the knowledge layer will use, for the settings screen.
+class KnowledgeSearchStatus {
+  const KnowledgeSearchStatus({
+    required this.mode,
+    this.provider,
+    this.model,
+    this.embeddedChunks = 0,
+    this.totalChunks = 0,
+  });
+
+  /// [KnowledgeSearchMode.semantic] only when a local embedding model is in
+  /// use and every passage has a vector from it.
+  final KnowledgeSearchMode mode;
+
+  /// The local server in use; null when none was found or it was set by hand.
+  final KnowledgeEmbeddingProvider? provider;
+
+  /// The embedding model in use; null when searching by keywords only.
+  final String? model;
+
+  /// Passages in permitted folders with a vector from [model], and all passages.
+  final int embeddedChunks;
+  final int totalChunks;
+
+  /// A model is in use but some passages still need a re-index to be embedded.
+  bool get partial => model != null && mode == KnowledgeSearchMode.keyword;
+}
+
 class KnowledgeBaseService {
   KnowledgeBaseService({
     required this._brain,
     KnowledgeFileSystem? fileSystem,
     KnowledgeEmbeddingClient? embeddingClient,
+    this.embeddingDetector,
     PdfTextExtractor? pdfExtractor,
     this.limits = const KnowledgeLimits(),
   })  : _fs = fileSystem ?? KnowledgeFileSystem.create(),
@@ -179,7 +213,17 @@ class KnowledgeBaseService {
   final KnowledgeFileSystem _fs;
   final PdfTextExtractor _pdf;
   final KnowledgeLimits limits;
+
+  /// Looks for a local embedding model; null means never look (keyword search
+  /// only). The app passes [detectLoopbackEmbedding].
+  final KnowledgeEmbeddingDetector? embeddingDetector;
   KnowledgeEmbeddingClient? _embeddings;
+  KnowledgeEmbeddingSelection? _selection;
+  Future<void>? _detecting;
+
+  /// Set when an embedding call failed in the current indexing run: the rest
+  /// of the run stores no vectors instead of waiting for every timeout.
+  bool _embeddingFailed = false;
 
   /// False on web: the feature is hidden there.
   bool get isSupported => _fs.isSupported;
@@ -192,6 +236,81 @@ class KnowledgeBaseService {
   /// Set or clear the loopback embedding client.
   void setEmbeddingClient(KnowledgeEmbeddingClient? client) {
     _embeddings = client;
+    _selection = null;
+  }
+
+  /// The local embedding server in use, if it was found by the detector.
+  KnowledgeEmbeddingProvider? get embeddingProvider => _selection?.provider;
+
+  /// The embedding model in use, null when searching by keywords only.
+  String? get embeddingModel => _embeddings?.model;
+
+  /// Asks [embeddingDetector] for a local embedding model and uses it, or
+  /// clears the client when none answers. Never throws; with no detector or
+  /// on web it does nothing. Concurrent calls share one detection.
+  Future<void> refreshEmbeddingSource() {
+    final detector = embeddingDetector;
+    if (detector == null || !isSupported) return Future<void>.value();
+    return _detecting ??= () async {
+      try {
+        KnowledgeEmbeddingSelection? found;
+        try {
+          found = await detector();
+        } catch (_) {
+          found = null;
+        }
+        if (found == null) {
+          setEmbeddingClient(null);
+        } else if (!found.sameAs(_selection)) {
+          _embeddings = found.client;
+          _selection = found;
+        }
+      } finally {
+        _detecting = null;
+      }
+    }();
+  }
+
+  /// What search will do now, and how many passages already have a vector
+  /// from the model in use.
+  Future<KnowledgeSearchStatus> searchStatus() async {
+    final client = _embeddings;
+    if (client == null) {
+      return const KnowledgeSearchStatus(mode: KnowledgeSearchMode.keyword);
+    }
+    final chunks = await _permittedChunks();
+    final embedded = chunks.where((c) => _hasVectorFrom(c, client)).length;
+    return KnowledgeSearchStatus(
+      mode: embedded == chunks.length
+          ? KnowledgeSearchMode.semantic
+          : KnowledgeSearchMode.keyword,
+      provider: _selection?.provider,
+      model: client.model,
+      embeddedChunks: embedded,
+      totalChunks: chunks.length,
+    );
+  }
+
+  static bool _hasVectorFrom(
+          KnowledgeChunk c, KnowledgeEmbeddingClient client) =>
+      c.embedding != null && c.embeddingModel == client.model;
+
+  Future<List<KnowledgeChunk>> _permittedChunks() async {
+    final permitted = (await listFolders()).toSet();
+    return (await _brain.select(_brain.knowledgeChunks).get())
+        .where((c) => permitted.contains(c.folderPath))
+        .toList();
+  }
+
+  /// True when a file's passages need (re-)embedding with the current model:
+  /// no vector yet, or a vector made by another model.
+  Future<bool> _needsEmbeddings(String real) async {
+    final client = _embeddings;
+    if (client == null || _embeddingFailed) return false;
+    final rows = await (_brain.select(_brain.knowledgeChunks)
+          ..where((t) => t.filePath.equals(real)))
+        .get();
+    return rows.any((c) => !_hasVectorFrom(c, client));
   }
 
   // ------------------------------------------------------------ permission
@@ -297,16 +416,22 @@ class KnowledgeBaseService {
   // -------------------------------------------------------------- indexing
 
   Future<KnowledgeIndexReport> indexAll() async {
+    _embeddingFailed = false;
     var total = const KnowledgeIndexReport();
     for (final root in await listFolders()) {
-      total = total + await indexFolder(root);
+      total = total + await _indexFolder(root);
     }
     return total;
   }
 
   /// Indexes one permitted folder. Throws [StateError] for a folder that was
   /// not added, or whose real path changed since it was added.
-  Future<KnowledgeIndexReport> indexFolder(String root) async {
+  Future<KnowledgeIndexReport> indexFolder(String root) {
+    _embeddingFailed = false;
+    return _indexFolder(root);
+  }
+
+  Future<KnowledgeIndexReport> _indexFolder(String root) async {
     if (!isSupported) return const KnowledgeIndexReport();
     final folders = await listFolders();
     if (!folders.contains(root)) {
@@ -357,7 +482,9 @@ class KnowledgeBaseService {
       final existing = await (_brain.select(_brain.fileIndex)
             ..where((t) => t.path.equals(real)))
           .getSingleOrNull();
-      if (existing != null && existing.contentHash == hash) {
+      if (existing != null &&
+          existing.contentHash == hash &&
+          !await _needsEmbeddings(real)) {
         unchanged++;
         continue;
       }
@@ -400,7 +527,12 @@ class KnowledgeBaseService {
         final piece = text.substring(s.start, s.end);
         List<double>? vector;
         final client = _embeddings;
-        if (client != null) vector = await client.embed(piece);
+        if (client != null && !_embeddingFailed) {
+          vector = await client.embed(piece);
+          // Fail closed: one failure or timeout ends embedding for this run;
+          // the rest is stored for keyword search and retried next run.
+          if (vector == null) _embeddingFailed = true;
+        }
         if (vector != null) embedded++;
         rows.add(KnowledgeChunksCompanion.insert(
           folderPath: root,
@@ -410,7 +542,7 @@ class KnowledgeBaseService {
           endOffset: s.end,
           chunkText: piece,
           embedding: Value(vector == null ? null : jsonEncode(vector)),
-          embeddingModel: Value(vector == null ? null : _embeddings?.model),
+          embeddingModel: Value(vector == null ? null : client?.model),
         ));
       }
       await _brain.transaction(() async {
@@ -499,25 +631,23 @@ class KnowledgeBaseService {
   // ---------------------------------------------------------------- search
 
   /// Searches permitted folders. Uses embeddings when a loopback embedding
-  /// client is set and the stored chunks have vectors from the same model;
-  /// otherwise keyword search. [KnowledgeSearchResponse.mode] says which.
+  /// client is set and every stored passage has a vector from that same model
+  /// (vectors of different models are never compared, and no passage is left
+  /// out of the ranking); otherwise keyword search.
+  /// [KnowledgeSearchResponse.mode] says which.
   Future<KnowledgeSearchResponse> search(String query, {int limit = 5}) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty || limit <= 0) {
       return const KnowledgeSearchResponse(
           mode: KnowledgeSearchMode.keyword, results: []);
     }
-    final permitted = (await listFolders()).toSet();
-    final chunks = (await _brain.select(_brain.knowledgeChunks).get())
-        .where((c) => permitted.contains(c.folderPath))
-        .toList();
+    final chunks = await _permittedChunks();
 
     final client = _embeddings;
     if (client != null) {
-      final withVectors = chunks
-          .where((c) => c.embedding != null && c.embeddingModel == client.model)
-          .toList();
-      if (withVectors.isNotEmpty) {
+      final withVectors =
+          chunks.where((c) => _hasVectorFrom(c, client)).toList();
+      if (withVectors.isNotEmpty && withVectors.length == chunks.length) {
         final q = await client.embed(trimmed);
         if (q != null) {
           final scored = <KnowledgeSearchResult>[];

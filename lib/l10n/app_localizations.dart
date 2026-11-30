@@ -8771,14 +8771,43 @@ abstract class AppLocalizations {
   /// No description provided for @knowledgeSearchKeyword.
   ///
   /// In en, this message translates to:
-  /// **'Search mode: keywords. Local embeddings are not turned on.'**
+  /// **'Search mode: keywords only. No embedding model was found on this computer (Ollama or LM Studio), so nothing is embedded.'**
   String get knowledgeSearchKeyword;
 
   /// No description provided for @knowledgeSearchSemantic.
   ///
   /// In en, this message translates to:
-  /// **'Search mode: local embeddings.'**
-  String get knowledgeSearchSemantic;
+  /// **'Search mode: local embeddings, {provider}, model {model}. Passages are embedded on this computer only.'**
+  String knowledgeSearchSemantic(String provider, String model);
+
+  /// No description provided for @knowledgeSearchPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'An embedding model was found on this computer ({provider}, model {model}), but only {embedded} of {total} passages are embedded with it. Search uses keywords until you re-index.'**
+  String knowledgeSearchPartial(
+    String provider,
+    String model,
+    int embedded,
+    int total,
+  );
+
+  /// No description provided for @knowledgeEmbeddingLocalServer.
+  ///
+  /// In en, this message translates to:
+  /// **'a local server'**
+  String get knowledgeEmbeddingLocalServer;
+
+  /// No description provided for @knowledgeEmbeddingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Embeddings come from a model server on this computer (Ollama or LM Studio, loopback addresses only). Nothing is sent to the cloud. If none is found, or it stops answering, the app uses keyword search without an error.'**
+  String get knowledgeEmbeddingNote;
+
+  /// No description provided for @knowledgeEmbeddingRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for an embedding model again'**
+  String get knowledgeEmbeddingRecheck;
 
   /// No description provided for @knowledgeLimits.
   ///

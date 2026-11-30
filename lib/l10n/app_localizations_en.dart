@@ -5084,10 +5084,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get knowledgeSearchKeyword =>
-      'Search mode: keywords. Local embeddings are not turned on.';
+      'Search mode: keywords only. No embedding model was found on this computer (Ollama or LM Studio), so nothing is embedded.';
 
   @override
-  String get knowledgeSearchSemantic => 'Search mode: local embeddings.';
+  String knowledgeSearchSemantic(String provider, String model) {
+    return 'Search mode: local embeddings, $provider, model $model. Passages are embedded on this computer only.';
+  }
+
+  @override
+  String knowledgeSearchPartial(
+    String provider,
+    String model,
+    int embedded,
+    int total,
+  ) {
+    return 'An embedding model was found on this computer ($provider, model $model), but only $embedded of $total passages are embedded with it. Search uses keywords until you re-index.';
+  }
+
+  @override
+  String get knowledgeEmbeddingLocalServer => 'a local server';
+
+  @override
+  String get knowledgeEmbeddingNote =>
+      'Embeddings come from a model server on this computer (Ollama or LM Studio, loopback addresses only). Nothing is sent to the cloud. If none is found, or it stops answering, the app uses keyword search without an error.';
+
+  @override
+  String get knowledgeEmbeddingRecheck => 'Look for an embedding model again';
 
   @override
   String get knowledgeLimits =>

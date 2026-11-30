@@ -5150,11 +5150,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get knowledgeSearchKeyword =>
-      'Mode de recherche : mots-clés. Les embeddings locaux ne sont pas activés.';
+      'Mode de recherche : mots-clés seulement. Aucun modèle d\'embeddings n\'a été trouvé sur cet ordinateur (Ollama ou LM Studio), donc rien n\'est vectorisé.';
 
   @override
-  String get knowledgeSearchSemantic =>
-      'Mode de recherche : embeddings locaux.';
+  String knowledgeSearchSemantic(String provider, String model) {
+    return 'Mode de recherche : embeddings locaux, $provider, modèle $model. Les passages sont vectorisés sur cet ordinateur seulement.';
+  }
+
+  @override
+  String knowledgeSearchPartial(
+    String provider,
+    String model,
+    int embedded,
+    int total,
+  ) {
+    return 'Un modèle d\'embeddings a été trouvé sur cet ordinateur ($provider, modèle $model), mais seulement $embedded passages sur $total sont vectorisés avec lui. La recherche utilise les mots-clés jusqu\'à la réindexation.';
+  }
+
+  @override
+  String get knowledgeEmbeddingLocalServer => 'un serveur local';
+
+  @override
+  String get knowledgeEmbeddingNote =>
+      'Les embeddings viennent d\'un serveur de modèles sur cet ordinateur (Ollama ou LM Studio, adresses locales seulement). Rien n\'est envoyé dans le nuage. Si aucun n\'est trouvé, ou s\'il cesse de répondre, l\'application utilise la recherche par mots-clés, sans erreur.';
+
+  @override
+  String get knowledgeEmbeddingRecheck =>
+      'Chercher de nouveau un modèle d\'embeddings';
 
   @override
   String get knowledgeLimits =>

@@ -34,6 +34,7 @@ import 'package:pistisai/services/settings_import_export_service.dart';
 import 'package:pistisai/services/agent_backup_service.dart';
 import 'package:pistisai/services/local_agent_data_portability_service.dart';
 import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
+import 'package:pistisai/services/knowledge/knowledge_embedding_detector.dart';
 import 'package:pistisai/services/local_conversation_storage.dart';
 import 'package:pistisai/services/agent_session/drift_channel_store.dart';
 import 'package:pistisai/models/conversation.dart' as models;
@@ -568,11 +569,16 @@ Future<void> setupCoreServices() async {
           }
         };
       }
-      // Permissioned local business knowledge (#1178). No embedding client is
-      // set: search is keyword search until a loopback one is opted into.
-      serviceLocator.registerSingleton<KnowledgeBaseService>(
-        KnowledgeBaseService(brain: portabilityBrain),
+      // Permissioned local business knowledge (#1178). Search is keyword
+      // search unless an embedding model is found on this machine (Ollama or
+      // LM Studio, loopback only; #1290). The look-up runs in the background
+      // and again when the settings screen opens; no cloud provider exists.
+      final knowledgeBase = KnowledgeBaseService(
+        brain: portabilityBrain,
+        embeddingDetector: detectLoopbackEmbedding,
       );
+      serviceLocator.registerSingleton<KnowledgeBaseService>(knowledgeBase);
+      unawaited(knowledgeBase.refreshEmbeddingSource());
       serviceLocator.registerSingleton<AgentBackupService>(
         AgentBackupService(
           brain: portabilityBrain,
