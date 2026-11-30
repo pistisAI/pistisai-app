@@ -72,7 +72,12 @@ import 'package:pistisai/services/avatar/avatar_markdown_path.dart';
 import 'package:pistisai/services/avatar/markdown_sync_service.dart';
 import 'package:pistisai/services/app_temp_files.dart';
 import 'package:pistisai/services/avatar/memory_service.dart';
+import 'package:path_provider/path_provider.dart'
+    show getApplicationSupportDirectory;
 import 'package:pistisai/services/agent_action_audit_service.dart';
+import 'package:pistisai/services/desktop_control/desktop_control_backend.dart';
+import 'package:pistisai/services/desktop_control/desktop_control_consent_store.dart';
+import 'package:pistisai/services/desktop_control/desktop_control_service.dart';
 import 'package:pistisai/services/conscience_storage_service.dart';
 import 'package:pistisai/services/approval_gate_service.dart';
 import 'package:pistisai/services/vision/vision_service.dart';
@@ -200,6 +205,23 @@ Future<void> setupCoreServices() async {
     serviceLocator.registerSingleton<AgentActionAuditService>(
       agentActionAuditService,
     );
+
+    // App-owned desktop control (#1240): desktop only. The backend reports
+    // every capability as unsupported until the OS backends land, so no
+    // control claims to work. Nothing calls this service on its own.
+    if (!kIsWeb &&
+        (Platform.isLinux || Platform.isMacOS || Platform.isWindows)) {
+      serviceLocator.registerLazySingleton<DesktopControlService>(
+        () => DesktopControlService(
+          backend: const UnsupportedDesktopBackend(),
+          consentStore: FileDesktopControlConsentStore(
+            supportDir: () async =>
+                (await getApplicationSupportDirectory()).path,
+          ),
+          audit: agentActionAuditService,
+        ),
+      );
+    }
 
     if (!kIsWeb) {
       // Desktop-only core graph: avatar persistence and embedded router.
