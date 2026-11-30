@@ -50,9 +50,8 @@ class LocalBrainKeyStore {
 
   LocalBrainKeyStore({
     LocalBrainKeyVault? vault,
-    Map<String, String>? environment,
-  })  : _vault = vault ?? FlutterSecureLocalBrainKeyVault(),
-        _environment = environment;
+    this._environment,
+  })  : _vault = vault ?? FlutterSecureLocalBrainKeyVault();
 
   final LocalBrainKeyVault _vault;
   final Map<String, String>? _environment;

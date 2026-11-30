@@ -70,10 +70,9 @@ class ConscienceStorageService {
   final Uuid _uuid = const Uuid();
 
   ConscienceStorageService({
-    required LocalBrain database,
-    AgentActionAuditService? audit,
-  })  : _database = database,
-        _audit = audit;
+    required this._database,
+    this._audit,
+  });
 
   Future<Map<String, dynamic>> writeThought({
     required String agent,

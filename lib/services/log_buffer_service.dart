@@ -44,10 +44,10 @@ class LogBufferService {
 
   @visibleForTesting
   LogBufferService.forTesting({
-    required Dio dio,
+    required this._dio,
     required this.uploadAllowed,
     this.maxEntries = 500,
-  }) : _dio = dio;
+  });
 
   @visibleForTesting
   List<Map<String, dynamic>> get pendingEntriesForTesting =>

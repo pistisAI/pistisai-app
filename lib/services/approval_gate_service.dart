@@ -117,14 +117,12 @@ class ApprovalGateService extends ChangeNotifier {
   };
 
   ApprovalGateService({
-    ApprovalAuditLogger? auditLogger,
+    this._auditLogger,
     Uuid? uuid,
     Set<CriticalActionCategory>? defaultCriticalCategories,
     Set<String>? defaultActionTypes,
-    Duration approvalTimeout = const Duration(minutes: 5),
-  })  : _auditLogger = auditLogger,
-        _uuid = uuid ?? const Uuid(),
-        _approvalTimeout = approvalTimeout,
+    this._approvalTimeout = const Duration(minutes: 5),
+  })  : _uuid = uuid ?? const Uuid(),
         _criticalCategories = {
           CriticalActionCategory.dataExport,
           CriticalActionCategory.integrationCall,

@@ -105,12 +105,10 @@ class SetupStatusService extends ChangeNotifier {
   DateTime? _lastProgressUpdate;
 
   SetupStatusService({
-    required AuthService authService,
-    DesktopClientDetectionService? clientDetectionService,
+    required this._authService,
+    this._clientDetectionService,
     SetupStatusStorage? storage,
-  })  : _authService = authService,
-        _clientDetectionService = clientDetectionService,
-        _storage = storage ?? SecureSetupStatusStorage();
+  })  : _storage = storage ?? SecureSetupStatusStorage();
 
   // Getters
   UserSetupStatus? get currentStatus => _currentStatus;

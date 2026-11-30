@@ -48,12 +48,10 @@ class AccountDeletionException implements Exception {
 /// services gate ([CloudEgress]): with the switch off nothing is sent.
 class AccountDeletionService {
   AccountDeletionService({
-    required AuthService authService,
+    required this._authService,
     Dio? dio,
-    Future<bool> Function()? cloudAllowed,
-  })  : _authService = authService,
-        _dio = dio ?? Dio(),
-        _cloudAllowed = cloudAllowed {
+    this._cloudAllowed,
+  })  : _dio = dio ?? Dio() {
     _dio.options.baseUrl = AppConfig.apiBaseUrl;
     _dio.options.connectTimeout = AppConfig.gatewayTimeout;
     _dio.options.receiveTimeout = AppConfig.gatewayTimeout;

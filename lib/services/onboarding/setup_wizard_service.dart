@@ -168,14 +168,11 @@ class SetupWizardService extends ChangeNotifier {
     this._discovery,
     this._setupStatus,
     this._configManager, {
-    SettingsPreferenceService? settings,
+    this._settings,
     HermesEndpointResolver? hermesResolver,
-    HermesLocalAgentApi? localAgentApi,
-    HermesBotInstallService? botInstaller,
-  })  : _settings = settings,
-        _hermesResolver = hermesResolver ?? HermesEndpointResolver(),
-        _localAgentApi = localAgentApi,
-        _botInstaller = botInstaller;
+    this._localAgentApi,
+    this._botInstaller,
+  })  : _hermesResolver = hermesResolver ?? HermesEndpointResolver();
 
   WizardState get state => _state;
   bool get isSetupCompleted => _setupCompleted;

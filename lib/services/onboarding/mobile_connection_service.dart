@@ -38,13 +38,11 @@ class MobileConnectionService extends ChangeNotifier {
 
   MobileConnectionService({
     SettingsPreferenceService? settings,
-    HermesStreamingService? hermesStreamingService,
-    MobileHubHttpGet? httpGet,
+    this._hermesStreamingService,
+    this._httpGet,
     this.hubPort = AppConfig.defaultRouterPort,
     this.hermesPort = AppConfig.defaultHermesPort,
-  })  : _settings = settings ?? SettingsPreferenceService(),
-        _hermesStreamingService = hermesStreamingService,
-        _httpGet = httpGet;
+  })  : _settings = settings ?? SettingsPreferenceService();
 
   final SettingsPreferenceService _settings;
   final HermesStreamingService? _hermesStreamingService;

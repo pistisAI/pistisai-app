@@ -11,14 +11,11 @@ import 'runtime_session_map.dart';
 /// store covers the single conversation returned by [read].
 class ConversationRuntimeSessionStore implements RuntimeSessionMapStore {
   ConversationRuntimeSessionStore({
-    required Conversation? Function() read,
-    required void Function(Conversation updated) write,
-    List<Conversation> Function()? readAll,
-    void Function(Conversation updated)? writeChannel,
-  })  : _read = read,
-        _write = write,
-        _readAll = readAll,
-        _writeChannel = writeChannel;
+    required this._read,
+    required this._write,
+    this._readAll,
+    this._writeChannel,
+  });
 
   final Conversation? Function() _read;
   final void Function(Conversation updated) _write;

@@ -191,8 +191,8 @@ class AgentLifecycleService extends ChangeNotifier {
   String? _lastError;
 
   AgentLifecycleService({
-    required ConnectionManagerService connectionManager,
-  }) : _connectionManager = connectionManager {
+    required this._connectionManager,
+  }) {
     _connectionManager.addListener(_onConnectionChanged);
 
     // Listen for WebSocket messages

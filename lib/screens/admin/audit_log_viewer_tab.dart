@@ -156,11 +156,9 @@ class _AuditLogViewerTabState extends State<AuditLogViewerTab> {
           title: l10n.auditExportCsv,
           summary: l10n.approvalExportAuditSummary,
           details: {
-            if (_selectedAdminUserId != null)
-              'adminUserId': _selectedAdminUserId!,
-            if (_selectedAction != null) 'action': _selectedAction!,
-            if (_selectedResourceType != null)
-              'resourceType': _selectedResourceType!,
+            'adminUserId': ?_selectedAdminUserId,
+            'action': ?_selectedAction,
+            'resourceType': ?_selectedResourceType,
           },
           workflowId: 'admin.audit.export',
         ),

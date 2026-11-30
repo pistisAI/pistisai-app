@@ -16,10 +16,9 @@ import '../../services/auth_service.dart';
 class AccountDeletionTile extends StatelessWidget {
   const AccountDeletionTile({
     super.key,
-    AuthService? authService,
-    AccountDeletionService? service,
-  })  : _authService = authService,
-        _service = service;
+    this._authService,
+    this._service,
+  });
 
   final AuthService? _authService;
   final AccountDeletionService? _service;

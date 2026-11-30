@@ -288,19 +288,19 @@ void main() {
         routes: [
           GoRoute(
             path: '/',
-            builder: (_, __) => const Scaffold(body: Text('home')),
+            builder: (_, _) => const Scaffold(body: Text('home')),
           ),
           GoRoute(
             path: '/config',
-            builder: (_, __) => const Scaffold(body: Text('config')),
+            builder: (_, _) => const Scaffold(body: Text('config')),
           ),
           GoRoute(
             path: '/settings/general',
-            builder: (_, __) => const GeneralSettingsScreen(),
+            builder: (_, _) => const GeneralSettingsScreen(),
           ),
           GoRoute(
             path: '/settings/appearance',
-            builder: (_, __) => const Scaffold(body: Text('appearance')),
+            builder: (_, _) => const Scaffold(body: Text('appearance')),
           ),
         ],
       );

@@ -23,8 +23,8 @@ class SettingsImportExportService {
   static String get filePrefix => '${Brand.current.artifactPrefix}-settings';
 
   SettingsImportExportService({
-    required SettingsPreferenceService preferencesService,
-  }) : _preferencesService = preferencesService;
+    required this._preferencesService,
+  });
 
   /// Export all settings to a JSON string
   Future<String> exportSettingsToJson() async {

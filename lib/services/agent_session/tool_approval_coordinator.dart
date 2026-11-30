@@ -135,17 +135,13 @@ class ToolApprovalNotice {
 ///   `none` for a refusal made without asking. Never `auto_allowed`.
 class ToolApprovalCoordinator implements HarnessApprovalSink {
   ToolApprovalCoordinator({
-    required ApprovalGateService gate,
-    required ApprovalResponder respond,
-    AgentActionAuditService? Function()? audit,
-    String? Function()? agentName,
-    void Function(ToolApprovalNotice notice)? onNotice,
+    required this._gate,
+    required this._respond,
+    this._audit,
+    this._agentName,
+    this._onNotice,
     this.unattendedTimeout = const Duration(minutes: 5),
-  })  : _gate = gate,
-        _respond = respond,
-        _audit = audit,
-        _agentName = agentName,
-        _onNotice = onNotice;
+  });
 
   final ApprovalGateService _gate;
   final ApprovalResponder _respond;
@@ -344,12 +340,12 @@ class ToolApprovalCoordinator implements HarnessApprovalSink {
         authorizedBy: authorizedBy,
         details: <String, dynamic>{
           'tool': tool,
-          if (category != null) 'category': category,
+          'category': ?category,
           'mode': mode,
           'run_id': request.runId,
           'request_id': request.requestId,
           'delivered': delivered,
-          if (note != null) 'note': note,
+          'note': ?note,
         },
       );
     } catch (e) {

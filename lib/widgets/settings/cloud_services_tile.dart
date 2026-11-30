@@ -20,10 +20,9 @@ import '../../services/settings_preference_service.dart';
 class CloudServicesTile extends StatefulWidget {
   const CloudServicesTile({
     super.key,
-    SettingsPreferenceService? preferences,
-    CloudConnectorService? connector,
-  })  : _preferences = preferences,
-        _connector = connector;
+    this._preferences,
+    this._connector,
+  });
 
   final SettingsPreferenceService? _preferences;
   final CloudConnectorService? _connector;

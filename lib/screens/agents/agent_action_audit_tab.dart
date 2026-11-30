@@ -182,7 +182,7 @@ class _AgentActionAuditTabState extends State<AgentActionAuditTab> {
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             itemCount: _entries.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               return _AuditEntryCard(entry: _entries[index], l10n: l10n);
             },

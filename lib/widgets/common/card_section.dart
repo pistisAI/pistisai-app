@@ -52,7 +52,7 @@ class CardSection extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (action != null) action!,
+                ?action,
               ],
             ),
           ),

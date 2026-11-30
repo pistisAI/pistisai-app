@@ -11,8 +11,8 @@ import '../../services/settings_preference_service.dart';
 class CloudLlmProvidersTile extends StatefulWidget {
   const CloudLlmProvidersTile({
     super.key,
-    SettingsPreferenceService? preferences,
-  }) : _preferences = preferences;
+    this._preferences,
+  });
 
   final SettingsPreferenceService? _preferences;
 

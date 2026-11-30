@@ -160,13 +160,12 @@ class KnowledgeFolderStatus {
 
 class KnowledgeBaseService {
   KnowledgeBaseService({
-    required LocalBrain brain,
+    required this._brain,
     KnowledgeFileSystem? fileSystem,
     KnowledgeEmbeddingClient? embeddingClient,
     PdfTextExtractor? pdfExtractor,
     this.limits = const KnowledgeLimits(),
-  })  : _brain = brain,
-        _fs = fileSystem ?? KnowledgeFileSystem.create(),
+  })  : _fs = fileSystem ?? KnowledgeFileSystem.create(),
         _embeddings = embeddingClient,
         _pdf = pdfExtractor ?? PdfTextExtractor.create();
 

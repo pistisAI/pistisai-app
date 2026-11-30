@@ -209,9 +209,8 @@ class StreamingChatService extends ChangeNotifier {
     AuthService authService, {
     ChannelStore? channelStore,
     ConversationStorageService? storageService,
-    KnowledgeChatContext? knowledgeContext,
-  })  : _knowledgeContext = knowledgeContext,
-        _storageService = storageService ??
+    this._knowledgeContext,
+  })  : _storageService = storageService ??
             ConversationStorageService(
               authService: authService,
               cloudAllowed: _cloudServicesEnabled,
@@ -1950,7 +1949,7 @@ class StreamingChatService extends ChangeNotifier {
         authorizedBy: authorization.authorizedBy,
         details: {
           'tool': tool,
-          if (preview != null) 'preview': preview,
+          'preview': ?preview,
           ...?authorization.details,
           ...?details,
         },

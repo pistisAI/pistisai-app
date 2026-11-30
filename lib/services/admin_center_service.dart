@@ -29,12 +29,10 @@ class AdminCenterService extends ChangeNotifier {
   Map<String, dynamic>? get dashboardMetrics => _dashboardMetrics;
 
   AdminCenterService({
-    required AuthService authService,
+    required this._authService,
     Dio? dio,
-    Future<bool> Function()? cloudAllowed,
-  })  : _authService = authService,
-        _dio = dio ?? Dio(),
-        _cloudAllowed = cloudAllowed {
+    this._cloudAllowed,
+  })  : _dio = dio ?? Dio() {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
   }
@@ -152,11 +150,11 @@ class AdminCenterService extends ChangeNotifier {
       final queryParams = {
         'page': page,
         'limit': limit,
-        if (search != null) 'search': search,
-        if (tier != null) 'tier': tier,
-        if (status != null) 'status': status,
-        if (sortBy != null) 'sortBy': sortBy,
-        if (sortOrder != null) 'sortOrder': sortOrder,
+        'search': ?search,
+        'tier': ?tier,
+        'status': ?status,
+        'sortBy': ?sortBy,
+        'sortOrder': ?sortOrder,
       };
 
       final response =
@@ -365,15 +363,15 @@ class AdminCenterService extends ChangeNotifier {
       final queryParams = {
         'page': page,
         'limit': limit,
-        if (adminUserId != null) 'adminUserId': adminUserId,
-        if (action != null) 'action': action,
-        if (resourceType != null) 'resourceType': resourceType,
-        if (affectedUserId != null) 'affectedUserId': affectedUserId,
+        'adminUserId': ?adminUserId,
+        'action': ?action,
+        'resourceType': ?resourceType,
+        'affectedUserId': ?affectedUserId,
         if (startDate != null)
           'startDate': startDate.toIso8601String().split('T')[0],
         if (endDate != null) 'endDate': endDate.toIso8601String().split('T')[0],
-        if (sortBy != null) 'sortBy': sortBy,
-        if (sortOrder != null) 'sortOrder': sortOrder,
+        'sortBy': ?sortBy,
+        'sortOrder': ?sortOrder,
       };
 
       final response = await _dio.get(
@@ -419,10 +417,10 @@ class AdminCenterService extends ChangeNotifier {
     try {
       _setLoading(true);
       final queryParams = {
-        if (adminUserId != null) 'adminUserId': adminUserId,
-        if (action != null) 'action': action,
-        if (resourceType != null) 'resourceType': resourceType,
-        if (affectedUserId != null) 'affectedUserId': affectedUserId,
+        'adminUserId': ?adminUserId,
+        'action': ?action,
+        'resourceType': ?resourceType,
+        'affectedUserId': ?affectedUserId,
         if (startDate != null)
           'startDate': startDate.toIso8601String().split('T')[0],
         if (endDate != null) 'endDate': endDate.toIso8601String().split('T')[0],
@@ -601,8 +599,8 @@ class AdminCenterService extends ChangeNotifier {
     try {
       _setLoading(true);
       final queryParams = {
-        if (recordType != null) 'recordType': recordType,
-        if (name != null) 'name': name,
+        'recordType': ?recordType,
+        'name': ?name,
       };
 
       final response = await _dio.get(
@@ -639,7 +637,7 @@ class AdminCenterService extends ChangeNotifier {
           'name': name,
           'value': value,
           'ttl': ttl,
-          if (priority != null) 'priority': priority,
+          'priority': ?priority,
         },
       );
       _setError(null);
@@ -666,9 +664,9 @@ class AdminCenterService extends ChangeNotifier {
       final response = await _dio.put(
         '/admin/dns/records/$recordId',
         data: {
-          if (value != null) 'value': value,
-          if (ttl != null) 'ttl': ttl,
-          if (priority != null) 'priority': priority,
+          'value': ?value,
+          'ttl': ?ttl,
+          'priority': ?priority,
         },
       );
       _setError(null);
@@ -709,7 +707,7 @@ class AdminCenterService extends ChangeNotifier {
     try {
       _setLoading(true);
       final queryParams = {
-        if (recordId != null) 'recordId': recordId,
+        'recordId': ?recordId,
       };
 
       final response = await _dio.post<dynamic>(
@@ -739,7 +737,7 @@ class AdminCenterService extends ChangeNotifier {
     try {
       _setLoading(true);
       final queryParams = {
-        if (domain != null) 'domain': domain,
+        'domain': ?domain,
       };
 
       final response = await _dio.get(
@@ -769,8 +767,8 @@ class AdminCenterService extends ChangeNotifier {
       final response = await _dio.post(
         '/admin/dns/setup-google',
         data: {
-          if (domain != null) 'domain': domain,
-          if (recordTypes != null) 'recordTypes': recordTypes,
+          'domain': ?domain,
+          'recordTypes': ?recordTypes,
         },
       );
       _setError(null);

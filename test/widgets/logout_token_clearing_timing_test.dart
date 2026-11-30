@@ -60,8 +60,8 @@ class TestableAuthService extends ChangeNotifier implements AuthService {
   String? _accessToken;
 
   TestableAuthService({
-    required MockSessionStorageService mockSessionStorage,
-  }) : _mockSessionStorage = mockSessionStorage {
+    required this._mockSessionStorage,
+  }) {
     _isAuthenticated = true;
     _currentUser = UserModel(
       id: 'test-user-id',

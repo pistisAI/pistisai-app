@@ -47,11 +47,10 @@ class AccessApplyResult {
 /// is written, read back and audited by the services that own it.
 class AccessProfileApplier {
   AccessProfileApplier({
-    required SettingsPreferenceService settings,
+    required this._settings,
     GuiAutomationService? screenControl,
     SelfImprovementConsentService? selfImprovement,
-  })  : _settings = settings,
-        _screen = screenControl,
+  })  : _screen = screenControl,
         _self = selfImprovement;
 
   final SettingsPreferenceService _settings;
