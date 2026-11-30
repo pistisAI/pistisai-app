@@ -168,7 +168,7 @@ void main() {
     test('a plugin at the same or a newer version is left in place', () async {
       final service = _service(home: home, calls: calls);
       await service.install();
-      for (final version in ['999.0.0', '1.4.0']) {
+      for (final version in ['999.0.0', '1.5.0']) {
         pluginFile(home).writeAsStringSync('name: pistisai\nversion: $version\n');
 
         final again = await service.install();

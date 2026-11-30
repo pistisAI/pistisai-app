@@ -99,7 +99,7 @@ Use `di.serviceLocator<T>()` or `serviceLocator.get<T>()` for registered service
 | `AgentStatusService` | `lib/services/agent_status_service.dart` |
 | `AgentLifecycleService` | `lib/services/agent_lifecycle_service.dart` |
 
-`ProviderDiscoveryService.scanForAgentRuntimes()` currently auto-scans **Hermes only** (`lib/services/provider_discovery_service.dart`). `AppConfig.gatewayUrl` still defaults to `127.0.0.1:18789`; nothing in the app posts screenshots there. That port is not an auto-discovered runtime and not a wizard choice. GUI control is the selected harness plugin (Hermes computer-use tools) and stays off when the harness has none. Support-provider scanning covers LM Studio on `localhost:1234` and Ollama on `localhost:11434` for memory/background features only.
+`ProviderDiscoveryService.scanForAgentRuntimes()` currently auto-scans **Hermes only** (`lib/services/provider_discovery_service.dart`). `AppConfig.gatewayUrl` still defaults to `127.0.0.1:18789`; nothing in the app posts screenshots there. That port is not an auto-discovered runtime and not a wizard choice. GUI control is meant to go through the Pistisai Hermes plugin's desktop tools and the app's token-protected bridge (the native Hermes computer-use tool is blocked); no OS backend exists yet, so it does nothing today. See [Desktop Control](DESKTOP_CONTROL.md). Support-provider scanning covers LM Studio on `localhost:1234` and Ollama on `localhost:11434` for memory/background features only.
 
 ### Avatar
 

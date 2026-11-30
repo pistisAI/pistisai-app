@@ -291,7 +291,7 @@ void main() {
     await tester.pump();
 
     expect(service.consentGranted, isTrue);
-    expect(find.textContaining('Allowed.'), findsOneWidget);
+    expect(find.textContaining('Allowed for the other screenshot tools only'), findsOneWidget);
     final state = File(
       '${home.path}/${FileGuiConsentStateStore.directoryName}/'
       '${FileGuiConsentStateStore.fileName}',

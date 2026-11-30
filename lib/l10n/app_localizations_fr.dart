@@ -3165,15 +3165,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guiLocalRuntime =>
-      'Les outils computer-use de Hermes font le contrôle de l\'interface. Cette application ne capture pas l\'écran et ne l\'envoie nulle part.';
+      'L\'outil computer-use de Hermes est bloqué. Le contrôle du bureau passe par le plugin PistisAI, et vous approuvez chaque action dans cette application. Ces commandes ne sont pas encore disponibles. Cette application ne capture pas l\'écran et ne l\'envoie nulle part.';
 
   @override
   String get guiHarnessConsent =>
-      'Autoriser le plugin de l\'environnement à utiliser ses outils d\'interface';
+      'Autoriser le plugin de l\'environnement à utiliser ses autres outils de capture d\'écran';
 
   @override
   String get guiHarnessAllowed =>
-      'Autorisé. Le plugin de l\'environnement fait le travail. Cette application ne capture pas l\'écran.';
+      'Autorisé pour les autres outils de capture d\'écran seulement. L\'outil computer-use de Hermes reste bloqué. Cette application ne capture pas l\'écran.';
 
   @override
   String get guiAuditUnavailable =>

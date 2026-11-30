@@ -7,7 +7,8 @@ import 'hermes_local_agent_api.dart' show hermesHomeDirectory;
 /// plugin to read (#1187).
 ///
 /// The Pistisai Hermes plugin reads this state on every tool call and blocks
-/// the screen-capture and computer-use tools unless it says `allowed`. A
+/// other screenshot tools unless it says `allowed` (native computer-use is
+/// always blocked, #1289). A
 /// missing or unreadable state means blocked. The app never edits the user's
 /// Hermes `config.yaml`.
 abstract class GuiConsentStateStore {
