@@ -134,6 +134,9 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
     await _refresh();
   }
 
+  String _fileName(String path) =>
+      path.split(RegExp(r'[\\/]')).where((s) => s.isNotEmpty).last;
+
   String _when(BuildContext context, DateTime t) {
     final m = MaterialLocalizations.of(context);
     final local = t.toLocal();
@@ -237,6 +240,20 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
                                 _when(context, f.lastIndexedAt!)),
                         style: theme.textTheme.bodySmall,
                       ),
+                      if (f.noTextLayerFiles.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.knowledgeFolderNoTextLayer(
+                              f.noTextLayerFiles.length),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        for (final p in f.noTextLayerFiles.take(10))
+                          Text(
+                            l10n.knowledgeFileNoTextLayer(_fileName(p)),
+                            style: theme.textTheme.bodySmall,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                      ],
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
@@ -267,8 +284,13 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
                 _lastRun!.removed,
                 _lastRun!.skippedTooLarge +
                     _lastRun!.skippedOutsideFolder +
-                    _lastRun!.skippedOverLimit,
+                    _lastRun!.skippedOverLimit +
+                    _lastRun!.skippedNoTextLayer +
+                    _lastRun!.skippedUnreadable,
               )),
+              if (_lastRun!.skippedUnreadable > 0)
+                Text(l10n.knowledgeLastRunUnreadable(
+                    _lastRun!.skippedUnreadable)),
             ],
             const SizedBox(height: 16),
             if (service != null)
@@ -280,8 +302,7 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
             const SizedBox(height: 8),
             Text(l10n.knowledgeLimits, style: theme.textTheme.bodySmall),
             const SizedBox(height: 4),
-            Text(l10n.knowledgePdfNotSupported,
-                style: theme.textTheme.bodySmall),
+            Text(l10n.knowledgePdfNote, style: theme.textTheme.bodySmall),
             const SizedBox(height: 4),
             Text(l10n.knowledgeChatNotConnected,
                 style: theme.textTheme.bodySmall),

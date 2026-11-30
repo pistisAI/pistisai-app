@@ -6,7 +6,7 @@ repository: https://github.com/pistisAI/pistisai-app
 version: 1.6.26+234
 
 environment:
-  sdk: ">=3.5.0 <4.0.0"
+  sdk: ">=3.13.0 <4.0.0"
   flutter: 3.47.9
 
 dependencies:
@@ -111,6 +111,7 @@ dependencies:
   # Voice System - Recording
   record: ^7.1.1
   connectivity_plus: 7.0.0
+  pdfrx_engine: 0.9.3
 
 
 dev_dependencies:

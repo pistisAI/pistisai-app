@@ -5,8 +5,10 @@
 ///  * only folders the person added are read; each is stored by its resolved
 ///    real path, and every file must resolve (symlinks followed) to a path
 ///    under that root, so sibling folders and symlink escapes are never read;
-///  * indexes `.txt`, `.md` and `.markdown` files into `file_index` and
-///    `knowledge_chunks` in the local brain (PDF text is not indexed yet);
+///  * indexes `.txt`, `.md` and `.markdown` files, and the text layer of `.pdf`
+///    files (read in memory by [PdfTextExtractor], no OCR), into `file_index`
+///    and `knowledge_chunks` in the local brain; a PDF without a text layer
+///    is recorded in `file_index` with no chunks and shown as skipped;
 ///  * skips files whose SHA-256 content hash is unchanged;
 ///  * stores a chunk embedding only when a loopback Ollama embedding client
 ///    is supplied, otherwise search is keyword search;
@@ -20,6 +22,7 @@ import 'dart:math' as math;
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
+import 'package:pistisai/services/documents/pdf_text_extractor.dart';
 import 'package:pistisai/services/knowledge/knowledge_embedding_client.dart';
 import 'package:pistisai/services/knowledge/knowledge_file_system.dart';
 
@@ -44,12 +47,16 @@ class KnowledgeLimits {
     this.maxFilesPerFolder = 2000,
     this.chunkChars = 1000,
     this.chunkOverlapChars = 100,
+    this.maxPdfPages = 200,
   });
 
   final int maxFileBytes;
   final int maxFilesPerFolder;
   final int chunkChars;
   final int chunkOverlapChars;
+
+  /// A PDF with more pages is skipped (counted as too large).
+  final int maxPdfPages;
 }
 
 /// What an indexing run did.
@@ -62,6 +69,8 @@ class KnowledgeIndexReport {
     this.skippedOverLimit = 0,
     this.removed = 0,
     this.chunksEmbedded = 0,
+    this.skippedNoTextLayer = 0,
+    this.skippedUnreadable = 0,
   });
 
   final int indexed;
@@ -72,6 +81,12 @@ class KnowledgeIndexReport {
   final int removed;
   final int chunksEmbedded;
 
+  /// PDFs that opened but have no text layer (scanned); not indexed.
+  final int skippedNoTextLayer;
+
+  /// PDFs that are password protected or damaged; not indexed.
+  final int skippedUnreadable;
+
   KnowledgeIndexReport operator +(KnowledgeIndexReport o) =>
       KnowledgeIndexReport(
         indexed: indexed + o.indexed,
@@ -81,6 +96,8 @@ class KnowledgeIndexReport {
         skippedOverLimit: skippedOverLimit + o.skippedOverLimit,
         removed: removed + o.removed,
         chunksEmbedded: chunksEmbedded + o.chunksEmbedded,
+        skippedNoTextLayer: skippedNoTextLayer + o.skippedNoTextLayer,
+        skippedUnreadable: skippedUnreadable + o.skippedUnreadable,
       );
 }
 
@@ -121,9 +138,12 @@ class KnowledgeFolderStatus {
     required this.fileCount,
     required this.chunkCount,
     this.lastIndexedAt,
+    this.noTextLayerFiles = const [],
   });
 
   final String path;
+
+  /// Files with indexed text; PDFs without a text layer are not counted.
   final int fileCount;
   final int chunkCount;
 
@@ -131,6 +151,11 @@ class KnowledgeFolderStatus {
   /// Unchanged files are skipped, so this is the last run that changed
   /// something, not necessarily the last run.
   final DateTime? lastIndexedAt;
+
+  /// Real paths of PDFs in this folder that have no text layer (scanned) and
+  /// so are not searchable. Read from the local index, so it survives runs
+  /// that skip them as unchanged.
+  final List<String> noTextLayerFiles;
 }
 
 class KnowledgeBaseService {
@@ -138,15 +163,22 @@ class KnowledgeBaseService {
     required LocalBrain brain,
     KnowledgeFileSystem? fileSystem,
     KnowledgeEmbeddingClient? embeddingClient,
+    PdfTextExtractor? pdfExtractor,
     this.limits = const KnowledgeLimits(),
   })  : _brain = brain,
         _fs = fileSystem ?? KnowledgeFileSystem.create(),
-        _embeddings = embeddingClient;
+        _embeddings = embeddingClient,
+        _pdf = pdfExtractor ?? PdfTextExtractor.create();
 
-  static const Set<String> indexedExtensions = {'txt', 'md', 'markdown'};
+  static const Set<String> indexedExtensions = {'txt', 'md', 'markdown', 'pdf'};
+
+  /// `file_index.mime_type` of PDFs. A PDF row with no chunks is a PDF that
+  /// has no text layer.
+  static const String pdfMimeType = 'application/pdf';
 
   final LocalBrain _brain;
   final KnowledgeFileSystem _fs;
+  final PdfTextExtractor _pdf;
   final KnowledgeLimits limits;
   KnowledgeEmbeddingClient? _embeddings;
 
@@ -179,7 +211,19 @@ class KnowledgeBaseService {
     final chunks = await _brain.select(_brain.knowledgeChunks).get();
     final out = <KnowledgeFolderStatus>[];
     for (final root in folders) {
-      final own = files.where((f) => isWithin(root, f.path)).toList();
+      final inFolder = files.where((f) => isWithin(root, f.path)).toList();
+      final withChunks = <String>{
+        for (final c in chunks)
+          if (c.folderPath == root) c.filePath,
+      };
+      final noText = [
+        for (final f in inFolder)
+          if (f.mimeType == pdfMimeType && !withChunks.contains(f.path)) f.path,
+      ]..sort();
+      final own = [
+        for (final f in inFolder)
+          if (!noText.contains(f.path)) f,
+      ];
       DateTime? last;
       for (final f in own) {
         if (last == null || f.indexedAt.isAfter(last)) last = f.indexedAt;
@@ -189,6 +233,7 @@ class KnowledgeBaseService {
         fileCount: own.length,
         chunkCount: chunks.where((c) => c.folderPath == root).length,
         lastIndexedAt: last,
+        noTextLayerFiles: noText,
       ));
     }
     return out;
@@ -275,7 +320,7 @@ class KnowledgeBaseService {
     }
 
     var indexed = 0, unchanged = 0, tooLarge = 0, outside = 0, over = 0;
-    var embedded = 0;
+    var embedded = 0, noTextLayer = 0, unreadable = 0;
     final seen = <String>{};
 
     // Sorted by path (case-sensitive) so that, when the file-count limit
@@ -317,9 +362,37 @@ class KnowledgeBaseService {
         unchanged++;
         continue;
       }
-      var text = utf8.decode(bytes, allowMalformed: true);
-      if (text.contains('\u0000')) continue; // binary, not text
-      if (text.startsWith('\uFEFF')) text = text.substring(1);
+      final isPdf = _extension(real) == 'pdf';
+      var text = '';
+      if (isPdf) {
+        final extraction = await _pdf.extract(
+          Uint8List.fromList(bytes),
+          maxPages: limits.maxPdfPages,
+        );
+        switch (extraction.status) {
+          case PdfExtractionStatus.text:
+            text = extraction.text.replaceAll('\u0000', '');
+          case PdfExtractionStatus.noTextLayer:
+            // Remembered with no chunks so the next run skips it as
+            // unchanged and the settings screen can list it.
+            await _storeFileRow(real, info, bytes.length, hash, isPdf: true);
+            noTextLayer++;
+            continue;
+          case PdfExtractionStatus.tooManyPages:
+            seen.remove(real);
+            tooLarge++;
+            continue;
+          case PdfExtractionStatus.unreadable:
+          case PdfExtractionStatus.unsupported:
+            seen.remove(real);
+            unreadable++;
+            continue;
+        }
+      } else {
+        text = utf8.decode(bytes, allowMalformed: true);
+        if (text.contains('\u0000')) continue; // binary, not text
+        if (text.startsWith('\uFEFF')) text = text.substring(1);
+      }
       final spans = chunk(text,
           maxChars: limits.chunkChars, overlap: limits.chunkOverlapChars);
       final rows = <KnowledgeChunksCompanion>[];
@@ -346,23 +419,7 @@ class KnowledgeBaseService {
               ..where((t) => t.filePath.equals(real)))
             .go();
         await _brain.batch((b) => b.insertAll(_brain.knowledgeChunks, rows));
-        await (_brain.delete(_brain.fileIndex)
-              ..where((t) => t.path.equals(real)))
-            .go();
-        await _brain.into(_brain.fileIndex).insert(
-              FileIndexCompanion.insert(
-                path: real,
-                filename: _basename(real),
-                extension: Value(_extension(real)),
-                size: Value(bytes.length),
-                modifiedAt: Value(info.modifiedAt),
-                contentHash: Value(hash),
-                mimeType: Value(_extension(real) == 'txt'
-                    ? 'text/plain'
-                    : 'text/markdown'),
-                parentPath: Value(_dirname(real)),
-              ),
-            );
+        await _upsertFileRow(real, info, bytes.length, hash, isPdf: isPdf);
       });
       indexed++;
     }
@@ -392,7 +449,52 @@ class KnowledgeBaseService {
       skippedOverLimit: over,
       removed: removed,
       chunksEmbedded: embedded,
+      skippedNoTextLayer: noTextLayer,
+      skippedUnreadable: unreadable,
     );
+  }
+
+  /// Stores a file row with no chunks (a PDF without a text layer), dropping
+  /// chunks left from an earlier version of the file.
+  Future<void> _storeFileRow(
+    String real,
+    KnowledgeFileInfo info,
+    int size,
+    String hash, {
+    required bool isPdf,
+  }) =>
+      _brain.transaction(() async {
+        await (_brain.delete(_brain.knowledgeChunks)
+              ..where((t) => t.filePath.equals(real)))
+            .go();
+        await _upsertFileRow(real, info, size, hash, isPdf: isPdf);
+      });
+
+  Future<void> _upsertFileRow(
+    String real,
+    KnowledgeFileInfo info,
+    int size,
+    String hash, {
+    required bool isPdf,
+  }) async {
+    await (_brain.delete(_brain.fileIndex)..where((t) => t.path.equals(real)))
+        .go();
+    await _brain.into(_brain.fileIndex).insert(
+          FileIndexCompanion.insert(
+            path: real,
+            filename: _basename(real),
+            extension: Value(_extension(real)),
+            size: Value(size),
+            modifiedAt: Value(info.modifiedAt),
+            contentHash: Value(hash),
+            mimeType: Value(isPdf
+                ? pdfMimeType
+                : _extension(real) == 'txt'
+                    ? 'text/plain'
+                    : 'text/markdown'),
+            parentPath: Value(_dirname(real)),
+          ),
+        );
   }
 
   // ---------------------------------------------------------------- search

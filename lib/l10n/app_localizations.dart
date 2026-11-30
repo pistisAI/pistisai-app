@@ -63,7 +63,7 @@ import 'app_localizations_fr.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,16 +86,16 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('fr')
+    Locale('fr'),
   ];
 
   /// Title of the general settings screen.
@@ -8771,14 +8771,32 @@ abstract class AppLocalizations {
   /// No description provided for @knowledgeLimits.
   ///
   /// In en, this message translates to:
-  /// **'Plain text and Markdown files (.txt, .md) only, up to 1 MiB each and 2000 files per folder. Links that lead outside a folder are skipped.'**
+  /// **'Plain text, Markdown and PDF files (.txt, .md, .pdf), up to 1 MiB each and 2000 files per folder. PDFs of more than 200 pages are skipped. Links that lead outside a folder are skipped.'**
   String get knowledgeLimits;
 
-  /// No description provided for @knowledgePdfNotSupported.
+  /// No description provided for @knowledgePdfNote.
   ///
   /// In en, this message translates to:
-  /// **'PDF files are not indexed yet.'**
-  String get knowledgePdfNotSupported;
+  /// **'PDFs are indexed from their text layer, read on this device. Scanned PDFs made of images have no text layer and are skipped: text inside images is not read.'**
+  String get knowledgePdfNote;
+
+  /// No description provided for @knowledgeFolderNoTextLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 PDF has no text layer and is not searchable} other{{count} PDFs have no text layer and are not searchable}}'**
+  String knowledgeFolderNoTextLayer(int count);
+
+  /// No description provided for @knowledgeFileNoTextLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no text layer (scanned)'**
+  String knowledgeFileNoTextLayer(String name);
+
+  /// No description provided for @knowledgeLastRunUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 PDF could not be read (password protected or damaged)} other{{count} PDFs could not be read (password protected or damaged)}}'**
+  String knowledgeLastRunUnreadable(int count);
 
   /// No description provided for @knowledgeChatNotConnected.
   ///
@@ -8880,8 +8898,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

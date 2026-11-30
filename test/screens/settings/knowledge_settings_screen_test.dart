@@ -2,6 +2,7 @@
 // add / re-index / remove folders, honest status labels, nothing read outside
 // the chosen folder.
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
@@ -12,7 +13,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
 import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/screens/settings/knowledge_settings_screen.dart';
+import 'package:pistisai/services/documents/pdf_text_extractor.dart';
 import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
+
+/// Stands in for PDFium so the widget test needs no native library: a PDF
+/// whose bytes contain TEXTPDF has a text layer, any other has none.
+class _FakePdfExtractor implements PdfTextExtractor {
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<PdfTextExtraction> extract(Uint8List bytes,
+      {int maxPages = 200}) async {
+    return String.fromCharCodes(bytes).contains('TEXTPDF')
+        ? const PdfTextExtraction(PdfExtractionStatus.text,
+            text: 'Supplier statement from a PDF', pageCount: 1)
+        : const PdfTextExtraction(PdfExtractionStatus.noTextLayer,
+            pageCount: 1);
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,10 +49,12 @@ void main() {
     sibling = Directory('${tmp.path}/docs-private')..createSync();
     File('${docs.path}/a.txt').writeAsStringSync('Quarterly invoice notes');
     File('${docs.path}/b.md').writeAsStringSync('# Garden plan\nTulips');
-    File('${docs.path}/c.pdf').writeAsStringSync('%PDF- not indexed');
+    File('${docs.path}/c.pdf').writeAsStringSync('%PDF- TEXTPDF');
+    File('${docs.path}/scan.pdf').writeAsStringSync('%PDF- image only');
     File('${sibling.path}/secret.txt').writeAsStringSync('invoice secret');
     brain = LocalBrain.withExecutor(NativeDatabase.memory());
-    service = KnowledgeBaseService(brain: brain);
+    service =
+        KnowledgeBaseService(brain: brain, pdfExtractor: _FakePdfExtractor());
   });
 
   tearDown(() async {
@@ -91,7 +112,9 @@ void main() {
     await settle(tester);
     expect(
         find.text('No folder allowed yet. Nothing is read.'), findsOneWidget);
-    expect(find.text('PDF files are not indexed yet.'), findsOneWidget);
+    expect(find.textContaining('PDFs are indexed from their text layer'),
+        findsOneWidget);
+    expect(find.textContaining('are not indexed yet'), findsNothing);
     expect(find.textContaining('Chat does not use these documents yet'),
         findsOneWidget);
     expect(find.textContaining('Local embeddings are not turned on'),
@@ -117,10 +140,15 @@ void main() {
         i++) {
       await settle(tester);
     }
-    // a.txt and b.md only: the PDF and the sibling folder are not read.
-    expect(find.textContaining('2 files indexed'), findsOneWidget);
-    expect(
-        find.textContaining('Last re-index: 2 new or changed'), findsOneWidget);
+    // a.txt, b.md and the text PDF; the scanned PDF is listed as skipped and
+    // the sibling folder is not read.
+    expect(find.textContaining('3 files indexed'), findsOneWidget);
+    expect(find.textContaining('Last re-index: 3 new or changed'),
+        findsOneWidget);
+    expect(find.textContaining('1 skipped'), findsOneWidget);
+    expect(find.text('1 PDF has no text layer and is not searchable'),
+        findsOneWidget);
+    expect(find.text('scan.pdf: no text layer (scanned)'), findsOneWidget);
     expect(find.textContaining('Last file indexed:'), findsOneWidget);
     expect(await service.listFolders(), hasLength(1));
     expect((await tester.runAsync(() => service.search('secret')))!.results,
@@ -154,7 +182,7 @@ void main() {
     await tester.pumpWidget(app(locale: const Locale('fr')));
     await settle(tester);
     expect(find.text('Ajouter un dossier'), findsOneWidget);
-    expect(find.text('Les fichiers PDF ne sont pas encore indexés.'),
+    expect(find.textContaining('Les PDF sont indexés à partir de leur couche'),
         findsOneWidget);
     await shot(tester, 'knowledge_empty_fr');
   });
