@@ -3805,6 +3805,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approvalApproveOnce => 'Approve once';
 
   @override
+  String approvalNoticeTimedOut(String tool) {
+    return 'Nobody answered in time, so $tool was refused and did not run.';
+  }
+
+  @override
+  String approvalNoticeNotDescribed(String tool) {
+    return '$tool was refused without asking you, because the app could not show what it would do. It did not run.';
+  }
+
+  @override
+  String approvalNoticeRunEnded(String tool) {
+    return 'The request for $tool ended before you decided, so it was refused and did not run.';
+  }
+
+  @override
   String get approvalPendingBanner => 'Pending approval';
 
   @override

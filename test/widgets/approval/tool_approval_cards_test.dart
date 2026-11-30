@@ -40,7 +40,8 @@ void main() {
         status: MessageStatus.streaming,
       );
 
-  testWidgets('a pending tool approval shows inline with the tool and what it '
+  testWidgets(
+      'a pending tool approval shows inline with the tool and what it '
       'does, and no dialog', (tester) async {
     final gate = ApprovalGateService();
     addTearDown(gate.dispose);
@@ -55,10 +56,12 @@ void main() {
     expect(find.textContaining('paused until you decide'), findsOneWidget);
     expect(find.text('Approval required'), findsNothing,
         reason: 'the app-wide dialog stays closed for inline requests');
-    expect(find.byType(ModalBarrier).evaluate().where((e) {
-      final barrier = e.widget as ModalBarrier;
-      return barrier.color == Colors.black54;
-    }), isEmpty);
+    expect(
+        find.byType(ModalBarrier).evaluate().where((e) {
+          final barrier = e.widget as ModalBarrier;
+          return barrier.color == Colors.black54;
+        }),
+        isEmpty);
 
     await tester.tap(find.byKey(const ValueKey('tool-approval-approve')));
     await tester.pump();
@@ -146,5 +149,47 @@ void main() {
     await tester.pump();
 
     expect(find.text('Approval required'), findsOneWidget);
+  });
+
+  Message withNotices() => Message(
+        id: 'm2',
+        role: MessageRole.assistant,
+        content: 'Done.',
+        timestamp: DateTime(2026, 11, 30),
+        metadata: const {
+          'approval_notices': [
+            {'tool': 'send_email', 'reason': 'timed_out'},
+            {'tool': 'terminal', 'reason': 'not_described'},
+            {'tool': 'delete_file', 'reason': 'run_ended'},
+            {'tool': 'x', 'reason': 'unknown_reason'},
+          ],
+        },
+      );
+
+  testWidgets('a refusal made without asking is visible in the reply',
+      (tester) async {
+    final gate = ApprovalGateService();
+    addTearDown(gate.dispose);
+    await tester.pumpWidget(app(gate, MessageContent(message: withNotices())));
+
+    expect(find.byKey(const ValueKey('approval-notice-2')), findsOneWidget);
+    expect(
+      find.text('Nobody answered in time, so send_email was refused and did '
+          'not run.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('terminal was refused without asking you'),
+        findsOneWidget);
+    expect(find.textContaining('delete_file ended before you decided'),
+        findsOneWidget);
+  });
+
+  testWidgets('the refusal notice is translated', (tester) async {
+    final gate = ApprovalGateService();
+    addTearDown(gate.dispose);
+    await tester.pumpWidget(app(gate, MessageContent(message: withNotices()),
+        locale: const Locale('fr')));
+
+    expect(find.textContaining("Personne n'a répondu à temps"), findsOneWidget);
   });
 }

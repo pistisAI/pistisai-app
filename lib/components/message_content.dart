@@ -50,6 +50,8 @@ class MessageContent extends StatelessWidget {
         if (toolCalls.isNotEmpty) _buildToolCalls(context, toolCalls),
         // Tool calls paused until the user approves or denies them (#1188)
         if (message.isStreaming) const ToolApprovalCards(),
+        // Calls refused without a person pressing Deny (#1188)
+        ..._approvalNotices(context),
         // Active agent indicator (tool running but no completed text yet)
         if (isAgentRunning && !hasContent)
           _buildAgentActivityIndicator(context),
@@ -87,6 +89,47 @@ class MessageContent extends StatelessWidget {
     final toolCalls = meta['tool_calls'];
     if (toolCalls is! List) return [];
     return toolCalls.cast<Map<String, dynamic>>();
+  }
+
+  List<Widget> _approvalNotices(BuildContext context) {
+    final raw = message.metadata?['approval_notices'];
+    if (raw is! List) return const <Widget>[];
+    final l10n = AppLocalizations.of(context);
+    final colors = AppTheme.colorsOf(context);
+    final widgets = <Widget>[];
+    for (final item in raw) {
+      if (item is! Map) continue;
+      final tool = item['tool'];
+      if (tool is! String || tool.isEmpty) continue;
+      final text = switch (item['reason']) {
+        'timed_out' => l10n.approvalNoticeTimedOut(tool),
+        'not_described' => l10n.approvalNoticeNotDescribed(tool),
+        'run_ended' => l10n.approvalNoticeRunEnded(tool),
+        _ => null,
+      };
+      if (text == null) continue;
+      widgets.add(Container(
+        key: ValueKey<String>('approval-notice-${widgets.length}'),
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: colors.warning.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: colors.warning.withValues(alpha: 0.6)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.block, size: 16, color: colors.warning),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+            ),
+          ],
+        ),
+      ));
+    }
+    return widgets;
   }
 
   bool _hasMarkdown(String content) {
@@ -500,8 +543,8 @@ class _NetworkMarkdownImageState extends State<_NetworkMarkdownImage> {
                   const SizedBox(height: 8),
                   Text(
                     'Load image',
-                    style: TextStyle(
-                        color: AppTheme.colorsOf(context).textColor),
+                    style:
+                        TextStyle(color: AppTheme.colorsOf(context).textColor),
                   ),
                   if (widget.alt != null && widget.alt!.isNotEmpty) ...[
                     const SizedBox(height: 4),

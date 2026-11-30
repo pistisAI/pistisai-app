@@ -3860,6 +3860,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get approvalApproveOnce => 'Approuver une fois';
 
   @override
+  String approvalNoticeTimedOut(String tool) {
+    return 'Personne n\'a répondu à temps : $tool a été refusé et ne s\'est pas exécuté.';
+  }
+
+  @override
+  String approvalNoticeNotDescribed(String tool) {
+    return '$tool a été refusé sans vous demander, car l\'application ne pouvait pas montrer ce qu\'il ferait. Il ne s\'est pas exécuté.';
+  }
+
+  @override
+  String approvalNoticeRunEnded(String tool) {
+    return 'La demande pour $tool s\'est terminée avant votre décision : elle a été refusée et ne s\'est pas exécutée.';
+  }
+
+  @override
   String get approvalPendingBanner => 'Approbation en attente';
 
   @override
