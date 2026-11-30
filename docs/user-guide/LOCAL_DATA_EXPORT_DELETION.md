@@ -114,7 +114,7 @@ This does **not** delete data stored on this device. Use **Delete all local data
 
 ## Agent backup (agent state only)
 
-**Settings → Storage → Agent backup** saves the agent's own state to one encrypted file, so the same agent can be recovered after a reinstall or a machine change. It is separate from business-data backup: an agent backup never contains business data, and restoring one does not restore business data.
+**Settings → Storage → Agent backup** saves the agent's own state to one encrypted file, so the same agent can be recovered after a reinstall or a machine change. It is separate from business-data backup: an agent backup never contains business data, and restoring one does not restore business data. The server-side business-data backup is run by an operator and does not restore agent state either; see [Business-data backup vs agent backup](../operations/backend/BACKUP_RECOVERY_QUICK_REFERENCE.md#business-data-backup-vs-agent-backup).
 
 ### In an agent backup
 
