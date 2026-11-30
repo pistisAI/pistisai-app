@@ -20,6 +20,7 @@ import 'package:pistisai/config/app_config.dart';
 import 'package:pistisai/models/avatar/personality_models.dart';
 import 'package:pistisai/services/agent_session/channel_store.dart';
 import 'package:pistisai/services/agent_session/hub_channel_view.dart';
+import 'package:pistisai/services/desktop_control/desktop_bridge.dart';
 import 'package:http/http.dart' as http;
 
 /// Async gate for optional outbound cloud features. Fail closed when null.
@@ -40,6 +41,10 @@ typedef CloudConsentChecker = Future<bool> Function();
 /// When [authSecret] is null (loopback-only mode), non-public endpoints answer
 /// only loopback callers (Hermes and the app on this machine). A request from
 /// another address receives 403.
+///
+/// The desktop-control bridge routes (`/api/pistisai/desktop/*`, #1289) are
+/// different: they answer loopback callers only, in every mode, and need
+/// their own bridge token, never the hub [authSecret].
 class RouterServer {
   final int port;
   final RateLimitManager rateLimitManager;
@@ -78,6 +83,10 @@ class RouterServer {
   /// the local database. Never a Hermes transcript.
   final ChannelStore? channelStore;
 
+  /// Harness bridge for desktop control. Null on platforms without desktop
+  /// control; the routes are then not registered.
+  final DesktopBridge? desktopBridge;
+
   HttpServer? _server;
 
   /// Endpoints that remain accessible without authentication.
@@ -103,6 +112,7 @@ class RouterServer {
     String? hermesBaseUrl,
     this.hermesApiKey,
     this.channelStore,
+    this.desktopBridge,
   })  : authSecret = _resolveAuthSecret(
           allowRemoteAccess: allowRemoteAccess,
           provided: authSecret,
@@ -200,6 +210,15 @@ class RouterServer {
     router.get('/api/channels/<channelId>/messages', _handleChannelMessages);
     router.get('/api/channels/<channelId>', _handleChannel);
 
+    // Desktop-control harness bridge (#1289). Loopback callers only; the
+    // handlers require the dedicated bridge token on every call.
+    final bridge = desktopBridge;
+    if (bridge != null) {
+      router.get(DesktopBridge.capabilitiesPath, bridge.handleCapabilities);
+      router.post(DesktopBridge.readPath, bridge.handleRead);
+      router.post(DesktopBridge.actPath, bridge.handleAct);
+    }
+
     // Hermes chat/session APIs for non-primary clients (proxied to local Hermes).
     router.post('/api/pistisai/messages', _proxyHermes);
     router.get('/api/sessions', _proxyHermes);
@@ -242,6 +261,7 @@ class RouterServer {
     _server = await io.serve(handler, bindAddress, port);
     _boundAddress = bindAddress;
     debugPrint('LLM Router Server running on port ${_server!.port}');
+    await desktopBridge?.onRouterStarted('http://127.0.0.1:${_server!.port}');
   }
 
   InternetAddress? _boundAddress;
@@ -278,6 +298,19 @@ class RouterServer {
     bool allowRemoteAccess = false,
   }) {
     if (_publicPaths.contains(path)) return null;
+
+    // Desktop-control bridge: loopback callers only, even with remote access
+    // on, and never the hub token. The handler checks the bridge token.
+    if (path.startsWith(DesktopBridge.pathPrefix)) {
+      if (!fromLoopback || !_isAllowedLoopbackHost(host)) {
+        return HttpStatus.forbidden;
+      }
+      if (!_isAllowedOrigin(origin)) return HttpStatus.forbidden;
+      if (_isStateChangingMethod(method) && !_isJsonContentType(contentType)) {
+        return HttpStatus.unsupportedMediaType;
+      }
+      return null;
+    }
 
     if (!allowRemoteAccess && !_isAllowedLoopbackHost(host)) {
       return HttpStatus.forbidden;
@@ -416,14 +449,21 @@ class RouterServer {
           );
         }
 
-        final message = !_isAllowedLoopbackHost(request.headers['host']) &&
-                !allowRemoteAccess
-            ? 'Invalid Host header'
-            : !_isAllowedOrigin(request.headers['origin'])
-                ? 'Origin not allowed'
-                : authSecret == null
-                    ? 'This endpoint is only available on this computer'
-                    : 'Missing Authorization header';
+        final isBridge =
+            request.requestedUri.path.startsWith(DesktopBridge.pathPrefix);
+        final String message;
+        if (isBridge && !_isLoopbackRequest(request)) {
+          message = 'This endpoint is only available on this computer';
+        } else if (!_isAllowedLoopbackHost(request.headers['host']) &&
+            (!allowRemoteAccess || isBridge)) {
+          message = 'Invalid Host header';
+        } else if (!_isAllowedOrigin(request.headers['origin'])) {
+          message = 'Origin not allowed';
+        } else if (authSecret == null) {
+          message = 'This endpoint is only available on this computer';
+        } else {
+          message = 'Missing Authorization header';
+        }
         return Response.forbidden(
           jsonEncode({'error': message}),
           headers: {'Content-Type': 'application/json'},

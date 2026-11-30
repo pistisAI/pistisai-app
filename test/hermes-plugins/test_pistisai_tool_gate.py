@@ -77,9 +77,32 @@ class ToolGateTest(unittest.TestCase):
         self._write_consent(False)
         self.assertEqual(self._call("computer_use")["action"], "block")
 
-    def test_screen_tool_allowed_when_consent_on(self):
+    def test_native_computer_use_is_blocked_even_when_consent_is_on(self):
+        # Desktop control goes through the pistisai_desktop_* tools, so the
+        # native tool never runs, consent or not (#1289).
         self._write_consent(True)
-        self.assertIsNone(self._call("computer_use", {"action": "capture"}))
+        result = self._call("computer_use", {"action": "capture"})
+        self.assertEqual(result["action"], "block")
+        self.assertIn("pistisai_desktop_act", result["message"])
+        self.assertIn("pistisai_desktop_read", result["message"])
+        self.assertIn("pistisai_desktop_capabilities", result["message"])
+        self.assertNotIn("allow screen control", result["message"])
+
+    def test_native_computer_use_is_blocked_when_the_gate_raises(self):
+        self._write_consent(True)
+        # The first check raises, so the fail-closed path decides by name.
+        with unittest.mock.patch.object(
+                self.mod, "_is_native_desktop_tool",
+                side_effect=[RuntimeError("boom"), True]):
+            result = self._call("computer_use")
+        self.assertEqual(result["action"], "block")
+        self.assertIn("pistisai_desktop_act", result["message"])
+
+    def test_plugin_desktop_tools_are_not_blocked_or_sent_to_hermes_gate(self):
+        # They go to the app's own approval card, not the Hermes human gate.
+        for name in ("pistisai_desktop_capabilities", "pistisai_desktop_read",
+                     "pistisai_desktop_act"):
+            self.assertIsNone(self._call(name, {"kind": "click"}), msg=name)
 
     def test_screen_tool_blocked_on_unreadable_state(self):
         path = self._write_consent(True)
@@ -105,9 +128,9 @@ class ToolGateTest(unittest.TestCase):
 
     def test_consent_is_read_on_every_call(self):
         self._write_consent(True)
-        self.assertIsNone(self._call("computer_use"))
+        self.assertIsNone(self._call("mcp_desktop_take_screenshot"))
         self._write_consent(False)
-        self.assertEqual(self._call("computer_use")["action"], "block")
+        self.assertEqual(self._call("mcp_desktop_take_screenshot")["action"], "block")
 
     def test_screen_consent_does_not_unlock_critical_tools(self):
         self._write_consent(True)

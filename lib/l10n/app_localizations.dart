@@ -5471,19 +5471,19 @@ abstract class AppLocalizations {
   /// No description provided for @guiLocalRuntime.
   ///
   /// In en, this message translates to:
-  /// **'Hermes computer-use tools do GUI control. This app does not capture the screen or send it anywhere.'**
+  /// **'The Hermes computer-use tool is blocked. Desktop control goes through the PistisAI plugin, and you approve every action in this app. Those controls are not available yet. This app does not capture the screen or send it anywhere.'**
   String get guiLocalRuntime;
 
   /// No description provided for @guiHarnessConsent.
   ///
   /// In en, this message translates to:
-  /// **'Allow the runtime plugin to use its GUI tools'**
+  /// **'Allow the runtime plugin to use its other screenshot tools'**
   String get guiHarnessConsent;
 
   /// No description provided for @guiHarnessAllowed.
   ///
   /// In en, this message translates to:
-  /// **'Allowed. The runtime plugin does the work. This app does not capture the screen.'**
+  /// **'Allowed for the other screenshot tools only. The Hermes computer-use tool stays blocked. This app does not capture the screen.'**
   String get guiHarnessAllowed;
 
   /// No description provided for @guiAuditUnavailable.
