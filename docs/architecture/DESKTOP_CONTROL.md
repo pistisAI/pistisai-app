@@ -8,7 +8,8 @@ The owner decision is that desktop control is **app-owned and harness-driven**: 
 
 What the code does today:
 
-- The app has **no** service that captures the screen for GUI control or sends clicks and key presses for it. `GuiAutomationService` only checks the selected harness, stores consent and writes the audit log.
+- The app has a `DesktopControlService` (`lib/services/desktop_control/desktop_control_service.dart`) that is present but cannot read or act yet. It holds the consent store (`<app support>/desktop-control/consent.json`, everything off by default), the policy and the audit log. Its only backend reports every capability as unsupported, it always refuses acts (the approval step is not wired), and nothing in the app or any bridge calls it. No screen is captured and no input is sent through it.
+- Beyond that service, the app has **no** code that captures the screen for GUI control or sends clicks and key presses for it. `GuiAutomationService` only checks the selected harness, stores consent and writes the audit log.
 - The only enforcement path for GUI control is the Hermes plugin consent gate (`assets/pistisai/hermes/plugins/pistisai/__init__.py`), described below. It applies to Hermes only.
 - Native screen-capture and input handlers exist in the Linux and Windows runners (see [Native handlers that exist today](#native-handlers-that-exist-today)). The app does not call the input handler today. They have no consent check, no approval step and no audit, and they are being hardened as planned work.
 - Clipboard, window management, and a file operations screen are implemented.
@@ -19,7 +20,7 @@ What the code does today:
 | Component | Status | File |
 | --- | --- | --- |
 | GUI automation | Hermes plugin gate only | `lib/services/gui_automation_service.dart` checks the selected harness, consent, and the audit log. It does not capture the screen or send input. |
-| App-owned desktop control | Planned | Not present. See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). |
+| App-owned desktop control | Core service only; cannot read or act yet | `lib/services/desktop_control/desktop_control_service.dart`: consent, policy and audit. Backend reports everything unsupported; acts are refused. No UI, no bridge, no OS backends. See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). |
 | System control | Not present | No `system_control_service.dart` / `SystemControlService` in the codebase |
 | Clipboard service | Implemented | `lib/services/desktop_control/clipboard_service.dart` |
 | Desktop window manager | Implemented | `lib/services/desktop_control/window_manager_service.dart` |
@@ -108,7 +109,7 @@ GUI control flow:
 
 ## Planned Work
 
-- App-owned, harness-driven desktop control (consent store, policy, approval, audit, per-OS backends, harness bridge). See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). None of it is shipped.
+- App-owned, harness-driven desktop control (approval wiring, per-OS backends, harness bridge and plugin, consent UI). The core service with consent store, policy and audit exists but cannot read or act. See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). No control works yet.
 - Hardening of the native Linux and Windows handlers.
 - Macro recording and replay are not in the app. They belong to a harness plugin when that plugin offers them.
 
