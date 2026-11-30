@@ -156,6 +156,37 @@ DELETE /backup-recovery/backup/:backupId
 Authorization: Bearer <admin-token>
 ```
 
+## Business-data backup vs agent backup
+
+Pistisai has two separate backups. They protect different data, are run by
+different people and use different restore flows.
+
+| | Business-data backup | Agent backup |
+| --- | --- | --- |
+| What it covers | The server-side Postgres database, dumped with `pg_dump` by `BackupRecoveryService` (this document) | The agent's own state on one desktop: conversations, memories, personality and agent settings, in one encrypted file |
+| Who runs it | An operator or admin, through the admin-only `/backup-recovery` endpoints | The user, on the desktop, from **Settings -> Storage -> Agent backup** |
+| Where the copy lives | In `BACKUP_DIR` on the server (see "Limits today" above for what is and is not copied off the host) | In a file the user saves; protected by a passphrase only the user knows |
+| Restore flow | Admin verify call, then admin restore call with `confirmed` in the body; runs `psql` against the configured database | **Restore agent from file** in the app: passphrase, format/version/checksum check, confirmation, then an in-place reload |
+| Does not contain | Anything stored only on a user's device | Business data, server data, documents, secrets (API keys, tokens, passwords) |
+
+Neither one restores the other. Restoring a server backup does not bring back
+any agent state on a desktop, and restoring an agent backup does not bring back
+any business data on the server. To recover both, run both restores.
+
+What the business-data backup checks today, stated plainly:
+
+- Verification is a SHA-256 checksum of the backup file plus a check that the
+  file is not empty. It does not parse the dump and does not restore it.
+- `restoreReadiness.restoreTested` is hard-coded to `false`. No trial restore
+  into a scratch database is run, so a "ready" status means "a verified backup
+  file exists", not "a restore has been proven to work". Until an operator runs
+  a restore test, do not treat the backup as restore-tested.
+- The status response does not show host or network identity. That is held back
+  until the owner decides what may be shown.
+
+The agent backup is described in
+[Local agent data export and deletion](../../user-guide/LOCAL_DATA_EXPORT_DELETION.md#agent-backup-agent-state-only).
+
 ## Configuration
 
 ### Environment Variables
