@@ -4526,7 +4526,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookkeepingOcrNote =>
-      'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from keyword rules, not from a model.';
+      'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.';
 
   @override
   String get bookkeepingImportReceipts => 'Import receipts';
@@ -4548,6 +4548,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookkeepingSuggested => 'Suggested';
+
+  @override
+  String get bookkeepingSuggestedByModel => 'Suggested by the local model';
+
+  @override
+  String get bookkeepingSuggestedByRules => 'Suggested by keyword rules';
 
   @override
   String get bookkeepingConfirmed => 'Confirmed';
