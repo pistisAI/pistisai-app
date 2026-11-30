@@ -13,6 +13,12 @@ enum ConnectorHealth { healthy, degraded, unknown }
 
 enum ConnectorCategory { productivity, email }
 
+/// What a scope or operation may do. Ordered from least to most powerful.
+///
+/// [send] leaves the device on a person's behalf (mail, invoices). It is never
+/// reachable without the approval gate, whatever the account settings say.
+enum ConnectorAccess { read, write, send }
+
 class ConnectorTool {
   final String id;
   final String label;
@@ -32,10 +38,14 @@ class ConnectorScope {
   final String toolId;
   final String label;
 
+  /// Defaults to [ConnectorAccess.read]; a write or send scope must say so.
+  final ConnectorAccess access;
+
   const ConnectorScope({
     required this.id,
     required this.toolId,
     required this.label,
+    this.access = ConnectorAccess.read,
   });
 
   ConnectorTool get tool => ConnectorTool(id: toolId, label: label);
