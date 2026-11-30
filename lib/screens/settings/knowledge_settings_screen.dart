@@ -6,12 +6,21 @@ import '../../config/theme.dart';
 import '../../di/locator.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/knowledge/knowledge_base_service.dart';
+import '../../services/settings_preference_service.dart';
 
 /// Settings page for the permissioned business knowledge layer (#1178):
 /// add or remove the folders that may be indexed, see what is indexed and
 /// re-index. Only the chosen folders are read; the index stays on this device.
 class KnowledgeSettingsScreen extends StatefulWidget {
-  const KnowledgeSettingsScreen({super.key, this.service, this.pickDirectory});
+  const KnowledgeSettingsScreen({
+    super.key,
+    this.service,
+    this.pickDirectory,
+    this.preferences,
+  });
+
+  /// Holds the "Use my documents" setting; defaults to the app's settings.
+  final SettingsPreferenceService? preferences;
 
   /// Defaults to the registered [KnowledgeBaseService].
   final KnowledgeBaseService? service;
@@ -31,6 +40,9 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
   KnowledgeIndexReport? _lastRun;
   String? _busyFolder; // folder path being indexed, '*' for all
   bool _loaded = false;
+  bool _useDocuments = false;
+  late final SettingsPreferenceService _preferences =
+      widget.preferences ?? SettingsPreferenceService();
 
   @override
   void initState() {
@@ -40,6 +52,28 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
             ? serviceLocator.get<KnowledgeBaseService>()
             : null);
     _refresh();
+    _loadUseDocuments();
+  }
+
+  Future<void> _loadUseDocuments() async {
+    bool value;
+    try {
+      value = await _preferences.isUseDocumentsInChatEnabled();
+    } catch (_) {
+      value = false;
+    }
+    if (mounted) setState(() => _useDocuments = value);
+  }
+
+  Future<void> _setUseDocuments(bool value) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await _preferences.setUseDocumentsInChatEnabled(value);
+    } catch (_) {
+      if (mounted) _toast(l10n.knowledgeUseDocumentsSaveFailed);
+      return;
+    }
+    if (mounted) setState(() => _useDocuments = value);
   }
 
   bool get _supported => _service?.isSupported ?? false;
@@ -283,7 +317,15 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
             Text(l10n.knowledgePdfNotSupported,
                 style: theme.textTheme.bodySmall),
             const SizedBox(height: 4),
-            Text(l10n.knowledgeChatNotConnected,
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.knowledgeUseDocumentsTitle),
+              subtitle: Text(l10n.knowledgeUseDocumentsSubtitle),
+              value: _useDocuments,
+              onChanged: _setUseDocuments,
+            ),
+            Text(l10n.knowledgeUseDocumentsCloudNote,
                 style: theme.textTheme.bodySmall),
           ],
         ],

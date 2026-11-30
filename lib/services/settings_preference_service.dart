@@ -38,6 +38,8 @@ class SettingsPreferenceService {
   static const String _cloudServicesKey = 'settings_cloud_services_enabled';
   static const String _cloudLlmProvidersKey =
       'settings_cloud_llm_providers_enabled';
+  static const String _useDocumentsInChatKey =
+      'settings_use_documents_in_chat';
   static const String _microsoftSpeechKey =
       'settings_microsoft_speech_enabled';
 
@@ -230,6 +232,20 @@ class SettingsPreferenceService {
   Future<void> setCloudServicesEnabled(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_cloudServicesKey, value);
+  }
+
+  /// "Use my documents": passages from the permitted knowledge folders are
+  /// added to each chat turn. Off by default (#1178). It does not replace the
+  /// Cloud services switch, which still decides whether the passages may
+  /// reach a model that is not verified to run on this device.
+  Future<bool> isUseDocumentsInChatEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_useDocumentsInChatKey) ?? false;
+  }
+
+  Future<void> setUseDocumentsInChatEnabled(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_useDocumentsInChatKey, value);
   }
 
   /// Cloud model APIs (Zhipu, Moonshot, Gemini). Both switches must be on.

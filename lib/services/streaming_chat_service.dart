@@ -19,6 +19,8 @@ import 'agent_session/legacy_history_import.dart';
 import 'agent_session/harness_adapter.dart';
 import 'agent_session/harness_event.dart';
 import 'agent_session/hermes_harness_adapter.dart';
+import 'knowledge/knowledge_base_service.dart';
+import 'knowledge/knowledge_chat_context.dart';
 import 'agent_session/runtime_session_map.dart';
 import 'agent_session/tool_approval_coordinator.dart';
 import 'hermes/hermes_streaming_service.dart';
@@ -72,7 +74,10 @@ Message messageFromHarness(HarnessMessage message, String harnessId) {
   };
   return Message(
     id: message.id,
-    content: message.content,
+    // The agent keeps a turn as sent, document block included (#1178).
+    content: role == MessageRole.user
+        ? KnowledgeChatContext.stripBlock(message.content)
+        : message.content,
     role: role,
     timestamp: message.createdAt.toLocal(),
     model: role == MessageRole.assistant ? '$harnessId-agent' : null,
@@ -204,7 +209,9 @@ class StreamingChatService extends ChangeNotifier {
     AuthService authService, {
     ChannelStore? channelStore,
     ConversationStorageService? storageService,
-  }) : _storageService = storageService ??
+    KnowledgeChatContext? knowledgeContext,
+  })  : _knowledgeContext = knowledgeContext,
+        _storageService = storageService ??
             ConversationStorageService(
               authService: authService,
               cloudAllowed: _cloudServicesEnabled,
@@ -212,6 +219,39 @@ class StreamingChatService extends ChangeNotifier {
             ) {
     _initializeService();
     _bindAgentNameListener();
+  }
+
+  final KnowledgeChatContext? _knowledgeContext;
+
+  /// The document lookup for chat turns (#1178): the injected one, else one
+  /// over the registered knowledge service, else null (no documents).
+  KnowledgeChatContext? _documents() {
+    final injected = _knowledgeContext;
+    if (injected != null) return injected;
+    if (!di.serviceLocator.isRegistered<KnowledgeBaseService>() ||
+        !di.serviceLocator.isRegistered<SettingsPreferenceService>()) {
+      return null;
+    }
+    final knowledge = di.serviceLocator<KnowledgeBaseService>();
+    final settings = di.serviceLocator<SettingsPreferenceService>();
+    return KnowledgeChatContext(
+      isEnabled: settings.isUseDocumentsInChatEnabled,
+      cloudAllowed: settings.isCloudServicesEnabled,
+      search: (query, limit) async =>
+          (await knowledge.search(query, limit: limit)).results,
+    );
+  }
+
+  /// What the current turn sent from the documents, for the reply's metadata.
+  KnowledgeTurn _knowledgeTurn = const KnowledgeTurn.plain('');
+
+  Map<String, Object> _knowledgeMetadata() {
+    final turn = _knowledgeTurn;
+    return {
+      if (turn.sources.isNotEmpty)
+        'knowledge_sources': [for (final s in turn.sources) s.toJson()],
+      if (turn.notice != null) 'knowledge_notice': turn.notice!.name,
+    };
   }
 
   /// The Drift database, when the app has registered one. Tests that do not
@@ -982,6 +1022,7 @@ class StreamingChatService extends ChangeNotifier {
 
     // Cancel any ongoing streaming
     _cancelCurrentStream();
+    _knowledgeTurn = const KnowledgeTurn.plain('');
 
     _setLoading(true);
     _setStreaming(false);
@@ -1036,9 +1077,15 @@ class StreamingChatService extends ChangeNotifier {
         _approvalNotices.clear();
         _isAgentRunning = false;
         _subscribeToAgentEvents(streamingService);
+        // Passages from the permitted folders, only when the person turned
+        // "Use my documents" on and the consent rules allow it (#1178).
+        final documents = _documents();
+        _knowledgeTurn = documents == null
+            ? KnowledgeTurn.plain(content.trim())
+            : await documents.prepare(content.trim());
         await _sendViaAdapter(
           adapter: adapter,
-          content: content.trim(),
+          content: _knowledgeTurn.prompt,
           model: streamingModel,
         );
         return;
@@ -1131,8 +1178,10 @@ class StreamingChatService extends ChangeNotifier {
         if (toolCallsMeta.isNotEmpty) 'tool_calls': toolCallsMeta,
         if (_approvalNotices.isNotEmpty)
           'approval_notices': List.of(_approvalNotices),
+        ..._knowledgeMetadata(),
       },
     ));
+    _knowledgeTurn = const KnowledgeTurn.plain('');
     _agentEventSubscription?.cancel();
     _agentEventSubscription = null;
     _streamingContentSubject.add('');
@@ -1258,6 +1307,7 @@ class StreamingChatService extends ChangeNotifier {
     // which may be the user's just-sent message.
     _removeStreamingPlaceholder();
     _currentStreamingMessageId = '';
+    _knowledgeTurn = const KnowledgeTurn.plain('');
 
     final errorModel = _selectedModel ?? 'default';
     final errorMessage = Message.assistant(
@@ -1302,15 +1352,19 @@ class StreamingChatService extends ChangeNotifier {
 
       // Build metadata with tool call history
       final toolCallsMeta = _serializeToolCalls(includeLive: false);
+      final knowledgeMeta = _knowledgeMetadata();
 
       final assistantMessage = Message.assistant(
         content: finalContent,
         model: completeModel,
-        metadata: toolCallsMeta.isNotEmpty || _approvalNotices.isNotEmpty
+        metadata: toolCallsMeta.isNotEmpty ||
+                _approvalNotices.isNotEmpty ||
+                knowledgeMeta.isNotEmpty
             ? {
                 if (toolCallsMeta.isNotEmpty) 'tool_calls': toolCallsMeta,
                 if (_approvalNotices.isNotEmpty)
                   'approval_notices': List.of(_approvalNotices),
+                ...knowledgeMeta,
               }
             : null,
       );
@@ -1336,6 +1390,7 @@ class StreamingChatService extends ChangeNotifier {
     _streamingReasoningSubject.add('');
     _currentStreamingMessageId = '';
     _runCompletedOutput = '';
+    _knowledgeTurn = const KnowledgeTurn.plain('');
     // Reconcile local reply rows with the harness copy now the turn is done.
     unawaited(_syncSharedChannel());
     _activeToolCalls.clear();

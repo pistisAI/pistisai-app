@@ -6,6 +6,7 @@ import 'code_block.dart';
 import '../l10n/app_localizations.dart';
 import '../models/chat_model.dart';
 import '../widgets/approval/tool_approval_cards.dart';
+import '../widgets/chat/knowledge_sources.dart';
 
 /// Whether a markdown image URL may be fetched without an explicit user tap.
 ///
@@ -65,6 +66,8 @@ class MessageContent extends StatelessWidget {
                         height: 1.5,
                       ),
                 ),
+        // Document passages sent with the turn, or why none were (#1178)
+        if (!message.isStreaming) KnowledgeSources(message: message),
         if (message.metadata?['stopped'] == true)
           Padding(
             padding: const EdgeInsets.only(top: 4),
