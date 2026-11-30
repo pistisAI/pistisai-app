@@ -4056,7 +4056,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get localModelGpuNote =>
-      'La mémoire GPU est détectée pour les cartes graphiques NVIDIA et AMD. Les GPU Apple Silicon partagent la mémoire système : seule la mémoire totale compte pour eux. Les GPU Intel et autres ne sont pas détectés.';
+      'Seules les preuves du harness comptent : modèles Hermes chargés ou entrée catalogue qui tient entièrement sur le GPU (pas de débordement en mémoire système), ou un serveur Ollama, LM Studio ou llama.cpp joignable avec un modèle déjà chargé. La mémoire système seule et l\'inférence CPU seule ne comptent pas.';
 
   @override
   String get localModelCheckSufficientTitle =>
@@ -4076,65 +4076,57 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get localModelCheckUnknownTitle =>
-      'Vérification du matériel non disponible';
+      'Vérification du modèle local non disponible';
 
   @override
-  String localModelCheckUnknownBody(int recommendedGb) {
-    return 'Un modèle local demande environ $recommendedGb Go de mémoire. Si cet ordinateur en a moins, le modèle peut fonctionner sur une machine locale que nous fournissons.';
-  }
+  String get localModelCheckUnknownBody =>
+      'Un modèle local demande une preuve du harness : un modèle Hermes chargé ou une entrée catalogue adaptée au GPU, ou un modèle chargé dans Ollama, LM Studio ou llama.cpp. Si cet ordinateur n\'a rien de cela, le modèle peut fonctionner sur une machine locale que nous fournissons.';
 
   @override
   String get localModelReasonUnsupportedPlatform =>
-      'La détection du matériel n\'est pas disponible sur cette plateforme.';
+      'La détection du harness n\'est pas disponible sur cette plateforme.';
 
   @override
-  String get localModelReasonProbeFailed =>
-      'La vérification du matériel n\'a pas donné de résultat.';
-
-  @override
-  String localModelReasonUnsupportedArchitecture(String architecture) {
-    return 'L\'architecture de processeur $architecture n\'est pas prise en charge pour les modèles locaux.';
+  String localModelReasonNoHarness(String memoryGb) {
+    return 'Non prouvé : aucun harness de modèle local détecté. La mémoire système ($memoryGb Go) seule ne compte pas.';
   }
 
   @override
-  String localModelReasonBelowMinimum(
-      String memoryGb, int minimumGb, int recommendedGb) {
-    return 'Mémoire détectée : $memoryGb Go. Un modèle local demande au moins $minimumGb Go, et $recommendedGb Go sont recommandés.';
-  }
+  String get localModelReasonHarnessEvidenceUnavailable =>
+      'Non prouvé : un harness local a été trouvé, mais il n\'a fourni aucune preuve de modèle chargé ou d\'adéquation.';
 
   @override
-  String localModelReasonMiddleZone(String memoryGb, int recommendedGb) {
-    return 'Mémoire détectée : $memoryGb Go. Sous $recommendedGb Go, un modèle local ne tient que si un fournisseur de modèles local comme Ollama ou LM Studio fonctionne déjà sur cet ordinateur.';
-  }
+  String get localModelReasonHermesLoadedModel =>
+      'Qualifié par Hermes : au moins un modèle local géré est chargé.';
 
   @override
-  String localModelReasonMiddleZoneProvider(String memoryGb, String providers) {
-    return 'Mémoire détectée : $memoryGb Go, et un fournisseur de modèles local en marche : $providers.';
-  }
+  String get localModelReasonHermesCatalogGpuFit =>
+      'Qualifié par Hermes : le catalogue indique une version qui tient entièrement sur le GPU de cette machine.';
 
   @override
-  String localModelReasonMiddleZoneGpu(String memoryGb, String gpuMemoryGb) {
-    return 'Mémoire détectée : $memoryGb Go, et un GPU avec $gpuMemoryGb Go de mémoire vidéo.';
-  }
+  String get localModelReasonHermesCatalogSpillOnly =>
+      'Non prouvé : les versions du catalogue Hermes pour cette machine débordent en mémoire système, ce qui ne compte pas comme capacité de modèle local.';
 
   @override
-  String localModelReasonMeetsRecommended(
-      String memoryGb, String architecture) {
-    return 'Mémoire détectée : $memoryGb Go ($architecture).';
-  }
-
-  @override
-  String localModelReasonProviderReachable(String providers) {
-    return 'La mémoire n\'a pas pu être lue, mais un fournisseur de modèles local fonctionne déjà sur cet ordinateur : $providers.';
-  }
+  String get localModelReasonHermesCatalogNoFit =>
+      'Non prouvé : le catalogue Hermes n\'indique aucune version adaptée à cette machine.';
 
   @override
   String get localModelArchitectureUnknown => 'architecture non détectée';
 
   @override
-  String downloadLocalModelRequirement(int recommendedGb) {
-    return 'Pour exécuter un modèle local sur le même ordinateur, il faut environ $recommendedGb Go de mémoire. Avec moins, l\'application peut utiliser une machine locale que nous fournissons pour exécuter le modèle.';
+  String localModelReasonLoadedModel(String providers) {
+    return 'Qualifié grâce à un modèle chargé : $providers fonctionne avec au moins un modèle chargé.';
   }
+
+  @override
+  String localModelReasonProviderNoModel(String providers, String memoryGb) {
+    return 'Non prouvé : $providers fonctionne mais n\'indique aucun modèle chargé. La mémoire système ($memoryGb Go) seule ne compte pas.';
+  }
+
+  @override
+  String get downloadLocalModelRequirement =>
+      'Pour exécuter un modèle local sur le même ordinateur, il faut une preuve du harness : un modèle Hermes chargé ou une entrée catalogue adaptée au GPU, ou un modèle chargé dans Ollama, LM Studio ou llama.cpp. Sans cela, l\'application peut utiliser une machine locale que nous fournissons pour exécuter le modèle.';
 
   @override
   String get connectorsTitle => 'Connecteurs';

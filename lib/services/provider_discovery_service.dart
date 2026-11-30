@@ -155,9 +155,8 @@ class ProviderDiscoveryService {
         url: baseUrl,
         isLocal: true,
         isAvailable: true,
-        version: response.statusCode == 200
-            ? _extractVersion(response.body)
-            : null,
+        version:
+            response.statusCode == 200 ? _extractVersion(response.body) : null,
         availableModels: models,
         role: ProviderRole.agentRuntime,
       );
@@ -368,14 +367,16 @@ class ProviderDiscoveryService {
     return ips;
   }
 
-  Future<List<String>> _fetchOpenAICompatibleModels(String baseUrl, {String? apiKey}) async {
+  Future<List<String>> _fetchOpenAICompatibleModels(String baseUrl,
+      {String? apiKey}) async {
     try {
       final headers = <String, String>{};
       if (apiKey != null && apiKey.isNotEmpty) {
         headers['Authorization'] = 'Bearer $apiKey';
       }
-      final response =
-          await http.get(Uri.parse('$baseUrl/v1/models'), headers: headers).timeout(_scanTimeout);
+      final response = await http
+          .get(Uri.parse('$baseUrl/v1/models'), headers: headers)
+          .timeout(_scanTimeout);
       if (response.statusCode != 200) {
         return const [];
       }
@@ -463,4 +464,44 @@ class TailscaleDevice {
   @override
   String toString() =>
       'TailscaleDevice(name: $name, hostname: $hostname, ips: $ips, online: $isOnline)';
+}
+
+const Duration _loadedModelTimeout = Duration(seconds: 10);
+
+/// Number of models a reachable loopback support provider reports as
+/// loaded, or 0 when it reports none or the request fails (#1220).
+///
+/// Ollama: `GET /api/ps` (models currently in memory). LM Studio:
+/// `GET /v1/models` `data` list. Only these two loopback providers are
+/// queried. A provider whose URL host is not loopback (`127.0.0.1`,
+/// `localhost`, `::1`) returns 0 without any request: a remote provider is
+/// not proof of local inference and nothing leaves the device.
+Future<int> countLoadedModels(
+  ProviderInfo provider, {
+  http.Client? client,
+}) async {
+  final Uri url;
+  final String key;
+  switch (provider.type) {
+    case ProviderType.ollama:
+      url = Uri.parse('${provider.url}/api/ps');
+      key = 'models';
+    case ProviderType.lmStudio:
+      url = Uri.parse(provider.url);
+      key = 'data';
+    default:
+      return 0;
+  }
+  const loopbackHosts = {'127.0.0.1', 'localhost', '::1'};
+  if (!loopbackHosts.contains(url.host.toLowerCase())) return 0;
+  try {
+    final response =
+        await (client?.get(url) ?? http.get(url)).timeout(_loadedModelTimeout);
+    if (response.statusCode != 200) return 0;
+    final data = jsonDecode(response.body);
+    if (data is Map && data[key] is List) return (data[key] as List).length;
+  } catch (_) {
+    // Unreadable means no proof.
+  }
+  return 0;
 }

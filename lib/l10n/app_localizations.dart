@@ -6977,7 +6977,7 @@ abstract class AppLocalizations {
   /// No description provided for @localModelGpuNote.
   ///
   /// In en, this message translates to:
-  /// **'GPU memory is detected for NVIDIA and AMD graphics cards. Apple Silicon GPUs share system memory, so for them only total memory counts. Intel and other GPUs are not detected.'**
+  /// **'Only harness evidence counts: Hermes loaded models or catalog GPU fit (not spill to system RAM), or a reachable Ollama, LM Studio, or llama.cpp server with a model already loaded. System memory alone and CPU-only inference do not count.'**
   String get localModelGpuNote;
 
   /// No description provided for @localModelCheckSufficientTitle.
@@ -7007,69 +7007,56 @@ abstract class AppLocalizations {
   /// No description provided for @localModelCheckUnknownTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hardware check not available'**
+  /// **'Local model check not available'**
   String get localModelCheckUnknownTitle;
 
   /// No description provided for @localModelCheckUnknownBody.
   ///
   /// In en, this message translates to:
-  /// **'A local model needs about {recommendedGb} GB of memory. If this computer has less, the model can run on a local machine we provide.'**
-  String localModelCheckUnknownBody(int recommendedGb);
+  /// **'A local model needs harness evidence: a Hermes loaded model or GPU-fit catalog entry, or a loaded model in Ollama, LM Studio, or llama.cpp. If this computer has none of these, the model can run on a local machine we provide.'**
+  String get localModelCheckUnknownBody;
 
   /// No description provided for @localModelReasonUnsupportedPlatform.
   ///
   /// In en, this message translates to:
-  /// **'Hardware detection is not available on this platform.'**
+  /// **'Harness detection is not available on this platform.'**
   String get localModelReasonUnsupportedPlatform;
 
-  /// No description provided for @localModelReasonProbeFailed.
+  /// No description provided for @localModelReasonNoHarness.
   ///
   /// In en, this message translates to:
-  /// **'The hardware check did not return a result.'**
-  String get localModelReasonProbeFailed;
+  /// **'Not proven: no local model harness was detected. System memory ({memoryGb} GB) alone does not count.'**
+  String localModelReasonNoHarness(String memoryGb);
 
-  /// No description provided for @localModelReasonUnsupportedArchitecture.
+  /// No description provided for @localModelReasonHarnessEvidenceUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Processor architecture {architecture} is not supported for local models.'**
-  String localModelReasonUnsupportedArchitecture(String architecture);
+  /// **'Not proven: a local harness was found, but it exposed no loaded-model or fit evidence.'**
+  String get localModelReasonHarnessEvidenceUnavailable;
 
-  /// No description provided for @localModelReasonBelowMinimum.
+  /// No description provided for @localModelReasonHermesLoadedModel.
   ///
   /// In en, this message translates to:
-  /// **'Detected {memoryGb} GB of memory. A local model needs at least {minimumGb} GB, and {recommendedGb} GB is recommended.'**
-  String localModelReasonBelowMinimum(
-      String memoryGb, int minimumGb, int recommendedGb);
+  /// **'Qualified by Hermes: at least one managed local model is loaded.'**
+  String get localModelReasonHermesLoadedModel;
 
-  /// No description provided for @localModelReasonMiddleZone.
+  /// No description provided for @localModelReasonHermesCatalogGpuFit.
   ///
   /// In en, this message translates to:
-  /// **'Detected {memoryGb} GB of memory. Below {recommendedGb} GB, a local model only fits when a local model provider such as Ollama or LM Studio is already running on this computer.'**
-  String localModelReasonMiddleZone(String memoryGb, int recommendedGb);
+  /// **'Qualified by Hermes: the catalog reports a build that fits fully on GPU for this machine.'**
+  String get localModelReasonHermesCatalogGpuFit;
 
-  /// No description provided for @localModelReasonMiddleZoneProvider.
+  /// No description provided for @localModelReasonHermesCatalogSpillOnly.
   ///
   /// In en, this message translates to:
-  /// **'Detected {memoryGb} GB of memory and a running local model provider: {providers}.'**
-  String localModelReasonMiddleZoneProvider(String memoryGb, String providers);
+  /// **'Not proven: Hermes catalog builds for this machine spill to system RAM, which does not count as local-model capability.'**
+  String get localModelReasonHermesCatalogSpillOnly;
 
-  /// No description provided for @localModelReasonMiddleZoneGpu.
+  /// No description provided for @localModelReasonHermesCatalogNoFit.
   ///
   /// In en, this message translates to:
-  /// **'Detected {memoryGb} GB of memory and a GPU with {gpuMemoryGb} GB of video memory.'**
-  String localModelReasonMiddleZoneGpu(String memoryGb, String gpuMemoryGb);
-
-  /// No description provided for @localModelReasonMeetsRecommended.
-  ///
-  /// In en, this message translates to:
-  /// **'Detected {memoryGb} GB of memory ({architecture}).'**
-  String localModelReasonMeetsRecommended(String memoryGb, String architecture);
-
-  /// No description provided for @localModelReasonProviderReachable.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory could not be read, but a local model provider is already running on this computer: {providers}.'**
-  String localModelReasonProviderReachable(String providers);
+  /// **'Not proven: Hermes catalog reports no build that fits this machine.'**
+  String get localModelReasonHermesCatalogNoFit;
 
   /// No description provided for @localModelArchitectureUnknown.
   ///
@@ -7077,11 +7064,23 @@ abstract class AppLocalizations {
   /// **'architecture not detected'**
   String get localModelArchitectureUnknown;
 
+  /// No description provided for @localModelReasonLoadedModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualified by a loaded model: {providers} is running with at least one model loaded.'**
+  String localModelReasonLoadedModel(String providers);
+
+  /// No description provided for @localModelReasonProviderNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not proven: {providers} is running but reports no loaded model. System memory ({memoryGb} GB) alone does not count.'**
+  String localModelReasonProviderNoModel(String providers, String memoryGb);
+
   /// No description provided for @downloadLocalModelRequirement.
   ///
   /// In en, this message translates to:
-  /// **'Running a local model on the same computer needs about {recommendedGb} GB of memory. With less, the app can use a local machine we provide to run the model.'**
-  String downloadLocalModelRequirement(int recommendedGb);
+  /// **'Running a local model on the same computer needs harness evidence: a Hermes loaded model or GPU-fit catalog entry, or a loaded model in Ollama, LM Studio, or llama.cpp. Without that, the app can use a local machine we provide to run the model.'**
+  String get downloadLocalModelRequirement;
 
   /// No description provided for @connectorsTitle.
   ///

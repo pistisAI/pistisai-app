@@ -2,29 +2,28 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../provider_discovery_service.dart';
 import 'hardware_probe.dart';
 import 'hardware_probe_default_stub.dart'
     if (dart.library.io) 'hardware_probe_default_io.dart';
 import 'local_model_capability.dart';
+import 'local_model_harness.dart';
 
 export 'local_model_capability.dart';
+export 'local_model_harness.dart';
 
-/// Lists local model providers (Ollama / LM Studio) reachable on loopback.
-typedef LocalProviderScan = Future<List<String>> Function();
+/// Detects the local-model harness and collects its capability evidence.
+typedef LocalModelHarnessProbe = Future<LocalModelHarnessDetection> Function();
 
-/// Answers whether this computer can host a local model (#1077) and, as a
-/// separate result, whether it can run the app.
+/// Answers whether this computer can host a local model (#1077, #1220) and,
+/// as a separate result, whether it can run the app.
 ///
-/// The memory and GPU thresholds apply to local model inference only
-/// ([check]); [checkAppRuntime] has no threshold and reports supported unless
-/// detection fails.
+/// Local-model capability is harness-first (Q35): identify Hermes managed /
+/// Ollama / LM Studio / llama.cpp / unknown first, then use that harness's
+/// own loaded-model and fit/spill evidence. Generic host hardware probing
+/// does not run before harness detection and never produces `sufficient` from
+/// system RAM or an invented VRAM gate.
 ///
-/// Combines the hardware probe with a loopback scan for a local model
-/// provider through [ProviderDiscoveryService]. No cloud call is made. The
-/// result is cached, so onboarding and later setup logic share one answer;
-/// call [refresh] to probe again. [check] never throws: any failure answers
-/// `unknown`.
+/// [checkAppRuntime] remains a separate host probe with no threshold.
 ///
 /// Registered once in `setupCoreServices()` (`lib/di/locator.dart`); read it
 /// with `serviceLocator.get<HardwareCapabilityService>()`. Tests build their
@@ -32,25 +31,63 @@ typedef LocalProviderScan = Future<List<String>> Function();
 class HardwareCapabilityService {
   HardwareCapabilityService({
     PlatformHardwareProbe? probe,
-    LocalProviderScan? scanLocalProviders,
+    LocalModelHarnessProbe? detectHarness,
     bool useDefaultProbe = true,
     this.overallTimeout = const Duration(seconds: 15),
-    this.providerScanTimeout = const Duration(seconds: 12),
   })  : _probe = probe ?? (useDefaultProbe ? _defaultProbe() : null),
-        _scanLocalProviders = scanLocalProviders;
+        _detectHarness = detectHarness ?? detectLocalModelHarness;
 
-  /// Uses [ProviderDiscoveryService.scanForSupportModelProviders], which only
-  /// probes loopback ports of Ollama and LM Studio.
-  static LocalProviderScan scanWithDiscovery(
-    ProviderDiscoveryService discovery,
-  ) {
-    return () async {
-      final providers = await discovery.scanForSupportModelProviders();
-      return [
-        for (final p in providers)
-          if (p.isLocal && p.isAvailable) p.name,
-      ];
-    };
+  /// Kept for older call sites that injected a provider scan. Prefer
+  /// [detectHarness]; when only a scan is supplied, it is wrapped as an
+  /// external-provider harness probe.
+  factory HardwareCapabilityService.legacy({
+    PlatformHardwareProbe? probe,
+    Future<List<LocalProviderReading>> Function()? scanLocalProviders,
+    bool useDefaultProbe = true,
+    Duration overallTimeout = const Duration(seconds: 15),
+  }) {
+    return HardwareCapabilityService(
+      probe: probe,
+      useDefaultProbe: useDefaultProbe,
+      overallTimeout: overallTimeout,
+      detectHarness: scanLocalProviders == null
+          ? null
+          : () async {
+              final providers = await scanLocalProviders();
+              if (providers.any((p) => p.name == 'Ollama')) {
+                return LocalModelHarnessDetection(
+                  kind: LocalModelHarnessKind.ollama,
+                  providers: providers,
+                );
+              }
+              if (providers.any((p) => p.name == 'LM Studio')) {
+                return LocalModelHarnessDetection(
+                  kind: LocalModelHarnessKind.lmStudio,
+                  providers: providers,
+                );
+              }
+              if (providers.any((p) => p.name == 'llama.cpp')) {
+                return LocalModelHarnessDetection(
+                  kind: LocalModelHarnessKind.llamaCpp,
+                  providers: providers,
+                );
+              }
+              if (providers.isNotEmpty) {
+                return LocalModelHarnessDetection(
+                  kind: LocalModelHarnessKind.ollama,
+                  providers: providers,
+                );
+              }
+              return const LocalModelHarnessDetection(
+                kind: LocalModelHarnessKind.unknown,
+              );
+            },
+    );
+  }
+
+  /// Compatibility helper used by `locator.dart` registration.
+  static LocalModelHarnessProbe scanWithDiscovery(Object discovery) {
+    return detectLocalModelHarness;
   }
 
   static PlatformHardwareProbe? _defaultProbe() {
@@ -63,12 +100,8 @@ class HardwareCapabilityService {
   }
 
   final PlatformHardwareProbe? _probe;
-  final LocalProviderScan? _scanLocalProviders;
+  final LocalModelHarnessProbe _detectHarness;
   final Duration overallTimeout;
-
-  /// Kept below [overallTimeout] so a slow scan still leaves the hardware
-  /// answer (the discovery scan itself gives up after 10 seconds).
-  final Duration providerScanTimeout;
 
   Future<HardwareReport>? _pending;
   LocalModelCapabilityResult? _last;
@@ -80,7 +113,7 @@ class HardwareCapabilityService {
   /// Both results, computing them on first use (cached until [refresh]).
   Future<HardwareReport> checkReport() => _pending ??= _compute();
 
-  /// Local-inference result only (the memory and GPU thresholds).
+  /// Local-inference result only (harness evidence; never system RAM alone).
   Future<LocalModelCapabilityResult> check() async =>
       (await checkReport()).localInference;
 
@@ -109,36 +142,55 @@ class HardwareCapabilityService {
       );
     }
     try {
-      return await _probeAndEvaluate(probe).timeout(overallTimeout);
+      return await _harnessFirstThenAppRuntime(probe).timeout(overallTimeout);
     } catch (e) {
       debugPrint('[HardwareCapability] check failed: $e');
       return const HardwareReport(
         appRuntime: AppRuntimeCapabilityResult(AppRuntimeCapability.unknown),
         localInference: LocalModelCapabilityResult(
           capability: LocalModelCapability.unknown,
-          reason: LocalModelCapabilityReason.probeFailed,
+          reason: LocalModelCapabilityReason.harnessEvidenceUnavailable,
         ),
       );
     }
   }
 
-  Future<HardwareReport> _probeAndEvaluate(
+  Future<HardwareReport> _harnessFirstThenAppRuntime(
     PlatformHardwareProbe probe,
   ) async {
-    final results = await Future.wait<Object?>([
-      _safeRead(probe),
-      _safeScan(),
-    ]);
-    final snapshot = results[0] as HardwareSnapshot?;
-    final result = evaluateLocalModelCapability(
-      snapshot: snapshot,
-      localProviderNames: results[1] as List<String>,
+    // 1. Harness first — no host hardware probe before this.
+    final detection = await _safeDetect();
+    final localInference = evaluateLocalModelCapability(
+      harness: detection.kind,
+      hermes: detection.hermes,
+      providers: detection.providers,
     );
-    debugPrint('[HardwareCapability] $result');
+    debugPrint('[HardwareCapability] $localInference');
+
+    // 2. App-runtime probe is separate and does not feed the local-model rule.
+    final snapshot = await _safeRead(probe);
     return HardwareReport(
       appRuntime: evaluateAppRuntimeCapability(snapshot: snapshot),
-      localInference: result,
+      localInference: LocalModelCapabilityResult(
+        capability: localInference.capability,
+        reason: localInference.reason,
+        harness: localInference.harness,
+        snapshot: snapshot,
+        localProviderNames: localInference.localProviderNames,
+        loadedModelProviderNames: localInference.loadedModelProviderNames,
+      ),
     );
+  }
+
+  Future<LocalModelHarnessDetection> _safeDetect() async {
+    try {
+      return await _detectHarness();
+    } catch (e) {
+      debugPrint('[HardwareCapability] harness detect failed: $e');
+      return const LocalModelHarnessDetection(
+        kind: LocalModelHarnessKind.unknown,
+      );
+    }
   }
 
   Future<HardwareSnapshot?> _safeRead(PlatformHardwareProbe probe) async {
@@ -146,16 +198,6 @@ class HardwareCapabilityService {
       return await probe.read() ?? const HardwareSnapshot();
     } catch (_) {
       return const HardwareSnapshot();
-    }
-  }
-
-  Future<List<String>> _safeScan() async {
-    final scan = _scanLocalProviders;
-    if (scan == null) return const [];
-    try {
-      return await scan().timeout(providerScanTimeout);
-    } catch (_) {
-      return const [];
     }
   }
 }

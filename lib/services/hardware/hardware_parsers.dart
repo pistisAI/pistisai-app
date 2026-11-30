@@ -80,24 +80,46 @@ int? parseWmicTotalMemory(String text) {
   return match == null ? null : int.tryParse(match.group(1)!);
 }
 
-/// `nvidia-smi --query-gpu=name,memory.total --format=csv,noheader,nounits`.
+/// `nvidia-smi --query-gpu=name,memory.total,memory.free
+/// --format=csv,noheader,nounits` (both in MiB). A two-column line
+/// (`name, total`) is still read; its free memory is then null.
 ///
-/// Returns the GPU with the most memory. `memory.total` is in MiB.
-({String? name, int? memoryBytes}) parseNvidiaSmi(String text) {
+/// Returns the GPU with the most total memory; `freeBytes` is the largest
+/// free figure across all GPUs (what a model could still be loaded into).
+({String? name, int? memoryBytes, int? freeBytes}) parseNvidiaSmi(String text) {
   String? bestName;
   int? bestBytes;
+  int? bestFree;
   for (final line in text.split('\n')) {
     final parts = line.split(',');
     if (parts.length < 2) continue;
-    final mib = int.tryParse(parts.last.trim());
-    if (mib == null) continue;
-    final bytes = mib * 1024 * 1024;
+    final last = int.tryParse(parts.last.trim());
+    if (last == null) continue;
+    final prev =
+        parts.length >= 3 ? int.tryParse(parts[parts.length - 2].trim()) : null;
+    final int totalMib;
+    final int? freeMib;
+    final int nameParts;
+    if (prev != null) {
+      totalMib = prev;
+      freeMib = last;
+      nameParts = parts.length - 2;
+    } else {
+      totalMib = last;
+      freeMib = null;
+      nameParts = parts.length - 1;
+    }
+    final bytes = totalMib * 1024 * 1024;
+    if (freeMib != null) {
+      final free = freeMib * 1024 * 1024;
+      if (bestFree == null || free > bestFree) bestFree = free;
+    }
     if (bestBytes == null || bytes > bestBytes) {
       bestBytes = bytes;
-      bestName = parts.sublist(0, parts.length - 1).join(',').trim();
+      bestName = parts.sublist(0, nameParts).join(',').trim();
     }
   }
-  return (name: bestName, memoryBytes: bestBytes);
+  return (name: bestName, memoryBytes: bestBytes, freeBytes: bestFree);
 }
 
 /// `rocm-smi --showmeminfo vram --json`: one object per card, with the total

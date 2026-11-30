@@ -131,16 +131,9 @@ String _getOpenClawSkillsPath() {
 /// [ProviderDiscoveryService], when there is one. Safe to call twice.
 void registerHardwareCapabilityService() {
   if (serviceLocator.isRegistered<HardwareCapabilityService>()) return;
-  serviceLocator.registerLazySingleton<HardwareCapabilityService>(() {
-    final discovery = serviceLocator.isRegistered<ProviderDiscoveryService>()
-        ? serviceLocator.get<ProviderDiscoveryService>()
-        : null;
-    return HardwareCapabilityService(
-      scanLocalProviders: discovery == null
-          ? null
-          : HardwareCapabilityService.scanWithDiscovery(discovery),
-    );
-  });
+  serviceLocator.registerLazySingleton<HardwareCapabilityService>(
+    HardwareCapabilityService.new,
+  );
 }
 
 /// Registers core services that are needed before authentication.

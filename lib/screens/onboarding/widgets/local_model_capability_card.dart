@@ -6,7 +6,7 @@ import '../../../services/hardware/hardware_capability_service.dart';
 
 /// Shows the two hardware results (#1077, #1127): whether the app can run on
 /// this computer (no threshold defined yet) and, separately, whether it can
-/// host a local model (the memory and GPU thresholds).
+/// host a local model (harness-first evidence from #1220).
 ///
 /// Runs [HardwareCapabilityService.checkReport] once and renders both. The
 /// local-model `insufficient` state points to a local machine we provide,
@@ -111,7 +111,7 @@ class _ResultView extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = AppTheme.colorsOf(context);
     var detail = localModelCapabilityDetail(l10n, result);
-    if (result.reason == LocalModelCapabilityReason.middleZoneMemory) {
+    if (result.capability == LocalModelCapability.insufficient) {
       detail = '$detail ${l10n.localModelGpuNote}';
     }
     switch (result.capability) {
@@ -139,9 +139,7 @@ class _ResultView extends StatelessWidget {
           icon: Icons.help_outline,
           color: colors.info,
           title: l10n.localModelCheckUnknownTitle,
-          body: l10n.localModelCheckUnknownBody(
-            LocalModelThresholds.recommendedTotalMemoryGiB,
-          ),
+          body: l10n.localModelCheckUnknownBody,
           detail: detail,
         );
     }
@@ -160,41 +158,26 @@ String localModelCapabilityDetail(
   final total = snapshot?.totalMemoryBytes;
   final memory = total == null ? '?' : _gib(total);
   final providers = result.localProviderNames.join(', ');
+  final loaded = result.loadedModelProviderNames.join(', ');
   switch (result.reason) {
     case LocalModelCapabilityReason.unsupportedPlatform:
       return l10n.localModelReasonUnsupportedPlatform;
-    case LocalModelCapabilityReason.probeFailed:
-      return l10n.localModelReasonProbeFailed;
-    case LocalModelCapabilityReason.unsupportedArchitecture:
-      return l10n.localModelReasonUnsupportedArchitecture(
-        snapshot?.architecture ?? l10n.localModelArchitectureUnknown,
-      );
-    case LocalModelCapabilityReason.belowMinimumMemory:
-      return l10n.localModelReasonBelowMinimum(
-        memory,
-        LocalModelThresholds.minimumTotalMemoryGiB,
-        LocalModelThresholds.recommendedTotalMemoryGiB,
-      );
-    case LocalModelCapabilityReason.middleZoneMemory:
-      return l10n.localModelReasonMiddleZone(
-        memory,
-        LocalModelThresholds.recommendedTotalMemoryGiB,
-      );
-    case LocalModelCapabilityReason.middleZoneWithLocalProvider:
-      return l10n.localModelReasonMiddleZoneProvider(memory, providers);
-    case LocalModelCapabilityReason.middleZoneWithGpu:
-      final gpu = snapshot?.gpuMemoryBytes;
-      return l10n.localModelReasonMiddleZoneGpu(
-        memory,
-        gpu == null ? '?' : _gib(gpu),
-      );
-    case LocalModelCapabilityReason.meetsRecommendedMemory:
-      return l10n.localModelReasonMeetsRecommended(
-        memory,
-        snapshot?.architecture ?? l10n.localModelArchitectureUnknown,
-      );
-    case LocalModelCapabilityReason.localProviderReachable:
-      return l10n.localModelReasonProviderReachable(providers);
+    case LocalModelCapabilityReason.noHarnessDetected:
+      return l10n.localModelReasonNoHarness(memory);
+    case LocalModelCapabilityReason.harnessEvidenceUnavailable:
+      return l10n.localModelReasonHarnessEvidenceUnavailable;
+    case LocalModelCapabilityReason.hermesLoadedModel:
+      return l10n.localModelReasonHermesLoadedModel;
+    case LocalModelCapabilityReason.hermesCatalogGpuFit:
+      return l10n.localModelReasonHermesCatalogGpuFit;
+    case LocalModelCapabilityReason.hermesCatalogSpillOnly:
+      return l10n.localModelReasonHermesCatalogSpillOnly;
+    case LocalModelCapabilityReason.hermesCatalogNoFit:
+      return l10n.localModelReasonHermesCatalogNoFit;
+    case LocalModelCapabilityReason.loadedModel:
+      return l10n.localModelReasonLoadedModel(loaded);
+    case LocalModelCapabilityReason.providerWithoutLoadedModel:
+      return l10n.localModelReasonProviderNoModel(providers, memory);
   }
 }
 

@@ -18,23 +18,29 @@ PlatformHardwareProbe _linuxProbe(int totalKiB, {void Function()? onRun}) {
 
 void main() {
   group('app runtime result is separate from local inference', () {
-    test('4 GiB: inference insufficient, app runtime still supported',
+    test('4 GiB: inference unknown without harness, app runtime still supported',
         () async {
       final service = HardwareCapabilityService(
         probe: _linuxProbe(4 * 1024 * 1024),
-        scanLocalProviders: () async => const [],
+        detectHarness: () async => const LocalModelHarnessDetection(
+          kind: LocalModelHarnessKind.unknown,
+        ),
       );
       final report = await service.checkReport();
-      expect(report.localInference.capability,
-          LocalModelCapability.insufficient);
+      expect(report.localInference.capability, LocalModelCapability.unknown);
+      expect(report.localInference.reason,
+          LocalModelCapabilityReason.noHarnessDetected);
       expect(report.appRuntime.capability, AppRuntimeCapability.supported);
       expect((await service.checkAppRuntime()).isSupported, isTrue);
     });
 
-    test('32 GiB: both supported', () async {
+    test('loaded Ollama model: both supported', () async {
       final service = HardwareCapabilityService(
         probe: _linuxProbe(32 * 1024 * 1024),
-        scanLocalProviders: () async => const [],
+        detectHarness: () async => const LocalModelHarnessDetection(
+          kind: LocalModelHarnessKind.ollama,
+          providers: [LocalProviderReading('Ollama', loadedModelCount: 1)],
+        ),
       );
       final report = await service.checkReport();
       expect(report.localInference.capability, LocalModelCapability.sufficient);
@@ -59,19 +65,27 @@ void main() {
     test('inference tiers unchanged by the app runtime rule', () {
       const tiny = HardwareSnapshot(
           architecture: 'x86_64', totalMemoryBytes: 1024 * 1024 * 1024);
-      expect(evaluateLocalModelCapability(snapshot: tiny).capability,
-          LocalModelCapability.insufficient);
+      expect(
+        evaluateLocalModelCapability(
+          harness: LocalModelHarnessKind.unknown,
+          snapshot: tiny,
+        ).capability,
+        LocalModelCapability.unknown,
+      );
       expect(evaluateAppRuntimeCapability(snapshot: tiny).isSupported, isTrue);
     });
   });
 
-  test('no probe (web) answers unknown without scanning', () async {
+  test('no probe (web) answers unknown without scanning harness', () async {
     var scanned = false;
     final service = HardwareCapabilityService(
       useDefaultProbe: false,
-      scanLocalProviders: () async {
+      detectHarness: () async {
         scanned = true;
-        return ['Ollama'];
+        return const LocalModelHarnessDetection(
+          kind: LocalModelHarnessKind.ollama,
+          providers: [LocalProviderReading('Ollama', loadedModelCount: 1)],
+        );
       },
     );
     final r = await service.check();
@@ -80,68 +94,139 @@ void main() {
     expect(scanned, isFalse);
   });
 
-  test('32 GiB Linux machine answers sufficient', () async {
+  test('harness is detected before any host hardware probe', () async {
+    final order = <String>[];
+    final service = HardwareCapabilityService(
+      probe: PlatformHardwareProbe(
+        operatingSystem: 'linux',
+        runCommand: (exe, args, timeout) async {
+          order.add('probe');
+          if (exe == 'uname') {
+            return const ProbeCommandOutput(exitCode: 0, stdout: 'x86_64\n');
+          }
+          return null;
+        },
+        readFile: (path) async {
+          order.add('probe');
+          return 'MemTotal: ${32 * 1024 * 1024} kB\n';
+        },
+      ),
+      detectHarness: () async {
+        order.add('harness');
+        return const LocalModelHarnessDetection(
+          kind: LocalModelHarnessKind.ollama,
+          providers: [LocalProviderReading('Ollama', loadedModelCount: 1)],
+        );
+      },
+    );
+    await service.check();
+    expect(order.first, 'harness');
+    expect(order.contains('probe'), isTrue);
+  });
+
+  test('32 GiB Linux machine with no harness is not sufficient', () async {
     final service = HardwareCapabilityService(
       probe: _linuxProbe(32 * 1024 * 1024),
-      scanLocalProviders: () async => const [],
+      detectHarness: () async => const LocalModelHarnessDetection(
+        kind: LocalModelHarnessKind.unknown,
+      ),
     );
     final r = await service.check();
-    expect(r.capability, LocalModelCapability.sufficient);
+    expect(r.capability, isNot(LocalModelCapability.sufficient));
+    expect(r.reason, LocalModelCapabilityReason.noHarnessDetected);
     expect(r.snapshot?.architecture, 'x86_64');
   });
 
-  test('12 GiB answers insufficient, then sufficient once Ollama runs',
+  test('Hermes loaded model qualifies without host VRAM gate', () async {
+    final service = HardwareCapabilityService(
+      probe: _linuxProbe(4 * 1024 * 1024),
+      detectHarness: () async => const LocalModelHarnessDetection(
+        kind: LocalModelHarnessKind.hermesManaged,
+        hermes: HermesLocalModelEvidence(
+          loadedModelIds: ['qwen'],
+          catalog: [],
+        ),
+      ),
+    );
+    final r = await service.check();
+    expect(r.capability, LocalModelCapability.sufficient);
+    expect(r.reason, LocalModelCapabilityReason.hermesLoadedModel);
+  });
+
+  test('answers insufficient, then sufficient once Ollama has a model',
       () async {
-    var providers = <String>[];
+    var providers = <LocalProviderReading>[
+      const LocalProviderReading('Ollama'),
+    ];
     final service = HardwareCapabilityService(
       probe: _linuxProbe(12 * 1024 * 1024),
-      scanLocalProviders: () async => providers,
+      detectHarness: () async => LocalModelHarnessDetection(
+        kind: LocalModelHarnessKind.ollama,
+        providers: providers,
+      ),
     );
     expect(
         (await service.check()).capability, LocalModelCapability.insufficient);
 
-    providers = ['Ollama'];
+    providers = [const LocalProviderReading('Ollama', loadedModelCount: 1)];
     // Cached until refresh.
     expect(
         (await service.check()).capability, LocalModelCapability.insufficient);
     final r = await service.refresh();
     expect(r.capability, LocalModelCapability.sufficient);
     expect(r.localProviderNames, ['Ollama']);
+    expect(r.loadedModelProviderNames, ['Ollama']);
+    expect(r.reason, LocalModelCapabilityReason.loadedModel);
     expect(service.lastResult, same(r));
   });
 
   test('the result is computed once and shared', () async {
-    var runs = 0;
+    var harnessRuns = 0;
     final service = HardwareCapabilityService(
-      probe: _linuxProbe(32 * 1024 * 1024, onRun: () => runs++),
+      probe: _linuxProbe(32 * 1024 * 1024),
+      detectHarness: () async {
+        harnessRuns++;
+        return const LocalModelHarnessDetection(
+          kind: LocalModelHarnessKind.unknown,
+        );
+      },
     );
     final a = await service.check();
-    final runsAfterFirst = runs;
+    final runsAfterFirst = harnessRuns;
     final b = await service.check();
     expect(identical(a, b), isTrue);
-    expect(runs, runsAfterFirst);
+    expect(harnessRuns, runsAfterFirst);
   });
 
-  test('a failing provider scan does not fail the check', () async {
+  test('a failing harness detect does not fail the check', () async {
     final service = HardwareCapabilityService(
       probe: _linuxProbe(4 * 1024 * 1024),
-      scanLocalProviders: () async => throw StateError('boom'),
+      detectHarness: () async => throw StateError('boom'),
     );
     final r = await service.check();
-    expect(r.capability, LocalModelCapability.insufficient);
-    expect(r.localProviderNames, isEmpty);
+    expect(r.capability, LocalModelCapability.unknown);
+    expect(r.reason, LocalModelCapabilityReason.noHarnessDetected);
   });
 
-  test('a probe that throws everywhere answers unknown', () async {
+  test('a probe that throws everywhere still answers from harness', () async {
     final service = HardwareCapabilityService(
       probe: PlatformHardwareProbe(
         operatingSystem: 'linux',
         runCommand: (_, __, ___) async => throw StateError('no process'),
         readFile: (_) async => throw StateError('no file'),
       ),
+      detectHarness: () async => const LocalModelHarnessDetection(
+        kind: LocalModelHarnessKind.hermesManaged,
+        hermes: HermesLocalModelEvidence(
+          loadedModelIds: [],
+          catalog: [
+            HermesCatalogFit(id: 'm', fits: true, spilled: false),
+          ],
+        ),
+      ),
     );
     final r = await service.check();
-    expect(r.capability, LocalModelCapability.unknown);
-    expect(r.reason, LocalModelCapabilityReason.probeFailed);
+    expect(r.capability, LocalModelCapability.sufficient);
+    expect(r.reason, LocalModelCapabilityReason.hermesCatalogGpuFit);
   });
 }

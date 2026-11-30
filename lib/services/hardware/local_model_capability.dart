@@ -1,15 +1,15 @@
-/// Whether the computer the app runs on can host a local model (#1077).
+/// Whether the computer the app runs on can host a local model (#1077,
+/// #1220).
 ///
 /// Two separate results come out of hardware detection (owner decision):
 /// [AppRuntimeCapabilityResult] says whether the app itself can run here (no
 /// threshold is defined yet), and [LocalModelCapabilityResult] says whether a
-/// local model can be hosted here. The thresholds below describe local model
-/// inference only; they are never a requirement to run the app.
+/// local model can be hosted here.
 ///
-/// AGENTS.md wording: the app runs on the client's computer if it has enough
-/// hardware; otherwise on a local machine we provide. This file holds the
-/// result type, the thresholds and the pure decision rule. Detection lives in
-/// `hardware_probe.dart`; nothing here touches the network or the platform.
+/// Local-model capability is harness-first (Q35 / #1220): identify the agent
+/// harness or local provider first, then use that harness's own loaded-model
+/// and fit/spill evidence. Generic host hardware probing (system RAM, an
+/// invented VRAM gate, Apple unified memory alone) never produces `sufficient`.
 library;
 
 /// The answers of the app-runtime check. There is deliberately no
@@ -36,8 +36,8 @@ class AppRuntimeCapabilityResult {
   String toString() => 'AppRuntimeCapabilityResult(${capability.name})';
 }
 
-/// The app-runtime rule: supported unless detection fails. Pure. The memory
-/// and GPU thresholds of [LocalModelThresholds] play no part here.
+/// The app-runtime rule: supported unless detection fails. Pure. Local-model
+/// harness evidence plays no part here.
 ///
 /// [snapshot] is null when the platform has no probe; a snapshot with no
 /// signal at all means the probe ran but returned nothing.
@@ -51,7 +51,7 @@ AppRuntimeCapabilityResult evaluateAppRuntimeCapability({
   );
 }
 
-/// Both hardware results, produced from one probe.
+/// Both hardware results, produced from one check.
 class HardwareReport {
   const HardwareReport(
       {required this.appRuntime, required this.localInference});
@@ -63,6 +63,24 @@ class HardwareReport {
   final LocalModelCapabilityResult localInference;
 }
 
+/// Which local-model harness/provider the check is scoped to.
+enum LocalModelHarnessKind {
+  /// Hermes managed local-models API (`/api/local-models/...`).
+  hermesManaged,
+
+  /// Ollama on loopback.
+  ollama,
+
+  /// LM Studio on loopback.
+  lmStudio,
+
+  /// A standalone llama.cpp / llama-server on loopback.
+  llamaCpp,
+
+  /// Nothing identifiable answered.
+  unknown,
+}
+
 /// The three answers the local-inference capability check can give.
 enum LocalModelCapability {
   /// This machine can host a local model.
@@ -71,100 +89,57 @@ enum LocalModelCapability {
   /// This machine should use a provided local machine to host the model.
   insufficient,
 
-  /// Detection is unavailable on this platform, or it did not return a result.
+  /// Detection is unavailable, or the harness exposed no usable evidence.
   unknown,
 }
 
 /// Why the check returned its [LocalModelCapability]. The UI and setup logic
-/// read this instead of re-deriving the rule.
+/// read this instead of re-deriving the rule. A `sufficient` result always
+/// names the harness signal that qualified the machine (#1220).
 enum LocalModelCapabilityReason {
-  /// Web, mobile or another platform without a hardware probe.
+  /// Web, mobile or another platform without a harness probe.
   unsupportedPlatform,
 
-  /// The probe ran but could not read the total memory.
-  probeFailed,
+  /// No local harness or provider was detected.
+  noHarnessDetected,
 
-  /// The processor architecture is not one local model runtimes ship for.
-  unsupportedArchitecture,
+  /// A harness was found but it exposed no capability evidence (for example
+  /// Hermes `/api/local-models/status` and `/catalog` were unreachable or
+  /// unauthorized).
+  harnessEvidenceUnavailable,
 
-  /// Total memory is below [LocalModelThresholds.minimumTotalMemoryGiB].
-  belowMinimumMemory,
+  /// Qualified: Hermes `/api/local-models/status` reports at least one loaded
+  /// model.
+  hermesLoadedModel,
 
-  /// Total memory is in the middle zone and nothing else qualifies it.
-  middleZoneMemory,
+  /// Qualified: Hermes `/api/local-models/catalog` reports a build that fits
+  /// fully on GPU (`fits` and not `spilled`).
+  hermesCatalogGpuFit,
 
-  /// Total memory is in the middle zone and a local provider is running.
-  middleZoneWithLocalProvider,
+  /// Not proven: Hermes catalog only offers builds that spill to system RAM.
+  hermesCatalogSpillOnly,
 
-  /// Total memory is in the middle zone and the GPU has enough video memory.
-  middleZoneWithGpu,
+  /// Not proven: Hermes catalog reports no build that fits this machine.
+  hermesCatalogNoFit,
 
-  /// Total memory meets [LocalModelThresholds.recommendedTotalMemoryGiB].
-  meetsRecommendedMemory,
+  /// Qualified: an external provider reports at least one loaded model.
+  loadedModel,
 
-  /// Memory could not be read, but a local provider is already running here.
-  localProviderReachable,
+  /// Not proven: an external provider is reachable but reports no loaded
+  /// model. Host RAM/VRAM alone does not fill the gap.
+  providerWithoutLoadedModel,
 }
 
-/// Thresholds for the capability check, kept in one place.
-///
-/// These values describe LOCAL MODEL INFERENCE only, not the requirement to
-/// run the app (see [evaluateAppRuntimeCapability]).
-///
-/// These values are provisional and conservative; the product owner has to
-/// confirm them (#1077). They target a small quantised chat model (about
-/// 7-8B parameters at 4-bit) plus the operating system and the app.
-///
-/// * `sufficient`: at least [recommendedTotalMemoryGiB] of total memory.
-/// * `insufficient`: below [minimumTotalMemoryGiB] of total memory.
-/// * Middle zone (between the two): `insufficient`, unless a local model
-///   provider (Ollama / LM Studio) is already reachable on this computer, or
-///   a GPU reports at least [middleZoneMinimumGpuMemoryGiB] of video memory.
-///
-/// Machines sold as "16 GB" usually report a little less (firmware and
-/// integrated graphics reserve some), so totals are compared against
-/// `nominal * reportedMemoryTolerance`.
+/// Display helpers only. No VRAM threshold is an approved sufficient signal.
 class LocalModelThresholds {
   const LocalModelThresholds._();
 
-  /// Total memory at or above which this machine is `sufficient`.
-  static const int recommendedTotalMemoryGiB = 16;
-
-  /// Total memory below which this machine is `insufficient`.
-  static const int minimumTotalMemoryGiB = 8;
-
-  /// Dedicated GPU memory that qualifies a middle-zone machine.
-  static const int middleZoneMinimumGpuMemoryGiB = 8;
-
-  /// Share of the nominal size a machine must report to count as that size.
-  static const double reportedMemoryTolerance = 0.9;
-
-  /// Architectures local model runtimes publish builds for (lower case, as
-  /// returned by `uname -m` or `PROCESSOR_ARCHITECTURE`).
-  static const Set<String> supportedArchitectures = {
-    'x86_64',
-    'amd64',
-    'x64',
-    'arm64',
-    'aarch64',
-  };
-
   static const int bytesPerGiB = 1024 * 1024 * 1024;
-
-  static int get recommendedTotalMemoryBytes =>
-      (recommendedTotalMemoryGiB * bytesPerGiB * reportedMemoryTolerance)
-          .floor();
-
-  static int get minimumTotalMemoryBytes =>
-      (minimumTotalMemoryGiB * bytesPerGiB * reportedMemoryTolerance).floor();
-
-  static int get middleZoneMinimumGpuMemoryBytes =>
-      (middleZoneMinimumGpuMemoryGiB * bytesPerGiB * reportedMemoryTolerance)
-          .floor();
 }
 
 /// Raw hardware signals read from this computer. Any field may be null when
-/// the platform did not report it.
+/// the platform did not report it. Used for the app-runtime check and for
+/// detail text — never as standalone proof of local-model capability.
 class HardwareSnapshot {
   const HardwareSnapshot({
     this.architecture,
@@ -172,6 +147,7 @@ class HardwareSnapshot {
     this.availableMemoryBytes,
     this.gpuName,
     this.gpuMemoryBytes,
+    this.gpuFreeMemoryBytes,
     this.gpuSharesSystemMemory = false,
   });
 
@@ -181,22 +157,63 @@ class HardwareSnapshot {
   final int? availableMemoryBytes;
   final String? gpuName;
 
-  /// Dedicated video memory, when the platform reports it: NVIDIA
-  /// (`nvidia-smi`), AMD on Linux (`rocm-smi` or sysfs) and AMD on Windows
-  /// (registry). Null when unknown. Never set for [gpuSharesSystemMemory].
+  /// Dedicated video memory, when the platform reports it.
   final int? gpuMemoryBytes;
 
+  /// Video memory that is free right now, when the platform reports it.
+  final int? gpuFreeMemoryBytes;
+
   /// True for a GPU that uses system memory (Apple Silicon unified memory).
-  /// It has no dedicated video memory to compare against
-  /// [LocalModelThresholds.middleZoneMinimumGpuMemoryGiB], so the inference
-  /// decision stays on total memory.
   final bool gpuSharesSystemMemory;
 
   @override
   String toString() => 'HardwareSnapshot(arch: $architecture, '
       'total: $totalMemoryBytes, available: $availableMemoryBytes, '
       'gpu: $gpuName, gpuMemory: $gpuMemoryBytes, '
+      'gpuFree: $gpuFreeMemoryBytes, '
       'gpuShared: $gpuSharesSystemMemory)';
+}
+
+/// One reachable local model provider and how many models it reports loaded.
+class LocalProviderReading {
+  const LocalProviderReading(this.name, {this.loadedModelCount = 0});
+
+  final String name;
+  final int loadedModelCount;
+
+  bool get hasLoadedModel => loadedModelCount > 0;
+}
+
+/// One Hermes catalog row's fit/spill facts for this machine.
+class HermesCatalogFit {
+  const HermesCatalogFit({
+    required this.id,
+    required this.fits,
+    this.spilled,
+  });
+
+  final String id;
+  final bool fits;
+
+  /// `true` when Hermes says the build uses system RAM spill. `false` when it
+  /// runs fully on GPU. Null when Hermes did not publish a spill flag.
+  final bool? spilled;
+}
+
+/// Evidence from Hermes `GET /api/local-models/status` and `/catalog`.
+class HermesLocalModelEvidence {
+  const HermesLocalModelEvidence({
+    required this.loadedModelIds,
+    required this.catalog,
+  });
+
+  /// Model ids Hermes reports as loaded / ready / loading.
+  final List<String> loadedModelIds;
+
+  /// Catalog rows priced for this machine.
+  final List<HermesCatalogFit> catalog;
+
+  bool get hasLoadedModel => loadedModelIds.isNotEmpty;
 }
 
 /// The answer of the capability check, with the signals that produced it.
@@ -204,18 +221,25 @@ class LocalModelCapabilityResult {
   const LocalModelCapabilityResult({
     required this.capability,
     required this.reason,
+    this.harness = LocalModelHarnessKind.unknown,
     this.snapshot,
     this.localProviderNames = const [],
+    this.loadedModelProviderNames = const [],
   });
 
   final LocalModelCapability capability;
   final LocalModelCapabilityReason reason;
+  final LocalModelHarnessKind harness;
 
-  /// Null when no probe exists for this platform.
+  /// Null when no probe exists for this platform. Never a sufficient signal
+  /// by itself.
   final HardwareSnapshot? snapshot;
 
   /// Names of local model providers found reachable on loopback.
   final List<String> localProviderNames;
+
+  /// Names of reachable providers that report at least one loaded model.
+  final List<String> loadedModelProviderNames;
 
   bool get localProviderReachable => localProviderNames.isNotEmpty;
 
@@ -230,89 +254,132 @@ class LocalModelCapabilityResult {
   @override
   String toString() =>
       'LocalModelCapabilityResult(${capability.name}, ${reason.name}, '
-      '$snapshot, providers: $localProviderNames)';
+      'harness: ${harness.name}, $snapshot, providers: $localProviderNames, '
+      'loaded: $loadedModelProviderNames)';
 }
 
-/// The decision rule. Pure: same inputs, same answer.
+/// Harness-first decision rule. Pure: same inputs, same answer.
 ///
-/// [snapshot] is null when the platform has no probe (web, mobile).
+/// Detect the harness first, then use only that harness's evidence. System
+/// RAM, an invented free-VRAM gate, and Apple unified memory alone never
+/// produce `sufficient` (#1220 Q35).
 LocalModelCapabilityResult evaluateLocalModelCapability({
-  required HardwareSnapshot? snapshot,
-  List<String> localProviderNames = const [],
+  required LocalModelHarnessKind harness,
+  HermesLocalModelEvidence? hermes,
+  List<LocalProviderReading> providers = const [],
+  HardwareSnapshot? snapshot,
 }) {
-  if (snapshot == null) {
-    return LocalModelCapabilityResult(
-      capability: LocalModelCapability.unknown,
-      reason: LocalModelCapabilityReason.unsupportedPlatform,
-      localProviderNames: localProviderNames,
-    );
-  }
+  final names = [for (final p in providers) p.name];
+  final loaded = [
+    for (final p in providers)
+      if (p.hasLoadedModel) p.name,
+  ];
 
   LocalModelCapabilityResult result(
     LocalModelCapability capability,
-    LocalModelCapabilityReason reason,
-  ) =>
+    LocalModelCapabilityReason reason, {
+    List<String>? providerNames,
+    List<String>? loadedNames,
+  }) =>
       LocalModelCapabilityResult(
         capability: capability,
         reason: reason,
+        harness: harness,
         snapshot: snapshot,
-        localProviderNames: localProviderNames,
+        localProviderNames: providerNames ?? names,
+        loadedModelProviderNames: loadedNames ?? loaded,
       );
 
-  final arch = snapshot.architecture;
-  if (arch != null &&
-      !LocalModelThresholds.supportedArchitectures.contains(arch)) {
+  switch (harness) {
+    case LocalModelHarnessKind.hermesManaged:
+      return _evaluateHermes(hermes, result);
+    case LocalModelHarnessKind.ollama:
+    case LocalModelHarnessKind.lmStudio:
+    case LocalModelHarnessKind.llamaCpp:
+      // External providers never inherit Hermes catalog/status answers.
+      if (loaded.isNotEmpty) {
+        return result(
+          LocalModelCapability.sufficient,
+          LocalModelCapabilityReason.loadedModel,
+        );
+      }
+      if (names.isNotEmpty) {
+        return result(
+          LocalModelCapability.insufficient,
+          LocalModelCapabilityReason.providerWithoutLoadedModel,
+        );
+      }
+      return result(
+        LocalModelCapability.unknown,
+        LocalModelCapabilityReason.harnessEvidenceUnavailable,
+      );
+    case LocalModelHarnessKind.unknown:
+      return result(
+        LocalModelCapability.unknown,
+        LocalModelCapabilityReason.noHarnessDetected,
+      );
+  }
+}
+
+LocalModelCapabilityResult _evaluateHermes(
+  HermesLocalModelEvidence? hermes,
+  LocalModelCapabilityResult Function(
+    LocalModelCapability capability,
+    LocalModelCapabilityReason reason, {
+    List<String>? providerNames,
+    List<String>? loadedNames,
+  }) result,
+) {
+  if (hermes == null) {
+    return result(
+      LocalModelCapability.unknown,
+      LocalModelCapabilityReason.harnessEvidenceUnavailable,
+      providerNames: const ['Hermes'],
+    );
+  }
+
+  if (hermes.hasLoadedModel) {
+    return result(
+      LocalModelCapability.sufficient,
+      LocalModelCapabilityReason.hermesLoadedModel,
+      providerNames: const ['Hermes'],
+      loadedNames: const ['Hermes'],
+    );
+  }
+
+  final gpuFit = hermes.catalog
+      .where((row) => row.fits && row.spilled == false)
+      .toList(growable: false);
+  if (gpuFit.isNotEmpty) {
+    return result(
+      LocalModelCapability.sufficient,
+      LocalModelCapabilityReason.hermesCatalogGpuFit,
+      providerNames: const ['Hermes'],
+    );
+  }
+
+  final spillOnly = hermes.catalog
+      .where((row) => row.fits && row.spilled == true)
+      .toList(growable: false);
+  if (spillOnly.isNotEmpty) {
     return result(
       LocalModelCapability.insufficient,
-      LocalModelCapabilityReason.unsupportedArchitecture,
+      LocalModelCapabilityReason.hermesCatalogSpillOnly,
+      providerNames: const ['Hermes'],
     );
   }
 
-  final providerReachable = localProviderNames.isNotEmpty;
-  final total = snapshot.totalMemoryBytes;
-  if (total == null || total <= 0) {
-    return providerReachable
-        ? result(
-            LocalModelCapability.sufficient,
-            LocalModelCapabilityReason.localProviderReachable,
-          )
-        : result(
-            LocalModelCapability.unknown,
-            LocalModelCapabilityReason.probeFailed,
-          );
-  }
-
-  if (total < LocalModelThresholds.minimumTotalMemoryBytes) {
+  if (hermes.catalog.isNotEmpty) {
     return result(
       LocalModelCapability.insufficient,
-      LocalModelCapabilityReason.belowMinimumMemory,
+      LocalModelCapabilityReason.hermesCatalogNoFit,
+      providerNames: const ['Hermes'],
     );
   }
 
-  if (total >= LocalModelThresholds.recommendedTotalMemoryBytes) {
-    return result(
-      LocalModelCapability.sufficient,
-      LocalModelCapabilityReason.meetsRecommendedMemory,
-    );
-  }
-
-  // Middle zone.
-  if (providerReachable) {
-    return result(
-      LocalModelCapability.sufficient,
-      LocalModelCapabilityReason.middleZoneWithLocalProvider,
-    );
-  }
-  final gpuMemory = snapshot.gpuMemoryBytes;
-  if (gpuMemory != null &&
-      gpuMemory >= LocalModelThresholds.middleZoneMinimumGpuMemoryBytes) {
-    return result(
-      LocalModelCapability.sufficient,
-      LocalModelCapabilityReason.middleZoneWithGpu,
-    );
-  }
   return result(
-    LocalModelCapability.insufficient,
-    LocalModelCapabilityReason.middleZoneMemory,
+    LocalModelCapability.unknown,
+    LocalModelCapabilityReason.harnessEvidenceUnavailable,
+    providerNames: const ['Hermes'],
   );
 }

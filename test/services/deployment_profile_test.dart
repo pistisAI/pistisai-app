@@ -7,8 +7,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const int _gib = LocalModelThresholds.bytesPerGiB;
 
-LocalModelCapabilityResult _eval(int? memoryGiB) =>
+LocalModelCapabilityResult _eval(
+  int? memoryGiB, {
+  LocalModelHarnessKind harness = LocalModelHarnessKind.unknown,
+  HermesLocalModelEvidence? hermes,
+  List<LocalProviderReading> providers = const [],
+}) =>
     evaluateLocalModelCapability(
+      harness: harness,
+      hermes: hermes,
+      providers: providers,
       snapshot: HardwareSnapshot(
         architecture: 'x86_64',
         totalMemoryBytes: memoryGiB == null ? null : memoryGiB * _gib,
@@ -97,14 +105,28 @@ void main() {
 
   group('sealedLocalModelReadiness', () {
     test('sufficient tier is ready', () {
-      final result = _eval(LocalModelThresholds.recommendedTotalMemoryGiB);
+      final result = _eval(
+        64,
+        harness: LocalModelHarnessKind.hermesManaged,
+        hermes: const HermesLocalModelEvidence(
+          loadedModelIds: ['qwen'],
+          catalog: [],
+        ),
+      );
       expect(result.capability, LocalModelCapability.sufficient);
       expect(
           sealedLocalModelReadiness(result), SealedLocalModelReadiness.ready);
     });
 
     test('insufficient tier is not ready', () {
-      final result = _eval(LocalModelThresholds.minimumTotalMemoryGiB - 1);
+      final result = _eval(
+        64,
+        harness: LocalModelHarnessKind.hermesManaged,
+        hermes: const HermesLocalModelEvidence(
+          loadedModelIds: [],
+          catalog: [HermesCatalogFit(id: 'big', fits: true, spilled: true)],
+        ),
+      );
       expect(result.capability, LocalModelCapability.insufficient);
       expect(
         sealedLocalModelReadiness(result),
