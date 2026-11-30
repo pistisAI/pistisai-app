@@ -28,12 +28,12 @@ class LocalVoiceInputSnapshot {
 /// and feeds transcripts into [VoiceConversationService].
 class LocalVoiceInputService extends ChangeNotifier {
   LocalVoiceInputService({
-    required VoiceConversationService voiceConversationService,
+    required this._voiceConversationService,
     this.sttUrl = 'http://127.0.0.1:8646/v1/audio/transcriptions',
     this.captureCommand = 'parec',
     this.sampleRate = 16000,
     this.flushInterval = const Duration(seconds: 3),
-  })  : _voiceConversationService = voiceConversationService;
+  });
 
   final VoiceConversationService _voiceConversationService;
   final String sttUrl;

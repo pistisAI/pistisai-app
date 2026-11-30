@@ -26,15 +26,14 @@ class SubagentRegistryService {
   final Future<String?> Function()? _accessToken;
   Timer? _refreshTimer;
 
-  /// [accessToken] supplies the signed-in user's bearer token. The registry
+  /// [_accessToken] supplies the signed-in user's bearer token. The registry
   /// routes require it; without one every call is rejected with 401.
   SubagentRegistryService({
     String? apiBaseUrl,
     http.Client? client,
-    Future<String?> Function()? accessToken,
+    this._accessToken,
   })  : _apiBaseUrl = apiBaseUrl ?? AppConfig.adminServerUrl,
-        _client = client ?? http.Client(),
-        _accessToken = accessToken;
+        _client = client ?? http.Client();
 
   Future<Map<String, String>> _headers() async {
     final headers = {'Content-Type': 'application/json'};
@@ -161,8 +160,8 @@ class SubagentRegistryService {
             Uri.parse('$_apiBaseUrl/api/admin/subagents/$subagentId/metadata'),
             headers: await _headers(),
             body: json.encode({
-              if (label != null) 'label': label,
-              if (task != null) 'task': task,
+              'label': ?label,
+              'task': ?task,
             }),
           )
           .timeout(const Duration(seconds: 10));
@@ -188,9 +187,9 @@ class SubagentRegistryService {
             headers: await _headers(),
             body: json.encode({
               'status': status.name,
-              if (result != null) 'result': result,
-              if (logs != null) 'logs': logs,
-              if (error != null) 'error': error,
+              'result': ?result,
+              'logs': ?logs,
+              'error': ?error,
             }),
           )
           .timeout(const Duration(seconds: 10));

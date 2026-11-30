@@ -177,16 +177,12 @@ class AgentBackupRefreshResult {
 
 class AgentBackupService {
   AgentBackupService({
-    required LocalBrain brain,
-    List<AgentBackupReloadStep> reloadSteps = const [],
-    Future<void> Function()? beforeRestore,
-    void Function()? onRestoreFailed,
-    AgentBackupKdfParams kdfParams = AgentBackupKdfParams.production,
-  })  : _kdfParams = kdfParams,
-        _brain = brain,
-        _reloadSteps = reloadSteps,
-        _beforeRestore = beforeRestore,
-        _onRestoreFailed = onRestoreFailed;
+    required this._brain,
+    this._reloadSteps = const [],
+    this._beforeRestore,
+    this._onRestoreFailed,
+    this._kdfParams = AgentBackupKdfParams.production,
+  });
 
   /// Called before restore writes anything, so running services can stop
   /// writing their own copy of the state (chat saves).

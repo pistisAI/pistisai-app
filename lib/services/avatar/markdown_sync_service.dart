@@ -13,10 +13,9 @@ class MarkdownSyncService {
   final String _markdownPath;
 
   MarkdownSyncService({
-    required LocalBrain database,
-    required String markdownPath,
-  })  : _database = database,
-        _markdownPath = markdownPath;
+    required this._database,
+    required this._markdownPath,
+  });
 
   /// Synchronizes personality data to markdown file
   Future<void> syncPersonality(ExtendedAvatarProfile profile) async {

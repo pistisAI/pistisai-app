@@ -36,12 +36,10 @@ class PaymentGatewayService extends ChangeNotifier {
   DateTime? _lastSubscriptionsUpdate;
 
   PaymentGatewayService({
-    required AuthService authService,
-    Future<bool> Function()? cloudAllowed,
+    required this._authService,
+    this._cloudAllowed,
     Dio? dio,
-  })  : _authService = authService,
-        _cloudAllowed = cloudAllowed,
-        _dio = dio ?? Dio() {
+  })  : _dio = dio ?? Dio() {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
   }

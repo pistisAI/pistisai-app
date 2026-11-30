@@ -46,8 +46,8 @@ class VoiceConversationSnapshot {
 
 class VoiceConversationService extends ChangeNotifier {
   VoiceConversationService({
-    VoiceConversationConfig config = const VoiceConversationConfig(),
-  }) : _config = config;
+    this._config = const VoiceConversationConfig(),
+  });
 
   final VoiceConversationConfig _config;
 

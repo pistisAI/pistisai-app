@@ -107,15 +107,11 @@ class HermesStreamingService extends StreamingService {
 
   HermesStreamingService({
     String? baseUrl,
-    String? apiKey,
-    http.Client? client,
-    Duration transcriptFetchTimeout = const Duration(seconds: 30),
-    Duration mappingRefreshInterval = const Duration(minutes: 1),
-  })  : _baseUrl = baseUrl ?? 'http://127.0.0.1:8642',
-        _apiKey = apiKey,
-        _client = client,
-        _transcriptFetchTimeout = transcriptFetchTimeout,
-        _mappingRefreshInterval = mappingRefreshInterval;
+    this._apiKey,
+    this._client,
+    this._transcriptFetchTimeout = const Duration(seconds: 30),
+    this._mappingRefreshInterval = const Duration(minutes: 1),
+  })  : _baseUrl = baseUrl ?? 'http://127.0.0.1:8642';
 
   String get baseUrl => _baseUrl;
 

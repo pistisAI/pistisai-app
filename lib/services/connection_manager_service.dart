@@ -164,10 +164,9 @@ class ConnectionManagerService extends ChangeNotifier {
   // ---------------------------------------------------------------------------
   ConnectionManagerService({
     required this.hermesStreamingService,
-    preferences.SettingsPreferenceService? settingsPreferenceService,
-    @visibleForTesting bool autoDetectOnInitialize = true,
-  })  : _settingsPreferenceService = settingsPreferenceService,
-        _autoDetectOnInitialize = autoDetectOnInitialize;
+    this._settingsPreferenceService,
+    @visibleForTesting this._autoDetectOnInitialize = true,
+  });
 
   // ---------------------------------------------------------------------------
   // Existing API: connect

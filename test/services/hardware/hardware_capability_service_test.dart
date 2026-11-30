@@ -212,7 +212,7 @@ void main() {
     final service = HardwareCapabilityService(
       probe: PlatformHardwareProbe(
         operatingSystem: 'linux',
-        runCommand: (_, __, ___) async => throw StateError('no process'),
+        runCommand: (_, _, _) async => throw StateError('no process'),
         readFile: (_) async => throw StateError('no file'),
       ),
       detectHarness: () async => const LocalModelHarnessDetection(

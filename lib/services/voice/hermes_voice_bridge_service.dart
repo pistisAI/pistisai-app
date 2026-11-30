@@ -8,12 +8,10 @@ import 'voice_conversation_service.dart';
 
 class HermesVoiceBridgeService {
   HermesVoiceBridgeService({
-    required VoiceConversationService voiceConversationService,
-    Duration pollInterval = const Duration(seconds: 1),
-    String? habitMonitorPath,
-  })  : _voiceConversationService = voiceConversationService,
-        _pollInterval = pollInterval,
-        _habitMonitorPath = habitMonitorPath;
+    required this._voiceConversationService,
+    this._pollInterval = const Duration(seconds: 1),
+    this._habitMonitorPath,
+  });
 
   final VoiceConversationService _voiceConversationService;
   final Duration _pollInterval;

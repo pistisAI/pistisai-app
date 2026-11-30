@@ -14,9 +14,8 @@ typedef SelfImprovementAudit = Future<void> Function({required bool granted});
 class SelfImprovementConsentService extends ChangeNotifier {
   SelfImprovementConsentService({
     SelfImprovementConsentStore? stateStore,
-    SelfImprovementAudit? recordAudit,
-  })  : _stateStore = stateStore ?? FileSelfImprovementConsentStore(),
-        _recordAudit = recordAudit;
+    this._recordAudit,
+  })  : _stateStore = stateStore ?? FileSelfImprovementConsentStore();
 
   final SelfImprovementConsentStore _stateStore;
   final SelfImprovementAudit? _recordAudit;

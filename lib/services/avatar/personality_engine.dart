@@ -6,8 +6,8 @@ class PersonalityEngine {
   final LocalBrain _database;
 
   PersonalityEngine({
-    required LocalBrain database,
-  }) : _database = database;
+    required this._database,
+  });
 
   Future<ExtendedAvatarProfile> getPersonality() async {
     try {

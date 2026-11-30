@@ -247,14 +247,13 @@ class LinuxVoiceInputAdapter implements VoiceInputAdapter {
     String? scriptPath,
     String? recorderCommandPath,
     String? transcribeCommandPath,
-    Duration captureWindow = const Duration(seconds: 2),
-    Duration commandTimeout = const Duration(seconds: 10),
-    Directory? outputDirectory,
+    this._captureWindow = const Duration(seconds: 2),
+    this._commandTimeout = const Duration(seconds: 10),
+    this._outputDirectory,
     List<String>? trustedRecorderPaths,
     List<String>? trustedTranscribePaths,
-    bool isLinux = true,
-  })  : _isLinux = isLinux,
-        _useCommandPipeline = _shouldUseCommandPipeline(
+    this._isLinux = true,
+  })  : _useCommandPipeline = _shouldUseCommandPipeline(
           recorderCommandPath: recorderCommandPath,
           transcribeCommandPath: transcribeCommandPath,
           trustedRecorderPaths: trustedRecorderPaths,
@@ -278,9 +277,6 @@ class LinuxVoiceInputAdapter implements VoiceInputAdapter {
             ),
         _recorderCommandPath = recorderCommandPath,
         _transcribeCommandPath = transcribeCommandPath,
-        _captureWindow = captureWindow,
-        _commandTimeout = commandTimeout,
-        _outputDirectory = outputDirectory,
         _trustedRecorderPaths = trustedRecorderPaths,
         _trustedTranscribePaths = trustedTranscribePaths;
 

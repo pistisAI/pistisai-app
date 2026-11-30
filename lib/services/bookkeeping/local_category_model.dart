@@ -87,11 +87,10 @@ Future<LocalModelHarnessDetection> detectLoopbackHarness() {
 /// detected endpoint on any other host means no request at all.
 class LoopbackCategoryModel implements LocalCategoryModel {
   LoopbackCategoryModel({
-    http.Client? client,
+    this._client,
     Future<LocalModelHarnessDetection> Function()? detect,
     this.timeout = const Duration(seconds: 12),
-  })  : _client = client,
-        _detect = detect ?? detectLoopbackHarness;
+  })  : _detect = detect ?? detectLoopbackHarness;
 
   final http.Client? _client;
   final Future<LocalModelHarnessDetection> Function() _detect;

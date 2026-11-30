@@ -289,8 +289,7 @@ class _CompletionStepState extends State<CompletionStep> {
 /// change the switch. The full control stays in Settings.
 class CloudServicesQuietNote extends StatefulWidget {
   const CloudServicesQuietNote(
-      {super.key, SettingsPreferenceService? preferences})
-      : _preferences = preferences;
+      {super.key, this._preferences});
 
   final SettingsPreferenceService? _preferences;
 

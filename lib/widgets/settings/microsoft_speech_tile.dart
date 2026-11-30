@@ -7,8 +7,8 @@ import '../../services/settings_preference_service.dart';
 class MicrosoftSpeechTile extends StatefulWidget {
   const MicrosoftSpeechTile({
     super.key,
-    SettingsPreferenceService? preferences,
-  }) : _preferences = preferences;
+    this._preferences,
+  });
 
   final SettingsPreferenceService? _preferences;
 

@@ -79,16 +79,14 @@ enum CloudConnectionStatus { disconnected, connecting, connected, error }
 /// heartbeats while authenticated, and exposes the user's device mesh list.
 class CloudConnectorService {
   CloudConnectorService({
-    required AuthService authService,
+    required this._authService,
     http.Client? httpClient,
     String? baseUrl,
-    Future<bool> Function()? cloudAllowed,
+    this._cloudAllowed,
     TailscaleAddressLookup? tailscaleAddress,
   })  : _tailscaleAddress = tailscaleAddress ?? detectLocalTailscaleAddress,
-        _authService = authService,
         _httpClient = httpClient ?? http.Client(),
-        _baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
-        _cloudAllowed = cloudAllowed;
+        _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
 
   /// Whether the user chose the cloud. When absent or false, no request is
   /// sent: not the registration, not the heartbeat, not a device listing.
@@ -243,7 +241,7 @@ class CloudConnectorService {
       'app_version': AppConfig.appVersion,
       'runtime_location': location.wireName,
       'capabilities': <String, dynamic>{
-        if (tailscaleIp != null) 'tailscale_ip': tailscaleIp,
+        'tailscale_ip': ?tailscaleIp,
       },
     });
     final ok = response.statusCode == 201 || response.statusCode == 200;

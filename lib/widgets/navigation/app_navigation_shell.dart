@@ -105,7 +105,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
               Brand.current.iconAsset,
               width: 32,
               height: 32,
-              errorBuilder: (ctx, _, __) => const Icon(Icons.hub, size: 32),
+              errorBuilder: (ctx, _, _) => const Icon(Icons.hub, size: 32),
             ),
             const SizedBox(height: 8),
             IconButton(
@@ -127,7 +127,7 @@ class _AppNavigationShellState extends State<AppNavigationShell> {
             Brand.current.iconAsset,
             width: 32,
             height: 32,
-            errorBuilder: (ctx, _, __) => const Icon(Icons.hub, size: 32),
+            errorBuilder: (ctx, _, _) => const Icon(Icons.hub, size: 32),
           ),
           const SizedBox(width: 12),
           Expanded(

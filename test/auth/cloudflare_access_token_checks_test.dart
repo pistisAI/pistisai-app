@@ -41,7 +41,7 @@ void main() {
       };
 
   String callback(Map<String, Object?> claims, {String? state}) {
-    final q = {'cf_jwt': jwt(claims), if (state != null) 'state': state};
+    final q = {'cf_jwt': jwt(claims), 'state': ?state};
     return Uri(scheme: 'pistisai', host: 'callback', queryParameters: q)
         .toString();
   }

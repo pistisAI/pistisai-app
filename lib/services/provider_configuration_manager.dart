@@ -92,7 +92,7 @@ class ProviderConfigurationManager {
         'type': type.name,
         'role': effectiveRole.name,
         'isLocal': isLocal,
-        if (version != null) 'version': version,
+        'version': ?version,
       },
     );
     await setConfiguration(configuration);

@@ -75,22 +75,15 @@ class LocalAgentDataVerification {
 /// deletion and the agent runtime's own transcript are separate.
 class LocalAgentDataPortabilityService {
   LocalAgentDataPortabilityService({
-    required LocalBrain brain,
-    Future<Map<String, dynamic>> Function()? exportConversations,
-    Future<void> Function()? clearConversations,
-    Future<List<String>> Function()? listRemainingConversationFiles,
-    Future<void> Function()? resetChatState,
-    List<Future<void> Function()> clearPlainFiles = const [],
-    List<Future<List<String>> Function()> listRemainingPlainFiles = const [],
-    AgentActionAuditService? audit,
-  })  : _brain = brain,
-        _exportConversations = exportConversations,
-        _clearConversations = clearConversations,
-        _listRemainingConversationFiles = listRemainingConversationFiles,
-        _resetChatState = resetChatState,
-        _clearPlainFiles = clearPlainFiles,
-        _listRemainingPlainFiles = listRemainingPlainFiles,
-        _audit = audit;
+    required this._brain,
+    this._exportConversations,
+    this._clearConversations,
+    this._listRemainingConversationFiles,
+    this._resetChatState,
+    this._clearPlainFiles = const [],
+    this._listRemainingPlainFiles = const [],
+    this._audit,
+  });
 
   static const String exportVersion = '1.0';
   static const String exportFormat = 'pistisai-local-agent-data';
@@ -132,7 +125,7 @@ class LocalAgentDataPortabilityService {
       'exportedAt': DateTime.now().toIso8601String(),
       'tables': tables,
       'rowCounts': rowCounts,
-      if (conversations != null) 'conversationsFile': conversations,
+      'conversationsFile': ?conversations,
     };
 
     return const JsonEncoder.withIndent('  ').convert(payload);

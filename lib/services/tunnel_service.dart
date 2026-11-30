@@ -21,8 +21,7 @@ class TunnelService extends ChangeNotifier {
   TunnelState _state = const TunnelState();
   Timer? _healthCheckTimer;
 
-  TunnelService({required AuthService authService})
-      : _authService = authService {
+  TunnelService({required this._authService}) {
     _initialize();
   }
 

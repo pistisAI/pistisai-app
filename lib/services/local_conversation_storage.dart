@@ -21,10 +21,9 @@ class LocalConversationStorage {
   static const String _keyStorageKey = 'local_conversation_encryption_key';
 
   LocalConversationStorage({
-    Future<Directory> Function()? documentsDirectory,
+    this._documentsDirectory,
     LocalBrainKeyVault? keyVault,
-  })  : _documentsDirectory = documentsDirectory,
-        _keyVault = keyVault ?? FlutterSecureLocalBrainKeyVault();
+  })  : _keyVault = keyVault ?? FlutterSecureLocalBrainKeyVault();
 
   final Future<Directory> Function()? _documentsDirectory;
   final LocalBrainKeyVault _keyVault;

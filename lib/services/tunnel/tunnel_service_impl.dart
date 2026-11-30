@@ -39,26 +39,17 @@ class TunnelServiceImpl extends TunnelService {
   int _inFlightRequestCount = 0;
 
   TunnelServiceImpl({
-    required ReconnectionManager reconnectionManager,
-    required ConnectionStateTracker stateTracker,
-    required WebSocketHeartbeat heartbeat,
-    required ConnectionRecovery recovery,
-    required PersistentRequestQueue requestQueue,
-    required metrics_impl.MetricsCollector metricsCollector,
-    required ErrorRecoveryStrategy errorRecovery,
-    required TunnelConfigManager configManager,
-    required TunnelConfig config,
-    required SharedPreferences prefs,
-  })  : _reconnectionManager = reconnectionManager,
-        _stateTracker = stateTracker,
-        _heartbeat = heartbeat,
-        _recovery = recovery,
-        _requestQueue = requestQueue,
-        _metricsCollector = metricsCollector,
-        _errorRecovery = errorRecovery,
-        _configManager = configManager,
-        _config = config,
-        _prefs = prefs;
+    required this._reconnectionManager,
+    required this._stateTracker,
+    required this._heartbeat,
+    required this._recovery,
+    required this._requestQueue,
+    required this._metricsCollector,
+    required this._errorRecovery,
+    required this._configManager,
+    required this._config,
+    required this._prefs,
+  });
 
   @override
   Future<void> connect({
