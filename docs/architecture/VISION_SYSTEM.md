@@ -14,8 +14,8 @@ The service layer exists for region capture, camera capture, OCR, and vision orc
 | Region capture | Implemented | `lib/services/vision/region_capture_service.dart` |
 | Camera capture | Implemented | `lib/services/vision/camera_capture_service.dart` |
 | OCR engine | Implemented | `lib/services/vision/ocr_engine_service.dart` |
-| Screenshot support | Region capture, not GUI automation | `lib/services/vision/region_capture_service.dart`. GUI control is a harness plugin and does not capture the screen. |
-| Screenshot analysis | Not an app GUI path | The app does not post screenshots for GUI automation. |
+| Screenshot support | Region capture service exists | `lib/services/vision/region_capture_service.dart` calls the native `captureRegion` method on Linux and Windows. No feature in the app calls it to capture today, and it has no consent check or audit yet. GUI control does not use it. App-owned desktop control is planned; see [Desktop Control Design](DESKTOP_CONTROL_DESIGN.md). |
+| Screenshot analysis | Not an app GUI path | The app does not post screenshots for GUI automation today. |
 | Continuous screen monitor | Planned | Not present |
 | Dedicated privacy indicator widgets | Planned | Not present |
 
@@ -42,7 +42,7 @@ Extracts text from image data through the configured OCR path. OCR behavior depe
 Typical screenshot analysis flow:
 
 1. User requests a capture or automation action.
-2. Desktop control captures a full screenshot or selected region.
+2. The region capture service captures a selected region (planned: full screenshot and app-owned desktop control, with consent and audit).
 3. Vision/OCR services process image data locally where possible.
 4. Optional LLM vision analysis is routed through the configured local provider path.
 5. Results are shown to the user before any follow-up desktop action.

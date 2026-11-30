@@ -125,7 +125,7 @@ Voice is part of the avatar companion experience. The main app can show compact 
 
 | Service | File |
 | --- | --- |
-| `GuiAutomationService` | `lib/services/gui_automation_service.dart` — harness capability, consent, and audit. It does not capture the screen. |
+| `GuiAutomationService` | `lib/services/gui_automation_service.dart` — harness capability, consent, and audit. It does not capture the screen itself; `RegionCaptureService` (`lib/services/vision/region_capture_service.dart`) does have native region capture, which no feature calls yet. |
 | `ClipboardService` | `lib/services/desktop_control/clipboard_service.dart` |
 | `WindowManagerService` | `lib/services/desktop_control/window_manager_service.dart` |
 
