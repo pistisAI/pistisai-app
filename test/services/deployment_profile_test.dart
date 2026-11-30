@@ -7,12 +7,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const int _gib = LocalModelThresholds.bytesPerGiB;
 
-LocalModelCapabilityResult _eval(int? memoryGiB, {int? freeGpuGiB}) =>
+LocalModelCapabilityResult _eval(
+  int? memoryGiB, {
+  LocalModelHarnessKind harness = LocalModelHarnessKind.unknown,
+  HermesLocalModelEvidence? hermes,
+  List<LocalProviderReading> providers = const [],
+}) =>
     evaluateLocalModelCapability(
+      harness: harness,
+      hermes: hermes,
+      providers: providers,
       snapshot: HardwareSnapshot(
         architecture: 'x86_64',
         totalMemoryBytes: memoryGiB == null ? null : memoryGiB * _gib,
-        gpuFreeMemoryBytes: freeGpuGiB == null ? null : freeGpuGiB * _gib,
       ),
     );
 
@@ -100,7 +107,11 @@ void main() {
     test('sufficient tier is ready', () {
       final result = _eval(
         64,
-        freeGpuGiB: LocalModelThresholds.minimumGpuMemoryGiB,
+        harness: LocalModelHarnessKind.hermesManaged,
+        hermes: const HermesLocalModelEvidence(
+          loadedModelIds: ['qwen'],
+          catalog: [],
+        ),
       );
       expect(result.capability, LocalModelCapability.sufficient);
       expect(
@@ -108,7 +119,14 @@ void main() {
     });
 
     test('insufficient tier is not ready', () {
-      final result = _eval(64);
+      final result = _eval(
+        64,
+        harness: LocalModelHarnessKind.hermesManaged,
+        hermes: const HermesLocalModelEvidence(
+          loadedModelIds: [],
+          catalog: [HermesCatalogFit(id: 'big', fits: true, spilled: true)],
+        ),
+      );
       expect(result.capability, LocalModelCapability.insufficient);
       expect(
         sealedLocalModelReadiness(result),

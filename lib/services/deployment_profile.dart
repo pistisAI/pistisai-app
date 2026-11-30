@@ -33,7 +33,7 @@ enum SealedLocalModelReadiness {
 }
 
 /// Maps the existing local-inference result to a sealed-setup readiness.
-/// Pure. It adds no thresholds: [LocalModelThresholds] decide the tier.
+/// Pure. It adds no thresholds: harness evidence decides the tier.
 SealedLocalModelReadiness sealedLocalModelReadiness(
   LocalModelCapabilityResult result,
 ) {

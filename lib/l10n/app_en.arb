@@ -2567,23 +2567,27 @@
   "appRuntimeCheckUnknownTitle": "Could not check whether the app can run here",
   "appRuntimeCheckUnknownBody": "Hardware detection did not return a result. This does not mean the app cannot run on this computer: no hardware minimum is defined for the app itself yet.",
   "localModelCheckSectionLabel": "Local model (separate from running the app)",
-  "localModelGpuNote": "Only three signals count: a local model provider with a model already loaded, a dedicated NVIDIA GPU with enough video memory available right now, or Apple Silicon unified memory. System memory alone does not count. Available video memory is read for NVIDIA cards only.",
+  "localModelGpuNote": "Only harness evidence counts: Hermes loaded models or catalog GPU fit (not spill to system RAM), or a reachable Ollama, LM Studio, or llama.cpp server with a model already loaded. System memory alone and CPU-only inference do not count.",
   "localModelCheckSufficientTitle": "This computer can host a local model",
   "localModelCheckSufficientBody": "Your agent runtime and its local model can run here.",
   "localModelCheckInsufficientTitle": "This computer may not have enough hardware for a local model",
   "localModelCheckInsufficientBody": "You can still use the app here: the model can run on a local machine we provide, or on another computer you choose.",
-  "localModelCheckUnknownTitle": "Hardware check not available",
-  "localModelCheckUnknownBody": "A local model needs a loaded model in a local provider, a GPU with enough available video memory, or Apple Silicon unified memory. If this computer has none of these, the model can run on a local machine we provide.",
-  "localModelReasonUnsupportedPlatform": "Hardware detection is not available on this platform.",
-  "localModelReasonProbeFailed": "The hardware check did not return a result.",
-  "localModelReasonUnsupportedArchitecture": "Processor architecture {architecture} is not supported for local models.",
-  "@localModelReasonUnsupportedArchitecture": {
+  "localModelCheckUnknownTitle": "Local model check not available",
+  "localModelCheckUnknownBody": "A local model needs harness evidence: a Hermes loaded model or GPU-fit catalog entry, or a loaded model in Ollama, LM Studio, or llama.cpp. If this computer has none of these, the model can run on a local machine we provide.",
+  "localModelReasonUnsupportedPlatform": "Harness detection is not available on this platform.",
+  "localModelReasonNoHarness": "Not proven: no local model harness was detected. System memory ({memoryGb} GB) alone does not count.",
+  "@localModelReasonNoHarness": {
     "placeholders": {
-      "architecture": {
+      "memoryGb": {
         "type": "String"
       }
     }
   },
+  "localModelReasonHarnessEvidenceUnavailable": "Not proven: a local harness was found, but it exposed no loaded-model or fit evidence.",
+  "localModelReasonHermesLoadedModel": "Qualified by Hermes: at least one managed local model is loaded.",
+  "localModelReasonHermesCatalogGpuFit": "Qualified by Hermes: the catalog reports a build that fits fully on GPU for this machine.",
+  "localModelReasonHermesCatalogSpillOnly": "Not proven: Hermes catalog builds for this machine spill to system RAM, which does not count as local-model capability.",
+  "localModelReasonHermesCatalogNoFit": "Not proven: Hermes catalog reports no build that fits this machine.",
   "localModelArchitectureUnknown": "architecture not detected",
   "localModelReasonLoadedModel": "Qualified by a loaded model: {providers} is running with at least one model loaded.",
   "@localModelReasonLoadedModel": {
@@ -2593,34 +2597,7 @@
       }
     }
   },
-  "localModelReasonGpuFreeMemory": "Qualified by GPU memory: {freeGb} GB of video memory is available right now on a dedicated GPU.",
-  "@localModelReasonGpuFreeMemory": {
-    "placeholders": {
-      "freeGb": {
-        "type": "String"
-      }
-    }
-  },
-  "localModelReasonAppleUnified": "Qualified by Apple Silicon unified memory: {memoryGb} GB shared by the processor and GPU ({architecture}).",
-  "@localModelReasonAppleUnified": {
-    "placeholders": {
-      "memoryGb": {
-        "type": "String"
-      },
-      "architecture": {
-        "type": "String"
-      }
-    }
-  },
-  "localModelReasonNotProven": "Not proven: no GPU or loaded model detected. System memory ({memoryGb} GB) alone does not count.",
-  "@localModelReasonNotProven": {
-    "placeholders": {
-      "memoryGb": {
-        "type": "String"
-      }
-    }
-  },
-  "localModelReasonProviderNoModel": "Not proven: {providers} is running but reports no loaded model, and no GPU was detected. System memory ({memoryGb} GB) alone does not count.",
+  "localModelReasonProviderNoModel": "Not proven: {providers} is running but reports no loaded model. System memory ({memoryGb} GB) alone does not count.",
   "@localModelReasonProviderNoModel": {
     "placeholders": {
       "providers": {
@@ -2631,19 +2608,7 @@
       }
     }
   },
-  "localModelReasonGpuFreeTooLow": "Not proven: only {freeGb} GB of GPU video memory is available right now, below the {minimumGb} GB needed.",
-  "@localModelReasonGpuFreeTooLow": {
-    "placeholders": {
-      "freeGb": {
-        "type": "String"
-      },
-      "minimumGb": {
-        "type": "int"
-      }
-    }
-  },
-  "localModelReasonGpuFreeUnknown": "Not proven: a GPU was detected, but its available video memory cannot be read on this platform, so it is not counted.",
-  "downloadLocalModelRequirement": "Running a local model on the same computer needs a GPU with enough available video memory, Apple Silicon unified memory, or a local provider with a model already loaded. Without one of these, the app can use a local machine we provide to run the model.",
+  "downloadLocalModelRequirement": "Running a local model on the same computer needs harness evidence: a Hermes loaded model or GPU-fit catalog entry, or a loaded model in Ollama, LM Studio, or llama.cpp. Without that, the app can use a local machine we provide to run the model.",
   "connectorsTitle": "Connectors",
   "connectorsNav": "Connectors",
   "connectorsSearchHint": "Search connectors",

@@ -6,7 +6,7 @@ import '../../../services/hardware/hardware_capability_service.dart';
 
 /// Shows the two hardware results (#1077, #1127): whether the app can run on
 /// this computer (no threshold defined yet) and, separately, whether it can
-/// host a local model (the memory and GPU thresholds).
+/// host a local model (harness-first evidence from #1220).
 ///
 /// Runs [HardwareCapabilityService.checkReport] once and renders both. The
 /// local-model `insufficient` state points to a local machine we provide,
@@ -162,35 +162,22 @@ String localModelCapabilityDetail(
   switch (result.reason) {
     case LocalModelCapabilityReason.unsupportedPlatform:
       return l10n.localModelReasonUnsupportedPlatform;
-    case LocalModelCapabilityReason.probeFailed:
-      return l10n.localModelReasonProbeFailed;
-    case LocalModelCapabilityReason.unsupportedArchitecture:
-      return l10n.localModelReasonUnsupportedArchitecture(
-        snapshot?.architecture ?? l10n.localModelArchitectureUnknown,
-      );
+    case LocalModelCapabilityReason.noHarnessDetected:
+      return l10n.localModelReasonNoHarness(memory);
+    case LocalModelCapabilityReason.harnessEvidenceUnavailable:
+      return l10n.localModelReasonHarnessEvidenceUnavailable;
+    case LocalModelCapabilityReason.hermesLoadedModel:
+      return l10n.localModelReasonHermesLoadedModel;
+    case LocalModelCapabilityReason.hermesCatalogGpuFit:
+      return l10n.localModelReasonHermesCatalogGpuFit;
+    case LocalModelCapabilityReason.hermesCatalogSpillOnly:
+      return l10n.localModelReasonHermesCatalogSpillOnly;
+    case LocalModelCapabilityReason.hermesCatalogNoFit:
+      return l10n.localModelReasonHermesCatalogNoFit;
     case LocalModelCapabilityReason.loadedModel:
       return l10n.localModelReasonLoadedModel(loaded);
-    case LocalModelCapabilityReason.dedicatedGpuFreeMemory:
-      final free = snapshot?.gpuFreeMemoryBytes;
-      return l10n
-          .localModelReasonGpuFreeMemory(free == null ? '?' : _gib(free));
-    case LocalModelCapabilityReason.appleUnifiedMemory:
-      return l10n.localModelReasonAppleUnified(
-        memory,
-        snapshot?.architecture ?? l10n.localModelArchitectureUnknown,
-      );
-    case LocalModelCapabilityReason.noGpuOrLoadedModel:
-      return l10n.localModelReasonNotProven(memory);
     case LocalModelCapabilityReason.providerWithoutLoadedModel:
       return l10n.localModelReasonProviderNoModel(providers, memory);
-    case LocalModelCapabilityReason.gpuFreeMemoryTooLow:
-      final free = snapshot?.gpuFreeMemoryBytes;
-      return l10n.localModelReasonGpuFreeTooLow(
-        free == null ? '?' : _gib(free),
-        LocalModelThresholds.minimumGpuMemoryGiB,
-      );
-    case LocalModelCapabilityReason.gpuFreeMemoryUnknown:
-      return l10n.localModelReasonGpuFreeUnknown;
   }
 }
 

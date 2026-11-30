@@ -6977,7 +6977,7 @@ abstract class AppLocalizations {
   /// No description provided for @localModelGpuNote.
   ///
   /// In en, this message translates to:
-  /// **'Only three signals count: a local model provider with a model already loaded, a dedicated NVIDIA GPU with enough video memory available right now, or Apple Silicon unified memory. System memory alone does not count. Available video memory is read for NVIDIA cards only.'**
+  /// **'Only harness evidence counts: Hermes loaded models or catalog GPU fit (not spill to system RAM), or a reachable Ollama, LM Studio, or llama.cpp server with a model already loaded. System memory alone and CPU-only inference do not count.'**
   String get localModelGpuNote;
 
   /// No description provided for @localModelCheckSufficientTitle.
@@ -7007,32 +7007,56 @@ abstract class AppLocalizations {
   /// No description provided for @localModelCheckUnknownTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hardware check not available'**
+  /// **'Local model check not available'**
   String get localModelCheckUnknownTitle;
 
   /// No description provided for @localModelCheckUnknownBody.
   ///
   /// In en, this message translates to:
-  /// **'A local model needs a loaded model in a local provider, a GPU with enough available video memory, or Apple Silicon unified memory. If this computer has none of these, the model can run on a local machine we provide.'**
+  /// **'A local model needs harness evidence: a Hermes loaded model or GPU-fit catalog entry, or a loaded model in Ollama, LM Studio, or llama.cpp. If this computer has none of these, the model can run on a local machine we provide.'**
   String get localModelCheckUnknownBody;
 
   /// No description provided for @localModelReasonUnsupportedPlatform.
   ///
   /// In en, this message translates to:
-  /// **'Hardware detection is not available on this platform.'**
+  /// **'Harness detection is not available on this platform.'**
   String get localModelReasonUnsupportedPlatform;
 
-  /// No description provided for @localModelReasonProbeFailed.
+  /// No description provided for @localModelReasonNoHarness.
   ///
   /// In en, this message translates to:
-  /// **'The hardware check did not return a result.'**
-  String get localModelReasonProbeFailed;
+  /// **'Not proven: no local model harness was detected. System memory ({memoryGb} GB) alone does not count.'**
+  String localModelReasonNoHarness(String memoryGb);
 
-  /// No description provided for @localModelReasonUnsupportedArchitecture.
+  /// No description provided for @localModelReasonHarnessEvidenceUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Processor architecture {architecture} is not supported for local models.'**
-  String localModelReasonUnsupportedArchitecture(String architecture);
+  /// **'Not proven: a local harness was found, but it exposed no loaded-model or fit evidence.'**
+  String get localModelReasonHarnessEvidenceUnavailable;
+
+  /// No description provided for @localModelReasonHermesLoadedModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualified by Hermes: at least one managed local model is loaded.'**
+  String get localModelReasonHermesLoadedModel;
+
+  /// No description provided for @localModelReasonHermesCatalogGpuFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualified by Hermes: the catalog reports a build that fits fully on GPU for this machine.'**
+  String get localModelReasonHermesCatalogGpuFit;
+
+  /// No description provided for @localModelReasonHermesCatalogSpillOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Not proven: Hermes catalog builds for this machine spill to system RAM, which does not count as local-model capability.'**
+  String get localModelReasonHermesCatalogSpillOnly;
+
+  /// No description provided for @localModelReasonHermesCatalogNoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Not proven: Hermes catalog reports no build that fits this machine.'**
+  String get localModelReasonHermesCatalogNoFit;
 
   /// No description provided for @localModelArchitectureUnknown.
   ///
@@ -7046,46 +7070,16 @@ abstract class AppLocalizations {
   /// **'Qualified by a loaded model: {providers} is running with at least one model loaded.'**
   String localModelReasonLoadedModel(String providers);
 
-  /// No description provided for @localModelReasonGpuFreeMemory.
-  ///
-  /// In en, this message translates to:
-  /// **'Qualified by GPU memory: {freeGb} GB of video memory is available right now on a dedicated GPU.'**
-  String localModelReasonGpuFreeMemory(String freeGb);
-
-  /// No description provided for @localModelReasonAppleUnified.
-  ///
-  /// In en, this message translates to:
-  /// **'Qualified by Apple Silicon unified memory: {memoryGb} GB shared by the processor and GPU ({architecture}).'**
-  String localModelReasonAppleUnified(String memoryGb, String architecture);
-
-  /// No description provided for @localModelReasonNotProven.
-  ///
-  /// In en, this message translates to:
-  /// **'Not proven: no GPU or loaded model detected. System memory ({memoryGb} GB) alone does not count.'**
-  String localModelReasonNotProven(String memoryGb);
-
   /// No description provided for @localModelReasonProviderNoModel.
   ///
   /// In en, this message translates to:
-  /// **'Not proven: {providers} is running but reports no loaded model, and no GPU was detected. System memory ({memoryGb} GB) alone does not count.'**
+  /// **'Not proven: {providers} is running but reports no loaded model. System memory ({memoryGb} GB) alone does not count.'**
   String localModelReasonProviderNoModel(String providers, String memoryGb);
-
-  /// No description provided for @localModelReasonGpuFreeTooLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Not proven: only {freeGb} GB of GPU video memory is available right now, below the {minimumGb} GB needed.'**
-  String localModelReasonGpuFreeTooLow(String freeGb, int minimumGb);
-
-  /// No description provided for @localModelReasonGpuFreeUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Not proven: a GPU was detected, but its available video memory cannot be read on this platform, so it is not counted.'**
-  String get localModelReasonGpuFreeUnknown;
 
   /// No description provided for @downloadLocalModelRequirement.
   ///
   /// In en, this message translates to:
-  /// **'Running a local model on the same computer needs a GPU with enough available video memory, Apple Silicon unified memory, or a local provider with a model already loaded. Without one of these, the app can use a local machine we provide to run the model.'**
+  /// **'Running a local model on the same computer needs harness evidence: a Hermes loaded model or GPU-fit catalog entry, or a loaded model in Ollama, LM Studio, or llama.cpp. Without that, the app can use a local machine we provide to run the model.'**
   String get downloadLocalModelRequirement;
 
   /// No description provided for @connectorsTitle.

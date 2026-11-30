@@ -34,25 +34,40 @@ Widget _app(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
       home: Scaffold(body: SingleChildScrollView(child: child)),
     );
 
-LocalModelCapabilityResult _evaluate(
-  double totalGiB, {
-  List<LocalProviderReading> providers = const [],
-  double? freeGpuGiB,
-  bool unified = false,
-}) =>
-    evaluateLocalModelCapability(
+LocalModelCapabilityResult _loadedOllama() => evaluateLocalModelCapability(
+      harness: LocalModelHarnessKind.ollama,
+      providers: const [LocalProviderReading('Ollama', loadedModelCount: 1)],
       snapshot: HardwareSnapshot(
-        architecture: unified ? 'arm64' : 'x86_64',
-        totalMemoryBytes: (totalGiB * _gib).round(),
-        gpuName: unified || freeGpuGiB != null ? 'GPU' : null,
-        gpuFreeMemoryBytes:
-            freeGpuGiB == null ? null : (freeGpuGiB * _gib).round(),
-        gpuSharesSystemMemory: unified,
+        architecture: 'x86_64',
+        totalMemoryBytes: 32 * _gib,
       ),
-      providers: providers,
     );
 
-const _loaded = [LocalProviderReading('Ollama', loadedModelCount: 1)];
+LocalModelCapabilityResult _noHarness({double totalGiB = 64}) =>
+    evaluateLocalModelCapability(
+      harness: LocalModelHarnessKind.unknown,
+      snapshot: HardwareSnapshot(
+        architecture: 'x86_64',
+        totalMemoryBytes: (totalGiB * _gib).round(),
+      ),
+    );
+
+LocalModelCapabilityResult _idleProvider() => evaluateLocalModelCapability(
+      harness: LocalModelHarnessKind.ollama,
+      providers: const [LocalProviderReading('Ollama')],
+      snapshot: HardwareSnapshot(
+        architecture: 'x86_64',
+        totalMemoryBytes: 12 * _gib,
+      ),
+    );
+
+LocalModelCapabilityResult _hermesSpillOnly() => evaluateLocalModelCapability(
+      harness: LocalModelHarnessKind.hermesManaged,
+      hermes: const HermesLocalModelEvidence(
+        loadedModelIds: [],
+        catalog: [HermesCatalogFit(id: 'big', fits: true, spilled: true)],
+      ),
+    );
 
 void main() {
   testWidgets('shows a checking line until the answer arrives', (tester) async {
@@ -63,7 +78,7 @@ void main() {
     expect(find.byKey(const Key('local_model_capability_checking')),
         findsOneWidget);
 
-    pending.complete(_evaluate(32, providers: _loaded));
+    pending.complete(_loadedOllama());
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('local_model_capability_sufficient')),
         findsOneWidget);
@@ -72,7 +87,7 @@ void main() {
   testWidgets('sufficient names the loaded model that qualified it',
       (tester) async {
     await tester.pumpWidget(_app(LocalModelCapabilityCard(
-      service: _FixedService.value(_evaluate(32, providers: _loaded)),
+      service: _FixedService.value(_loadedOllama()),
     )));
     await tester.pumpAndSettle();
     expect(find.text('This computer can host a local model'), findsOneWidget);
@@ -80,43 +95,23 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('sufficient names available GPU memory, not system memory',
-      (tester) async {
-    await tester.pumpWidget(_app(LocalModelCapabilityCard(
-      service: _FixedService.value(_evaluate(64, freeGpuGiB: 10)),
-    )));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('10.0 GB of video memory is available'),
-        findsOneWidget);
-    expect(find.textContaining('Detected'), findsNothing);
-  });
-
-  testWidgets('sufficient labels Apple unified memory', (tester) async {
-    await tester.pumpWidget(_app(LocalModelCapabilityCard(
-      service: _FixedService.value(_evaluate(16, unified: true)),
-    )));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Apple Silicon unified memory: 16.0 GB'),
-        findsOneWidget);
-  });
-
   testWidgets('64 GB of system memory alone is not proven', (tester) async {
     await tester.pumpWidget(_app(LocalModelCapabilityCard(
-      service: _FixedService.value(_evaluate(64)),
+      service: _FixedService.value(_noHarness()),
     )));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('local_model_capability_sufficient')),
         findsNothing);
-    expect(find.byKey(const Key('local_model_capability_insufficient')),
+    expect(find.byKey(const Key('local_model_capability_unknown')),
         findsOneWidget);
-    expect(find.textContaining('Not proven: no GPU or loaded model detected'),
+    expect(find.textContaining('no local model harness was detected'),
         findsOneWidget);
   });
 
   testWidgets('insufficient offers a provided local machine, not the cloud',
       (tester) async {
     await tester.pumpWidget(_app(LocalModelCapabilityCard(
-      service: _FixedService.value(_evaluate(12)),
+      service: _FixedService.value(_hermesSpillOnly()),
     )));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('local_model_capability_insufficient')),
@@ -130,8 +125,7 @@ void main() {
   testWidgets('a running provider with no loaded model is not sufficient',
       (tester) async {
     await tester.pumpWidget(_app(LocalModelCapabilityCard(
-      service: _FixedService.value(
-          _evaluate(12, providers: const [LocalProviderReading('Ollama')])),
+      service: _FixedService.value(_idleProvider()),
     )));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('local_model_capability_sufficient')),
@@ -147,26 +141,21 @@ void main() {
           _FixedService.value(LocalModelCapabilityResult.unsupportedPlatform),
     )));
     await tester.pumpAndSettle();
-    expect(find.text('Hardware check not available'), findsOneWidget);
-    expect(find.textContaining('needs a loaded model in a local provider'),
-        findsOneWidget);
-    expect(
-        find.textContaining('not available on this platform'), findsOneWidget);
+    expect(find.text('Local model check not available'), findsOneWidget);
+    expect(find.textContaining('needs harness evidence'), findsOneWidget);
+    expect(find.textContaining('not available on this platform'), findsOneWidget);
   });
 
   testWidgets('insufficient inference never says the app cannot run',
       (tester) async {
     await tester.pumpWidget(_app(LocalModelCapabilityCard(
-      service: _FixedService.value(_evaluate(4)),
+      service: _FixedService.value(_hermesSpillOnly()),
     )));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('app_runtime_capability_supported')),
+    expect(find.byKey(const Key('app_runtime_capability_unknown')),
         findsOneWidget);
     expect(find.byKey(const Key('local_model_capability_insufficient')),
         findsOneWidget);
-    expect(find.text('The app can run on this computer'), findsOneWidget);
-    expect(
-        find.textContaining('No hardware minimum is defined'), findsOneWidget);
   });
 
   testWidgets('unknown detection is not reported as unsupported',
@@ -182,18 +171,18 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('insufficient states which signals count', (tester) async {
+  testWidgets('insufficient states which harness signals count', (tester) async {
     await tester.pumpWidget(_app(LocalModelCapabilityCard(
-      service: _FixedService.value(_evaluate(12)),
+      service: _FixedService.value(_hermesSpillOnly()),
     )));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Only three signals count'), findsOneWidget);
-    expect(find.textContaining('NVIDIA cards only'), findsOneWidget);
+    expect(find.textContaining('Only harness evidence counts'), findsOneWidget);
+    expect(find.textContaining('System memory alone'), findsOneWidget);
   });
 
   testWidgets('French copy for the insufficient state', (tester) async {
     await tester.pumpWidget(_app(
-      LocalModelCapabilityCard(service: _FixedService.value(_evaluate(4))),
+      LocalModelCapabilityCard(service: _FixedService.value(_hermesSpillOnly())),
       locale: const Locale('fr'),
     ));
     await tester.pumpAndSettle();
@@ -204,8 +193,7 @@ void main() {
     );
     expect(find.textContaining('une machine locale que nous fournissons'),
         findsOneWidget);
-    expect(find.textContaining('Non prouvé : aucun GPU ni modèle chargé'),
-        findsOneWidget);
+    expect(find.textContaining('Non prouvé'), findsOneWidget);
   });
 
   testWidgets('WelcomeStep shows the check when the wizard passes a service',
@@ -217,8 +205,7 @@ void main() {
           height: 900,
           width: 1280,
           child: WelcomeStep(
-            capabilityService:
-                _FixedService.value(_evaluate(32, providers: _loaded)),
+            capabilityService: _FixedService.value(_loadedOllama()),
           ),
         ),
       ),
@@ -238,10 +225,10 @@ void main() {
     expect(find.byType(LocalModelCapabilityCard), findsNothing);
   });
 
-  test('download copy names the qualifying signals and a provided machine', () {
+  test('download copy names harness evidence and a provided machine', () {
     final en = lookupAppLocalizations(const Locale('en'));
     final text = en.downloadLocalModelRequirement;
-    expect(text, contains('available video memory'));
+    expect(text, contains('harness evidence'));
     expect(text, contains('a local machine we provide'));
     expect(text.toLowerCase(), isNot(contains('no special hardware')));
     final fr = lookupAppLocalizations(const Locale('fr'));

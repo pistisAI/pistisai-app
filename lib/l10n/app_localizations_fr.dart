@@ -4056,7 +4056,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get localModelGpuNote =>
-      'Seuls trois signaux comptent : un fournisseur de modèles local avec un modèle déjà chargé, un GPU NVIDIA dédié avec assez de mémoire vidéo disponible en ce moment, ou la mémoire unifiée d\'Apple Silicon. La mémoire système seule ne compte pas. La mémoire vidéo disponible n\'est lue que pour les cartes NVIDIA.';
+      'Seules les preuves du harness comptent : modèles Hermes chargés ou entrée catalogue qui tient entièrement sur le GPU (pas de débordement en mémoire système), ou un serveur Ollama, LM Studio ou llama.cpp joignable avec un modèle déjà chargé. La mémoire système seule et l\'inférence CPU seule ne comptent pas.';
 
   @override
   String get localModelCheckSufficientTitle =>
@@ -4076,24 +4076,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get localModelCheckUnknownTitle =>
-      'Vérification du matériel non disponible';
+      'Vérification du modèle local non disponible';
 
   @override
   String get localModelCheckUnknownBody =>
-      'Un modèle local demande un modèle chargé dans un fournisseur local, un GPU avec assez de mémoire vidéo disponible, ou la mémoire unifiée d\'Apple Silicon. Si cet ordinateur n\'a rien de cela, le modèle peut fonctionner sur une machine locale que nous fournissons.';
+      'Un modèle local demande une preuve du harness : un modèle Hermes chargé ou une entrée catalogue adaptée au GPU, ou un modèle chargé dans Ollama, LM Studio ou llama.cpp. Si cet ordinateur n\'a rien de cela, le modèle peut fonctionner sur une machine locale que nous fournissons.';
 
   @override
   String get localModelReasonUnsupportedPlatform =>
-      'La détection du matériel n\'est pas disponible sur cette plateforme.';
+      'La détection du harness n\'est pas disponible sur cette plateforme.';
 
   @override
-  String get localModelReasonProbeFailed =>
-      'La vérification du matériel n\'a pas donné de résultat.';
-
-  @override
-  String localModelReasonUnsupportedArchitecture(String architecture) {
-    return 'L\'architecture de processeur $architecture n\'est pas prise en charge pour les modèles locaux.';
+  String localModelReasonNoHarness(String memoryGb) {
+    return 'Non prouvé : aucun harness de modèle local détecté. La mémoire système ($memoryGb Go) seule ne compte pas.';
   }
+
+  @override
+  String get localModelReasonHarnessEvidenceUnavailable =>
+      'Non prouvé : un harness local a été trouvé, mais il n\'a fourni aucune preuve de modèle chargé ou d\'adéquation.';
+
+  @override
+  String get localModelReasonHermesLoadedModel =>
+      'Qualifié par Hermes : au moins un modèle local géré est chargé.';
+
+  @override
+  String get localModelReasonHermesCatalogGpuFit =>
+      'Qualifié par Hermes : le catalogue indique une version qui tient entièrement sur le GPU de cette machine.';
+
+  @override
+  String get localModelReasonHermesCatalogSpillOnly =>
+      'Non prouvé : les versions du catalogue Hermes pour cette machine débordent en mémoire système, ce qui ne compte pas comme capacité de modèle local.';
+
+  @override
+  String get localModelReasonHermesCatalogNoFit =>
+      'Non prouvé : le catalogue Hermes n\'indique aucune version adaptée à cette machine.';
 
   @override
   String get localModelArchitectureUnknown => 'architecture non détectée';
@@ -4104,37 +4120,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String localModelReasonGpuFreeMemory(String freeGb) {
-    return 'Qualifié grâce à la mémoire GPU : $freeGb Go de mémoire vidéo sont disponibles en ce moment sur un GPU dédié.';
-  }
-
-  @override
-  String localModelReasonAppleUnified(String memoryGb, String architecture) {
-    return 'Qualifié grâce à la mémoire unifiée d\'Apple Silicon : $memoryGb Go partagés entre le processeur et le GPU ($architecture).';
-  }
-
-  @override
-  String localModelReasonNotProven(String memoryGb) {
-    return 'Non prouvé : aucun GPU ni modèle chargé détecté. La mémoire système ($memoryGb Go) seule ne compte pas.';
-  }
-
-  @override
   String localModelReasonProviderNoModel(String providers, String memoryGb) {
-    return 'Non prouvé : $providers fonctionne mais n\'indique aucun modèle chargé, et aucun GPU n\'a été détecté. La mémoire système ($memoryGb Go) seule ne compte pas.';
+    return 'Non prouvé : $providers fonctionne mais n\'indique aucun modèle chargé. La mémoire système ($memoryGb Go) seule ne compte pas.';
   }
-
-  @override
-  String localModelReasonGpuFreeTooLow(String freeGb, int minimumGb) {
-    return 'Non prouvé : seulement $freeGb Go de mémoire vidéo GPU sont disponibles en ce moment, sous les $minimumGb Go nécessaires.';
-  }
-
-  @override
-  String get localModelReasonGpuFreeUnknown =>
-      'Non prouvé : un GPU a été détecté, mais sa mémoire vidéo disponible ne peut pas être lue sur cette plateforme ; il n\'est donc pas compté.';
 
   @override
   String get downloadLocalModelRequirement =>
-      'Pour exécuter un modèle local sur le même ordinateur, il faut un GPU avec assez de mémoire vidéo disponible, la mémoire unifiée d\'Apple Silicon, ou un fournisseur local avec un modèle déjà chargé. Sans l\'un de ces éléments, l\'application peut utiliser une machine locale que nous fournissons pour exécuter le modèle.';
+      'Pour exécuter un modèle local sur le même ordinateur, il faut une preuve du harness : un modèle Hermes chargé ou une entrée catalogue adaptée au GPU, ou un modèle chargé dans Ollama, LM Studio ou llama.cpp. Sans cela, l\'application peut utiliser une machine locale que nous fournissons pour exécuter le modèle.';
 
   @override
   String get connectorsTitle => 'Connecteurs';

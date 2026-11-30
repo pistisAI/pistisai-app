@@ -210,13 +210,17 @@ void main() {
       expect(s.gpuName, isNotNull);
       expect(s.gpuSharesSystemMemory, isTrue);
       expect(s.gpuMemoryBytes, isNull);
+      // Unified memory alone is never a sufficient local-model signal (#1220).
       expect(
-        evaluateLocalModelCapability(snapshot: s).reason,
-        LocalModelCapabilityReason.appleUnifiedMemory,
+        evaluateLocalModelCapability(
+          harness: LocalModelHarnessKind.unknown,
+          snapshot: s,
+        ).capability,
+        isNot(LocalModelCapability.sufficient),
       );
     });
 
-    test('a small unified-memory machine is not proven', () {
+    test('a small unified-memory machine is not proven by RAM alone', () {
       const s = HardwareSnapshot(
         architecture: 'arm64',
         totalMemoryBytes: 4 * _gib,
@@ -224,8 +228,11 @@ void main() {
         gpuSharesSystemMemory: true,
       );
       expect(
-        evaluateLocalModelCapability(snapshot: s).reason,
-        LocalModelCapabilityReason.noGpuOrLoadedModel,
+        evaluateLocalModelCapability(
+          harness: LocalModelHarnessKind.unknown,
+          snapshot: s,
+        ).reason,
+        LocalModelCapabilityReason.noHarnessDetected,
       );
     });
 
