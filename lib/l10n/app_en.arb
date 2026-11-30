@@ -2963,7 +2963,7 @@
   "configPageBookkeepingSubtitle": "Receipts and bank CSV into reviewed drafts",
   "bookkeepingTitle": "Bookkeeping drafts",
   "bookkeepingLocalNote": "Everything stays on this device. Nothing is posted or sent: only drafts you confirm are exported to a CSV file you save.",
-  "bookkeepingOcrNote": "Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.",
+  "bookkeepingOcrNote": "Receipt text is read on this device from images (PNG, JPG, and similar) and from PDFs that contain text. Scanned PDFs without a text layer cannot be read, and PDFs are not available in the web version. Text recognition is not available on every platform. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.",
   "bookkeepingImportReceipts": "Import receipts",
   "bookkeepingImportBankCsv": "Import bank CSV",
   "bookkeepingExportConfirmed": "Export confirmed ({count})",
@@ -3000,8 +3000,26 @@
       "count": {"type": "int"}
     }
   },
-  "bookkeepingSkippedPdf": "{name}: PDF text cannot be read yet, not imported.",
+  "bookkeepingSkippedPdf": "{name}: PDF text cannot be read on this platform, not imported.",
   "@bookkeepingSkippedPdf": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedPdfNoText": "{name}: this PDF has no text layer (for example a scan). Scanned PDFs cannot be read; import a photo of the receipt instead. Not imported.",
+  "@bookkeepingSkippedPdfNoText": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedPdfUnreadable": "{name}: the PDF is password protected, damaged or could not be opened, not imported.",
+  "@bookkeepingSkippedPdfUnreadable": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedPdfTooLong": "{name}: the PDF has too many pages for a receipt, not imported.",
+  "@bookkeepingSkippedPdfTooLong": {
     "placeholders": {
       "name": {"type": "String"}
     }

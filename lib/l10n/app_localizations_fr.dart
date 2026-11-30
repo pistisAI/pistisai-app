@@ -4589,7 +4589,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bookkeepingOcrNote =>
-      'Le texte des reçus est lu sur cet appareil à partir d\'images (PNG, JPG, etc.). La reconnaissance de texte n\'est pas offerte sur toutes les plateformes et les PDF ne peuvent pas encore être lus. Les catégories suggérées viennent d\'un modèle exécuté sur cet ordinateur lorsqu\'il y en a un, sinon de règles par mots-clés. Elles ne sont jamais envoyées à un service infonuagique.';
+      'Le texte des reçus est lu sur cet appareil à partir d\'images (PNG, JPG, etc.) et de PDF qui contiennent du texte. Les PDF numérisés sans couche de texte ne peuvent pas être lus, et les PDF ne sont pas offerts dans la version web. La reconnaissance de texte n\'est pas offerte sur toutes les plateformes. Les catégories suggérées viennent d\'un modèle exécuté sur cet ordinateur lorsqu\'il y en a un, sinon de règles par mots-clés. Elles ne sont jamais envoyées à un service infonuagique.';
 
   @override
   String get bookkeepingImportReceipts => 'Importer des reçus';
@@ -4678,7 +4678,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String bookkeepingSkippedPdf(String name) {
-    return '$name : le texte des PDF ne peut pas encore être lu, non importé.';
+    return '$name : le texte des PDF ne peut pas être lu sur cette plateforme, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfNoText(String name) {
+    return '$name : ce PDF n\'a pas de couche de texte (par exemple une numérisation). Les PDF numérisés ne peuvent pas être lus; importez plutôt une photo du reçu. Non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfUnreadable(String name) {
+    return '$name : le PDF est protégé par mot de passe, endommagé ou n\'a pas pu être ouvert, non importé.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfTooLong(String name) {
+    return '$name : le PDF compte trop de pages pour un reçu, non importé.';
   }
 
   @override

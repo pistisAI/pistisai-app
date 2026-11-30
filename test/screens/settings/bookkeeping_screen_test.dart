@@ -9,6 +9,7 @@ import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/screens/settings/bookkeeping_screen.dart';
 import 'package:pistisai/services/bookkeeping/bookkeeping_service.dart';
 import 'package:pistisai/services/bookkeeping/local_category_model.dart';
+import 'package:pistisai/services/documents/pdf_text_extractor.dart';
 
 class _NoOcr implements ReceiptTextReader {
   @override
@@ -35,11 +36,14 @@ Future<BookkeepingService> pump(
   Locale locale = const Locale('en'),
   ReceiptTextReader? reader,
   LocalCategoryModel? categoryModel,
+  PdfTextExtractor? pdfExtractor,
+  List<List<String>>? pickerExtensions,
 }) async {
   final service = BookkeepingService(
     storage: MemoryBookkeepingStorage(),
     reader: reader,
     categoryModel: categoryModel,
+    pdfExtractor: pdfExtractor,
     french: locale.languageCode == 'fr',
   );
   await service.load();
@@ -51,7 +55,10 @@ Future<BookkeepingService> pump(
     supportedLocales: AppLocalizations.supportedLocales,
     home: BookkeepingScreen(
       service: service,
-      pickFiles: (groups, multiple) async => picked,
+      pickFiles: (groups, multiple) async {
+        pickerExtensions?.add(groups.expand((g) => g.extensions ?? <String>[]).toList());
+        return picked;
+      },
     ),
   ));
   await tester.pumpAndSettle();
@@ -141,7 +148,7 @@ void main() {
         .widget<Text>(find.descendant(
             of: find.byType(SnackBar), matching: find.byType(Text)))
         .data!;
-    expect(message, contains('scan.pdf: PDF text cannot be read yet'));
+    expect(message, contains('scan.pdf: PDF text cannot be read on this platform'));
     expect(message, contains('photo.png: text recognition is not available'));
     expect(service.entries, isEmpty);
   });
@@ -194,4 +201,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.accounts.map((a) => a.code), contains('7000'));
   });
+
+  testWidgets('receipt picker accepts PDF, and a text PDF becomes a draft',
+      (tester) async {
+    final seen = <List<String>>[];
+    final service = await pump(
+      tester,
+      pickerExtensions: seen,
+      pdfExtractor: _TextPdf(),
+      picked: <file_selector.XFile>[
+        file_selector.XFile.fromData(Uint8List(1),
+            name: 'invoice.pdf', path: 'invoice.pdf'),
+        file_selector.XFile.fromData(Uint8List(1),
+            name: 'scan.pdf', path: 'scan.pdf'),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('bookkeeping-import-receipts')));
+    await tester.pumpAndSettle();
+    expect(seen.single, contains('pdf'));
+    expect(service.entries, hasLength(1));
+    expect(service.entries.single.sourceReference, 'invoice.pdf');
+    expect(service.entries.single.confirmed, isFalse);
+    final message = tester
+        .widget<Text>(find.descendant(
+            of: find.byType(SnackBar), matching: find.byType(Text)))
+        .data!;
+    expect(message, contains('scan.pdf: this PDF has no text layer'));
+  });
+
+  test('the web picker does not offer PDF', () {
+    expect(receiptPickerExtensions(web: true), isNot(contains('pdf')));
+    expect(receiptPickerExtensions(web: true), contains('png'));
+    expect(receiptPickerExtensions(web: false), contains('pdf'));
+  });
+}
+
+/// A PDF is "text" unless its file name is scan.pdf; the bytes are not read.
+class _TextPdf implements PdfTextExtractor {
+  int calls = 0;
+
+  @override
+  bool get isSupported => true;
+
+  @override
+  Future<PdfTextExtraction> extract(Uint8List bytes,
+      {int maxPages = 200}) async {
+    // First call is invoice.pdf, the second is the scan.
+    return calls++ == 0
+        ? const PdfTextExtraction(PdfExtractionStatus.text,
+            text: 'Cafe Exemple\n2026-11-02\nTotal 5.18', pageCount: 1)
+        : const PdfTextExtraction(PdfExtractionStatus.noTextLayer,
+            pageCount: 1);
+  }
 }
