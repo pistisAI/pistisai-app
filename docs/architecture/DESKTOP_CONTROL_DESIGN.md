@@ -117,7 +117,9 @@ Reuse `AgentActionAuditService`, with no schema change.
   - `desktop.os_permission`
   - `desktop.read`
   - `desktop.act.requested`: written before the card. If this write fails, the act is blocked.
-  - `desktop.act`
+  - `desktop.act.approved`: written after the person approves and before the backend runs. If this write fails, the act does not run. (Added in slice 4.)
+  - `desktop.act.denied`: the person denied, the timeout denied, or a revocation or stop cancelled the card. (Added in slice 4.)
+  - `desktop.act`: the backend ran the act, with the `landing`.
   - `desktop.blocked`: consent, policy, an undescribable target, UIPI, or a bad bridge token.
 - **Fields:**
   - `dataTouched` = `desktop:<capability>`;

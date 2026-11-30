@@ -2389,6 +2389,68 @@
   "@approvalCategoryDeletion": {
     "description": "Label for an agent tool call that deletes data."
   },
+  "approvalCategoryDesktopInput": "Control the desktop",
+  "@approvalCategoryDesktopInput": {
+    "description": "Label for a request to click, type or press keys in another application."
+  },
+  "desktopInputApprovalHeading": "{requester} wants to do this on your desktop",
+  "@desktopInputApprovalHeading": {
+    "description": "Heading of the approval card for one desktop action. {requester} is the name of the program that asked.",
+    "placeholders": {"requester": {"type": "String"}}
+  },
+  "desktopInputApp": "Application",
+  "@desktopInputApp": {
+    "description": "Card row: the application the action goes to."
+  },
+  "desktopInputWindow": "Window",
+  "@desktopInputWindow": {
+    "description": "Card row: the window the action goes to."
+  },
+  "desktopInputAction": "Action",
+  "@desktopInputAction": {
+    "description": "Card row: the kind of action."
+  },
+  "desktopInputTarget": "Element",
+  "@desktopInputTarget": {
+    "description": "Card row: the element the action hits."
+  },
+  "desktopInputText": "Text to type (exactly as it will be typed)",
+  "@desktopInputText": {
+    "description": "Card row: the full text that will be typed."
+  },
+  "desktopInputKeys": "Key combination",
+  "@desktopInputKeys": {
+    "description": "Card row: the key chord that will be pressed."
+  },
+  "desktopInputNotReported": "(not reported)",
+  "@desktopInputNotReported": {
+    "description": "Shown when the system did not report a value."
+  },
+  "desktopInputKindClick": "Click",
+  "@desktopInputKindClick": {
+    "description": "Kind of desktop action."
+  },
+  "desktopInputKindTypeText": "Type text",
+  "@desktopInputKindTypeText": {
+    "description": "Kind of desktop action."
+  },
+  "desktopInputKindKeyChord": "Press keys",
+  "@desktopInputKindKeyChord": {
+    "description": "Kind of desktop action."
+  },
+  "desktopInputKindScroll": "Scroll",
+  "@desktopInputKindScroll": {
+    "description": "Kind of desktop action."
+  },
+  "desktopInputTargetValue": "{role}: {name}",
+  "@desktopInputTargetValue": {
+    "description": "Card value: element role and name.",
+    "placeholders": {"role": {"type": "String"}, "name": {"type": "String"}}
+  },
+  "desktopInputOnceNotice": "Approving allows this one action only. The next action asks again.",
+  "@desktopInputOnceNotice": {
+    "description": "Explains that an approval covers one desktop action."
+  },
   "approvalToolLine": "Tool: {tool}",
   "@approvalToolLine": {
     "description": "Names the agent tool waiting for approval.",

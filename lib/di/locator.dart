@@ -219,6 +219,8 @@ Future<void> setupCoreServices() async {
                 (await getApplicationSupportDirectory()).path,
           ),
           audit: agentActionAuditService,
+          // Resolved on first use; the gate is registered further down.
+          approvalGate: serviceLocator.get<ApprovalGateService>(),
         ),
       );
     }
