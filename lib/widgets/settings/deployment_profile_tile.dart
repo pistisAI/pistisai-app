@@ -16,10 +16,9 @@ import '../../services/settings_preference_service.dart';
 class DeploymentProfileTile extends StatefulWidget {
   const DeploymentProfileTile({
     super.key,
-    SettingsPreferenceService? preferences,
-    HardwareCapabilityService? hardware,
-  })  : _preferences = preferences,
-        _hardware = hardware;
+    this._preferences,
+    this._hardware,
+  });
 
   final SettingsPreferenceService? _preferences;
   final HardwareCapabilityService? _hardware;

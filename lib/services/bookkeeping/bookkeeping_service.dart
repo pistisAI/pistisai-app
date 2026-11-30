@@ -150,16 +150,12 @@ class _Suggestion {
 /// keyword rules. No cloud provider is ever used.
 class BookkeepingService extends ChangeNotifier {
   BookkeepingService({
-    required BookkeepingStorage storage,
-    ReceiptTextReader? reader,
-    LocalCategoryModel? categoryModel,
+    required this._storage,
+    this._reader,
+    this._categoryModel,
     DateTime Function()? now,
-    bool french = false,
-  })  : _storage = storage,
-        _reader = reader,
-        _categoryModel = categoryModel,
-        _now = now ?? DateTime.now,
-        _french = french;
+    this._french = false,
+  })  : _now = now ?? DateTime.now;
 
   final BookkeepingStorage _storage;
   final ReceiptTextReader? _reader;

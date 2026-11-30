@@ -78,16 +78,14 @@ typedef HermesProcessHome = Future<String?> Function(int port);
 /// differs is left in place so a local edit is not overwritten.
 class HermesBotInstallService {
   HermesBotInstallService({
-    String? Function()? readHome,
+    this._readHome,
     HermesAssetLoader? loadAsset,
     HermesCommandRunner? runHermes,
     bool Function()? isWeb,
-    HermesProcessHome? processHome,
-  })  : _readHome = readHome,
-        _loadAsset = loadAsset ?? _loadBundledAsset,
+    this._processHome,
+  })  : _loadAsset = loadAsset ?? _loadBundledAsset,
         _runHermes = runHermes ?? _runHermesProcess,
-        _isWeb = isWeb ?? (() => kIsWeb),
-        _processHome = processHome;
+        _isWeb = isWeb ?? (() => kIsWeb);
 
   static String get agentStep => Brand.current.packageTitle;
   static const desktopStep = 'Desktop embed';

@@ -75,7 +75,7 @@ Map<String, dynamic> _status({
           'databaseReachable': true,
           'services': ['api-backend'],
         },
-        if (lastAttempt != null) 'lastAttempt': lastAttempt,
+        'lastAttempt': ?lastAttempt,
       },
     };
 

@@ -24,9 +24,9 @@ const String hermesHarnessId = 'hermes';
 class HermesHarnessAdapter implements HarnessAdapter {
   HermesHarnessAdapter(
     this.service, {
-    required RuntimeSessionMap sessions,
+    required this._sessions,
     this.streamTurns = false,
-  }) : _sessions = sessions;
+  });
 
   /// The streaming service this adapter delegates to.
   final HermesStreamingService service;

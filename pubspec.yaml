@@ -6,7 +6,7 @@ repository: https://github.com/pistisAI/pistisai-app
 version: 1.6.28+236
 
 environment:
-  sdk: ">=3.5.0 <4.0.0"
+  sdk: ">=3.13.0 <4.0.0"
   flutter: 3.47.9
 
 dependencies:

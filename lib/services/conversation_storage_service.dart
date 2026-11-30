@@ -37,16 +37,13 @@ class ConversationStorageService {
   final Dio _dio;
 
   ConversationStorageService({
-    AuthService? authService,
-    Future<bool> Function()? cloudAllowed,
+    this._authService,
+    this._cloudAllowed,
     Dio? dio,
     LocalConversationStorage? localStorage,
-    ChannelStore? channelStore,
-  })  : _authService = authService,
-        _cloudAllowed = cloudAllowed,
-        _dio = dio ?? Dio(),
-        _localStorage = localStorage ?? LocalConversationStorage(),
-        _channelStore = channelStore {
+    this._channelStore,
+  })  : _dio = dio ?? Dio(),
+        _localStorage = localStorage ?? LocalConversationStorage() {
     if (dio == null) _setupDio();
   }
 

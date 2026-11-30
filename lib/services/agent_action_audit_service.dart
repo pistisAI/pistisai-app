@@ -23,7 +23,7 @@ abstract final class AgentAuditOutcome {
 ///
 /// Entries never leave the device unless the client explicitly exports them.
 class AgentActionAuditService {
-  AgentActionAuditService({required LocalBrain database}) : _database = database;
+  AgentActionAuditService({required this._database});
 
   final LocalBrain _database;
 

@@ -27,8 +27,8 @@ class Conversation {
     this.model,
     this.metadata = const {},
     this.runtimeSessions = const {},
-    ConversationChannel? channel,
-  }) : _channel = channel;
+    this._channel,
+  });
 
   /// The channel this conversation belongs to (#1067).
   ///

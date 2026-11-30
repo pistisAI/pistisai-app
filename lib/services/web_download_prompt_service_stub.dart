@@ -20,9 +20,9 @@ class WebDownloadPromptService extends ChangeNotifier {
   bool get isInitialized => _isInitialized;
 
   WebDownloadPromptService({
-    required AuthService authService,
+    required this._authService,
     required DesktopClientDetectionService clientDetectionService,
-  }) : _authService = authService;
+  });
 
   /// Initialize the service
   Future<void> initialize() async {

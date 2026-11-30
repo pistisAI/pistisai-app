@@ -12,10 +12,9 @@ import '../../l10n/app_localizations.dart';
 class CrashReportingTile extends StatefulWidget {
   const CrashReportingTile({
     super.key,
-    SettingsPreferenceService? preferences,
-    bool? reportingConfigured,
-  })  : _preferences = preferences,
-        _reportingConfigured = reportingConfigured;
+    this._preferences,
+    this._reportingConfigured,
+  });
 
   final SettingsPreferenceService? _preferences;
 

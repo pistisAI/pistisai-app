@@ -183,7 +183,7 @@ class _DnsConfigTabState extends State<DnsConfigTab> {
           _error = [
             l10n.adminDnsValidationFailed,
             ...lines.map((line) => '• $line'),
-            if (_error != null) _error!,
+            ?_error,
           ].join('\n');
         }
       });

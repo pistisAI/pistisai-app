@@ -64,8 +64,7 @@ abstract class DesktopControlConsentStore {
 /// "harness_share":b,"updated_at":"UTC time"}`.
 class FileDesktopControlConsentStore implements DesktopControlConsentStore {
   FileDesktopControlConsentStore(
-      {required Future<String?> Function() supportDir})
-      : _supportDir = supportDir;
+      {required this._supportDir});
 
   static const String directoryName = 'desktop-control';
   static const String fileName = 'consent.json';

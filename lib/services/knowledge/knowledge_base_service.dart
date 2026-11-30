@@ -135,12 +135,11 @@ class KnowledgeFolderStatus {
 
 class KnowledgeBaseService {
   KnowledgeBaseService({
-    required LocalBrain brain,
+    required this._brain,
     KnowledgeFileSystem? fileSystem,
     KnowledgeEmbeddingClient? embeddingClient,
     this.limits = const KnowledgeLimits(),
-  })  : _brain = brain,
-        _fs = fileSystem ?? KnowledgeFileSystem.create(),
+  })  : _fs = fileSystem ?? KnowledgeFileSystem.create(),
         _embeddings = embeddingClient;
 
   static const Set<String> indexedExtensions = {'txt', 'md', 'markdown'};

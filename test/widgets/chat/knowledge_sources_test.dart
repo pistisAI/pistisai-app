@@ -29,7 +29,7 @@ Message _reply(String text, {List<KnowledgeSource>? sources, String? notice}) {
     metadata: {
       if (sources != null)
         'knowledge_sources': [for (final s in sources) s.toJson()],
-      if (notice != null) 'knowledge_notice': notice,
+      'knowledge_notice': ?notice,
     },
   );
 }

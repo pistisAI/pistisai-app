@@ -40,16 +40,13 @@ class AdminDataFlushService extends ChangeNotifier {
   DateTime? _tokenExpiresAt;
 
   AdminDataFlushService({
-    required AuthService authService,
+    required this._authService,
     Dio? dio,
     FlutterSecureStorage? secureStorage,
-    ConversationStorageService? conversationStorage,
-    Future<bool> Function()? cloudAllowed,
-  })  : _authService = authService,
-        _dio = dio ?? Dio(),
-        _secureStorage = secureStorage ?? const FlutterSecureStorage(),
-        _conversationStorage = conversationStorage,
-        _cloudAllowed = cloudAllowed {
+    this._conversationStorage,
+    this._cloudAllowed,
+  })  : _dio = dio ?? Dio(),
+        _secureStorage = secureStorage ?? const FlutterSecureStorage() {
     _setupDio();
   }
 

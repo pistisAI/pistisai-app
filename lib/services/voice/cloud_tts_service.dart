@@ -99,7 +99,7 @@ class CloudTtsService {
     String? ttsCommand,
     String? ffmpegCommand,
     Directory? outputDirectory,
-    Duration timeout = const Duration(seconds: 45),
+    this._timeout = const Duration(seconds: 45),
     CloudTtsConsentChecker? isAllowed,
   })  : _processRunner = processRunner ?? Process.run,
         _ttsCommand = ttsCommand ??
@@ -113,7 +113,6 @@ class CloudTtsService {
               Platform.environment,
               tempDirectory: Directory.systemTemp.path,
             )),
-        _timeout = timeout,
         // Fail closed: no outbound Microsoft speech without explicit consent.
         _isAllowed = isAllowed ?? (() async => false);
 

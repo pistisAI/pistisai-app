@@ -31,12 +31,10 @@ class PlatformHardwareProbe {
   PlatformHardwareProbe({
     required this.operatingSystem,
     required ProbeCommandRunner runCommand,
-    required ProbeFileReader readFile,
-    Map<String, String> environment = const {},
+    required this._readFile,
+    this._environment = const {},
     this.probeTimeout = defaultProbeTimeout,
-  })  : _run = runCommand,
-        _readFile = readFile,
-        _environment = environment;
+  })  : _run = runCommand;
 
   static const Duration defaultProbeTimeout = Duration(seconds: 3);
 

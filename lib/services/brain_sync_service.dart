@@ -19,19 +19,16 @@ class BrainSyncService {
   BrainSyncService(
     LocalBrain db, {
     String? backendUrl,
-    String? authToken,
-    Future<bool> Function()? cloudAllowed,
+    this._authToken,
+    this._cloudAllowed,
   })  : _db = db,
-        _backendUrl = backendUrl ?? Brand.current.apiBaseUrl,
-        _authToken = authToken,
-        _cloudAllowed = cloudAllowed;
+        _backendUrl = backendUrl ?? Brand.current.apiBaseUrl;
 
   @visibleForTesting
-  BrainSyncService.forTest({Future<bool> Function()? cloudAllowed})
+  BrainSyncService.forTest({this._cloudAllowed})
       : _db = null,
         _backendUrl = '',
-        _authToken = null,
-        _cloudAllowed = cloudAllowed;
+        _authToken = null;
 
   /// Whether the user chose the cloud. When absent or false, sync sends
   /// nothing.

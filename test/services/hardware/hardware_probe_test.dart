@@ -224,7 +224,7 @@ void main() {
       final never = Completer<ProbeCommandOutput?>();
       final probe = PlatformHardwareProbe(
         operatingSystem: 'macos',
-        runCommand: (_, __, ___) => never.future,
+        runCommand: (_, _, _) => never.future,
         readFile: (_) async => null,
         probeTimeout: const Duration(milliseconds: 20),
       );

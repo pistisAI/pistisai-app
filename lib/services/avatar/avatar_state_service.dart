@@ -23,14 +23,11 @@ class AvatarStateService extends ChangeNotifier {
   String? _error;
 
   AvatarStateService({
-    required LocalBrain database,
-    required PersonalityEngine personalityEngine,
-    required EvolutionTracker evolutionTracker,
-    required MarkdownSyncService markdownSyncService,
-  })  : _database = database,
-        _personalityEngine = personalityEngine,
-        _evolutionTracker = evolutionTracker,
-        _markdownSyncService = markdownSyncService;
+    required this._database,
+    required this._personalityEngine,
+    required this._evolutionTracker,
+    required this._markdownSyncService,
+  });
 
   // Getters
   ExtendedAvatarProfile? get currentProfile => _currentProfile;

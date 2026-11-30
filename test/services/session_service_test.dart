@@ -89,7 +89,7 @@ Daily briefing                Summary sent            2h ago        cron_daily_1
     test('throws when hermes fails instead of returning an empty list',
         () async {
       final service = SessionService(
-        processRunner: (_, __) async =>
+        processRunner: (_, _) async =>
             ProcessResult(0, 2, '', 'no such command'),
       );
       await expectLater(
@@ -101,7 +101,7 @@ Daily briefing                Summary sent            2h ago        cron_daily_1
 
     test('throws when hermes cannot be started', () async {
       final service = SessionService(
-        processRunner: (_, __) async =>
+        processRunner: (_, _) async =>
             throw const ProcessException('hermes', ['sessions', 'list']),
       );
       await expectLater(

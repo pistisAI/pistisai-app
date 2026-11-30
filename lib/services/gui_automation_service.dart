@@ -21,12 +21,10 @@ typedef GuiConsentAudit = Future<void> Function({
 /// the screen-capture and computer-use tools while it is off or unreadable.
 class GuiAutomationService extends ChangeNotifier {
   GuiAutomationService({
-    AgentRuntimeKind? harness,
-    GuiConsentAudit? recordAudit,
+    this._harness,
+    this._recordAudit,
     GuiConsentStateStore? stateStore,
-  })  : _harness = harness,
-        _recordAudit = recordAudit,
-        _stateStore = stateStore ?? FileGuiConsentStateStore();
+  })  : _stateStore = stateStore ?? FileGuiConsentStateStore();
 
   final AgentRuntimeKind? _harness;
   final GuiConsentAudit? _recordAudit;

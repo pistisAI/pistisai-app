@@ -67,15 +67,13 @@ class AgentStatusService {
 
   /// Create a new agent status service
   ///
-  /// [connectionManager] Connection manager for WebSocket communication
+  /// [_connectionManager] Connection manager for WebSocket communication
   /// [pollInterval] How often to poll (default: 2 seconds)
   AgentStatusService({
-    ConnectionManagerService? connectionManager,
+    this._connectionManager,
     Duration? pollInterval,
-    LocalBrain? db,
-  })  : _connectionManager = connectionManager,
-        _pollInterval = pollInterval ?? const Duration(seconds: 2),
-        _db = db {
+    this._db,
+  })  : _pollInterval = pollInterval ?? const Duration(seconds: 2) {
     debugPrint('[AgentStatusService] Initialized with WebSocket polling');
   }
 

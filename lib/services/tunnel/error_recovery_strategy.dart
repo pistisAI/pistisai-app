@@ -115,16 +115,12 @@ class ErrorRecoveryStrategy {
   /// @param flushQueuedRequests - Function to flush queued requests
   /// @param refreshAuthToken - Optional function to refresh auth token
   ErrorRecoveryStrategy({
-    required ReconnectionManager reconnectionManager,
-    required Future<bool> Function() testConnection,
-    required Future<void> Function() reconnect,
-    required Future<void> Function() flushQueuedRequests,
-    Future<void> Function()? refreshAuthToken,
-  })  : _reconnectionManager = reconnectionManager,
-        _testConnection = testConnection,
-        _reconnect = reconnect,
-        _flushQueuedRequests = flushQueuedRequests,
-        _refreshAuthToken = refreshAuthToken;
+    required this._reconnectionManager,
+    required this._testConnection,
+    required this._reconnect,
+    required this._flushQueuedRequests,
+    this._refreshAuthToken,
+  });
 
   /// Attempt recovery from an error
   ///

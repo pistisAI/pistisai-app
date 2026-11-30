@@ -226,7 +226,7 @@ class EvolutionTracker {
     'generous',
   };
 
-  EvolutionTracker({required LocalBrain database}) : _database = database;
+  EvolutionTracker({required this._database});
 
   /// Analyzes and stores depth metrics for a conversation.
   Future<void> trackConversation(models.Conversation conversation) async {

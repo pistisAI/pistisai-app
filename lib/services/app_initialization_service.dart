@@ -16,8 +16,8 @@ class AppInitializationService extends ChangeNotifier {
   bool _isInitializing = false;
 
   AppInitializationService({
-    required AuthService authService,
-  }) : _authService = authService {
+    required this._authService,
+  }) {
     // Listen for auth state changes
     _authService.addListener(_onAuthStateChanged);
 

@@ -56,10 +56,9 @@ class StreamingProxyService extends ChangeNotifier {
   StreamingProxyService({
     String? baseUrl,
     Duration? timeout,
-    AuthService? authService,
+    this._authService,
   })  : _baseUrl = baseUrl ?? AppConfig.apiBaseUrl,
-        _timeout = timeout ?? AppConfig.apiTimeout,
-        _authService = authService {
+        _timeout = timeout ?? AppConfig.apiTimeout {
     _setupDio();
     if (kDebugMode) {
       debugPrint('[StreamingProxy] Service initialized');

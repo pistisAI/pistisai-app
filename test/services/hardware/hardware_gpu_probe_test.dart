@@ -147,7 +147,7 @@ void main() {
       final never = Completer<ProbeCommandOutput?>();
       final probe = PlatformHardwareProbe(
         operatingSystem: 'linux',
-        runCommand: (exe, _, __) =>
+        runCommand: (exe, _, _) =>
             exe == 'rocm-smi' ? never.future : Future.value(_ok('x86_64\n')),
         readFile: (path) async => switch (path) {
           '/sys/class/drm/card0/device/vendor' => '0x1002',

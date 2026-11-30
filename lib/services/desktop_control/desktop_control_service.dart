@@ -59,12 +59,10 @@ class ConsentChangeResult {
 /// gate is wired in a later slice.
 class DesktopControlService {
   DesktopControlService({
-    required DesktopControlBackend backend,
+    required this._backend,
     required DesktopControlConsentStore consentStore,
-    required AgentActionAuditService audit,
-  })  : _backend = backend,
-        _store = consentStore,
-        _audit = audit;
+    required this._audit,
+  })  : _store = consentStore;
 
   final DesktopControlBackend _backend;
   final DesktopControlConsentStore _store;
@@ -414,8 +412,8 @@ class DesktopControlService {
       'capability': capability,
       'backend': _backend.name,
       'requester': requester.name,
-      if (reason != null) 'reason': reason,
-      if (landing != null) 'landing': landing,
+      'reason': ?reason,
+      'landing': ?landing,
       if (act != null) ...<String, dynamic>{
         'act_kind': act.kind.name,
         if (act.targetApp != null) 'target_app': _cap(act.targetApp),

@@ -34,13 +34,11 @@ class DesktopClientDetectionService extends ChangeNotifier {
   final bool _enabledOnThisPlatform;
 
   DesktopClientDetectionService({
-    required AuthService authService,
-    Future<bool> Function()? cloudAllowed,
+    required this._authService,
+    this._cloudAllowed,
     Dio? dio,
     bool? enabledOnThisPlatform,
-  })  : _authService = authService,
-        _cloudAllowed = cloudAllowed,
-        _dio = dio ?? Dio(),
+  })  : _dio = dio ?? Dio(),
         _enabledOnThisPlatform = enabledOnThisPlatform ?? kIsWeb {
     _setupDio();
   }

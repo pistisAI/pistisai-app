@@ -114,7 +114,7 @@ void main() {
     test('throws when hermes exits with an error, instead of returning []',
         () async {
       final failing = CronService(
-        processRunner: (_, __) async =>
+        processRunner: (_, _) async =>
             ProcessResult(0, 1, '', 'hermes: unknown command'),
       );
       await expectLater(
@@ -131,7 +131,7 @@ void main() {
 
     test('throws when the hermes command cannot be started', () async {
       final missing = CronService(
-        processRunner: (_, __) async =>
+        processRunner: (_, _) async =>
             throw const ProcessException('hermes', ['cron', 'list']),
       );
       await expectLater(

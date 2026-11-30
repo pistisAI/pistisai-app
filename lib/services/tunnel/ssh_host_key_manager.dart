@@ -33,7 +33,7 @@ class SSHHostKeyManager {
 
   final SharedPreferences _prefs;
 
-  SSHHostKeyManager({required SharedPreferences prefs}) : _prefs = prefs;
+  SSHHostKeyManager({required this._prefs});
 
   /// Verify host key using TOFU pattern
   ///

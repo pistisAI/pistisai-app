@@ -33,12 +33,10 @@ class PlatformCategoryFilter extends ChangeNotifier {
   static const Duration _cacheDuration = Duration(minutes: 5);
 
   PlatformCategoryFilter({
-    required AuthService authService,
-    AdminCenterService? adminCenterService,
-    EnhancedUserTierService? tierService,
-  })  : _authService = authService,
-        _adminCenterService = adminCenterService,
-        _tierService = tierService {
+    required this._authService,
+    this._adminCenterService,
+    this._tierService,
+  }) {
     _initializePlatformDetection();
     _authService.addListener(_onAuthStateChanged);
   }

@@ -16,14 +16,12 @@ class HermesProvider {
 
   /// Create a new Hermes provider.
   ///
-  /// [baseUrl] is the base URL for hermes-agent API (e.g., 'http://localhost:1337').
-  /// [apiKey] is the API key for authentication.
+  /// [_baseUrl] is the base URL for hermes-agent API (e.g., 'http://localhost:1337').
+  /// [_apiKey] is the API key for authentication.
   HermesProvider({
-    String baseUrl = 'http://localhost:1337',
-    required String apiKey,
-  })  : _baseUrl = baseUrl,
-        _apiKey = apiKey,
-        _client = http.Client();
+    this._baseUrl = 'http://localhost:1337',
+    required this._apiKey,
+  })  : _client = http.Client();
 
   /// Make a chat completion request.
   ///
