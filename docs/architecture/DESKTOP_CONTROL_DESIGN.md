@@ -1,4 +1,4 @@
-# Design: app-owned desktop control with harness assist
+# Design: app-owned, harness-driven desktop control
 
 Status: planned design. Nothing here is shipped unless [DESKTOP_CONTROL.md](DESKTOP_CONTROL.md) says so.
 
@@ -6,7 +6,7 @@ Tracking issue: #1240. File and line references were verified against `origin/ma
 
 The owner decisions below are fixed:
 - the capability is in the frozen core;
-- it works with no harness;
+- it is app-owned and harness-driven: the capability, consent, policy, approval and audit live in the app, a harness supplies the reasoning and initiates actions through the app's bridge, and there is no in-app agent or tool-calling loop. With no harness running, no autonomous desktop-control action is initiated;
 - consent is stored by the app before first use;
 - every action is audited;
 - the default is read-only, and drafts-only for accounting apps;
@@ -64,7 +64,7 @@ class DesktopControlService {                          // the only holder of the
 ```
 
 - **Pipeline for every call:** consent, then policy, then the approval gate (for acts), then the backend, then the audit row. The backend itself is never registered in DI.
-- **The service works without auth or a harness.** It is registered in core services, desktop only.
+- **The service is app-owned and harness-driven.** It is registered in core services, desktop only. Nothing in the app calls it to act on its own initiative; the app must not grow its own agent loop.
 - **`probe()` decides what the UI offers.** An unsupported capability is shown as "not available", with the reason; never as a dead switch.
 - **"Done" is reported only for `verified`.** That means the result was read back through the UI tree or the field value. Otherwise the UI says "sent, not confirmed".
 - **Typed acts.** `DesktopAct` is a typed model and replaces the `"click(x,y)"` string parser. Semantic acts (an AT-SPI action, an AX action, a UIA pattern) are preferred over coordinates, so that the approval card can name the target.
@@ -79,11 +79,13 @@ class DesktopControlService {                          // the only holder of the
 | macOS | ScreenCaptureKit (12.3+); AXUIElement tree; CGWindowList | AX actions preferred; CGEvent | TCC: Screen Recording and Accessibility. The app probes for these, deep-links to System Settings, and never claims a grant it cannot read. The sandbox question is in §7. |
 | Windows | Windows.Graphics.Capture, with DXGI as the fallback; UI Automation tree | UIA Invoke/Value preferred; `SendInput` (`KEYEVENTF_UNICODE`) | UIPI blocks elevated windows, and the secure desktop is unreachable. Both are reported as `refused`. The app never elevates and never requests `uiAccess`. |
 
-### Harness assist (never a prerequisite)
+### Harness bridge (the primary initiation path)
+- **A harness is required.** The app cannot do the reasoning itself. The harness decides what to read or do and initiates each call through this bridge. The app enforces everything else.
 - **Routes.** Loopback router routes `/api/pistisai/desktop/{capabilities,read,act}`. They **always** require a dedicated bridge token, even in loopback-only mode, because any local process can reach loopback.
 - **Same pipeline.** A bridge call runs `DesktopControlService` with `Requester.harness(name)`: the same consent, policy, in-app approval card and audit. The harness holds no OS permission.
 - **Separate consent to share.** Frames or UI text given to a harness may reach its model provider, so a separate `harness_share` consent is needed. It is off by default.
-- **Remote Hermes.** No bridge is set up, and local control still works.
+- **Remote Hermes.** No bridge is set up, so a remote harness cannot drive desktop control.
+- **Revocation.** A person can revoke any capability at any time, and the tray item "Stop desktop control" remains; it denies pending approvals and aborts the act in progress.
 - **Open point.** Whether Hermes plugins can register tools is **UNKNOWN**. Today they use hooks only.
 
 ## 3. Consent
@@ -137,7 +139,7 @@ Reuse `AgentActionAuditService`, with no schema change.
 
 ## 6. Implementation slices (dependency order)
 
-1. **Docs (this change).** Rewrite `DESKTOP_CONTROL.md` for app-owned control with harness assist. Everything not shipped is marked "planned". Fix the "the app never captures" claim in `VISION_SYSTEM.md:17-18`. *Accept:* no claim ahead of the code.
+1. **Docs (this change).** Rewrite `DESKTOP_CONTROL.md` for app-owned, harness-driven control. Everything not shipped is marked "planned". Fix the "the app never captures" claim in `VISION_SYSTEM.md:17-18`. *Accept:* no claim ahead of the code.
 2. **Close the ungated native surface (security hardening).**
    - Split the shared handler.
    - Remove `executeAction` and `takeScreenshot` from the unreferenced `gui_automation` channel.
@@ -156,16 +158,16 @@ Reuse `AgentActionAuditService`, with no schema change.
    - the commit-act table is enforced;
    - a timeout denies;
    - the backend is never called on a deny.
-5. **Consent UI, first-use sheets, tray stop, and the Hermes mirror,** with en and fr strings. *Tests:* the off / on / blocked-by-system states; mirror read-back failure.
-6. **Read backends**, one PR per OS, all three before enabling:
+5. **Harness bridge (primary initiation path),** right after core and approval: the router routes with a mandatory token, the plugin tools, and the `requester=harness` audit, tested against `FakeBackend`. *Tests:* no token or a wrong token gives 403; a call with consent off is refused and audited; Python plugin tests. Blocked on the plugin-API unknown.
+6. **Consent UI, first-use sheets, tray stop, and the Hermes mirror,** with en and fr strings. *Tests:* the off / on / blocked-by-system states; mirror read-back failure.
+7. **Read backends**, one PR per OS, all three before enabling:
    - Linux (X11 and portal) gets an Xvfb capture test with a pixel check, plus an AT-SPI tree read of the app's own window.
    - Windows and macOS get compile and `probe()` smoke tests in CI.
    - TCC, WGC and the Wayland portal get manual checklists on the physical rig.
-7. **Act backends**, one PR per OS:
+8. **Act backends**, one PR per OS:
    - Linux: an Xvfb XTest type-and-read-back test.
    - Windows: `SendInput` into a test window owned by the app, if the hosted runner has an interactive desktop (UNKNOWN).
    - macOS: manual.
-8. **Harness bridge:** the router routes with a mandatory token, the plugin tools, and the `requester=harness` audit. *Tests:* no token or a wrong token gives 403; a call with consent off is refused and audited; Python plugin tests. Blocked on the plugin-API unknown.
 9. **Privacy text:** `PRIVACY.md` §2.6 and `web/privacy.html`, in the PR that ships the first read backend.
 
 ## 7. Risks and unknowns
@@ -183,12 +185,11 @@ Reuse `AgentActionAuditService`, with no schema change.
 
 These are asked one at a time on the internal planning channel. No answers are recorded here.
 
-1. Without a harness, what drives desktop control: only actions the user triggers in the app, or a tool-calling loop on a local model inside the app?
-2. Once the bridge exists, should the plugin hook block Hermes's own `computer_use` permanently, so that every act passes the app's approval gate? Today, consent alone lets it act without per-action approval.
-3. May the macOS build drop the App Sandbox and ship as a signed, notarized Developer ID build, if a signed-build test shows that control is impossible inside the sandbox?
-4. Approval granularity: one card per action, or one card for a short, fully listed sequence in the same window?
-5. Should the first-run "screen control" profile choice grant screen read only, with input control always asked separately?
-6. Which accounting apps are on the first drafts-only list, and are accounting websites in a browser in scope?
-7. If the audit row cannot be written, should screen reads also be refused, or only acts and grants?
-8. On Wayland compositors without the RemoteDesktop portal: ship read-only there, or is a privileged input fallback wanted?
-9. Is hard-blocking commit acts in accounting apps (not even approvable) the intended v1 rule?
+1. Once the bridge exists, should the plugin hook block Hermes's own `computer_use` permanently, so that every act passes the app's approval gate? Today, consent alone lets it act without per-action approval.
+2. May the macOS build drop the App Sandbox and ship as a signed, notarized Developer ID build, if a signed-build test shows that control is impossible inside the sandbox?
+3. Approval granularity: one card per action, or one card for a short, fully listed sequence in the same window?
+4. Should the first-run "screen control" profile choice grant screen read only, with input control always asked separately?
+5. Which accounting apps are on the first drafts-only list, and are accounting websites in a browser in scope?
+6. If the audit row cannot be written, should screen reads also be refused, or only acts and grants?
+7. On Wayland compositors without the RemoteDesktop portal: ship read-only there, or is a privileged input fallback wanted?
+8. Is hard-blocking commit acts in accounting apps (not even approvable) the intended v1 rule?

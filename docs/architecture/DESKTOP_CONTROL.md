@@ -4,7 +4,7 @@ Desktop Control lets Pistisai inspect and operate the local desktop through expl
 
 ## Ownership (owner decision) and status
 
-The owner decision is that desktop control is **app-owned, with harness assist**: the app holds consent, policy, approval and audit, works with no harness, and a harness may call it through a token-protected bridge. **This is planned, not shipped.** The design is in [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). This decision supersedes the earlier rule that GUI control belongs to the harness plugin and that the app must not capture the screen.
+The owner decision is that desktop control is **app-owned and harness-driven**: the capability, consent, policy, approval and audit live in the app, and actions are initiated by a harness through a token-protected bridge in the app. A harness is required, because the app cannot do the reasoning. There is no in-app agent loop, and with no harness running no autonomous desktop-control action is initiated. **This is planned, not shipped.** The design is in [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). This decision supersedes the earlier rule that GUI control belongs to the harness plugin and that the app must not capture the screen.
 
 What the code does today:
 
@@ -108,7 +108,7 @@ GUI control flow:
 
 ## Planned Work
 
-- App-owned desktop control with harness assist (consent store, policy, approval, audit, per-OS backends, harness bridge). See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). None of it is shipped.
+- App-owned, harness-driven desktop control (consent store, policy, approval, audit, per-OS backends, harness bridge). See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). None of it is shipped.
 - Hardening of the native Linux and Windows handlers.
 - Macro recording and replay are not in the app. They belong to a harness plugin when that plugin offers them.
 
