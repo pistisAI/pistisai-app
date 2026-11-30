@@ -342,6 +342,27 @@ void main() {
       });
     });
 
+    test('the timeout notice follows the gate flag, not the note wording', () {
+      fakeAsync((async) {
+        final coordinator = build();
+        unawaited(coordinator.onApprovalRequested(request(attended: false)));
+        async.flushMicrotasks();
+        async.elapse(const Duration(minutes: 5, seconds: 1));
+        async.flushMicrotasks();
+        expect(notices.single.reason, ToolApprovalNoticeReason.timedOut);
+
+        // Same wording without the flag is not a timeout.
+        notices.clear();
+        unawaited(coordinator
+            .onApprovalRequested(request(requestId: 'req_2', attended: false)));
+        async.flushMicrotasks();
+        gate.resolve(gate.pendingRequests.single.id, ApprovalVerdict.denied,
+            note: 'denied (timed out)');
+        async.flushMicrotasks();
+        expect(notices, isEmpty);
+      });
+    });
+
     test('a request whose run ended is dropped and not answered', () async {
       final coordinator = build();
       final done = coordinator.onApprovalRequested(request());

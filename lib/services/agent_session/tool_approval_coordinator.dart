@@ -238,7 +238,7 @@ class ToolApprovalCoordinator implements HarnessApprovalSink {
       return;
     }
 
-    if (!approved && decision.note == 'denied (timed out)') {
+    if (!approved && decision.timedOut) {
       _notify(request.channelId, tool, ToolApprovalNoticeReason.timedOut);
     }
     var delivered = false;

@@ -61,12 +61,16 @@ class ApprovalDecision {
     required this.verdict,
     required this.decidedAt,
     this.note,
+    this.timedOut = false,
   });
 
   final String requestId;
   final ApprovalVerdict verdict;
   final DateTime decidedAt;
   final String? note;
+
+  /// True when the gate denied the request because nobody answered in time.
+  final bool timedOut;
 }
 
 /// One logged approval decision for the local audit trail.
@@ -94,8 +98,7 @@ class ApprovalDeniedException implements Exception {
   final String? note;
 
   @override
-  String toString() =>
-      'ApprovalDeniedException: "${action.title}" was denied'
+  String toString() => 'ApprovalDeniedException: "${action.title}" was denied'
       '${note == null || note!.isEmpty ? '' : ' ($note)'}';
 }
 
@@ -214,6 +217,7 @@ class ApprovalGateService extends ChangeNotifier {
           action.id,
           ApprovalVerdict.denied,
           note: 'denied (timed out)',
+          timedOut: true,
         );
       });
     }
@@ -231,6 +235,7 @@ class ApprovalGateService extends ChangeNotifier {
     String requestId,
     ApprovalVerdict verdict, {
     String? note,
+    bool timedOut = false,
   }) {
     final pending = _pending.remove(requestId);
     if (pending == null) return;
@@ -241,6 +246,7 @@ class ApprovalGateService extends ChangeNotifier {
       verdict: verdict,
       decidedAt: DateTime.now(),
       note: note,
+      timedOut: timedOut,
     );
     _recordDecision(pending.action, decision);
     if (!pending.completer.isCompleted) {
