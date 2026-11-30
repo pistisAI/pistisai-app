@@ -17,6 +17,7 @@ flutter test \
   test/screens/onboarding/welcome_layout_test.dart \
   test/screens/onboarding/connection_test_step_hermes_default_test.dart \
   test/services/hardware/ \
+  test/native/native_channel_surface_test.dart \
   test/screens/ui_gaps_860_861_test.dart \
   test/models/ \
   test/services/bookkeeping/ \

@@ -1,6 +1,7 @@
 #include "platform_channels.h"
 #include <flutter_linux/flutter_linux.h>
 #include <cstring>
+#include <exception>
 #include <iostream>
 #include <fstream>
 #include <algorithm>
@@ -165,126 +166,6 @@ static GVariant* call_dbus_portal(const gchar* object_path, const gchar* interfa
   return result;
 }
 
-static FlValue* capture_screenshot_wayland(const char* path) {
-  GError* error = nullptr;
-
-  GVariant* result = call_dbus_portal(
-    "/org/freedesktop/portal/desktop",
-    "org.freedesktop.portal.Screenshot",
-    "Screenshot",
-    g_variant_new("(sa{sv})", "", nullptr),
-    &error
-  );
-
-  if (!result) {
-    std::cerr << "[PlatformChannels] Portal screenshot failed: " << error->message << std::endl;
-    g_error_free(error);
-    return fl_value_new_bool(false);
-  }
-
-  guint32 response;
-  GVariant* results;
-  g_variant_get(result, "(u@a{sv})", &response, &results);
-
-  if (response != 0) {
-    std::cerr << "[PlatformChannels] Portal screenshot denied by user" << std::endl;
-    g_variant_unref(results);
-    g_variant_unref(result);
-    return fl_value_new_bool(false);
-  }
-
-  GVariant* uri_variant = g_variant_lookup_value(results, "uri", nullptr);
-  if (!uri_variant) {
-    std::cerr << "[PlatformChannels] Portal screenshot returned no URI" << std::endl;
-    g_variant_unref(results);
-    g_variant_unref(result);
-    return fl_value_new_bool(false);
-  }
-
-  const gchar* uri = g_variant_get_string(uri_variant, nullptr);
-  gchar* file_path = g_filename_from_uri(uri, nullptr, nullptr);
-
-  if (file_path) {
-    std::ifstream src(file_path, std::ios::binary);
-    std::ofstream dst(path, std::ios::binary);
-    dst << src.rdbuf();
-    g_free(file_path);
-  }
-
-  g_variant_unref(results);
-  g_variant_unref(result);
-
-  return fl_value_new_bool(true);
-}
-
-static FlValue* capture_screenshot_x11(const char* path) {
-  if (!x11_state.display) {
-    return fl_value_new_bool(false);
-  }
-
-  int screen_width = DisplayWidth(x11_state.display, x11_state.screen_num);
-  int screen_height = DisplayHeight(x11_state.display, x11_state.screen_num);
-
-  XImage* x_image = XGetImage(x11_state.display, x11_state.root_window, 0, 0,
-                               screen_width, screen_height, AllPlanes, ZPixmap);
-
-  if (!x_image) {
-    std::cerr << "[PlatformChannels] Failed to capture X11 screenshot" << std::endl;
-    return fl_value_new_bool(false);
-  }
-
-  std::ofstream file(path, std::ios::binary);
-  bool success = false;
-
-  if (file.is_open()) {
-    file << "P6\n" << screen_width << " " << screen_height << "\n255\n";
-
-    for (int y = 0; y < screen_height; y++) {
-      for (int x = 0; x < screen_width; x++) {
-        unsigned long pixel = XGetPixel(x_image, x, y);
-        unsigned char red = (pixel & x_image->red_mask) >> 16;
-        unsigned char green = (pixel & x_image->green_mask) >> 8;
-        unsigned char blue = (pixel & x_image->blue_mask);
-
-        file.write(reinterpret_cast<const char*>(&red), 1);
-        file.write(reinterpret_cast<const char*>(&green), 1);
-        file.write(reinterpret_cast<const char*>(&blue), 1);
-      }
-    }
-    success = true;
-    file.close();
-  }
-
-  XFree(x_image);
-  return fl_value_new_bool(success);
-}
-
-static FlValue* capture_screenshot(FlValue* args) {
-  if (!init_backend()) {
-    return fl_value_new_bool(false);
-  }
-
-  const char* path = nullptr;
-  if (fl_value_get_type(args) == FL_VALUE_TYPE_MAP) {
-    FlValue* path_value = fl_value_lookup_string(args, "path");
-    if (path_value && fl_value_get_type(path_value) == FL_VALUE_TYPE_STRING) {
-      path = fl_value_get_string(path_value);
-    }
-  }
-
-  if (!path) {
-    return fl_value_new_bool(false);
-  }
-
-  if (backend == Backend::WAYLAND) {
-    return capture_screenshot_wayland(path);
-  } else if (backend == Backend::X11) {
-    return capture_screenshot_x11(path);
-  }
-
-  return fl_value_new_bool(false);
-}
-
 static FlValue* capture_region_wayland(int x, int y, int width, int height, const char* path) {
   GError* error = nullptr;
 
@@ -413,94 +294,6 @@ static FlValue* capture_region(FlValue* args) {
   }
 
   return fl_value_new_bool(false);
-}
-
-static FlValue* execute_action(FlValue* args) {
-  if (!init_backend()) {
-    return fl_value_new_string("Backend not initialized");
-  }
-
-  if (backend == Backend::WAYLAND) {
-    return fl_value_new_string("Input automation on Wayland requires XWayland");
-  }
-
-  if (fl_value_get_type(args) != FL_VALUE_TYPE_MAP) {
-    return fl_value_new_string("Invalid arguments");
-  }
-
-  FlValue* action_value = fl_value_lookup_string(args, "action");
-  if (!action_value || fl_value_get_type(action_value) != FL_VALUE_TYPE_STRING) {
-    return fl_value_new_string("No action specified");
-  }
-
-  const char* action = fl_value_get_string(action_value);
-  std::string action_str(action);
-
-  bool success = false;
-
-  if (action_str.find("click(") == 0) {
-    size_t start = action_str.find("(");
-    size_t comma = action_str.find(",");
-    size_t end = action_str.find(")");
-
-    if (start != std::string::npos && comma != std::string::npos && end != std::string::npos) {
-      int x = std::stoi(action_str.substr(start + 1, comma - start - 1));
-      int y = std::stoi(action_str.substr(comma + 1, end - comma - 1));
-
-      XTestFakeMotionEvent(x11_state.display, x11_state.screen_num, x, y, CurrentTime);
-      XTestFakeButtonEvent(x11_state.display, 1, True, CurrentTime);
-      XTestFakeButtonEvent(x11_state.display, 1, False, CurrentTime);
-      XFlush(x11_state.display);
-      success = true;
-    }
-  } else if (action_str.find("keypress(") == 0) {
-    size_t start = action_str.find("(");
-    size_t end = action_str.find(")");
-
-    if (start != std::string::npos && end != std::string::npos) {
-      std::string key = action_str.substr(start + 1, end - start - 1);
-
-      KeySym keysym = NoSymbol;
-      if (key == "Enter") keysym = XK_Return;
-      else if (key == "Tab") keysym = XK_Tab;
-      else if (key == "Escape") keysym = XK_Escape;
-      else if (key == "Backspace") keysym = XK_BackSpace;
-      else if (key == "Delete") keysym = XK_Delete;
-      else if (key == "space") keysym = XK_space;
-      else if (key.length() == 1) {
-        keysym = XStringToKeysym(key.c_str());
-      }
-
-      if (keysym != NoSymbol) {
-        KeyCode keycode = XKeysymToKeycode(x11_state.display, keysym);
-        if (keycode != 0) {
-          XTestFakeKeyEvent(x11_state.display, keycode, True, CurrentTime);
-          XTestFakeKeyEvent(x11_state.display, keycode, False, CurrentTime);
-          XFlush(x11_state.display);
-          success = true;
-        }
-      }
-    }
-  } else if (action_str.find("scroll(") == 0) {
-    size_t start = action_str.find("(");
-    size_t end = action_str.find(")");
-
-    if (start != std::string::npos && end != std::string::npos) {
-      std::string direction = action_str.substr(start + 1, end - start - 1);
-
-      int button = 4;
-      if (direction == "down") button = 5;
-      else if (direction == "left") button = 6;
-      else if (direction == "right") button = 7;
-
-      XTestFakeButtonEvent(x11_state.display, button, True, CurrentTime);
-      XTestFakeButtonEvent(x11_state.display, button, False, CurrentTime);
-      XFlush(x11_state.display);
-      success = true;
-    }
-  }
-
-  return fl_value_new_string(success ? "Executed successfully" : "Execution failed");
 }
 
 static FlValue* get_windows_wayland() {
@@ -1079,126 +872,149 @@ static FlValue* ocr_dispose() {
   return fl_value_new_bool(true);
 }
 
-static void platform_channels_method_call_handler(FlMethodChannel* channel,
-                                                   FlMethodCall* method_call,
-                                                   gpointer user_data) {
-    const gchar* method = fl_method_call_get_name(method_call);
-    FlValue* args = fl_method_call_get_args(method_call);
-
+// Each channel answers only its own methods; anything else is NotImplemented.
+static void respond_with_result(FlMethodCall* method_call, FlValue* result) {
     g_autoptr(FlMethodResponse) response = nullptr;
-    FlValue* result = nullptr;
-
-    if (strcmp(method, "takeScreenshot") == 0) {
-        result = capture_screenshot(args);
-    } else if (strcmp(method, "executeAction") == 0) {
-        result = execute_action(args);
-    } else if (strcmp(method, "captureRegion") == 0) {
-        result = capture_region(args);
-    } else if (strcmp(method, "getScreenSize") == 0) {
-        result = get_screen_size();
-    } else if (strcmp(method, "initialize") == 0) {
-        result = initialize_region_capture();
-    } else if (strcmp(method, "getWindows") == 0) {
-        result = get_windows();
-    } else if (strcmp(method, "focusWindow") == 0) {
-        result = focus_window(args);
-    } else if (strcmp(method, "moveWindow") == 0) {
-        result = move_window(args);
-    } else if (strcmp(method, "resizeWindow") == 0) {
-        result = resize_window(args);
-    } else if (strcmp(method, "minimizeWindow") == 0) {
-        result = minimize_window(args);
-    } else if (strcmp(method, "maximizeWindow") == 0) {
-        result = maximize_window(args);
-    } else if (strcmp(method, "toggleMaximize") == 0) {
-        result = toggle_maximize(args);
-    } else if (strcmp(method, "closeWindow") == 0) {
-        result = close_window(args);
-    } else if (strcmp(method, "cameraInitialize") == 0) {
-        result = camera_initialize();
-    } else if (strcmp(method, "cameraListCameras") == 0) {
-        result = camera_list_cameras();
-    } else if (strcmp(method, "cameraCaptureImage") == 0) {
-        result = camera_capture_image(args);
-    } else if (strcmp(method, "ocrInitialize") == 0) {
-        result = ocr_initialize();
-    } else if (strcmp(method, "ocrExtractText") == 0) {
-        result = ocr_extract_text(args);
-    } else if (strcmp(method, "ocrExtractTextMultilingual") == 0) {
-        result = ocr_extract_text_multilingual(args);
-    } else if (strcmp(method, "ocrDispose") == 0) {
-        result = ocr_dispose();
-    } else {
-        response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
-        fl_method_call_respond(method_call, response, nullptr);
-        return;
-    }
-
     if (result) {
         g_autoptr(FlValue) response_data = result;
         response = FL_METHOD_RESPONSE(fl_method_success_response_new(response_data));
     } else {
         response = FL_METHOD_RESPONSE(fl_method_success_response_new(fl_value_new_null()));
     }
-
     fl_method_call_respond(method_call, response, nullptr);
+}
+
+static void respond_not_implemented(FlMethodCall* method_call) {
+    g_autoptr(FlMethodResponse) response =
+        FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+    fl_method_call_respond(method_call, response, nullptr);
+}
+
+// pistisai/region_capture
+static void region_capture_method_call_handler(FlMethodChannel* channel,
+                                               FlMethodCall* method_call,
+                                               gpointer user_data) {
+    const gchar* method = fl_method_call_get_name(method_call);
+    FlValue* args = fl_method_call_get_args(method_call);
+
+    if (strcmp(method, "captureRegion") == 0) {
+        respond_with_result(method_call, capture_region(args));
+    } else if (strcmp(method, "getScreenSize") == 0) {
+        respond_with_result(method_call, get_screen_size());
+    } else if (strcmp(method, "initialize") == 0) {
+        respond_with_result(method_call, initialize_region_capture());
+    } else {
+        respond_not_implemented(method_call);
+    }
+}
+
+// pistisai/window_manager
+static void window_manager_method_call_handler(FlMethodChannel* channel,
+                                               FlMethodCall* method_call,
+                                               gpointer user_data) {
+    const gchar* method = fl_method_call_get_name(method_call);
+    FlValue* args = fl_method_call_get_args(method_call);
+
+    FlValue* result = nullptr;
+    try {
+        if (strcmp(method, "getWindows") == 0) {
+            result = get_windows();
+        } else if (strcmp(method, "focusWindow") == 0) {
+            result = focus_window(args);
+        } else if (strcmp(method, "moveWindow") == 0) {
+            result = move_window(args);
+        } else if (strcmp(method, "resizeWindow") == 0) {
+            result = resize_window(args);
+        } else if (strcmp(method, "minimizeWindow") == 0) {
+            result = minimize_window(args);
+        } else if (strcmp(method, "maximizeWindow") == 0) {
+            result = maximize_window(args);
+        } else if (strcmp(method, "toggleMaximize") == 0) {
+            result = toggle_maximize(args);
+        } else if (strcmp(method, "closeWindow") == 0) {
+            result = close_window(args);
+        } else {
+            respond_not_implemented(method_call);
+            return;
+        }
+    } catch (const std::exception&) {
+        // Malformed window id (non-numeric or out of range): report an error
+        // instead of letting the exception terminate the process.
+        g_autoptr(FlMethodResponse) error_response = FL_METHOD_RESPONSE(
+            fl_method_error_response_new("invalid_argument",
+                                         "Malformed window argument", nullptr));
+        fl_method_call_respond(method_call, error_response, nullptr);
+        return;
+    }
+    respond_with_result(method_call, result);
+}
+
+// pistisai/camera_capture
+static void camera_capture_method_call_handler(FlMethodChannel* channel,
+                                               FlMethodCall* method_call,
+                                               gpointer user_data) {
+    const gchar* method = fl_method_call_get_name(method_call);
+    FlValue* args = fl_method_call_get_args(method_call);
+
+    if (strcmp(method, "cameraInitialize") == 0) {
+        respond_with_result(method_call, camera_initialize());
+    } else if (strcmp(method, "cameraListCameras") == 0) {
+        respond_with_result(method_call, camera_list_cameras());
+    } else if (strcmp(method, "cameraCaptureImage") == 0) {
+        respond_with_result(method_call, camera_capture_image(args));
+    } else {
+        respond_not_implemented(method_call);
+    }
+}
+
+// pistisai/ocr_engine
+static void ocr_engine_method_call_handler(FlMethodChannel* channel,
+                                           FlMethodCall* method_call,
+                                           gpointer user_data) {
+    const gchar* method = fl_method_call_get_name(method_call);
+    FlValue* args = fl_method_call_get_args(method_call);
+
+    if (strcmp(method, "ocrInitialize") == 0) {
+        respond_with_result(method_call, ocr_initialize());
+    } else if (strcmp(method, "ocrExtractText") == 0) {
+        respond_with_result(method_call, ocr_extract_text(args));
+    } else if (strcmp(method, "ocrExtractTextMultilingual") == 0) {
+        respond_with_result(method_call, ocr_extract_text_multilingual(args));
+    } else if (strcmp(method, "ocrDispose") == 0) {
+        respond_with_result(method_call, ocr_dispose());
+    } else {
+        respond_not_implemented(method_call);
+    }
 }
 
 void register_platform_channels(FlEngine* engine) {
     g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
 
-    g_autoptr(FlMethodChannel) gui_automation_channel =
-        fl_method_channel_new(fl_engine_get_binary_messenger(engine),
-                              "pistisai/gui_automation",
-                              FL_METHOD_CODEC(codec));
-
-    fl_method_channel_set_method_call_handler(
-        gui_automation_channel,
-        platform_channels_method_call_handler,
-        nullptr,
-        nullptr);
-
     g_autoptr(FlMethodChannel) region_capture_channel =
         fl_method_channel_new(fl_engine_get_binary_messenger(engine),
                               "pistisai/region_capture",
                               FL_METHOD_CODEC(codec));
-
     fl_method_channel_set_method_call_handler(
-        region_capture_channel,
-        platform_channels_method_call_handler,
-        nullptr,
-        nullptr);
+        region_capture_channel, region_capture_method_call_handler, nullptr, nullptr);
 
     g_autoptr(FlMethodChannel) window_manager_channel =
         fl_method_channel_new(fl_engine_get_binary_messenger(engine),
                               "pistisai/window_manager",
                               FL_METHOD_CODEC(codec));
-
     fl_method_channel_set_method_call_handler(
-        window_manager_channel,
-        platform_channels_method_call_handler,
-        nullptr,
-        nullptr);
+        window_manager_channel, window_manager_method_call_handler, nullptr, nullptr);
 
     g_autoptr(FlMethodChannel) camera_capture_channel =
         fl_method_channel_new(fl_engine_get_binary_messenger(engine),
                               "pistisai/camera_capture",
                               FL_METHOD_CODEC(codec));
-
     fl_method_channel_set_method_call_handler(
-        camera_capture_channel,
-        platform_channels_method_call_handler,
-        nullptr,
-        nullptr);
+        camera_capture_channel, camera_capture_method_call_handler, nullptr, nullptr);
 
     g_autoptr(FlMethodChannel) ocr_engine_channel =
         fl_method_channel_new(fl_engine_get_binary_messenger(engine),
                               "pistisai/ocr_engine",
                               FL_METHOD_CODEC(codec));
-
     fl_method_channel_set_method_call_handler(
-        ocr_engine_channel,
-        platform_channels_method_call_handler,
-        nullptr,
-        nullptr);
+        ocr_engine_channel, ocr_engine_method_call_handler, nullptr, nullptr);
 }
