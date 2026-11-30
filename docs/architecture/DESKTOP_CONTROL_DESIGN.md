@@ -10,6 +10,7 @@ The owner decisions below are fixed:
 - consent is stored by the app before first use;
 - every action is audited;
 - the default is read-only, and drafts-only for accounting apps;
+- desktop control is done by the harness calling a PistisAI desktop-control plugin, which replaces the harness's own `computer_use`. Once the bridge exists, native `computer_use` is blocked and the plugin is the single control path; the app does not keep native `computer_use` as a second backend;
 - Linux, macOS and Windows are designed together.
 
 ## 1. Current state (verified)
@@ -80,13 +81,14 @@ class DesktopControlService {                          // the only holder of the
 | Windows | Windows.Graphics.Capture, with DXGI as the fallback; UI Automation tree | UIA Invoke/Value preferred; `SendInput` (`KEYEVENTF_UNICODE`) | UIPI blocks elevated windows, and the secure desktop is unreachable. Both are reported as `refused`. The app never elevates and never requests `uiAccess`. |
 
 ### Harness bridge (the primary initiation path)
+- **Single control path.** The harness reaches desktop control only by calling the PistisAI desktop-control plugin tools, which call the routes below. The plugin tools replace the harness's native `computer_use`; once the bridge exists, native `computer_use` is blocked, so the plugin is the only way to read or act and every act passes the app's approval gate.
 - **A harness is required.** The app cannot do the reasoning itself. The harness decides what to read or do and initiates each call through this bridge. The app enforces everything else.
 - **Routes.** Loopback router routes `/api/pistisai/desktop/{capabilities,read,act}`. They **always** require a dedicated bridge token, even in loopback-only mode, because any local process can reach loopback.
 - **Same pipeline.** A bridge call runs `DesktopControlService` with `Requester.harness(name)`: the same consent, policy, in-app approval card and audit. The harness holds no OS permission.
 - **Separate consent to share.** Frames or UI text given to a harness may reach its model provider, so a separate `harness_share` consent is needed. It is off by default.
 - **Remote Hermes.** No bridge is set up, so a remote harness cannot drive desktop control.
 - **Revocation.** A person can revoke any capability at any time, and the tray item "Stop desktop control" remains; it denies pending approvals and aborts the act in progress.
-- **Open point.** Whether Hermes plugins can register tools is **UNKNOWN**. Today they use hooks only.
+- **Open point.** Whether Hermes plugins can register tools is **UNKNOWN**. Today they use hooks only. The plugin tools depend on it.
 
 ## 3. Consent
 
@@ -185,11 +187,10 @@ Reuse `AgentActionAuditService`, with no schema change.
 
 These are asked one at a time on the internal planning channel. No answers are recorded here.
 
-1. Once the bridge exists, should the plugin hook block Hermes's own `computer_use` permanently, so that every act passes the app's approval gate? Today, consent alone lets it act without per-action approval.
-2. May the macOS build drop the App Sandbox and ship as a signed, notarized Developer ID build, if a signed-build test shows that control is impossible inside the sandbox?
-3. Approval granularity: one card per action, or one card for a short, fully listed sequence in the same window?
-4. Should the first-run "screen control" profile choice grant screen read only, with input control always asked separately?
-5. Which accounting apps are on the first drafts-only list, and are accounting websites in a browser in scope?
-6. If the audit row cannot be written, should screen reads also be refused, or only acts and grants?
-7. On Wayland compositors without the RemoteDesktop portal: ship read-only there, or is a privileged input fallback wanted?
-8. Is hard-blocking commit acts in accounting apps (not even approvable) the intended v1 rule?
+1. May the macOS build drop the App Sandbox and ship as a signed, notarized Developer ID build, if a signed-build test shows that control is impossible inside the sandbox?
+2. Approval granularity: one card per action, or one card for a short, fully listed sequence in the same window?
+3. Should the first-run "screen control" profile choice grant screen read only, with input control always asked separately?
+4. Which accounting apps are on the first drafts-only list, and are accounting websites in a browser in scope?
+5. If the audit row cannot be written, should screen reads also be refused, or only acts and grants?
+6. On Wayland compositors without the RemoteDesktop portal: ship read-only there, or is a privileged input fallback wanted?
+7. Is hard-blocking commit acts in accounting apps (not even approvable) the intended v1 rule?
