@@ -209,11 +209,14 @@ void main() {
       addTearDown(tester.view.reset);
 
       await pumpScreen(tester);
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
-      await tester.pump();
-
+      // The settings card loads its saved values asynchronously. A fixed
+      // 50 ms wait was not always enough (#1263), so wait for the button.
       final apply = find.text('Apply');
+      for (var i = 0; i < 100 && apply.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump();
+      }
       await tester.ensureVisible(apply);
       await tester.tap(apply);
       for (var i = 0; i < 3; i++) {
