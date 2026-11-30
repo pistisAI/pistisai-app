@@ -15,6 +15,8 @@ import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/screens/settings/knowledge_settings_screen.dart';
 import 'package:pistisai/services/documents/pdf_text_extractor.dart';
 import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
+import 'package:pistisai/services/settings_preference_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stands in for PDFium so the widget test needs no native library: a PDF
 /// whose bytes contain TEXTPDF has a text layer, any other has none.
@@ -44,6 +46,7 @@ void main() {
   final shotKey = GlobalKey();
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     tmp = Directory.systemTemp.createTempSync('knowledge_ui_');
     docs = Directory('${tmp.path}/docs')..createSync();
     sibling = Directory('${tmp.path}/docs-private')..createSync();
@@ -104,6 +107,23 @@ void main() {
     }
   }
 
+  testWidgets('"Use my documents" is off by default and the switch saves it',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(700, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(app());
+    await settle(tester);
+    final prefs = SettingsPreferenceService();
+    expect(await prefs.isUseDocumentsInChatEnabled(), isFalse);
+    await tester.ensureVisible(find.byType(SwitchListTile));
+    await tester.tap(find.byType(SwitchListTile));
+    await settle(tester);
+    expect(await prefs.isUseDocumentsInChatEnabled(), isTrue);
+    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue);
+    expect(find.textContaining('no document text is sent'), findsOneWidget);
+  });
+
   testWidgets('empty state says nothing is read and is honest about limits',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(700, 1000));
@@ -115,8 +135,9 @@ void main() {
     expect(find.textContaining('PDFs are indexed from their text layer'),
         findsOneWidget);
     expect(find.textContaining('are not indexed yet'), findsNothing);
-    expect(find.textContaining('Chat does not use these documents yet'),
-        findsOneWidget);
+    expect(find.text('Use my documents in chat'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isFalse);
     expect(find.textContaining('Local embeddings are not turned on'),
         findsOneWidget);
     await shot(tester, 'knowledge_empty_en');

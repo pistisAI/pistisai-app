@@ -7853,7 +7853,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookkeepingOcrNote.
   ///
   /// In en, this message translates to:
-  /// **'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from keyword rules, not from a model.'**
+  /// **'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.'**
   String get bookkeepingOcrNote;
 
   /// No description provided for @bookkeepingImportReceipts.
@@ -7891,6 +7891,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggested'**
   String get bookkeepingSuggested;
+
+  /// No description provided for @bookkeepingSuggestedByModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested by the local model'**
+  String get bookkeepingSuggestedByModel;
+
+  /// No description provided for @bookkeepingSuggestedByRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested by keyword rules'**
+  String get bookkeepingSuggestedByRules;
 
   /// No description provided for @bookkeepingConfirmed.
   ///
@@ -8798,11 +8810,77 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 PDF could not be read (password protected or damaged)} other{{count} PDFs could not be read (password protected or damaged)}}'**
   String knowledgeLastRunUnreadable(int count);
 
-  /// No description provided for @knowledgeChatNotConnected.
+  /// No description provided for @knowledgeUseDocumentsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Chat does not use these documents yet, so no answer cites them yet.'**
-  String get knowledgeChatNotConnected;
+  /// **'Use my documents in chat'**
+  String get knowledgeUseDocumentsTitle;
+
+  /// No description provided for @knowledgeUseDocumentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. When on, each chat message is looked up in the folders above on this device, and the best matching passages are sent to your agent with the message. The reply lists them.'**
+  String get knowledgeUseDocumentsSubtitle;
+
+  /// No description provided for @knowledgeUseDocumentsCloudNote.
+  ///
+  /// In en, this message translates to:
+  /// **'While Cloud services are off, no document text is sent: the app cannot verify that your agent\'s model runs on this device.'**
+  String get knowledgeUseDocumentsCloudNote;
+
+  /// No description provided for @knowledgeUseDocumentsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The setting could not be saved.'**
+  String get knowledgeUseDocumentsSaveFailed;
+
+  /// No description provided for @knowledgeSourcesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources sent with this message'**
+  String get knowledgeSourcesTitle;
+
+  /// No description provided for @knowledgeSourceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'[{n}] {file}, characters {start}-{end}'**
+  String knowledgeSourceLine(int n, String file, int start, int end);
+
+  /// No description provided for @knowledgeSourceCited.
+  ///
+  /// In en, this message translates to:
+  /// **'cited in the reply'**
+  String get knowledgeSourceCited;
+
+  /// No description provided for @knowledgeSourceNotCited.
+  ///
+  /// In en, this message translates to:
+  /// **'sent, not cited'**
+  String get knowledgeSourceNotCited;
+
+  /// No description provided for @knowledgeUnknownMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'The reply mentions {markers}, which were not among the passages sent.'**
+  String knowledgeUnknownMarkers(String markers);
+
+  /// No description provided for @knowledgeNoticeCloudOff.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Use my documents\" is on, but Cloud services are off and the app cannot verify that your agent\'s model runs on this device, so no document text was sent.'**
+  String get knowledgeNoticeCloudOff;
+
+  /// No description provided for @knowledgeNoticeNoPassages.
+  ///
+  /// In en, this message translates to:
+  /// **'No passage in your allowed folders matched this message, so no document text was sent.'**
+  String get knowledgeNoticeNoPassages;
+
+  /// No description provided for @knowledgeNoticeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching your documents failed, so no document text was sent.'**
+  String get knowledgeNoticeUnavailable;
 
   /// No description provided for @knowledgeAddedFolder.
   ///

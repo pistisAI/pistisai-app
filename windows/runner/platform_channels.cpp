@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <exception>
 #include <fstream>
 #include <iostream>
 #include <memory>
@@ -49,7 +50,7 @@ static void shutdown_gdiplus() {
 }
 
 // ============================================================================
-// Screenshot / Region Capture (pistisai/gui_automation, pistisai/region_capture)
+// Region Capture (pistisai/region_capture)
 // ============================================================================
 
 static bool save_hbitmap_to_png(HBITMAP hBitmap, const std::string& path) {
@@ -79,43 +80,6 @@ static bool save_hbitmap_to_png(HBITMAP hBitmap, const std::string& path) {
   std::wstring wpath(path.begin(), path.end());
   Gdiplus::Status status = bitmap.Save(wpath.c_str(), &encoder_clsid, nullptr);
   return status == Gdiplus::Ok;
-}
-
-static flutter::EncodableValue capture_screenshot(
-    const flutter::EncodableValue* args) {
-  std::string path;
-  if (args && std::holds_alternative<flutter::EncodableMap>(*args)) {
-    auto map = std::get<flutter::EncodableMap>(*args);
-    auto it = map.find(flutter::EncodableValue("path"));
-    if (it != map.end() &&
-        std::holds_alternative<std::string>(it->second)) {
-      path = std::get<std::string>(it->second);
-    }
-  }
-
-  if (path.empty()) {
-    return flutter::EncodableValue(false);
-  }
-
-  HDC hdc_screen = GetDC(nullptr);
-  HDC hdc_mem = CreateCompatibleDC(hdc_screen);
-
-  int width = GetDeviceCaps(hdc_screen, HORZRES);
-  int height = GetDeviceCaps(hdc_screen, VERTRES);
-
-  HBITMAP hBitmap =
-      CreateCompatibleBitmap(hdc_screen, width, height);
-  SelectObject(hdc_mem, hBitmap);
-
-  BitBlt(hdc_mem, 0, 0, width, height, hdc_screen, 0, 0, SRCCOPY);
-
-  bool success = save_hbitmap_to_png(hBitmap, path);
-
-  DeleteObject(hBitmap);
-  DeleteDC(hdc_mem);
-  ReleaseDC(nullptr, hdc_screen);
-
-  return flutter::EncodableValue(success);
 }
 
 static flutter::EncodableValue capture_region(
@@ -684,159 +648,95 @@ static flutter::EncodableValue close_window(
 }
 
 // ============================================================================
-// GUI Automation Channel (pistisai/gui_automation)
-// ============================================================================
-
-static flutter::EncodableValue execute_action(
-    const flutter::EncodableValue* args) {
-  std::string action;
-  if (args && std::holds_alternative<flutter::EncodableMap>(*args)) {
-    auto map = std::get<flutter::EncodableMap>(*args);
-    auto it = map.find(flutter::EncodableValue("action"));
-    if (it != map.end() &&
-        std::holds_alternative<std::string>(it->second)) {
-      action = std::get<std::string>(it->second);
-    }
-  }
-
-  if (action.empty()) {
-    return flutter::EncodableValue("No action specified");
-  }
-
-  bool success = false;
-
-  if (action.find("click(") == 0) {
-    size_t start = action.find("(");
-    size_t comma = action.find(",");
-    size_t end = action.find(")");
-
-    if (start != std::string::npos && comma != std::string::npos &&
-        end != std::string::npos) {
-      int x = std::stoi(action.substr(start + 1, comma - start - 1));
-      int y = std::stoi(action.substr(comma + 1, end - comma - 1));
-
-      SetCursorPos(x, y);
-      mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0);
-      mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0);
-      success = true;
-    }
-  } else if (action.find("keypress(") == 0) {
-    size_t start = action.find("(");
-    size_t end = action.find(")");
-
-    if (start != std::string::npos && end != std::string::npos) {
-      std::string key = action.substr(start + 1, end - start - 1);
-
-      SHORT vk = 0;
-      if (key == "Enter")
-        vk = VK_RETURN;
-      else if (key == "Tab")
-        vk = VK_TAB;
-      else if (key == "Escape")
-        vk = VK_ESCAPE;
-      else if (key == "Backspace")
-        vk = VK_BACK;
-      else if (key == "Delete")
-        vk = VK_DELETE;
-      else if (key == "space")
-        vk = VK_SPACE;
-      else if (key.length() == 1)
-        vk = static_cast<SHORT>(VkKeyScanA(key[0]));
-
-      if (vk != 0) {
-        keybd_event(static_cast<BYTE>(vk), 0, 0, 0);
-        keybd_event(static_cast<BYTE>(vk), 0, KEYEVENTF_KEYUP, 0);
-        success = true;
-      }
-    }
-  } else if (action.find("scroll(") == 0) {
-    size_t start = action.find("(");
-    size_t end = action.find(")");
-
-    if (start != std::string::npos && end != std::string::npos) {
-      std::string direction =
-          action.substr(start + 1, end - start - 1);
-
-      int scroll_amount = 120;  // WHEEL_DELTA
-      if (direction == "down") scroll_amount = -120;
-      else if (direction == "up") scroll_amount = 120;
-      else if (direction == "left") scroll_amount = -120;
-      else if (direction == "right") scroll_amount = 120;
-
-      // Use mouse_event for scroll (legacy but works everywhere)
-      if (direction == "left" || direction == "right") {
-        mouse_event(MOUSEEVENTF_HWHEEL, 0, 0,
-                    scroll_amount, 0);
-      } else {
-        mouse_event(MOUSEEVENTF_WHEEL, 0, 0,
-                    scroll_amount, 0);
-      }
-      success = true;
-    }
-  }
-
-  return flutter::EncodableValue(
-      success ? "Executed successfully" : "Execution failed");
-}
-
-// ============================================================================
 // Method Call Handler
 // ============================================================================
 
-void PlatformChannelsMethodCallHandler(
-    const std::string& method,
-    std::unique_ptr<flutter::MethodCall<flutter::EncodableValue>> method_call,
-    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
-  const auto* args = method_call->arguments();
+using ChannelResult = flutter::MethodResult<flutter::EncodableValue>;
 
-  flutter::EncodableValue response;
-
-  if (method == "takeScreenshot") {
-    response = capture_screenshot(args);
-  } else if (method == "executeAction") {
-    response = execute_action(args);
-  } else if (method == "captureRegion") {
-    response = capture_region(args);
+// pistisai/region_capture
+static void HandleRegionCaptureCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<ChannelResult> result) {
+  const auto& method = call.method_name();
+  const auto* args = call.arguments();
+  if (method == "captureRegion") {
+    result->Success(capture_region(args));
   } else if (method == "getScreenSize") {
-    response = get_screen_size();
+    result->Success(get_screen_size());
   } else if (method == "initialize") {
-    response = initialize_region_capture();
-  } else if (method == "getWindows") {
-    response = get_windows();
-  } else if (method == "focusWindow") {
-    response = focus_window(args);
-  } else if (method == "moveWindow") {
-    response = move_window(args);
-  } else if (method == "resizeWindow") {
-    response = resize_window(args);
-  } else if (method == "minimizeWindow") {
-    response = minimize_window(args);
-  } else if (method == "maximizeWindow") {
-    response = maximize_window(args);
-  } else if (method == "toggleMaximize") {
-    response = toggle_maximize(args);
-  } else if (method == "closeWindow") {
-    response = close_window(args);
-  } else if (method == "cameraInitialize") {
-    response = camera_initialize();
-  } else if (method == "cameraListCameras") {
-    response = camera_list_cameras();
-  } else if (method == "cameraCaptureImage") {
-    response = camera_capture_image(args);
-  } else if (method == "ocrInitialize") {
-    response = ocr_initialize();
-  } else if (method == "ocrExtractText") {
-    response = ocr_extract_text(args);
-  } else if (method == "ocrExtractTextMultilingual") {
-    response = ocr_extract_text_multilingual(args);
-  } else if (method == "ocrDispose") {
-    response = ocr_dispose();
+    result->Success(initialize_region_capture());
   } else {
     result->NotImplemented();
-    return;
   }
+}
 
-  result->Success(response);
+// pistisai/window_manager
+static void HandleWindowManagerCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<ChannelResult> result) {
+  const auto& method = call.method_name();
+  const auto* args = call.arguments();
+  try {
+    if (method == "getWindows") {
+      result->Success(get_windows());
+    } else if (method == "focusWindow") {
+      result->Success(focus_window(args));
+    } else if (method == "moveWindow") {
+      result->Success(move_window(args));
+    } else if (method == "resizeWindow") {
+      result->Success(resize_window(args));
+    } else if (method == "minimizeWindow") {
+      result->Success(minimize_window(args));
+    } else if (method == "maximizeWindow") {
+      result->Success(maximize_window(args));
+    } else if (method == "toggleMaximize") {
+      result->Success(toggle_maximize(args));
+    } else if (method == "closeWindow") {
+      result->Success(close_window(args));
+    } else {
+      result->NotImplemented();
+    }
+  } catch (const std::exception&) {
+    // Malformed window id (non-numeric or out of range): report an error
+    // instead of letting the exception terminate the process.
+    result->Error("invalid_argument", "Malformed window argument");
+  }
+}
+
+// pistisai/camera_capture
+static void HandleCameraCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<ChannelResult> result) {
+  const auto& method = call.method_name();
+  const auto* args = call.arguments();
+  if (method == "cameraInitialize") {
+    result->Success(camera_initialize());
+  } else if (method == "cameraListCameras") {
+    result->Success(camera_list_cameras());
+  } else if (method == "cameraCaptureImage") {
+    result->Success(camera_capture_image(args));
+  } else {
+    result->NotImplemented();
+  }
+}
+
+// pistisai/ocr_engine
+static void HandleOcrCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<ChannelResult> result) {
+  const auto& method = call.method_name();
+  const auto* args = call.arguments();
+  if (method == "ocrInitialize") {
+    result->Success(ocr_initialize());
+  } else if (method == "ocrExtractText") {
+    result->Success(ocr_extract_text(args));
+  } else if (method == "ocrExtractTextMultilingual") {
+    result->Success(ocr_extract_text_multilingual(args));
+  } else if (method == "ocrDispose") {
+    result->Success(ocr_dispose());
+  } else {
+    result->NotImplemented();
+  }
 }
 
 // ============================================================================
@@ -844,75 +744,23 @@ void PlatformChannelsMethodCallHandler(
 // ============================================================================
 
 void RegisterPlatformChannels(flutter::PluginRegistrar& registrar) {
-  auto channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-      registrar.messenger(), "pistisai/gui_automation",
-      &flutter::StandardMethodCodec::GetInstance());
+  auto make_channel = [&registrar](const char* name, auto handler) {
+    auto channel =
+        std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+            registrar.messenger(), name,
+            &flutter::StandardMethodCodec::GetInstance());
+    channel->SetMethodCallHandler(
+        [handler](const flutter::MethodCall<flutter::EncodableValue>& call,
+                  std::unique_ptr<ChannelResult> result) {
+          handler(call, std::move(result));
+        });
+    // Channels are not plugins; release ownership so they live for the
+    // process lifetime and their method-call handlers stay valid.
+    (void)channel.release();
+  };
 
-  channel->SetMethodCallHandler(
-      [](const auto& call, auto result) {
-        auto method_call = std::make_unique<flutter::MethodCall<flutter::EncodableValue>>(
-            call.method_name(), call.arguments() ? std::make_unique<flutter::EncodableValue>(*call.arguments()) : nullptr);
-        PlatformChannelsMethodCallHandler(
-            method_call->method_name(), std::move(method_call), std::move(result));
-      });
-
-  auto region_channel =
-      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          registrar.messenger(), "pistisai/region_capture",
-          &flutter::StandardMethodCodec::GetInstance());
-
-  region_channel->SetMethodCallHandler(
-      [](const auto& call, auto result) {
-        auto method_call = std::make_unique<flutter::MethodCall<flutter::EncodableValue>>(
-            call.method_name(), call.arguments() ? std::make_unique<flutter::EncodableValue>(*call.arguments()) : nullptr);
-        PlatformChannelsMethodCallHandler(
-            method_call->method_name(), std::move(method_call), std::move(result));
-      });
-
-  auto window_channel =
-      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          registrar.messenger(), "pistisai/window_manager",
-          &flutter::StandardMethodCodec::GetInstance());
-
-  window_channel->SetMethodCallHandler(
-      [](const auto& call, auto result) {
-        auto method_call = std::make_unique<flutter::MethodCall<flutter::EncodableValue>>(
-            call.method_name(), call.arguments() ? std::make_unique<flutter::EncodableValue>(*call.arguments()) : nullptr);
-        PlatformChannelsMethodCallHandler(
-            method_call->method_name(), std::move(method_call), std::move(result));
-      });
-
-  auto camera_channel =
-      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          registrar.messenger(), "pistisai/camera_capture",
-          &flutter::StandardMethodCodec::GetInstance());
-
-  camera_channel->SetMethodCallHandler(
-      [](const auto& call, auto result) {
-        auto method_call = std::make_unique<flutter::MethodCall<flutter::EncodableValue>>(
-            call.method_name(), call.arguments() ? std::make_unique<flutter::EncodableValue>(*call.arguments()) : nullptr);
-        PlatformChannelsMethodCallHandler(
-            method_call->method_name(), std::move(method_call), std::move(result));
-      });
-
-  auto ocr_channel =
-      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          registrar.messenger(), "pistisai/ocr_engine",
-          &flutter::StandardMethodCodec::GetInstance());
-
-  ocr_channel->SetMethodCallHandler(
-      [](const auto& call, auto result) {
-        auto method_call = std::make_unique<flutter::MethodCall<flutter::EncodableValue>>(
-            call.method_name(), call.arguments() ? std::make_unique<flutter::EncodableValue>(*call.arguments()) : nullptr);
-        PlatformChannelsMethodCallHandler(
-            method_call->method_name(), std::move(method_call), std::move(result));
-      });
-
-  // Channels are not plugins; release ownership so they live for the
-  // process lifetime and their method-call handlers stay valid.
-  (void)channel.release();
-  (void)region_channel.release();
-  (void)window_channel.release();
-  (void)camera_channel.release();
-  (void)ocr_channel.release();
+  make_channel("pistisai/region_capture", HandleRegionCaptureCall);
+  make_channel("pistisai/window_manager", HandleWindowManagerCall);
+  make_channel("pistisai/camera_capture", HandleCameraCall);
+  make_channel("pistisai/ocr_engine", HandleOcrCall);
 }

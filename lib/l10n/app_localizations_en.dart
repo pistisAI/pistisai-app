@@ -4527,7 +4527,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookkeepingOcrNote =>
-      'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from keyword rules, not from a model.';
+      'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.';
 
   @override
   String get bookkeepingImportReceipts => 'Import receipts';
@@ -4549,6 +4549,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookkeepingSuggested => 'Suggested';
+
+  @override
+  String get bookkeepingSuggestedByModel => 'Suggested by the local model';
+
+  @override
+  String get bookkeepingSuggestedByRules => 'Suggested by keyword rules';
 
   @override
   String get bookkeepingConfirmed => 'Confirmed';
@@ -5119,8 +5125,50 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get knowledgeChatNotConnected =>
-      'Chat does not use these documents yet, so no answer cites them yet.';
+  String get knowledgeUseDocumentsTitle => 'Use my documents in chat';
+
+  @override
+  String get knowledgeUseDocumentsSubtitle =>
+      'Off by default. When on, each chat message is looked up in the folders above on this device, and the best matching passages are sent to your agent with the message. The reply lists them.';
+
+  @override
+  String get knowledgeUseDocumentsCloudNote =>
+      'While Cloud services are off, no document text is sent: the app cannot verify that your agent\'s model runs on this device.';
+
+  @override
+  String get knowledgeUseDocumentsSaveFailed =>
+      'The setting could not be saved.';
+
+  @override
+  String get knowledgeSourcesTitle => 'Sources sent with this message';
+
+  @override
+  String knowledgeSourceLine(int n, String file, int start, int end) {
+    return '[$n] $file, characters $start-$end';
+  }
+
+  @override
+  String get knowledgeSourceCited => 'cited in the reply';
+
+  @override
+  String get knowledgeSourceNotCited => 'sent, not cited';
+
+  @override
+  String knowledgeUnknownMarkers(String markers) {
+    return 'The reply mentions $markers, which were not among the passages sent.';
+  }
+
+  @override
+  String get knowledgeNoticeCloudOff =>
+      '\"Use my documents\" is on, but Cloud services are off and the app cannot verify that your agent\'s model runs on this device, so no document text was sent.';
+
+  @override
+  String get knowledgeNoticeNoPassages =>
+      'No passage in your allowed folders matched this message, so no document text was sent.';
+
+  @override
+  String get knowledgeNoticeUnavailable =>
+      'Searching your documents failed, so no document text was sent.';
 
   @override
   String get knowledgeAddedFolder => 'Folder added. Re-index to read it.';

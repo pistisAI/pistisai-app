@@ -10,6 +10,7 @@ import '../../services/bookkeeping/bookkeeping_csv_exporter.dart';
 import '../../services/bookkeeping/bookkeeping_entry.dart';
 import '../../services/bookkeeping/bookkeeping_service.dart';
 import '../../services/bookkeeping/chart_of_accounts.dart';
+import '../../services/bookkeeping/local_category_model.dart';
 import '../../services/bookkeeping/receipt_parser.dart';
 import '../../services/vision/ocr_engine_service.dart';
 import '../../utils/file_download_helper.dart';
@@ -48,6 +49,8 @@ class _BookkeepingScreenState extends State<BookkeepingScreen> {
     return BookkeepingService(
       storage: PreferencesBookkeepingStorage(),
       reader: kIsWeb ? null : reader,
+      // Loopback-only; the web build has no local model path.
+      categoryModel: kIsWeb ? null : LoopbackCategoryModel(),
       french: french,
     );
   }
@@ -281,6 +284,17 @@ class _BookkeepingScreenState extends State<BookkeepingScreen> {
     );
   }
 
+  String _suggestedLabel(AppLocalizations l10n, CategorySource? source) {
+    switch (source) {
+      case CategorySource.localModel:
+        return l10n.bookkeepingSuggestedByModel;
+      case CategorySource.rules:
+        return l10n.bookkeepingSuggestedByRules;
+      case null:
+        return l10n.bookkeepingSuggested;
+    }
+  }
+
   Widget _entryCard(
       AppLocalizations l10n, BookkeepingService s, BookkeepingEntry e) {
     String category = l10n.bookkeepingUncategorised;
@@ -301,7 +315,7 @@ class _BookkeepingScreenState extends State<BookkeepingScreen> {
                 '(GST ${_money(e.gstCents)}, QST ${_money(e.qstCents)})'),
             Text(category +
                 (e.categorySuggested
-                    ? '  (${l10n.bookkeepingSuggested})'
+                    ? '  (${_suggestedLabel(l10n, e.categorySource)})'
                     : '')),
             Text(e.sourceReference,
                 style: Theme.of(context).textTheme.bodySmall),

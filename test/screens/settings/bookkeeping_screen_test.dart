@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/screens/settings/bookkeeping_screen.dart';
 import 'package:pistisai/services/bookkeeping/bookkeeping_service.dart';
+import 'package:pistisai/services/bookkeeping/local_category_model.dart';
 
 class _NoOcr implements ReceiptTextReader {
   @override
@@ -17,15 +18,28 @@ class _NoOcr implements ReceiptTextReader {
   Future<String> readImage(String path) async => '';
 }
 
+class _FixedModel implements LocalCategoryModel {
+  _FixedModel(this.code);
+  final String code;
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  Future<String?> complete(String prompt) async => code;
+}
+
 Future<BookkeepingService> pump(
   WidgetTester tester, {
   required List<file_selector.XFile> picked,
   Locale locale = const Locale('en'),
   ReceiptTextReader? reader,
+  LocalCategoryModel? categoryModel,
 }) async {
   final service = BookkeepingService(
     storage: MemoryBookkeepingStorage(),
     reader: reader,
+    categoryModel: categoryModel,
     french: locale.languageCode == 'fr',
   );
   await service.load();
@@ -70,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Example Insurance Co'), findsOneWidget);
     expect(find.text('Needs review'), findsOneWidget);
-    expect(find.textContaining('(Suggested)'), findsOneWidget);
+    expect(find.textContaining('(Suggested by keyword rules)'), findsOneWidget);
 
     await tester.tap(
         find.byKey(Key('bookkeeping-confirm-${service.entries.single.id}')));
@@ -78,6 +92,35 @@ void main() {
     expect(find.text('Confirmed'), findsOneWidget);
     expect(find.text('Export confirmed (1)'), findsOneWidget);
   });
+
+  for (final Locale locale in const <Locale>[Locale('en'), Locale('fr')]) {
+    testWidgets(
+        'a model suggestion is labelled with its source (${locale.languageCode})',
+        (tester) async {
+      await pump(
+        tester,
+        locale: locale,
+        categoryModel: _FixedModel('5200'),
+        picked: <file_selector.XFile>[
+          file_selector.XFile.fromData(
+            Uint8List.fromList(
+              'Date,Description,Amount\n2026-11-01,Example Insurance Co,-120.00\n'
+                  .codeUnits,
+            ),
+            name: 'bank.csv',
+          ),
+        ],
+      );
+      await tester.tap(find.byKey(const Key('bookkeeping-import-csv')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(locale.languageCode == 'fr'
+            ? '(Suggérée par le modèle local)'
+            : '(Suggested by the local model)'),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('PDF and missing OCR are stated, nothing is imported',
       (tester) async {

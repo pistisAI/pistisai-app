@@ -17,6 +17,7 @@ flutter test \
   test/screens/onboarding/welcome_layout_test.dart \
   test/screens/onboarding/connection_test_step_hermes_default_test.dart \
   test/services/hardware/ \
+  test/native/native_channel_surface_test.dart \
   test/screens/ui_gaps_860_861_test.dart \
   test/models/ \
   test/services/bookkeeping/ \
@@ -44,6 +45,7 @@ flutter test \
   test/services/knowledge/ \
   test/services/documents/ \
   test/screens/settings/knowledge_settings_screen_test.dart \
+  test/widgets/chat/knowledge_sources_test.dart \
   test/services/agent_backup_restore_refresh_test.dart \
   test/widgets/agent_backup_dialogs_test.dart \
   test/screens/config/agent_backup_restore_wiring_test.dart \
