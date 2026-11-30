@@ -5091,10 +5091,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get knowledgeLimits =>
-      'Plain text and Markdown files (.txt, .md) only, up to 1 MiB each and 2000 files per folder. Links that lead outside a folder are skipped.';
+      'Plain text, Markdown and PDF files (.txt, .md, .pdf), up to 1 MiB each and 2000 files per folder. PDFs of more than 200 pages are skipped. Links that lead outside a folder are skipped.';
 
   @override
-  String get knowledgePdfNotSupported => 'PDF files are not indexed yet.';
+  String get knowledgePdfNote =>
+      'PDFs are indexed from their text layer, read on this device. Scanned PDFs made of images have no text layer and are skipped: text inside images is not read.';
+
+  @override
+  String knowledgeFolderNoTextLayer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count PDFs have no text layer and are not searchable',
+      one: '1 PDF has no text layer and is not searchable',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String knowledgeFileNoTextLayer(String name) {
+    return '$name: no text layer (scanned)';
+  }
+
+  @override
+  String knowledgeLastRunUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count PDFs could not be read (password protected or damaged)',
+      one: '1 PDF could not be read (password protected or damaged)',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get knowledgeUseDocumentsTitle => 'Use my documents in chat';

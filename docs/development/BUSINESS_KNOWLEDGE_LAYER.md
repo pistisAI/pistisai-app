@@ -11,17 +11,32 @@ folders the person explicitly permits. Settings, "Business documents"
 picker, remove it (after a confirmation; its index rows are deleted, the files
 are not touched), re-index one folder or all, and see per folder the number of
 indexed files and passages and when a file was last indexed. It labels the
-search mode (keywords or local embeddings), the file types and limits, and
-that PDF is not indexed yet. It also holds the "Use my documents in chat"
-switch (see "Cited chat answers"). On web the page says the feature is not
-available.
+search mode (keywords or local embeddings), the file types and limits, that PDFs
+are indexed from their text layer (and which PDFs in a folder have none). It also
+holds the "Use my documents in chat" switch (see "Cited chat answers"). On web
+the page says the feature is not available.
 
 - **Permission.** A folder is stored by its resolved real path in the
   `knowledge_folders` table. Only permitted folders are read. Revoking a folder
   deletes its rows from `knowledge_folders`, `knowledge_chunks` and `file_index`.
-- **What is indexed.** `.txt`, `.md` and `.markdown` files, up to 1 MiB each and
-  2000 files per folder. PDF text is not indexed yet (no PDF text extraction
-  package is a dependency; this is a follow-up). Images are not read (no OCR).
+- **What is indexed.** `.txt`, `.md`, `.markdown` and `.pdf` files, up to 1 MiB
+  each and 2000 files per folder. Images are not read (no OCR).
+- **PDF text.** `lib/services/documents/pdf_text_extractor.dart` is a small
+  reusable interface (`PdfTextExtractor`) that turns PDF bytes into text; the
+  indexer reads the file bytes itself, only from permitted folders, and passes
+  them in memory. The implementation uses PDFium through `pdfrx_engine`
+  (pinned, MIT; PDFium is BSD-3/Apache-2.0). It opens documents from memory
+  only, never from a URL, so it makes no network request. The PDFium library is
+  fetched when the app is built, not when it runs. A PDF is read page by page
+  and the text of all pages is chunked like any other file; chunk offsets are
+  character offsets in that extracted text, pages separated by a blank line.
+  A PDF of more than 200 pages is skipped (counted as too large). A PDF with no
+  text layer (a scanned PDF) is not searchable: it is kept in `file_index` with
+  no chunks so unchanged scans are not re-read, it is not counted as an indexed
+  file, and the settings screen lists it as "no text layer (scanned)". A PDF
+  that is password protected or damaged is skipped and counted in the run
+  summary; nothing is stored for it. There is no OCR of scanned pages. On web
+  there is no PDF extraction (the whole feature is unavailable there).
 - **No escape.** Symbolic links are not followed while listing. Every file is
   resolved to its real path and must be under the permitted root, compared by
   path component, so a sibling folder with a similar name or a link to another
@@ -78,6 +93,12 @@ context.
   not shown as a source; a line says it was not among the passages sent. The
   list is recorded in the reply's metadata (`knowledge_sources`, file names and
   offsets only) and stored with the conversation like the reply itself.
+- **PDF passages.** Passages from PDFs are cited like any other. The label
+  `file name, characters a-b` counts characters of the text extracted from the
+  PDF (pages joined by a blank line), not of the PDF file and not a page
+  number, so for a PDF it names the file and a place in its extracted text but
+  not the page. Page numbers are not stored yet. Scanned PDFs without a text
+  layer have no passages and are never sent.
 - **Where the text goes.** The passages travel in the user turn to the agent
   runtime, which keeps the turn in its own session like any other message. The
   app removes the block when it reads that transcript back, so the chat shows
@@ -89,5 +110,6 @@ context.
 
 ## Not yet
 
-Opt-in switch for local embeddings, PDF text, a signal from the agent runtime
-that its model is local, cloud connectors.
+Opt-in switch for local embeddings, OCR of scanned PDFs, page numbers for PDF
+citations, a signal from the agent runtime that its model is local, cloud
+connectors.

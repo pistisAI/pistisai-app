@@ -181,7 +181,7 @@ void main() {
     await File('${docs.path}/a.txt').writeAsString('invoice a');
     await File('${docs.path}/b.txt').writeAsString('invoice b');
     await File('${docs.path}/c.txt').writeAsString('invoice c');
-    await File('${docs.path}/d.pdf').writeAsString('invoice pdf');
+    await File('${docs.path}/d.docx').writeAsString('invoice docx');
     await limited.addFolder(docs.path);
     final report = await limited.indexAll();
     expect(report.skippedTooLarge, 1);

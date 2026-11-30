@@ -111,6 +111,7 @@ dependencies:
   # Voice System - Recording
   record: ^7.1.1
   connectivity_plus: 7.0.0
+  pdfrx_engine: 0.9.3
 
 
 dev_dependencies:

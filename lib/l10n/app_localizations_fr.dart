@@ -5158,11 +5158,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get knowledgeLimits =>
-      'Fichiers texte brut et Markdown (.txt, .md) uniquement, jusqu\'à 1 Mio chacun et 2000 fichiers par dossier. Les liens qui mènent hors d\'un dossier sont ignorés.';
+      'Fichiers texte brut, Markdown et PDF (.txt, .md, .pdf), jusqu\'à 1 Mio chacun et 2000 fichiers par dossier. Les PDF de plus de 200 pages sont ignorés. Les liens qui mènent hors d\'un dossier sont ignorés.';
 
   @override
-  String get knowledgePdfNotSupported =>
-      'Les fichiers PDF ne sont pas encore indexés.';
+  String get knowledgePdfNote =>
+      'Les PDF sont indexés à partir de leur couche de texte, lue sur cet appareil. Les PDF numérisés, faits d\'images, n\'ont pas de couche de texte et sont ignorés : le texte contenu dans les images n\'est pas lu.';
+
+  @override
+  String knowledgeFolderNoTextLayer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count PDF n\'ont pas de couche de texte et ne sont pas consultables',
+      one: '1 PDF n\'a pas de couche de texte et n\'est pas consultable',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String knowledgeFileNoTextLayer(String name) {
+    return '$name : pas de couche de texte (numérisé)';
+  }
+
+  @override
+  String knowledgeLastRunUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count PDF n\'ont pas pu être lus (protégés par mot de passe ou endommagés)',
+      one: '1 PDF n\'a pas pu être lu (protégé par mot de passe ou endommagé)',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get knowledgeUseDocumentsTitle =>

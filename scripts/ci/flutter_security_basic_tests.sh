@@ -43,6 +43,7 @@ flutter test \
   test/services/local_agent_data_portability_service_test.dart \
   test/services/agent_backup_service_test.dart \
   test/services/knowledge/ \
+  test/services/documents/ \
   test/screens/settings/knowledge_settings_screen_test.dart \
   test/widgets/chat/knowledge_sources_test.dart \
   test/services/agent_backup_restore_refresh_test.dart \
