@@ -13,6 +13,7 @@ This directory documents supported deployment paths for Pistisai. The desktop ap
 - [Docker Deployment](DOCKER_DEPLOYMENT.md)
 - [Strict Deployment Policy](STRICT_DEPLOYMENT_POLICY.md)
 - [Secrets Management](SECRETS_MANAGEMENT.md)
+- [Sealed Machine Hardware Profile](SEALED_MACHINE_PROFILE.md) — app-runtime and inference tiers, offline needs and owner-side items for a dedicated sealed machine (#1128)
 
 ## Installation Guides
 
