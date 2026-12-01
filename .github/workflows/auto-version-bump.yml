@@ -40,15 +40,18 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # The watcher reruns a failed job once before judging the bump PR (#1308).
+  actions: write
 
 jobs:
   bump:
     name: "Bump version"
     runs-on: ubuntu-24.04
-    # The watcher below waits up to 25 min for CI, so the job outlives that
-    # window. A 5-minute job timeout killed run 45038423564 mid-wait and left
-    # PR #923 open (log: "Terminate orphan process: sleep").
-    timeout-minutes: 30
+    # The watcher waits up to 25 min for CI, plus up to ~5 min for a rerun of
+    # failed jobs (#1308), so the job outlives that window. A 5-minute job
+    # timeout killed run 45038423564 mid-wait and left PR #923 open (log:
+    # "Terminate orphan process: sleep").
+    timeout-minutes: 40
     outputs:
       version: ${{ steps.compute.outputs.version }}
     steps:
@@ -163,6 +166,11 @@ jobs:
           BRANCH="chore/version-bump-${VERSION}-${GITHUB_SHA:0:7}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          # The checkout is detached at github.sha. Give gh a local `main` to
+          # return to: `gh pr close --delete-branch` switches back to it, and
+          # without it the close ends on "pathspec 'main' did not match any
+          # file(s) known to git", which hid the real outcome (#1308).
+          git branch -f main HEAD
           git checkout -b "$BRANCH"
           git add assets/version.json pubspec.yaml
           git commit -m "chore(release): bump version to ${VERSION}+${BUILD}"
@@ -179,6 +187,8 @@ jobs:
         if: steps.bump_type.outputs.type != 'skip' && env.BUMP_PR_URL != ''
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          # Reruns use the workflow token, which carries actions: write above.
+          RERUN_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
           # Checks gate for the PR head commit. Prints one word:
@@ -216,6 +226,14 @@ jobs:
           PASSED_STREAK=0
           MERGE_FAILS=0
           GATE=none
+          # Rerun-once state (#1308): a bump PR was closed by a transient
+          # runner fault (egress 618 jwt:expired, a failed prebuilt download),
+          # not by its own diff, and the next merge then recomputed the same
+          # bump. A real failure still closes the PR, on its second window.
+          RERUN_DONE=0
+          RERUN_AT_POLL=0
+          RERUN_SEEN_PENDING=0
+          RERUN_GRACE_POLLS=10       # 10 x 30 s for the rerun to report
           # Wait up to ~25 min for the bump PR to merge. Bumps are queued by the
           # concurrency group, so each one has its own check window.
           for i in $(seq 1 50); do
@@ -228,6 +246,45 @@ jobs:
             FAILED=$(gh pr view "$BUMP_PR_URL" --json statusCheckRollup -q '[.statusCheckRollup[]?|select(.conclusion=="FAILURE")]|length')
             [ "$GATE" = "failed" ] && FAILED=$(( ${FAILED:-0} + 1 ))
             MERGE=$(gh pr view "$BUMP_PR_URL" --json mergeStateStatus -q .mergeStateStatus)
+            # A check that reports pending after the rerun has replaced the
+            # stale failure in the rollup, so a later failure is a real one.
+            if [ "$RERUN_DONE" = "1" ] && [ "$GATE" = "pending" ]; then RERUN_SEEN_PENDING=1; fi
+            # First failed window: rerun the failed jobs once and judge the
+            # rerun. Only a failure that survives the rerun closes the PR.
+            if [ "$GATE" = "failed" ] && [ "$MERGE" != "DIRTY" ]; then
+              if [ "$RERUN_DONE" = "0" ]; then
+                RERUN_DONE=1
+                RERUN_AT_POLL=$i
+                PASSED_STREAK=0
+                RERUNS=0
+                echo "::warning::Bump checks failed; rerunning failed jobs once before deciding ($BUMP_PR_URL at $HEAD_SHA)"
+                # GITHUB_TOKEN with actions: write, not the bump App token:
+                # the App token's installation need not include Actions.
+                for RUN_ID in $(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$HEAD_SHA&per_page=100" \
+                  --jq '.workflow_runs[] | select(.conclusion=="failure") | .id'); do
+                  if GH_TOKEN="$RERUN_TOKEN" gh run rerun "$RUN_ID" --failed; then
+                    RERUNS=$((RERUNS + 1))
+                    echo "Reran failed jobs of run $RUN_ID"
+                  else
+                    echo "::warning::Could not rerun $RUN_ID"
+                  fi
+                done
+                # Nothing was rerun, so there is nothing to wait for.
+                [ "$RERUNS" -eq 0 ] && RERUN_SEEN_PENDING=1
+                sleep 30
+                continue
+              fi
+              # The rerun is queued but the old failure is still all that has
+              # reported: keep waiting inside the grace window.
+              if [ "$RERUN_SEEN_PENDING" = "0" ]; then
+                if [ $((i - RERUN_AT_POLL)) -le "$RERUN_GRACE_POLLS" ]; then
+                  echo "Waiting for the rerun to report (poll $i, started at $RERUN_AT_POLL)"
+                  sleep 30
+                  continue
+                fi
+                echo "::warning::Rerun never reported within the grace window; judging the failure"
+              fi
+            fi
             # A bump goes stale when main moves: conflicts (DIRTY) never merge, so close them too.
             if [ "${FAILED:-0}" -gt 0 ] || [ "$MERGE" = "DIRTY" ]; then
               REASON="checks failed"; [ "$MERGE" = "DIRTY" ] && REASON="conflicts with main (stale)"
