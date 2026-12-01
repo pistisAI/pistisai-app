@@ -34,7 +34,7 @@ There are no `GCP_PROJECT_ID`, `GCP_SA_KEY`, `JWT_SECRET` or `JWT_AUDIENCE` repo
 - `GITHUB_TOKEN` is provided automatically; no manual setup is needed.
 - `BUMP_APP_ID` / `BUMP_APP_KEY` come from a GitHub App with permission to open and merge the automated version-bump PR.
 - `CLOUDFLARE_CACHE_PURGE_TOKEN` / `CF_ZONE_ID`: create a Cloudflare API token scoped to **Zone → Cache Purge → Purge** for your zone, and copy the zone ID from the Cloudflare dashboard. The deploy fails if either is unset (see `deploy-web.yml` and `deploy-backend.yml`).
-- Dokploy: create an API key in the Dokploy profile, and copy the webhook URL or the application/compose id from the service. Leave them unset to skip the trigger. Set the Actions variable `DOKPLOY_REQUIRED` to `true` to fail the job instead. `WEB_SERVED_VERSION_URL` and `BACKEND_SERVED_VERSION_URL` override the version check URLs.
+- Dokploy: create an API key in the Dokploy profile, and copy the webhook URL or the application/compose id from the service. Leaving them unset fails the deploy job; there is no skip mode. `WEB_SERVED_VERSION_URL` and `BACKEND_SERVED_VERSION_URL` override the version check URLs.
 
 ### Local Development
 

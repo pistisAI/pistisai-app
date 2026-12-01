@@ -23,7 +23,7 @@ Ollama and LM Studio are support model providers for app-owned features. They ar
 
 1. Create a Dokploy Application for the web image and a Compose service for the backend file. Add a `ghcr.io` credential with `read:packages`.
 2. Put runtime secrets (`DB_*`, Cloudflare Access, `PROXY_STATS_TOKEN`) in the Dokploy environment.
-3. Put `DOKPLOY_WEBHOOK_URL` and `DOKPLOY_BACKEND_WEBHOOK_URL` in GitHub Actions secrets. Optional confirmation secrets: `DOKPLOY_API_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_WEB_APPLICATION_ID`, `DOKPLOY_BACKEND_COMPOSE_ID`. Set the repository variable `DOKPLOY_REQUIRED` to `true` when a missing webhook must fail the job.
+3. Put `DOKPLOY_WEBHOOK_URL` and `DOKPLOY_BACKEND_WEBHOOK_URL` in GitHub Actions secrets. Optional confirmation secrets: `DOKPLOY_API_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_WEB_APPLICATION_ID`, `DOKPLOY_BACKEND_COMPOSE_ID`. A deploy with none of them configured fails the job.
 4. Merge to `main`. Web Deploy builds `Dockerfile.web`, pushes `ghcr.io/pistisai/pistisai-app-web`, triggers Dokploy, and purges the Cloudflare zone. Backend Deploy does the same for `ghcr.io/pistisai/pistisai-app/api-backend` and `ghcr.io/pistisai/pistisai-app/streaming-proxy`.
 
 The `deploy_dokploy` jobs and `scripts/ci/trigger_dokploy_deploy.sh` land with #1056. This overview names them. It does not change the workflow files.
