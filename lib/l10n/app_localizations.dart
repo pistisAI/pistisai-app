@@ -63,7 +63,7 @@ import 'app_localizations_fr.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,16 +86,16 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('fr'),
+    Locale('fr')
   ];
 
   /// Title of the general settings screen.
@@ -7376,83 +7376,65 @@ abstract class AppLocalizations {
   /// **'Email triage'**
   String get emailTriageTitle;
 
-  /// No description provided for @emailTriageUnavailable.
+  /// No description provided for @emailTriageIntro.
   ///
   /// In en, this message translates to:
-  /// **'Email triage does not run yet. Connecting a mailbox only lets {product} read it when asked; no email is read or classified until triage is switched on in a later update.'**
-  String emailTriageUnavailable(String product);
+  /// **'Sort the latest messages of your connected mailbox into urgent, routine or spam when you ask. {product} only reads them: your mailbox is not changed and nothing is sent. Messages are classified on this computer, and the results stay here.'**
+  String emailTriageIntro(String product);
 
-  /// No description provided for @emailTriageSlackToggle.
+  /// No description provided for @emailTriageRunButton.
   ///
   /// In en, this message translates to:
-  /// **'Post triage results to Slack'**
-  String get emailTriageSlackToggle;
+  /// **'Triage inbox now'**
+  String get emailTriageRunButton;
 
-  /// No description provided for @emailTriageSlackOffHint.
+  /// No description provided for @emailTriageRunning.
   ///
   /// In en, this message translates to:
-  /// **'Off by default. While off, nothing is sent to Slack.'**
-  String get emailTriageSlackOffHint;
+  /// **'Triaging...'**
+  String get emailTriageRunning;
 
-  /// No description provided for @emailTriageSlackNeedsWebhook.
+  /// No description provided for @emailTriageReasonDesktopOnly.
   ///
   /// In en, this message translates to:
-  /// **'Save a Slack webhook URL below to turn this on.'**
-  String get emailTriageSlackNeedsWebhook;
+  /// **'Triage is available in the desktop app only.'**
+  String get emailTriageReasonDesktopOnly;
 
-  /// No description provided for @emailTriageSlackExplain.
+  /// No description provided for @emailTriageReasonNotConnected.
   ///
   /// In en, this message translates to:
-  /// **'When on, each triage decision is posted to your Slack channel through the incoming webhook you save below, at hooks.slack.com. The post has the category, how it was decided and a short reference. It never has the subject, sender or body.'**
-  String get emailTriageSlackExplain;
+  /// **'Connect an IMAP mailbox above to triage it.'**
+  String get emailTriageReasonNotConnected;
 
-  /// No description provided for @emailTriageWebhookLabel.
+  /// No description provided for @emailTriageReasonNoReadAccess.
   ///
   /// In en, this message translates to:
-  /// **'Slack incoming webhook URL'**
-  String get emailTriageWebhookLabel;
+  /// **'This mailbox is not allowed to be read right now. Disconnect it and connect it again.'**
+  String get emailTriageReasonNoReadAccess;
 
-  /// No description provided for @emailTriageWebhookSave.
+  /// No description provided for @emailTriageDone.
   ///
   /// In en, this message translates to:
-  /// **'Save webhook'**
-  String get emailTriageWebhookSave;
+  /// **'{count, plural, =0{No messages were found in the mailbox.} =1{Triaged 1 message.} other{Triaged {count} messages.}}'**
+  String emailTriageDone(int count);
 
-  /// No description provided for @emailTriageWebhookRemove.
+  /// No description provided for @emailTriageStopped.
   ///
   /// In en, this message translates to:
-  /// **'Remove webhook'**
-  String get emailTriageWebhookRemove;
+  /// **'Triage stopped because the mailbox was disconnected or can no longer be read. Messages triaged before that: {count}.'**
+  String emailTriageStopped(int count);
 
-  /// No description provided for @emailTriageWebhookSaved.
+  /// No description provided for @emailTriageAuditFailed.
   ///
   /// In en, this message translates to:
-  /// **'Webhook saved on this device.'**
-  String get emailTriageWebhookSaved;
+  /// **'Triage stopped because a decision could not be recorded in the audit journal on this device.'**
+  String get emailTriageAuditFailed;
 
-  /// No description provided for @emailTriageWebhookRemoved.
+  /// No description provided for @emailTriageListFailed.
   ///
   /// In en, this message translates to:
-  /// **'Webhook removed. Posting to Slack is off.'**
-  String get emailTriageWebhookRemoved;
-
-  /// No description provided for @emailTriageWebhookInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Only https://hooks.slack.com/services/... addresses are accepted.'**
-  String get emailTriageWebhookInvalid;
-
-  /// No description provided for @emailTriageSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save to secure storage on this device. The change was not saved.'**
-  String get emailTriageSaveFailed;
-
-  /// No description provided for @emailTriagePreviewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview of a Slack post'**
-  String get emailTriagePreviewTitle;
+  /// **'Triage could not read the mailbox. Check the connection and try again.'**
+  String get emailTriageListFailed;
 
   /// No description provided for @emailTriageCategoryUrgent.
   ///
@@ -7484,11 +7466,101 @@ abstract class AppLocalizations {
   /// **'local model'**
   String get emailTriageSourceModel;
 
-  /// No description provided for @emailTriageSlackText.
+  /// No description provided for @emailTriageDecidedBy.
   ///
   /// In en, this message translates to:
-  /// **'Email triage: {category} (decided by {source}). Ref {ref}.'**
-  String emailTriageSlackText(String category, String source, String ref);
+  /// **'Decided by {source}'**
+  String emailTriageDecidedBy(String source);
+
+  /// No description provided for @emailTriageNoSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'(no subject)'**
+  String get emailTriageNoSubject;
+
+  /// No description provided for @emailTriageLocalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These results and any drafts stay on this device and are lost when the app closes. The audit journal keeps only the category, how it was decided and a reference, never the subject, sender or text.'**
+  String get emailTriageLocalNote;
+
+  /// No description provided for @emailTriageDraftButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create draft reply'**
+  String get emailTriageDraftButton;
+
+  /// No description provided for @emailTriageDraftsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts are off for this mailbox, so no draft reply can be created. Turn on drafts in the mailbox settings above.'**
+  String get emailTriageDraftsOff;
+
+  /// No description provided for @emailTriageNoReplyAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This message has no reply address, so no draft can be created.'**
+  String get emailTriageNoReplyAddress;
+
+  /// No description provided for @emailTriageDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft reply'**
+  String get emailTriageDraftTitle;
+
+  /// No description provided for @emailTriageDraftTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To: {to}'**
+  String emailTriageDraftTo(String to);
+
+  /// No description provided for @emailTriageDraftSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject: {subject}'**
+  String emailTriageDraftSubject(String subject);
+
+  /// No description provided for @emailTriageDraftBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reply'**
+  String get emailTriageDraftBodyLabel;
+
+  /// No description provided for @emailTriageDraftNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft stays inside {product}. It is not sent and not saved in your mailbox. You send it yourself.'**
+  String emailTriageDraftNotSent(String product);
+
+  /// No description provided for @emailTriageDraftSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get emailTriageDraftSave;
+
+  /// No description provided for @emailTriageDraftCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get emailTriageDraftCancel;
+
+  /// No description provided for @emailTriageDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved in the app. Nothing was sent.'**
+  String get emailTriageDraftSaved;
+
+  /// No description provided for @emailTriageDraftInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved in the app (not sent).'**
+  String get emailTriageDraftInApp;
+
+  /// No description provided for @emailTriageDraftFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft could not be saved.'**
+  String get emailTriageDraftFailed;
 
   /// No description provided for @accountDeletionTitle.
   ///
@@ -9013,11 +9085,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An embedding model was found on this computer ({provider}, model {model}), but only {embedded} of {total} passages are embedded with it. Search uses keywords until you re-index.'**
   String knowledgeSearchPartial(
-    String provider,
-    String model,
-    int embedded,
-    int total,
-  );
+      String provider, String model, int embedded, int total);
 
   /// No description provided for @knowledgeEmbeddingLocalServer.
   ///
@@ -9407,9 +9475,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }
