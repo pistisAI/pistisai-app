@@ -7280,6 +7280,126 @@ abstract class AppLocalizations {
   /// **'Read-only. Nothing is sent.'**
   String get connectorsReadOnlyNote;
 
+  /// No description provided for @emailTriageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email triage'**
+  String get emailTriageTitle;
+
+  /// No description provided for @emailTriageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Email triage is not available yet. It needs a connected mailbox, and {product} has no mailbox connector yet, so no email is read or classified.'**
+  String emailTriageUnavailable(String product);
+
+  /// No description provided for @emailTriageSlackToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post triage results to Slack'**
+  String get emailTriageSlackToggle;
+
+  /// No description provided for @emailTriageSlackOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. While off, nothing is sent to Slack.'**
+  String get emailTriageSlackOffHint;
+
+  /// No description provided for @emailTriageSlackNeedsWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a Slack webhook URL below to turn this on.'**
+  String get emailTriageSlackNeedsWebhook;
+
+  /// No description provided for @emailTriageSlackExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, each triage decision is posted to your Slack channel through the incoming webhook you save below, at hooks.slack.com. The post has the category, how it was decided and a short reference. It never has the subject, sender or body.'**
+  String get emailTriageSlackExplain;
+
+  /// No description provided for @emailTriageWebhookLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Slack incoming webhook URL'**
+  String get emailTriageWebhookLabel;
+
+  /// No description provided for @emailTriageWebhookSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save webhook'**
+  String get emailTriageWebhookSave;
+
+  /// No description provided for @emailTriageWebhookRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove webhook'**
+  String get emailTriageWebhookRemove;
+
+  /// No description provided for @emailTriageWebhookSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Webhook saved on this device.'**
+  String get emailTriageWebhookSaved;
+
+  /// No description provided for @emailTriageWebhookRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Webhook removed. Posting to Slack is off.'**
+  String get emailTriageWebhookRemoved;
+
+  /// No description provided for @emailTriageWebhookInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Only https://hooks.slack.com/services/... addresses are accepted.'**
+  String get emailTriageWebhookInvalid;
+
+  /// No description provided for @emailTriageSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save to secure storage on this device. The change was not saved.'**
+  String get emailTriageSaveFailed;
+
+  /// No description provided for @emailTriagePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of a Slack post'**
+  String get emailTriagePreviewTitle;
+
+  /// No description provided for @emailTriageCategoryUrgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgent'**
+  String get emailTriageCategoryUrgent;
+
+  /// No description provided for @emailTriageCategoryRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get emailTriageCategoryRoutine;
+
+  /// No description provided for @emailTriageCategorySpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get emailTriageCategorySpam;
+
+  /// No description provided for @emailTriageSourceRules.
+  ///
+  /// In en, this message translates to:
+  /// **'keyword rules'**
+  String get emailTriageSourceRules;
+
+  /// No description provided for @emailTriageSourceModel.
+  ///
+  /// In en, this message translates to:
+  /// **'local model'**
+  String get emailTriageSourceModel;
+
+  /// No description provided for @emailTriageSlackText.
+  ///
+  /// In en, this message translates to:
+  /// **'Email triage: {category} (decided by {source}). Ref {ref}.'**
+  String emailTriageSlackText(String category, String source, String ref);
+
   /// No description provided for @accountDeletionTitle.
   ///
   /// In en, this message translates to:

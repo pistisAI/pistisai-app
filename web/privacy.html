@@ -274,6 +274,22 @@
       a paid Cloudflare plan. It is separate from sign-in (section 2.1).
     </p>
 
+    <h3>2.9 Optional Slack posts for email triage</h3>
+    <p>
+      Off by default, and not usable yet: email triage needs a connected mailbox and no mailbox connector exists
+      in the app today. When it does run, a decision (urgent, routine or spam) is posted to Slack only if you turn on
+      <strong>Post triage results to Slack</strong> (Connectors, then a connector&rsquo;s detail page) and save a Slack
+      incoming webhook URL there. The app accepts only addresses of the form
+      <code>https://hooks.slack.com/services/...</code>, over https, and contacts no other host for this. Each post
+      contains the category, whether keyword rules or the local model decided it, and a short reference derived from a
+      hash of the message identifier. It never contains the subject, sender, body, attachments or account name. Slack
+      receives the post, your IP address and the channel the webhook belongs to, and handles them under its own terms.
+      The webhook URL is stored in the operating system&rsquo;s secure storage on this device and is not written to
+      logs or to the audit journal; removing the webhook deletes it and turns the setting off. Posts already delivered
+      stay in Slack. Each decision is recorded in the local audit journal on this device. The web build does not offer
+      this setting.
+    </p>
+
     <h2>3. How we use information</h2>
     <ul>
       <li>to authenticate you and secure your account;</li>
@@ -321,6 +337,7 @@
       <li><strong>Error diagnostics (Sentry)</strong> — crash reports from the app, only if you turn crash reporting on; error reports from our servers when the server operator configures Sentry (section 2.7);</li>
       <li><strong>Microsoft speech service</strong> — only when you enable Microsoft online speech, the text of replies read aloud with that online voice;</li>
       <li><strong>Optional cloud model providers (Zhipu, Moonshot, Google Gemini)</strong> — only when you enable cloud LLM providers, a build includes their API key, and you use that provider;</li>
+      <li><strong>Slack</strong> — only if you turn on Slack posts for email triage and save a webhook: the category, how it was decided and a short reference for each triage decision, sent to <code>https://hooks.slack.com</code> (section 2.9);</li>
       <li><strong>Runtimes and providers you choose</strong> — only the data you direct Pistisai to send to them.</li>
     </ul>
     <p>We do not sell, rent, or trade your personal information.</p>

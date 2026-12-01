@@ -2675,6 +2675,46 @@
   "connectorsReconnect": "Reconnect",
   "connectorsActionNotAvailable": "Not available yet",
   "connectorsReadOnlyNote": "Read-only. Nothing is sent.",
+  "emailTriageTitle": "Email triage",
+  "emailTriageUnavailable": "Email triage is not available yet. It needs a connected mailbox, and {product} has no mailbox connector yet, so no email is read or classified.",
+  "@emailTriageUnavailable": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "emailTriageSlackToggle": "Post triage results to Slack",
+  "emailTriageSlackOffHint": "Off by default. While off, nothing is sent to Slack.",
+  "emailTriageSlackNeedsWebhook": "Save a Slack webhook URL below to turn this on.",
+  "emailTriageSlackExplain": "When on, each triage decision is posted to your Slack channel through the incoming webhook you save below, at hooks.slack.com. The post has the category, how it was decided and a short reference. It never has the subject, sender or body.",
+  "emailTriageWebhookLabel": "Slack incoming webhook URL",
+  "emailTriageWebhookSave": "Save webhook",
+  "emailTriageWebhookRemove": "Remove webhook",
+  "emailTriageWebhookSaved": "Webhook saved on this device.",
+  "emailTriageWebhookRemoved": "Webhook removed. Posting to Slack is off.",
+  "emailTriageWebhookInvalid": "Only https://hooks.slack.com/services/... addresses are accepted.",
+  "emailTriageSaveFailed": "Could not save to secure storage on this device. The change was not saved.",
+  "emailTriagePreviewTitle": "Preview of a Slack post",
+  "emailTriageCategoryUrgent": "Urgent",
+  "emailTriageCategoryRoutine": "Routine",
+  "emailTriageCategorySpam": "Spam",
+  "emailTriageSourceRules": "keyword rules",
+  "emailTriageSourceModel": "local model",
+  "emailTriageSlackText": "Email triage: {category} (decided by {source}). Ref {ref}.",
+  "@emailTriageSlackText": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
   "accountDeletionTitle": "Delete my account",
   "accountDeletionSubtitle": "Permanently delete your {product} cloud account and its server data.",
   "@accountDeletionSubtitle": {
