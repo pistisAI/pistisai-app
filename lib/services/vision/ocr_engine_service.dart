@@ -10,6 +10,11 @@ import 'package:tesseract_ocr/ocr_engine_config.dart';
 /// It extracts text from images including screenshots and camera frames.
 /// On desktop platforms (Linux/Windows), it delegates to native platform
 /// channels for Tesseract integration, with the tesseract_ocr plugin as fallback.
+/// Default OCR language set: French first (the first market is Québec), English
+/// second. OCR of a French invoice with an English-first pack is how a
+/// business owner gets a receipt full of nonsense.
+const List<String> kDefaultOcrLanguages = <String>['fra', 'eng'];
+
 class OcrEngineService {
   static const MethodChannel _channel =
       MethodChannel('pistisai/ocr_engine');
@@ -23,10 +28,10 @@ class OcrEngineService {
   /// The last error that occurred (null if no error)
   String? get lastError => _lastError;
 
-  /// Returns the default languages list for multilingual OCR
-  /// This is exposed for testing to verify the default is French-first.
-  @visibleForTesting
-  List<String> get defaultLanguages => const ['fra', 'eng'];
+  /// The default languages used by [extractTextMultilingual] when the caller
+  /// passes none. Exposed so a test fails if the default is ever changed back
+  /// to an English-first set.
+  List<String> get defaultLanguages => kDefaultOcrLanguages;
 
   /// Initialize the OCR engine
   ///
@@ -149,7 +154,7 @@ class OcrEngineService {
   /// - etc.
   Future<String> extractTextMultilingual(
     String imagePath, {
-    List<String> languages = const ['fra', 'eng'],
+    List<String> languages = kDefaultOcrLanguages,
   }) async {
     if (!File(imagePath).existsSync()) {
       final error = 'Image file not found: $imagePath';
