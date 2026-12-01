@@ -30,8 +30,10 @@ dependencies:
   shared_preferences: ^2.5.4
 
   # Database - Local Brain (sqlite3mc hook → SQLCipher-compatible AES-256)
+  # 3.9.2 floor: the 3.8.0 hook writes a failed download (non-200 body) to disk
+  # and reports it as a hash mismatch; 3.9.1+ checks the HTTP status instead.
   drift: ^2.34.2
-  sqlite3: ^3.8.0
+  sqlite3: ^3.9.2
 
   # Error tracking
   url_launcher_platform_interface: ^2.3.2
