@@ -153,6 +153,13 @@ void main() {
           chat.reloadAfterRestore,
         ),
       ],
+      // The app wires both hooks when it builds its restore service (see
+      // `buildAgentBackupReloadSteps` callers in `lib/di/locator.dart`): the
+      // chat pauses saves and waits for in-flight ones before restore writes,
+      // so a save queued from the old in-memory chat cannot land on top of the
+      // restored rows. Without them this test races its own startup save.
+      beforeRestore: chat.prepareForRestore,
+      onRestoreFailed: chat.cancelRestore,
     );
     await service.restore(snapshot, passphrase: kTestPass, confirmed: true);
     final result = await service.refreshRunningApp();
