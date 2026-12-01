@@ -1899,9 +1899,16 @@
   "eventsWaiting": "Waiting for agent events…",
   "guiTitle": "GUI Automation",
   "guiActionsUnavailable": "GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.",
-  "guiLocalRuntime": "Hermes computer-use tools do GUI control. This app does not capture the screen or send it anywhere.",
-  "guiHarnessConsent": "Allow the runtime plugin to use its GUI tools",
-  "guiHarnessAllowed": "Allowed. The runtime plugin does the work. This app does not capture the screen.",
+  "guiLocalRuntime": "The Hermes computer-use tool is blocked. Desktop control goes through the {product} plugin, and you approve every action in this app. Those controls are not available yet. This app does not capture the screen or send it anywhere.",
+  "@guiLocalRuntime": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "guiHarnessConsent": "Allow the runtime plugin to use its other screenshot tools",
+  "guiHarnessAllowed": "Allowed for the other screenshot tools only. The Hermes computer-use tool stays blocked. This app does not capture the screen.",
   "guiAuditUnavailable": "GUI control stays off because the audit log could not be written.",
   "guiStateUnavailable": "Screen control stays off. This app cannot reach the Hermes folder where the plugin reads this setting.",
   "guiStateWriteFailed": "The setting could not be saved, so screen control stays as it was.",

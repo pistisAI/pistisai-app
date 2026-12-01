@@ -11,14 +11,15 @@ typedef GuiConsentAudit = Future<void> Function({
 
 /// GUI control belongs to the selected harness plugin.
 ///
-/// Hermes provides it through its computer-use tools. Any other harness stays
-/// off until its own plugin reports the capability. This service does not
-/// capture the screen and does not post screenshots.
+/// Only Hermes is offered. Its native computer-use tool is always blocked by
+/// the plugin (#1289): desktop control goes through the app's harness bridge
+/// (`DesktopBridge`), not through this service. Any other harness stays off.
+/// This service does not capture the screen and does not post screenshots.
 ///
 /// Consent is enforced, not just remembered (#1187): [setConsent] writes the
 /// state the Pistisai Hermes plugin reads before every tool call, and
 /// [consentGranted] is true only when that state says so. The plugin blocks
-/// the screen-capture and computer-use tools while it is off or unreadable.
+/// other screenshot tools while it is off or unreadable.
 class GuiAutomationService extends ChangeNotifier {
   GuiAutomationService({
     this._harness,

@@ -3116,16 +3116,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.';
 
   @override
-  String get guiLocalRuntime =>
-      'Hermes computer-use tools do GUI control. This app does not capture the screen or send it anywhere.';
+  String guiLocalRuntime(String product) {
+    return 'The Hermes computer-use tool is blocked. Desktop control goes through the $product plugin, and you approve every action in this app. Those controls are not available yet. This app does not capture the screen or send it anywhere.';
+  }
 
   @override
   String get guiHarnessConsent =>
-      'Allow the runtime plugin to use its GUI tools';
+      'Allow the runtime plugin to use its other screenshot tools';
 
   @override
   String get guiHarnessAllowed =>
-      'Allowed. The runtime plugin does the work. This app does not capture the screen.';
+      'Allowed for the other screenshot tools only. The Hermes computer-use tool stays blocked. This app does not capture the screen.';
 
   @override
   String get guiAuditUnavailable =>

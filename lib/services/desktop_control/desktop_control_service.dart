@@ -184,6 +184,15 @@ class DesktopControlService {
     return _setConsent(DesktopConsentKey.inputControl, false);
   }
 
+  /// Writes the `desktop.blocked` row for a bridge call that carried no
+  /// token or a wrong one. Nothing else happens: no consent read, no backend
+  /// call, no approval. Best effort, like every refusal row.
+  Future<void> auditBridgeRejected() => _auditBlocked(
+    capability: 'bridge',
+    requester: const Requester.harness('unauthenticated'),
+    reason: 'bad_token',
+  );
+
   /// Denies every pending approval and refuses later acts.
   void dispose() {
     _disposed = true;

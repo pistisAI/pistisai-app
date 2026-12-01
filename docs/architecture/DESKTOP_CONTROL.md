@@ -4,11 +4,14 @@ Desktop Control lets Pistisai inspect and operate the local desktop through expl
 
 ## Ownership (owner decision) and status
 
-The owner decision is that desktop control is **app-owned and harness-driven**: the capability, consent, policy, approval and audit live in the app, and actions are initiated by a harness through a token-protected bridge in the app. A harness is required, because the app cannot do the reasoning. There is no in-app agent loop, and with no harness running no autonomous desktop-control action is initiated. **This is planned, not shipped.** The design is in [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). This decision supersedes the earlier rule that GUI control belongs to the harness plugin and that the app must not capture the screen.
+The owner decision is that desktop control is **app-owned and harness-driven**: the capability, consent, policy, approval and audit live in the app, and actions are initiated by a harness through a token-protected bridge in the app. A harness is required, because the app cannot do the reasoning. There is no in-app agent loop, and with no harness running no autonomous desktop-control action is initiated. **The bridge and the plugin tools exist, but no OS backend does yet, so nothing can read or act.** The design is in [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). This decision supersedes the earlier rule that GUI control belongs to the harness plugin and that the app must not capture the screen.
 
 What the code does today:
 
-- The app has a `DesktopControlService` (`lib/services/desktop_control/desktop_control_service.dart`) that is present but cannot read or act yet. It holds the consent store (`<app support>/desktop-control/consent.json`, everything off by default), the policy and the audit log. Its only backend reports every capability as unsupported, so no read or act works yet, and nothing in the app or any bridge calls it. No screen is captured and no input is sent through it. Acts are wired to the approval gate: with input control consented, every single act opens an approval card (`CriticalActionCategory.desktopInput`, one act per approval, a timeout denies), and the backend runs it only after a person approves and consent and target are checked again. Without input control consent, acts are refused as read-only. There is no auto-approved act. The accounting-app policy (hard-blocked commit acts) and the consent UI are not built yet.
+- The app has a `DesktopControlService` (`lib/services/desktop_control/desktop_control_service.dart`) that is present but cannot read or act yet. It holds the consent store (`<app support>/desktop-control/consent.json`, everything off by default), the policy and the audit log. Its only backend reports every capability as unsupported, so no read or act works yet. Only the harness bridge calls it (below); nothing else in the app does. No screen is captured and no input is sent through it. Acts are wired to the approval gate: with input control consented, every single act opens an approval card (`CriticalActionCategory.desktopInput`, one act per approval, a timeout denies), and the backend runs it only after a person approves and consent and target are checked again. Without input control consent, acts are refused as read-only. There is no auto-approved act. The accounting-app policy (hard-blocked commit acts) and the consent UI are not built yet.
+- **Harness bridge (`lib/services/desktop_control/desktop_bridge.dart`).** The embedded router (port `1337`) serves `GET /api/pistisai/desktop/capabilities`, `POST /api/pistisai/desktop/read` and `POST /api/pistisai/desktop/act`. They answer loopback callers only, even when remote hub access is on, and they need a dedicated bridge token on every call, even in loopback-only mode. The hub token does not work here. A missing or wrong token gets 403 and a `desktop.blocked` audit row (reason `bad_token`), and nothing else happens. A request that is not typed JSON, has an unknown field or kind, or is too large gets 400; free-form strings such as `click(x,y)` are never parsed. A valid call runs `DesktopControlService` as `Requester.harness(name)`: the same consent, policy, approval card and audit as the app. A refusal such as consent off or read-only comes back as HTTP 200 with `ok: false` and a `reason`; a refused or denied act is never reported as done. A screen read also needs the `harness_share` consent. Every act still needs a person: one approval card per act, and there is no auto-approved act. The act route waits for the person (up to the gate's 5-minute timeout, which denies) and has its own 6-minute limit.
+- **Bridge token.** The app generates it (32 random bytes) and writes it with the router URL to `<HERMES_HOME>/pistisai/desktop-bridge.json` when the router starts, owner-only (mode 0600) on Linux and macOS. On Windows the file inherits the profile folder's access list and no stricter ACL is set. It is compared in constant time, read from the file on each call so a rotation takes effect at once, and never logged. `DesktopBridge.rotateToken` replaces it, but no Settings control calls it yet. With no local Hermes home (a remote Hermes) no file is written, so there is no bridge and every call is refused. Any process running as the same user can read the file, the same threat model as the consent files.
+- **Plugin tools.** The Pistisai Hermes plugin registers `pistisai_desktop_capabilities`, `pistisai_desktop_read` and `pistisai_desktop_act`, which call these routes with that token (loopback URLs only, no redirects, no proxies). Its `pre_tool_call` hook now **always blocks the native `computer_use` tool**, with consent on or off, and tells the model to use the PistisAI desktop tools. The plugin registers tools with `ctx.register_tool`, which could not be checked against a running Hermes here; if a Hermes does not offer it, the plugin loads with hooks only and nothing can drive the desktop. Other tools whose name says they take screenshots still follow `screen-consent.json`.
 - Beyond that service, the app has **no** code that captures the screen for GUI control or sends clicks and key presses for it. `GuiAutomationService` only checks the selected harness, stores consent and writes the audit log.
 - The only enforcement path for GUI control is the Hermes plugin consent gate (`assets/pistisai/hermes/plugins/pistisai/__init__.py`), described below. It applies to Hermes only.
 - Native screen-capture and input handlers exist in the Linux and Windows runners (see [Native handlers that exist today](#native-handlers-that-exist-today)). The app does not call the input handler today. They have no consent check, no approval step and no audit, and they are being hardened as planned work.
@@ -20,7 +23,7 @@ What the code does today:
 | Component | Status | File |
 | --- | --- | --- |
 | GUI automation | Hermes plugin gate only | `lib/services/gui_automation_service.dart` checks the selected harness, consent, and the audit log. It does not capture the screen or send input. |
-| App-owned desktop control | Core service with approval gate; cannot read or act yet | `lib/services/desktop_control/desktop_control_service.dart`: consent, policy, per-act approval and audit. Backend reports everything unsupported, so nothing runs. No UI, no bridge, no OS backends. See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). |
+| App-owned desktop control | Core service with approval gate and harness bridge; cannot read or act yet | `lib/services/desktop_control/desktop_control_service.dart`: consent, policy, per-act approval and audit. `desktop_bridge.dart` and `desktop_bridge_token_store.dart`: the token-protected loopback routes the plugin tools call. Backend reports everything unsupported, so nothing runs. No consent UI, no OS backends. See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). |
 | System control | Not present | No `system_control_service.dart` / `SystemControlService` in the codebase |
 | Clipboard service | Implemented | `lib/services/desktop_control/clipboard_service.dart` |
 | Desktop window manager | Implemented | `lib/services/desktop_control/window_manager_service.dart` |
@@ -34,11 +37,11 @@ What the code does today:
 
 ### `GuiAutomationService`
 
-Offers the GUI-control switch only for Hermes (`lib/services/gui_automation_service.dart:59-60`), whose computer-use tools do the work. Other harnesses stay off. The first use requires consent, and that choice is written to the audit log. The service does not capture the screen, post screenshots, or run clicks and key presses. This is the state before the planned app-owned service exists.
+Offers the GUI-control switch only for Hermes (`lib/services/gui_automation_service.dart:59-60`), whose plugin tools are the planned control path (the native `computer_use` tool is blocked). Other harnesses stay off. The first use requires consent, and that choice is written to the audit log. The service does not capture the screen, post screenshots, or run clicks and key presses. This is the state before the planned app-owned service exists.
 
 Consent is enforced by the Pistisai Hermes plugin, not only stored. `setConsent` writes `<HERMES_HOME>/pistisai/screen-consent.json` atomically, reads it back, and only then writes the audit entry; the switch shows what that file says. The plugin's `pre_tool_call` hook reads the file on every tool call and blocks the `computer_use` tool, and any tool whose name says it takes screenshots, unless it holds the JSON boolean `true`. A missing, unreadable or malformed file blocks. The app does not edit the user's Hermes `config.yaml`.
 
-Limit of the gate: once consent is on, the hook lets `computer_use` run (`__init__.py:943-944`), so its clicks and typing do not go through the per-action approval card. The planned design closes this gap.
+The hook no longer lets `computer_use` run, whatever `screen-consent.json` says: it is always blocked (`_native_desktop_block` in `__init__.py`), so its clicks and typing cannot bypass the per-action approval card. This file now only decides other tools whose name says they take screenshots; the legacy switch in the GUI automation screen controls it, and it does not enable desktop control.
 
 Limits: the switch needs a local Hermes home, so with a remote Hermes it is disabled and labelled. The hook only runs once the updated plugin is installed and the Hermes gateway has restarted; the app installs the plugin (and replaces an older copy, keeping a `.bak`) but does not yet confirm from Hermes that the hook is active.
 
@@ -87,14 +90,15 @@ GUI control flow:
 3. If it does not, the feature stays off.
 4. If it does, the user consents before the first use.
 5. The app writes the consent file, reads it back, then writes the choice to the audit log.
-6. The Hermes plugin hook enforces the consent file on each tool call. The Hermes tool does the work. The app does not capture the screen for this path.
+6. The Hermes plugin hook enforces the consent file on each tool call for other screenshot tools, and always blocks the native `computer_use` tool.
+7. Desktop control goes through the plugin's `pistisai_desktop_*` tools, which call the app's bridge. The app checks consent, asks the person to approve each act, and audits. No OS backend exists yet, so the app reports every capability as unsupported and captures nothing.
 
 ## Platform Support
 
 | Feature | Linux | Windows | Web |
 | --- | --- | --- | --- |
 | Shell commands | Full | Full | Not supported |
-| Screenshot for GUI control | Not used by the app today. Native handler exists, ungated. Hermes tool does it. | Not used by the app today. Native handler exists, ungated. Hermes tool does it. | Off |
+| Screenshot for GUI control | Not used by the app today. Native handler exists, ungated. The bridge reports it unsupported. | Not used by the app today. Native handler exists, ungated. The bridge reports it unsupported. | Off |
 | Window management | Desktop-only | Desktop-only | Not supported |
 | File operations | Full | Full | Browser-limited |
 | Clipboard | Full with optional monitoring | Full with optional monitoring | Limited |
@@ -109,7 +113,7 @@ GUI control flow:
 
 ## Planned Work
 
-- App-owned, harness-driven desktop control (approval wiring, per-OS backends, harness bridge and plugin, consent UI). The core service with consent store, policy, per-act approval and audit exists but cannot read or act (no backend). See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). No control works yet.
+- App-owned, harness-driven desktop control (per-OS backends, consent UI, the Hermes consent mirror, a Settings control to rotate the bridge token). The core service with consent store, policy, per-act approval and audit, and the harness bridge with the plugin tools, exist but cannot read or act (no backend). See [DESKTOP_CONTROL_DESIGN.md](DESKTOP_CONTROL_DESIGN.md). No control works yet.
 - Hardening of the native Linux and Windows handlers.
 - Macro recording and replay are not in the app. They belong to a harness plugin when that plugin offers them.
 

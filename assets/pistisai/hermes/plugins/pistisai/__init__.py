@@ -3,6 +3,10 @@
 Also ships the tool gate (``pre_tool_call``): screen tools need the user's
 consent and critical actions need a person. See "Tool gate" below.
 
+Desktop control goes through this plugin's tools (``pistisai_desktop_*``),
+which call the app's loopback bridge. Hermes' own ``computer_use`` is blocked.
+See "Desktop control bridge" below.
+
 Warn-mode only. Scans write_file / patch / skill_manage / memory content for
 assertions written to the durable record (findings board, memory, skills)
 that carry no resolvable source, and appends an ⚠️ Aigent critic block to the
@@ -40,6 +44,9 @@ import socket
 import tempfile
 import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 
 _log = logging.getLogger(__name__)
@@ -759,8 +766,10 @@ _SELF_IMPROVEMENT_FILE = "self-improvement-consent.json"
 # the whole tool needs consent. Reading skills is skills_list / skill_view.
 _SELF_MODIFY_TOOLS = frozenset({"skill_manage"})
 
-# Hermes tool that captures the screen or drives the desktop (tools/computer_use).
-_SCREEN_TOOLS = frozenset({"computer_use"})
+# Hermes' native tool that captures the screen and drives the desktop
+# (tools/computer_use). It is always blocked: desktop control goes through the
+# pistisai_desktop_* tools below, so every act reaches the app's approval card.
+_NATIVE_DESKTOP_TOOLS = frozenset({"computer_use"})
 # Names of other tools (for example MCP tools) that capture the screen.
 _SCREEN_NAME_RE = re.compile(
     r"(?:^|[_.\-])(?:screenshot|screenshots|screencap|screencapture|"
@@ -826,7 +835,12 @@ def _name_tokens(tool_name: str) -> set:
 
 
 def _is_screen_tool(tool_name: str) -> bool:
-    return tool_name in _SCREEN_TOOLS or bool(_SCREEN_NAME_RE.search(tool_name))
+    """Other tools whose name says they capture the screen (consent applies)."""
+    return bool(_SCREEN_NAME_RE.search(tool_name))
+
+
+def _is_native_desktop_tool(tool_name: str) -> bool:
+    return tool_name in _NATIVE_DESKTOP_TOOLS
 
 
 def _category_for_name(tool_name: str):
@@ -912,6 +926,17 @@ def _approve(tool_name: str, category: str, args: dict, tool_call_id: str) -> di
     }
 
 
+def _native_desktop_block() -> dict:
+    return {
+        "action": "block",
+        "message": (
+            "BLOCKED: the native computer_use tool is disabled. Use the "
+            "desktop tools instead: pistisai_desktop_capabilities, "
+            "pistisai_desktop_read and pistisai_desktop_act. Every act needs "
+            "the user's approval in the app. Do not retry computer_use."),
+    }
+
+
 def _screen_block() -> dict:
     return {
         "action": "block",
@@ -933,13 +958,15 @@ def _self_improvement_block() -> dict:
 
 
 def _on_pre_tool_call(**kw) -> dict | None:
-    """Block screen tools without consent; escalate critical tools to a human."""
+    """Block native computer_use; screen tools need consent; critical tools a human."""
     tool_name = kw.get("tool_name")
     if not isinstance(tool_name, str) or not tool_name:
         return None
     try:
         args = kw.get("args")
         args = args if isinstance(args, dict) else {}
+        if _is_native_desktop_tool(tool_name):
+            return _native_desktop_block()
         if _is_screen_tool(tool_name):
             return None if _screen_control_allowed() else _screen_block()
         if tool_name in _SELF_MODIFY_TOOLS:
@@ -955,6 +982,8 @@ def _on_pre_tool_call(**kw) -> dict | None:
         # A hook that raises is ignored by Hermes, which would let the tool
         # run. Decide from the name alone and fail closed.
         _log.exception("pistisai: tool gate failed for %s", tool_name)
+        if _is_native_desktop_tool(tool_name):
+            return _native_desktop_block()
         if _is_screen_tool(tool_name):
             return _screen_block()
         if tool_name in _SELF_MODIFY_TOOLS:
@@ -966,8 +995,248 @@ def _on_pre_tool_call(**kw) -> dict | None:
                 "rule_key": f"pistisai:{category}:{uuid.uuid4().hex}"}
 
 
+# ---------------------------------------------------------------------------
+# Desktop control bridge (#1289).
+#
+# The only desktop-control path. The three tools below call the desktop app's
+# loopback routes (/api/pistisai/desktop/{capabilities,read,act}) with a
+# dedicated bridge token. The app runs consent, policy, its own approval card
+# (one per act) and the audit log; this plugin holds no OS permission and
+# decides nothing. Native computer_use is blocked by the hook above.
+#
+# The app writes <HERMES_HOME>/pistisai/desktop-bridge.json:
+#   {"version": 1, "url": "http://127.0.0.1:<port>", "token": "...", ...}
+# With no such file (no desktop app, or a remote Hermes) there is no bridge,
+# and every tool answers "bridge_unavailable".
+# ---------------------------------------------------------------------------
+
+_BRIDGE_FILE = "desktop-bridge.json"
+_BRIDGE_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+_BRIDGE_MIN_TOKEN = 32
+_BRIDGE_READ_TIMEOUT = 60
+# The app waits up to 5 minutes for the person, then answers (it gives up at 6).
+_BRIDGE_ACT_TIMEOUT = 370
+_BRIDGE_HARNESS = "hermes"
+
+
+def _bridge_config():
+    """(base_url, token) from the app's file, or None. Fails closed.
+
+    The URL must be http on a loopback host: a changed file can never make
+    this plugin send the token to another machine.
+    """
+    home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
+    try:
+        with open(os.path.join(home, "pistisai", _BRIDGE_FILE), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("version") != 1:
+        return None
+    url, token = data.get("url"), data.get("token")
+    if not isinstance(url, str) or not isinstance(token, str):
+        return None
+    if len(token) < _BRIDGE_MIN_TOKEN or token != token.strip() or not token.isprintable():
+        return None
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+        port = parts.port
+    except ValueError:
+        return None
+    if parts.scheme != "http" or host not in _BRIDGE_LOOPBACK_HOSTS or port is None:
+        return None
+    if parts.path not in ("", "/") or parts.query or parts.fragment or parts.username:
+        return None
+    host_part = f"[{host}]" if ":" in host else host
+    return f"http://{host_part}:{port}", token
+
+
+def _bridge_available() -> bool:
+    return _bridge_config() is not None
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect: the token must only go where it was sent."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def _bridge_call(method: str, route: str, body: dict | None, timeout: float) -> dict:
+    """One call to the bridge. Returns the JSON object, or an error object.
+
+    The token is never part of a result, a log line or an error message.
+    """
+    config = _bridge_config()
+    if config is None:
+        return {"ok": False, "error": "bridge_unavailable",
+                "message": "The desktop app is not connected on this "
+                           "computer, so desktop control is not available."}
+    base, token = config
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    request = urllib.request.Request(
+        f"{base}/api/pistisai/desktop/{route}", data=data, method=method,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "X-Desktop-Harness": _BRIDGE_HARNESS,
+        })
+    # An empty proxy map: environment proxies must never see the token.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as err:
+        try:
+            raw = err.read()
+        except OSError:
+            raw = b""
+        finally:
+            err.close()
+        try:
+            parsed = json.loads(raw.decode("utf-8"))
+        except ValueError:
+            parsed = {}
+        error = parsed.get("error") if isinstance(parsed, dict) else None
+        return {"ok": False, "error": error if isinstance(error, str) else f"http_{err.code}",
+                "http_status": err.code}
+    except (urllib.error.URLError, OSError, ValueError):
+        return {"ok": False, "error": "bridge_unavailable",
+                "message": "The desktop app did not answer."}
+    try:
+        parsed = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        return {"ok": False, "error": "bad_response"}
+    return parsed if isinstance(parsed, dict) else {"ok": False, "error": "bad_response"}
+
+
+def _pick(args, keys) -> dict:
+    if not isinstance(args, dict):
+        return {}
+    return {k: args[k] for k in keys if args.get(k) is not None}
+
+
+def _tool_desktop_capabilities(args=None, **_) -> str:
+    return json.dumps(_bridge_call("GET", "capabilities", None, _BRIDGE_READ_TIMEOUT))
+
+
+def _tool_desktop_read(args=None, **_) -> str:
+    body = _pick(args, ("kind", "window"))
+    return json.dumps(_bridge_call("POST", "read", body, _BRIDGE_READ_TIMEOUT))
+
+
+def _tool_desktop_act(args=None, **_) -> str:
+    body = _pick(args, ("kind", "target_app", "target_role", "target_name", "text", "keys"))
+    return json.dumps(_bridge_call("POST", "act", body, _BRIDGE_ACT_TIMEOUT))
+
+
+_WINDOW_SCHEMA = {
+    "type": "object",
+    "description": "A window from the 'windows' read.",
+    "properties": {
+        "id": {"type": "string"},
+        "app_name": {"type": "string"},
+        "title": {"type": "string"},
+    },
+    "required": ["id"],
+    "additionalProperties": False,
+}
+
+_DESKTOP_TOOLS = (
+    {
+        "name": "pistisai_desktop_capabilities",
+        "description": (
+            "Ask the desktop app what desktop control is available "
+            "and what the user has allowed. Call this first. Nothing is read "
+            "or changed."),
+        "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
+        "handler": _tool_desktop_capabilities,
+    },
+    {
+        "name": "pistisai_desktop_read",
+        "description": (
+            "Read the desktop through the desktop app: kind 'screen' (a "
+            "frame, optionally of one window), 'ui_tree' (a window's "
+            "accessibility tree) or 'windows' (the window list). Works only "
+            "if the user allowed it in the app; otherwise the answer says "
+            "what is missing. Do not retry a refusal."),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "kind": {"type": "string", "enum": ["screen", "ui_tree", "windows"]},
+                "window": _WINDOW_SCHEMA,
+            },
+            "required": ["kind"],
+            "additionalProperties": False,
+        },
+        "handler": _tool_desktop_read,
+    },
+    {
+        "name": "pistisai_desktop_act",
+        "description": (
+            "Ask the desktop app to click, type, press keys or scroll. The "
+            "user sees one approval card per act, naming the app, the window, "
+            "the target and the full text, and the act runs only if they "
+            "approve. This call waits for their answer; a denial or timeout "
+            "means do not retry. Describe the target by app, role and name, "
+            "never by coordinates."),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "kind": {"type": "string", "enum": ["click", "type_text", "key_chord", "scroll"]},
+                "target_app": {"type": "string"},
+                "target_role": {"type": "string"},
+                "target_name": {"type": "string"},
+                "text": {"type": "string", "description": "For type_text only."},
+                "keys": {"type": "string", "description": "For key_chord only, for example ctrl+s."},
+            },
+            "required": ["kind"],
+            "additionalProperties": False,
+        },
+        "handler": _tool_desktop_act,
+    },
+)
+
+
+def _register_desktop_tools(ctx) -> bool:
+    """Register the desktop tools. False when this Hermes cannot register tools.
+
+    Uses ctx.register_tool(name, toolset, schema, handler, check_fn, ...), the
+    Hermes plugin API for tools as documented upstream (UNVERIFIED against a
+    running Hermes in CI). If it is missing or refuses, the plugin still loads
+    with hooks only and native computer_use stays blocked, so there is no
+    desktop control until tool registration works.
+    """
+    register = getattr(ctx, "register_tool", None)
+    if not callable(register):
+        _log.warning("pistisai: this Hermes cannot register plugin tools; "
+                     "desktop control is unavailable")
+        return False
+    ok = True
+    for spec in _DESKTOP_TOOLS:
+        kwargs = {
+            "name": spec["name"],
+            "toolset": "pistisai_desktop",
+            "schema": {"name": spec["name"], "description": spec["description"],
+                       "parameters": spec["parameters"]},
+            "handler": spec["handler"],
+            "description": spec["description"],
+        }
+        try:
+            try:
+                register(check_fn=_bridge_available, **kwargs)
+            except TypeError:
+                register(**kwargs)
+        except Exception:
+            _log.exception("pistisai: could not register %s", spec["name"])
+            ok = False
+    return ok
+
+
 def register(ctx) -> None:
     ctx.register_hook("pre_tool_call", _on_pre_tool_call)
     ctx.register_hook("transform_tool_result", _on_transform_tool_result)
     ctx.register_hook("pre_llm_call", _on_pre_llm_call)
     ctx.register_platform_handler("api_server", _api_server_route_factory)
+    _register_desktop_tools(ctx)
