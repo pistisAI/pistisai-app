@@ -5464,6 +5464,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imapErrGeneric => 'The mail server gave an unexpected answer.';
 
   @override
-  String get imapAlreadyConnected =>
-      'A mailbox is already connected. Disconnect it first.';
+  String get imapAlreadyConnected => 'This mailbox is already connected.';
+
+  @override
+  String imapLimitReached(int limit) {
+    return 'You can connect up to $limit mailboxes. Disconnect one to add another.';
+  }
+
+  @override
+  String get imapAddAnother => 'Add another mailbox';
 }

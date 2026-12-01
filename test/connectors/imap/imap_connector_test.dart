@@ -8,10 +8,12 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/connectors/connector_models.dart';
 import 'package:pistisai/connectors/connector_runtime.dart';
 import 'package:pistisai/connectors/connector_secure_storage.dart';
+import 'package:pistisai/connectors/imap/imap_account_index.dart';
 import 'package:pistisai/connectors/imap/imap_connection_settings.dart';
 import 'package:pistisai/connectors/imap/imap_connector_adapter.dart';
 import 'package:pistisai/connectors/imap/imap_connector_client.dart';
@@ -26,7 +28,11 @@ import 'package:pistisai/services/approval_gate_service.dart';
 const String _password = 'app-password-SECRET-123';
 const String _user = 'me@example.com';
 
+/// The id the test controller gives the first account it creates.
+const String firstId = 'imap-test-1';
+
 ImapConnectionSettings _settings({
+  String user = _user,
   String host = 'mail.example.com',
   int port = 993,
   String password = _password,
@@ -34,7 +40,7 @@ ImapConnectionSettings _settings({
 }) => ImapConnectionSettings(
   host: host,
   port: port,
-  username: _user,
+  username: user,
   password: password,
   security: security,
 );
@@ -103,6 +109,14 @@ class _Vault implements ConnectorCredentialVault {
       data[accountId] = secret;
 }
 
+class _ThrowingIndex implements ImapAccountIndex {
+  int writes = 0;
+  @override
+  Future<List<String>?> read() async => throw StateError('storage locked');
+  @override
+  Future<void> write(List<String> accountIds) async => writes++;
+}
+
 class _Store implements ConnectorAccountStore {
   final Map<String, ConnectorAccount> accounts = {};
   final Map<String, bool> writes = {};
@@ -126,8 +140,10 @@ void main() {
   late ImapConnectorController controller;
   late List<String> printed;
   var ops = 0;
+  var accountCounter = 0;
 
   setUp(() {
+    accountCounter = 0;
     world = _World();
     vault = _Vault();
     store = _Store();
@@ -146,6 +162,7 @@ void main() {
       client: client,
       vault: vault,
       operationId: () => 'op-${++ops}',
+      newAccountId: () => 'imap-test-${++accountCounter}',
     );
     printed = [];
   });
@@ -253,7 +270,7 @@ void main() {
       final result = await controller.connect(_settings());
       expect(result.outcome, ImapConnectOutcome.connected);
       expect(
-        vault.data[ImapConnectorController.accountId],
+        vault.data[firstId],
         _settings().toCredential(),
       );
       final account = (await controller.account())!;
@@ -287,7 +304,7 @@ void main() {
     test('list and read follow the triage contract', () async {
       await controller.connect(_settings());
       final listed = await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.list',
         params: {'limit': 50},
       );
@@ -297,7 +314,7 @@ void main() {
         {'id': '7-2'},
       ]);
       final read = await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.read',
         params: {'id': '7-3'},
       );
@@ -313,24 +330,24 @@ void main() {
     test('the list limit is clamped and a bad id is rejected', () async {
       await controller.connect(_settings());
       await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.list',
         params: {'limit': 100000},
       );
       await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.list',
         params: {'limit': -5},
       );
       expect(world.listLimits, [100, 1]);
       final bad = await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.read',
         params: {'id': ''},
       );
       expect(bad.errorCode, 'INVALID_ARGUMENTS');
       final missing = await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.read',
         params: {'id': '7-99'},
       );
@@ -347,7 +364,7 @@ void main() {
       }.entries) {
         world.failure = entry.key;
         final result = await service.read(
-          ImapConnectorController.accountId,
+          firstId,
           'mail.list',
         );
         expect(result.ok, isFalse);
@@ -357,9 +374,9 @@ void main() {
 
     test('a damaged stored credential reads as CONNECTION_REQUIRED', () async {
       await controller.connect(_settings());
-      vault.data[ImapConnectorController.accountId] = 'garbage';
+      vault.data[firstId] = 'garbage';
       final result = await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.list',
       );
       expect(result.errorCode, 'CONNECTION_REQUIRED');
@@ -370,14 +387,14 @@ void main() {
     test('are refused while read-only, and nothing is stored', () async {
       await controller.connect(_settings());
       final result = await service.write(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.draft',
         params: {'to': 'a@example.com', 'subject': 's', 'body': 'b'},
       );
       expect(result.ok, isFalse);
       expect(result.errorCode, isIn(['TOOL_NOT_ALLOWED', 'READ_ONLY']));
       expect(
-        await client.drafts.list(ImapConnectorController.accountId),
+        await client.drafts.list(firstId),
         isEmpty,
       );
     });
@@ -387,14 +404,14 @@ void main() {
       expect(await controller.draftsEnabled(), isTrue);
       final opened = world.opened.length;
       final result = await service.write(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.draft',
         params: {'to': 'a@example.com', 'subject': 'Hi', 'body': 'Draft text'},
       );
       expect(result.ok, isTrue);
       expect((result.data as Map)['draftId'], isNotEmpty);
       final drafts = await client.drafts.list(
-        ImapConnectorController.accountId,
+        firstId,
       );
       expect(drafts.single.subject, 'Hi');
       expect(world.opened.length, opened, reason: 'no mail server contact');
@@ -407,12 +424,12 @@ void main() {
         expect(await controller.setDraftsAllowed(true), isTrue);
         expect(await controller.draftsEnabled(), isTrue);
         expect(
-          vault.data[ImapConnectorController.accountId],
+          vault.data[firstId],
           _settings().toCredential(),
         );
         expect(await controller.setDraftsAllowed(false), isTrue);
         final refused = await service.write(
-          ImapConnectorController.accountId,
+          firstId,
           'mail.draft',
           params: {'to': 'a@example.com', 'subject': 's', 'body': 'b'},
         );
@@ -423,7 +440,7 @@ void main() {
     test('invalid draft arguments are rejected', () async {
       await controller.connect(_settings(), allowDrafts: true);
       final result = await service.write(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.draft',
         params: {'subject': 's', 'body': 'b'},
       );
@@ -436,7 +453,7 @@ void main() {
         await controller.connect(_settings(), allowDrafts: true);
         final opened = world.opened.length;
         final result = await service.send(
-          ImapConnectorController.accountId,
+          firstId,
           'mail.send',
           summary: 'Send mail to a@example.com',
           params: {'to': 'a@example.com'},
@@ -452,7 +469,7 @@ void main() {
     test('deletes credentials, stops reads and clears drafts', () async {
       await controller.connect(_settings(), allowDrafts: true);
       await service.write(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.draft',
         params: {'to': 'a@example.com', 'subject': 's', 'body': 'b'},
       );
@@ -462,16 +479,16 @@ void main() {
 
       expect(vault.data, isEmpty);
       expect(
-        store.accounts[ImapConnectorController.accountId]!.status,
+        store.accounts[firstId]!.status,
         ConnectionStatus.revoked,
       );
       expect(await controller.draftsEnabled(), isFalse);
       expect(
-        await client.drafts.list(ImapConnectorController.accountId),
+        await client.drafts.list(firstId),
         isEmpty,
       );
       final after = await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.list',
       );
       expect(after.ok, isFalse);
@@ -485,7 +502,7 @@ void main() {
       world.failure = ImapFailure.unreachable;
       await controller.revoke();
       expect(vault.data, isEmpty);
-      final outcome = await service.revoke(ImapConnectorController.accountId);
+      final outcome = await service.revoke(firstId);
       expect(outcome.remoteRevoked, isFalse);
     });
 
@@ -514,7 +531,7 @@ void main() {
       seen.write('${connect.outcome} ${connect.failure}');
       for (final tool in ['mail.list', 'mail.read']) {
         final out = await service.read(
-          ImapConnectorController.accountId,
+          firstId,
           tool,
           params: {'id': '7-3'},
         );
@@ -522,7 +539,7 @@ void main() {
       }
       world.failure = ImapFailure.authFailed;
       final failed = await service.read(
-        ImapConnectorController.accountId,
+        firstId,
         'mail.list',
       );
       seen.write('${failed.errorCode}');
@@ -544,7 +561,7 @@ void main() {
         final triage = EmailTriageService(
           connector: service,
           accountStore: store,
-          accountId: ImapConnectorController.accountId,
+          accountId: firstId,
           classifier: const KeywordRuleClassifier(),
           audit: audit,
         );
@@ -571,7 +588,7 @@ void main() {
       final triage = EmailTriageService(
         connector: service,
         accountStore: store,
-        accountId: ImapConnectorController.accountId,
+        accountId: firstId,
         classifier: const KeywordRuleClassifier(),
         audit: audit,
       );
@@ -579,6 +596,327 @@ void main() {
       final run = await triage.run();
       expect(run.status, TriageRunStatus.stoppedRevoked);
       expect(world.opened.length, opened);
+    });
+  });
+
+  group('several mailboxes (#1124)', () {
+    final alex = _settings(user: 'alex@example.com');
+    final sam = _settings(user: 'sam@example.com', host: 'imap.example.com');
+    final kim = _settings(user: 'kim@example.com', host: 'mx.example.com');
+    final lee = _settings(user: 'lee@example.com', host: 'mail2.example.com');
+
+    ImapConnectorController build({
+      int? limit,
+      ImapAccountIndex? index,
+      String prefix = 'imap-test-',
+    }) => ImapConnectorController(
+      service: service,
+      client: client,
+      vault: vault,
+      index: index,
+      accountLimit: limit ?? ImapConnectorController.defaultAccountLimit,
+      operationId: () => 'op-${++ops}',
+      newAccountId: () => '$prefix${++accountCounter}',
+    );
+
+    test('three mailboxes get their own ids, credentials and read-only '
+        'default', () async {
+      final a = await controller.connect(alex);
+      final b = await controller.connect(sam);
+      final c = await controller.connect(kim, allowDrafts: true);
+      expect(
+        [a, b, c].map((r) => r.outcome),
+        everyElement(ImapConnectOutcome.connected),
+      );
+      final ids = [a.accountId, b.accountId, c.accountId];
+      expect(ids.toSet(), hasLength(3));
+      expect((await controller.accounts()).map((x) => x.alias), [
+        'alex@example.com',
+        'sam@example.com',
+        'kim@example.com',
+      ]);
+      expect(vault.data.keys.toSet(), ids.toSet());
+      expect(
+        ImapConnectionSettings.tryParse(vault.data[ids[1]])?.username,
+        'sam@example.com',
+      );
+      expect(await controller.draftsEnabled(ids[0]), isFalse);
+      expect(await controller.draftsEnabled(ids[1]), isFalse);
+      expect(await controller.draftsEnabled(ids[2]), isTrue);
+    });
+
+    test(
+      'mail.list and mail.read use the credential of the account asked',
+      () async {
+        final a = await controller.connect(alex);
+        final b = await controller.connect(sam);
+        await controller.listMail(b.accountId!);
+        expect(world.opened.last.username, 'sam@example.com');
+        final read = await controller.readMail(a.accountId!, '7-3');
+        expect(read.ok, isTrue);
+        expect(world.opened.last.username, 'alex@example.com');
+        final other = await service.read(
+          b.accountId!,
+          'mail.read',
+          params: {'id': '7-2'},
+        );
+        expect(other.ok, isTrue);
+        expect(world.opened.last.host, 'imap.example.com');
+      },
+    );
+
+    test('the limit defaults to 3 and the fourth is refused without '
+        'contacting the server', () async {
+      expect(ImapConnectorController.defaultAccountLimit, 3);
+      expect(controller.accountLimit, 3);
+      for (final settings in [alex, sam, kim]) {
+        await controller.connect(settings);
+      }
+      expect(await controller.limitReached(), isTrue);
+      final opened = world.opened.length;
+      final fourth = await controller.connect(lee);
+      expect(fourth.outcome, ImapConnectOutcome.limitReached);
+      expect(world.opened.length, opened);
+      expect(await controller.accounts(), hasLength(3));
+      expect(vault.data, hasLength(3));
+    });
+
+    test('the limit is configurable', () async {
+      final small = build(limit: 1, prefix: 'imap-small-');
+      expect((await small.connect(alex)).outcome, ImapConnectOutcome.connected);
+      expect(
+        (await small.connect(sam)).outcome,
+        ImapConnectOutcome.limitReached,
+      );
+    });
+
+    test('two quick connects cannot both pass the limit', () async {
+      final small = build(limit: 1, prefix: 'imap-small-');
+      final results = await Future.wait([
+        small.connect(alex),
+        small.connect(sam),
+      ]);
+      expect(results.map((r) => r.outcome).toSet(), {
+        ImapConnectOutcome.connected,
+        ImapConnectOutcome.limitReached,
+      });
+    });
+
+    test(
+      'the same mailbox twice is refused; a freed slot can be reused',
+      () async {
+        await controller.connect(alex);
+        final again = await controller.connect(
+          _settings(user: 'ALEX@example.com'),
+        );
+        expect(again.outcome, ImapConnectOutcome.alreadyConnected);
+        for (final settings in [sam, kim]) {
+          await controller.connect(settings);
+        }
+        await controller.revoke(id: 'imap-test-2');
+        final fourth = await controller.connect(lee);
+        expect(fourth.outcome, ImapConnectOutcome.connected);
+      },
+    );
+
+    test('revoking one deletes only its credential and drafts', () async {
+      final a = await controller.connect(alex, allowDrafts: true);
+      final b = await controller.connect(sam, allowDrafts: true);
+      for (final id in [a.accountId!, b.accountId!]) {
+        final out = await service.write(
+          id,
+          'mail.draft',
+          params: {'to': 'x@example.com', 'subject': 's', 'body': 'b'},
+        );
+        expect(out.ok, isTrue);
+      }
+      await controller.revoke(id: a.accountId);
+
+      expect(vault.data.keys, [b.accountId]);
+      expect(await client.drafts.list(a.accountId!), isEmpty);
+      expect(await client.drafts.list(b.accountId!), hasLength(1));
+      expect(store.accounts[a.accountId]!.status, ConnectionStatus.revoked);
+      expect(await controller.draftsEnabled(b.accountId), isTrue);
+      expect((await controller.accounts()).map((x) => x.id), [b.accountId]);
+      final still = await controller.listMail(b.accountId!);
+      expect(still.ok, isTrue);
+      final gone = await controller.listMail(a.accountId!);
+      expect(gone.ok, isFalse);
+      expect(gone.errorCode, 'CONNECTION_REQUIRED');
+    });
+
+    test('drafts are switched per account', () async {
+      final a = await controller.connect(alex);
+      final b = await controller.connect(sam);
+      expect(await controller.setDraftsAllowed(true, id: a.accountId), isTrue);
+      expect(await controller.draftsEnabled(a.accountId), isTrue);
+      expect(await controller.draftsEnabled(b.accountId), isFalse);
+      final refused = await service.write(
+        b.accountId!,
+        'mail.draft',
+        params: {'to': 'x@example.com', 'subject': 's', 'body': 'b'},
+      );
+      expect(refused.ok, isFalse);
+    });
+
+    test('a failed sign-in stores no account and uses no slot', () async {
+      world.failure = ImapFailure.authFailed;
+      final failed = await controller.connect(alex);
+      expect(failed.outcome, ImapConnectOutcome.failed);
+      expect(await controller.accounts(), isEmpty);
+      expect(vault.data, isEmpty);
+    });
+
+    group('migration of the single mailbox from the first release', () {
+      Future<void> seedLegacy({bool drafts = false}) async {
+        const id = ImapConnectorController.legacyAccountId;
+        final settings = _settings(user: 'old@example.com');
+        await service.setWritesEnabled(id, drafts);
+        final begun = await service.beginConnect(
+          accountId: id,
+          operationId: 'legacy-op',
+          alias: 'old@example.com',
+          scopes: (drafts
+                  ? ImapConnectorAdapter.scopes
+                  : ImapConnectorAdapter.readScopes)
+              .toSet(),
+        );
+        await service.completeConnect(
+          accountId: id,
+          operation: begun.operation!,
+          grantedScopes: begun.operation!.requestedScopes,
+          credential: settings.toCredential(),
+        );
+      }
+
+      test('the legacy account is listed and keeps working', () async {
+        await seedLegacy();
+        final index = InMemoryImapAccountIndex();
+        final migrated = build(index: index);
+        final list = await migrated.accounts();
+        expect(list.map((a) => a.id), ['imap-primary']);
+        expect(list.single.alias, 'old@example.com');
+        expect(await index.read(), ['imap-primary']);
+        final out = await migrated.listMail('imap-primary');
+        expect(out.ok, isTrue);
+        expect(world.opened.last.username, 'old@example.com');
+        // The single-account calls of the first release still work.
+        expect((await migrated.account())!.id, 'imap-primary');
+        expect(await migrated.draftsEnabled(), isFalse);
+      });
+
+      test(
+        'it counts toward the limit and new accounts add beside it',
+        () async {
+          await seedLegacy(drafts: true);
+          final migrated = build();
+          expect(await migrated.draftsEnabled('imap-primary'), isTrue);
+          expect(
+            (await migrated.connect(alex)).outcome,
+            ImapConnectOutcome.connected,
+          );
+          expect(
+            (await migrated.connect(sam)).outcome,
+            ImapConnectOutcome.connected,
+          );
+          expect(
+            (await migrated.connect(kim)).outcome,
+            ImapConnectOutcome.limitReached,
+          );
+          await migrated.revoke(id: 'imap-primary');
+          expect(vault.data.containsKey('imap-primary'), isFalse);
+          expect(await migrated.accounts(), hasLength(2));
+        },
+      );
+
+      test('no legacy account: an empty index is written once', () async {
+        final index = InMemoryImapAccountIndex();
+        final fresh = build(index: index);
+        expect(await fresh.accounts(), isEmpty);
+        expect(await index.read(), isEmpty);
+      });
+
+      test('an unreadable index is not overwritten', () async {
+        await seedLegacy();
+        final broken = _ThrowingIndex();
+        final c = build(index: broken);
+        expect(await c.accounts(), isEmpty);
+        expect(broken.writes, 0);
+      });
+    });
+
+    test('the secure-storage index and keys migrate a stored legacy account',
+        () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      const storage = FlutterSecureStorage();
+      final secureStore = SecureConnectorAccountStore(storage: storage);
+      final secureVault = SecureConnectorCredentialVault(storage: storage);
+      final secureIndex = SecureImapAccountIndex(storage: storage);
+      // What the first release left behind: keyed account, credential and
+      // writes flag, and no index.
+      await secureStore.save(
+        const ConnectorAccount(
+          id: 'imap-primary',
+          providerId: 'imap',
+          alias: 'old@example.com',
+          status: ConnectionStatus.active,
+          grantedTools: [
+            ConnectorTool(id: 'mail.list', label: 'List recent mail'),
+            ConnectorTool(id: 'mail.read', label: 'Read a message'),
+          ],
+        ),
+      );
+      await secureVault.write(
+        'imap-primary',
+        _settings(user: 'old@example.com').toCredential(),
+      );
+      expect(await secureIndex.read(), isNull);
+      final migrated = ImapConnectorController(
+        service: ConnectorService(
+          adapter: const ImapConnectorAdapter(),
+          client: client,
+          vault: secureVault,
+          store: secureStore,
+          gate: gate,
+        ),
+        client: client,
+        vault: secureVault,
+        index: secureIndex,
+        newAccountId: () => 'imap-test-${++accountCounter}',
+      );
+      expect((await migrated.accounts()).single.id, 'imap-primary');
+      expect(await secureIndex.read(), ['imap-primary']);
+      expect((await migrated.listMail('imap-primary')).ok, isTrue);
+      final added = await migrated.connect(_settings(user: 'new@example.com'));
+      expect(await secureIndex.read(), ['imap-primary', added.accountId]);
+      await migrated.revoke(id: 'imap-primary');
+      expect(await secureVault.read('imap-primary'), isNull);
+      expect(await secureVault.read(added.accountId!), isNotNull);
+      expect(await secureIndex.read(), [added.accountId]);
+    });
+
+    test('no credential reaches results, errors or the printed log', () async {
+      final previous = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) =>
+          printed.add(message ?? '');
+      addTearDown(() => debugPrint = previous);
+      final seen = StringBuffer();
+      for (final settings in [alex, sam]) {
+        final r = await controller.connect(settings);
+        seen.write('${r.outcome} ${r.accountId}');
+      }
+      final limited = build(limit: 2);
+      final over = await limited.connect(kim);
+      final dup = await controller.connect(alex);
+      seen.write('${over.outcome} ${dup.outcome}');
+      for (final account in await controller.accounts()) {
+        final out = await controller.listMail(account.id);
+        seen.write('${out.ok} ${jsonEncode(out.data)}');
+        seen.write(SecureConnectorAccountStore.encodeAccount(account));
+      }
+      await controller.revoke(id: 'imap-test-1');
+      expect(seen.toString(), isNot(contains(_password)));
+      expect(printed.join(), isNot(contains(_password)));
     });
   });
 
