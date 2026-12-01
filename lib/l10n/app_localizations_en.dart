@@ -3116,8 +3116,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.';
 
   @override
-  String get guiLocalRuntime =>
-      'The Hermes computer-use tool is blocked. Desktop control goes through the PistisAI plugin, and you approve every action in this app. Those controls are not available yet. This app does not capture the screen or send it anywhere.';
+  String guiLocalRuntime(String product) {
+    return 'The Hermes computer-use tool is blocked. Desktop control goes through the $product plugin, and you approve every action in this app. Those controls are not available yet. This app does not capture the screen or send it anywhere.';
+  }
 
   @override
   String get guiHarnessConsent =>

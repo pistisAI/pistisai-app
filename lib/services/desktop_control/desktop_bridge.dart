@@ -34,7 +34,7 @@ class DesktopBridge {
   static const String actPath = '${pathPrefix}act';
 
   /// Header a harness may use to name itself in the audit log.
-  static const String harnessHeader = 'x-pistisai-harness';
+  static const String harnessHeader = 'x-desktop-harness';
   static const String defaultHarnessName = 'hermes';
 
   static const int _maxBodyBytes = 64 * 1024;

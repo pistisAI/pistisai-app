@@ -931,7 +931,7 @@ def _native_desktop_block() -> dict:
         "action": "block",
         "message": (
             "BLOCKED: the native computer_use tool is disabled. Use the "
-            "PistisAI desktop tools instead: pistisai_desktop_capabilities, "
+            "desktop tools instead: pistisai_desktop_capabilities, "
             "pistisai_desktop_read and pistisai_desktop_act. Every act needs "
             "the user's approval in the app. Do not retry computer_use."),
     }
@@ -1071,7 +1071,7 @@ def _bridge_call(method: str, route: str, body: dict | None, timeout: float) -> 
     config = _bridge_config()
     if config is None:
         return {"ok": False, "error": "bridge_unavailable",
-                "message": "The PistisAI desktop app is not connected on this "
+                "message": "The desktop app is not connected on this "
                            "computer, so desktop control is not available."}
     base, token = config
     data = json.dumps(body).encode("utf-8") if body is not None else None
@@ -1080,7 +1080,7 @@ def _bridge_call(method: str, route: str, body: dict | None, timeout: float) -> 
         headers={
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
-            "X-Pistisai-Harness": _BRIDGE_HARNESS,
+            "X-Desktop-Harness": _BRIDGE_HARNESS,
         })
     # An empty proxy map: environment proxies must never see the token.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
@@ -1103,7 +1103,7 @@ def _bridge_call(method: str, route: str, body: dict | None, timeout: float) -> 
                 "http_status": err.code}
     except (urllib.error.URLError, OSError, ValueError):
         return {"ok": False, "error": "bridge_unavailable",
-                "message": "The PistisAI desktop app did not answer."}
+                "message": "The desktop app did not answer."}
     try:
         parsed = json.loads(raw.decode("utf-8"))
     except ValueError:
@@ -1147,7 +1147,7 @@ _DESKTOP_TOOLS = (
     {
         "name": "pistisai_desktop_capabilities",
         "description": (
-            "Ask the PistisAI desktop app what desktop control is available "
+            "Ask the desktop app what desktop control is available "
             "and what the user has allowed. Call this first. Nothing is read "
             "or changed."),
         "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -1156,7 +1156,7 @@ _DESKTOP_TOOLS = (
     {
         "name": "pistisai_desktop_read",
         "description": (
-            "Read the desktop through the PistisAI app: kind 'screen' (a "
+            "Read the desktop through the desktop app: kind 'screen' (a "
             "frame, optionally of one window), 'ui_tree' (a window's "
             "accessibility tree) or 'windows' (the window list). Works only "
             "if the user allowed it in the app; otherwise the answer says "
@@ -1175,7 +1175,7 @@ _DESKTOP_TOOLS = (
     {
         "name": "pistisai_desktop_act",
         "description": (
-            "Ask the PistisAI app to click, type, press keys or scroll. The "
+            "Ask the desktop app to click, type, press keys or scroll. The "
             "user sees one approval card per act, naming the app, the window, "
             "the target and the full text, and the act runs only if they "
             "approve. This call waits for their answer; a denial or timeout "

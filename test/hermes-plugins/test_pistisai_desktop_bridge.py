@@ -181,7 +181,7 @@ class DesktopBridgeTest(unittest.TestCase):
         self.assertEqual(req["method"], "GET")
         self.assertEqual(req["path"], "/api/pistisai/desktop/capabilities")
         self.assertEqual(req["headers"]["authorization"], f"Bearer {TOKEN}")
-        self.assertEqual(req["headers"]["x-pistisai-harness"], "hermes")
+        self.assertEqual(req["headers"]["x-desktop-harness"], "hermes")
 
     def test_read_posts_only_the_known_fields(self):
         self._write_bridge()
