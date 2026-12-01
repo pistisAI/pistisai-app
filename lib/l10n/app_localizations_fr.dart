@@ -3164,8 +3164,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le contrôle de l\'interface est désactivé pour cet environnement. C\'est le plugin de l\'environnement qui le fait, et celui-ci n\'en a pas.';
 
   @override
-  String get guiLocalRuntime =>
-      'L\'outil computer-use de Hermes est bloqué. Le contrôle du bureau passe par le plugin PistisAI, et vous approuvez chaque action dans cette application. Ces commandes ne sont pas encore disponibles. Cette application ne capture pas l\'écran et ne l\'envoie nulle part.';
+  String guiLocalRuntime(String product) {
+    return 'L\'outil computer-use de Hermes est bloqué. Le contrôle du bureau passe par le plugin $product, et vous approuvez chaque action dans cette application. Ces commandes ne sont pas encore disponibles. Cette application ne capture pas l\'écran et ne l\'envoie nulle part.';
+  }
 
   @override
   String get guiHarnessConsent =>
