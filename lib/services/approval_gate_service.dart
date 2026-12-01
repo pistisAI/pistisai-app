@@ -18,6 +18,10 @@ enum CriticalActionCategory {
   emailSend,
   payment,
   deletion,
+
+  /// Desktop control (#1288): one click, typed text or key chord on another
+  /// application. Always needs a person, one act per approval.
+  desktopInput,
 }
 
 /// What the agent or workflow wants to do before it runs.
@@ -126,6 +130,7 @@ class ApprovalGateService extends ChangeNotifier {
         _criticalCategories = {
           CriticalActionCategory.dataExport,
           CriticalActionCategory.integrationCall,
+          CriticalActionCategory.desktopInput,
           ...?defaultCriticalCategories,
         },
         _criticalActionTypes = {

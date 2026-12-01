@@ -3849,6 +3849,57 @@ class AppLocalizationsFr extends AppLocalizations {
   String get approvalCategoryDeletion => 'Supprimer quelque chose';
 
   @override
+  String get approvalCategoryDesktopInput => 'Contrôler le bureau';
+
+  @override
+  String desktopInputApprovalHeading(String requester) {
+    return '$requester veut faire ceci sur votre bureau';
+  }
+
+  @override
+  String get desktopInputApp => 'Application';
+
+  @override
+  String get desktopInputWindow => 'Fenêtre';
+
+  @override
+  String get desktopInputAction => 'Action';
+
+  @override
+  String get desktopInputTarget => 'Élément';
+
+  @override
+  String get desktopInputText =>
+      'Texte à saisir (exactement tel qu\'il sera saisi)';
+
+  @override
+  String get desktopInputKeys => 'Combinaison de touches';
+
+  @override
+  String get desktopInputNotReported => '(non indiqué)';
+
+  @override
+  String get desktopInputKindClick => 'Cliquer';
+
+  @override
+  String get desktopInputKindTypeText => 'Saisir du texte';
+
+  @override
+  String get desktopInputKindKeyChord => 'Appuyer sur des touches';
+
+  @override
+  String get desktopInputKindScroll => 'Défiler';
+
+  @override
+  String desktopInputTargetValue(String role, String name) {
+    return '$role : $name';
+  }
+
+  @override
+  String get desktopInputOnceNotice =>
+      'Approuver autorise cette seule action. La suivante redemandera.';
+
+  @override
   String approvalToolLine(String tool) {
     return 'Outil : $tool';
   }

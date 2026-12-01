@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
 import 'package:pistisai/services/agent_action_audit_service.dart';
+import 'package:pistisai/services/approval_gate_service.dart';
 import 'package:pistisai/services/desktop_control/desktop_control_backend.dart';
 import 'package:pistisai/services/desktop_control/desktop_control_consent_store.dart';
 import 'package:pistisai/services/desktop_control/desktop_control_models.dart';
@@ -66,6 +67,7 @@ void main() {
   late _FlakyAudit audit;
   late FakeDesktopBackend backend;
   late _FailingWrites failingWrites;
+  late ApprovalGateService gate;
   late DesktopControlService service;
 
   setUp(() async {
@@ -75,15 +77,19 @@ void main() {
     db = LocalBrain.withExecutor(NativeDatabase.memory());
     audit = _FlakyAudit(db);
     backend = FakeDesktopBackend();
+    gate = ApprovalGateService(approvalTimeout: const Duration(seconds: 5));
     failingWrites = _FailingWrites(store);
     service = DesktopControlService(
       backend: backend,
       consentStore: failingWrites,
       audit: audit,
+      approvalGate: gate,
     );
   });
 
   tearDown(() async {
+    service.dispose();
+    gate.dispose();
     await db.close();
     await dir.delete(recursive: true);
   });
@@ -99,14 +105,13 @@ void main() {
     Object? tree = false,
     Object? input = false,
     Object? share = false,
-  }) =>
-      <String, Object>{
-        'version': version!,
-        'screen_read': screen!,
-        'ui_tree_read': tree!,
-        'input_control': input!,
-        'harness_share': share!,
-      };
+  }) => <String, Object>{
+    'version': version!,
+    'screen_read': screen!,
+    'ui_tree_read': tree!,
+    'input_control': input!,
+    'harness_share': share!,
+  };
 
   group('consent store fails closed', () {
     test('a missing file means everything is off', () async {
@@ -117,12 +122,15 @@ void main() {
       final s = FileDesktopControlConsentStore(supportDir: () async => null);
       expect(await s.read(), DesktopConsent.off);
       await expectLater(
-          s.write(const DesktopConsent(screenRead: true)), throwsA(anything));
+        s.write(const DesktopConsent(screenRead: true)),
+        throwsA(anything),
+      );
     });
 
     test('a throwing support directory means off', () async {
       final s = FileDesktopControlConsentStore(
-          supportDir: () async => throw StateError('x'));
+        supportDir: () async => throw StateError('x'),
+      );
       expect(await s.read(), DesktopConsent.off);
     });
 
@@ -230,8 +238,7 @@ void main() {
       expect((await service.consent()).screenRead, isFalse);
     });
 
-    test('a revocation takes effect even when it cannot be written',
-        () async {
+    test('a revocation takes effect even when it cannot be written', () async {
       await service.setConsent(DesktopConsentKey.screenRead, true);
       failingWrites.fail = true;
       final r = await service.setConsent(DesktopConsentKey.screenRead, false);
@@ -246,15 +253,23 @@ void main() {
 
   group('reads', () {
     test('no backend call is made without consent', () async {
-      final r = await service.read(const ReadRequest.screen(),
-          by: const Requester.user());
+      final r = await service.read(
+        const ReadRequest.screen(),
+        by: const Requester.user(),
+      );
       expect(r.status, ReadStatus.consentRequired);
-      await service.read(const ReadRequest.windows(),
-          by: const Requester.user());
-      await service.read(const ReadRequest.uiTree(WindowRef(id: 'w')),
-          by: const Requester.user());
-      await service.act(const DesktopAct(kind: DesktopActKind.click),
-          by: const Requester.user());
+      await service.read(
+        const ReadRequest.windows(),
+        by: const Requester.user(),
+      );
+      await service.read(
+        const ReadRequest.uiTree(WindowRef(id: 'w')),
+        by: const Requester.user(),
+      );
+      await service.act(
+        const DesktopAct(kind: DesktopActKind.click),
+        by: const Requester.user(),
+      );
       expect(backend.totalCalls, 0);
       final rows = await audit.list();
       expect(rows.length, 4);
@@ -263,21 +278,27 @@ void main() {
 
     test('a harness needs harness_share as well', () async {
       await service.setConsent(DesktopConsentKey.screenRead, true);
-      final r = await service.read(const ReadRequest.screen(),
-          by: const Requester.harness('hermes'));
+      final r = await service.read(
+        const ReadRequest.screen(),
+        by: const Requester.harness('hermes'),
+      );
       expect(r.status, ReadStatus.consentRequired);
       expect(r.reason, 'harness_share_required');
       expect(backend.totalCalls, 0);
       await service.setConsent(DesktopConsentKey.harnessShare, true);
-      final ok = await service.read(const ReadRequest.screen(),
-          by: const Requester.harness('hermes'));
+      final ok = await service.read(
+        const ReadRequest.screen(),
+        by: const Requester.harness('hermes'),
+      );
       expect(ok.isOk, isTrue);
     });
 
     test('a consented read reaches the backend and is audited', () async {
       await service.setConsent(DesktopConsentKey.screenRead, true);
-      final r = await service.read(const ReadRequest.screen(),
-          by: const Requester.user());
+      final r = await service.read(
+        const ReadRequest.screen(),
+        by: const Requester.user(),
+      );
       expect(r.isOk, isTrue);
       expect(backend.captureCalls, 1);
       final rows = await audit.list();
@@ -288,8 +309,10 @@ void main() {
     test('a read whose audit write fails returns no data', () async {
       await service.setConsent(DesktopConsentKey.screenRead, true);
       audit.fail = true;
-      final r = await service.read(const ReadRequest.screen(),
-          by: const Requester.user());
+      final r = await service.read(
+        const ReadRequest.screen(),
+        by: const Requester.user(),
+      );
       expect(r.isOk, isFalse);
       expect(r.frame, isNull);
     });
@@ -300,8 +323,10 @@ void main() {
           c: CapabilityStatus.unsupported,
       };
       await service.setConsent(DesktopConsentKey.screenRead, true);
-      final r = await service.read(const ReadRequest.screen(),
-          by: const Requester.user());
+      final r = await service.read(
+        const ReadRequest.screen(),
+        by: const Requester.user(),
+      );
       expect(r.status, ReadStatus.unsupported);
       expect(backend.captureCalls, 0);
       expect((await audit.list()).first.action, 'desktop.blocked');
@@ -319,28 +344,14 @@ void main() {
 
     test('are refused and audited when input_control is off', () async {
       await service.setConsent(DesktopConsentKey.screenRead, true);
-      final landing = await service.act(act, by: const Requester.user());
-      expect(landing, ActLanding.refused);
+      final result = await service.act(act, by: const Requester.user());
+      expect(result.landing, ActLanding.refused);
+      expect(result.reason, 'read_only');
       expect(backend.totalCalls, 0);
+      expect(gate.pendingRequests, isEmpty);
       final row = (await audit.list()).first;
       expect(row.action, 'desktop.blocked');
       expect(jsonDecode(row.detailsJson!)['reason'], 'read_only');
-    });
-
-    test('are refused with approval_not_wired even with input_control',
-        () async {
-      await service.setConsent(DesktopConsentKey.screenRead, true);
-      await service.setConsent(DesktopConsentKey.inputControl, true);
-      final landing =
-          await service.act(act, by: const Requester.harness('hermes'));
-      expect(landing, ActLanding.refused);
-      expect(backend.totalCalls, 0);
-      final row = (await audit.list()).first;
-      expect(row.action, 'desktop.blocked');
-      expect(row.agentId, 'hermes');
-      final details = jsonDecode(row.detailsJson!) as Map<String, dynamic>;
-      expect(details['reason'], 'approval_not_wired');
-      expect(details['text_length'], act.text!.length);
     });
   });
 
@@ -354,7 +365,7 @@ void main() {
       await service.read(const ReadRequest.screen(), by: by);
       await service.read(const ReadRequest.windows(), by: by);
       await service.read(const ReadRequest.uiTree(WindowRef(id: 'w')), by: by);
-      await service.act(
+      final pending = service.act(
         const DesktopAct(
           kind: DesktopActKind.typeText,
           targetApp: 'editor',
@@ -364,6 +375,9 @@ void main() {
         ),
         by: by,
       );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      gate.resolve(gate.pendingRequests.single.id, ApprovalVerdict.approved);
+      expect((await pending).executed, isTrue);
       await service.setConsent(DesktopConsentKey.harnessShare, false);
       await service.read(const ReadRequest.screen(), by: by);
 
@@ -373,8 +387,11 @@ void main() {
         final raw = row.detailsJson;
         expect(raw, isNotNull);
         final details = jsonDecode(raw!) as Map<String, dynamic>;
-        expect(desktopAuditDetailKeys.containsAll(details.keys), isTrue,
-            reason: 'unexpected keys in ${details.keys}');
+        expect(
+          desktopAuditDetailKeys.containsAll(details.keys),
+          isTrue,
+          reason: 'unexpected keys in ${details.keys}',
+        );
         for (final secret in <String>[
           'SECRET TYPED TEXT',
           'SECRET TARGET NAME',
@@ -392,8 +409,10 @@ void main() {
     test('reports every capability as unsupported', () async {
       final status = await const UnsupportedDesktopBackend().probe();
       expect(status.keys.toSet(), DesktopCapability.values.toSet());
-      expect(status.values.every((s) => s == CapabilityStatus.unsupported),
-          isTrue);
+      expect(
+        status.values.every((s) => s == CapabilityStatus.unsupported),
+        isTrue,
+      );
     });
 
     test('a service on it never reads, even with consent', () async {
@@ -401,10 +420,13 @@ void main() {
         backend: const UnsupportedDesktopBackend(),
         consentStore: store,
         audit: audit,
+        approvalGate: gate,
       );
       await s.setConsent(DesktopConsentKey.screenRead, true);
-      final r =
-          await s.read(const ReadRequest.screen(), by: const Requester.user());
+      final r = await s.read(
+        const ReadRequest.screen(),
+        by: const Requester.user(),
+      );
       expect(r.status, ReadStatus.unsupported);
       expect(r.frame, isNull);
     });

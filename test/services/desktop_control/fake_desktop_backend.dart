@@ -3,16 +3,26 @@ import 'package:pistisai/services/desktop_control/desktop_control_models.dart';
 
 /// Test backend. Counts every call so tests can prove none was made.
 class FakeDesktopBackend implements DesktopControlBackend {
-  FakeDesktopBackend({
-    Map<DesktopCapability, CapabilityStatus>? status,
-  }) : status = status ??
-            <DesktopCapability, CapabilityStatus>{
-              for (final c in DesktopCapability.values)
-                c: CapabilityStatus.available,
-            };
+  FakeDesktopBackend({Map<DesktopCapability, CapabilityStatus>? status})
+    : status =
+          status ??
+          <DesktopCapability, CapabilityStatus>{
+            for (final c in DesktopCapability.values)
+              c: CapabilityStatus.available,
+          };
 
   Map<DesktopCapability, CapabilityStatus> status;
   bool throwOnRead = false;
+
+  /// What [resolve] returns; null means the target cannot be described.
+  ResolvedTarget? target = const ResolvedTarget(
+    app: 'editor',
+    window: 'notes.txt',
+    role: 'text',
+    name: 'body',
+  );
+  ActLanding landing = ActLanding.verified;
+  final List<DesktopAct> acted = <DesktopAct>[];
   int probeCalls = 0;
   int captureCalls = 0;
   int uiTreeCalls = 0;
@@ -21,7 +31,11 @@ class FakeDesktopBackend implements DesktopControlBackend {
   int actCalls = 0;
 
   int get totalCalls =>
-      probeCalls + captureCalls + uiTreeCalls + windowsCalls + resolveCalls +
+      probeCalls +
+      captureCalls +
+      uiTreeCalls +
+      windowsCalls +
+      resolveCalls +
       actCalls;
 
   @override
@@ -57,12 +71,13 @@ class FakeDesktopBackend implements DesktopControlBackend {
   @override
   Future<ResolvedTarget?> resolve(DesktopAct act) async {
     resolveCalls++;
-    return const ResolvedTarget(app: 'app', role: 'button', name: 'ok');
+    return target;
   }
 
   @override
   Future<ActLanding> act(DesktopAct act) async {
     actCalls++;
-    return ActLanding.verified;
+    acted.add(act);
+    return landing;
   }
 }
