@@ -59,6 +59,9 @@ export default {
     "proxy-health-properties\\.test\\.js$",
     "cloudwatch-metrics-collection\\.test\\.js$",
     "environment-configuration\\.test\\.js$",
+    // #1122: needs a real Postgres; run via services/api-backend
+    // `npm run test:restore-roundtrip` only.
+    "backup-restore-roundtrip-1122\\.test\\.js$",
     "/test/archive/",
   ],
 };

@@ -79,7 +79,8 @@ deletes anything. Response fields (under `status`):
 - `restoreReadiness`: `ready` is true only when a successful backup exists,
   its last verification passed and its file is present. Otherwise `reasons`
   lists `no_backup`, `not_verified`, `verification_failed` or `file_missing`.
-  `restoreTested` is always `false`: verification does not run a trial restore.
+  `restoreTested` is always `false` at runtime: the running service does not
+  restore a dump into a scratch database (see "What is verified, and where").
 - `instance`: `appVersion`, `environment` (`NODE_ENV`), `databaseReachable`
   (a `SELECT 1` on the existing pool, no new outbound call) and `services`.
 - `lastAttempt`: `at`, `ok` and a fixed `reason` code (`dump_failed`,
@@ -177,15 +178,45 @@ What the business-data backup checks today, stated plainly:
 
 - Verification is a SHA-256 checksum of the backup file plus a check that the
   file is not empty. It does not parse the dump and does not restore it.
-- `restoreReadiness.restoreTested` is hard-coded to `false`. No trial restore
-  into a scratch database is run, so a "ready" status means "a verified backup
-  file exists", not "a restore has been proven to work". Until an operator runs
-  a restore test, do not treat the backup as restore-tested.
+- `restoreReadiness.restoreTested` is hard-coded to `false`. The running
+  service does not run a trial restore into a scratch database, so a "ready"
+  status means "a verified backup file exists", not "a restore has been proven
+  to work on this deployment". Until an operator runs a restore test, do not
+  treat the backup as restore-tested. Making this flag report a runtime restore
+  drill would need an admin-only, opt-in drill into a scratch database; that is
+  not built and needs an owner decision.
 - The status response does not show host or network identity. That is held back
   until the owner decides what may be shown.
 
 The agent backup is described in
 [Local agent data export and deletion](../../user-guide/LOCAL_DATA_EXPORT_DELETION.md#agent-backup-agent-state-only).
+
+## What is verified, and where
+
+| Check | Where it runs | What it proves |
+| --- | --- | --- |
+| SHA-256 checksum and non-empty file | In the running service, `POST /backup-recovery/backup/:backupId/verify` | The file on disk is the file that was written. It does not parse the dump. |
+| Dump, verify and restore round trip | CI only, workflow `.github/workflows/backup-restore-roundtrip.yml` (workflow "Backup restore round trip"), test `test/api-backend/backup-restore-roundtrip-1122.test.js` | The service code path works against a real PostgreSQL 17 server: `createFullBackup` (`pg_dump`, gzip), `verifyBackup` (SHA-256), then after the table is dropped `restoreFromBackup` (`psql`) brings the seeded row back. A tampered file is rejected by verification and cannot be restored. |
+| Restore of this deployment's data | Nowhere yet | Nothing in the repository proves that the production backup restores. |
+
+The CI job proves the code path, not the deployment. It uses a throwaway
+database container with dummy job-local credentials and a scratch database that
+the test creates and drops; it never touches a real database. It runs on pull
+requests and on `main` when the backup service, the database pool, the test or
+the workflow changes, and on manual dispatch. It is not part of the default
+Jest runs because it needs PostgreSQL and the `pg_dump`/`psql` tools.
+
+To run it locally against a throwaway PostgreSQL server (never a real database):
+
+```bash
+cd services/api-backend
+RESTORE_ROUNDTRIP=1 DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=postgres \
+  DB_PASSWORD=YOUR_LOCAL_PASSWORD npm run test:restore-roundtrip
+```
+
+The `pg_dump` and `psql` major version must match the server's (CI uses 17,
+the version in `docker-compose.yml`). Without `RESTORE_ROUNDTRIP=1` the test
+fails on purpose instead of being skipped.
 
 ## Configuration
 
