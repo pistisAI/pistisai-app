@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../brand/brand.dart';
 import '../config/theme.dart';
 import '../di/locator.dart' as di;
 import '../l10n/app_localizations.dart';
@@ -133,7 +134,7 @@ class _GuiAutomationScreenState extends State<GuiAutomationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.guiLocalRuntime),
+        Text(l10n.guiLocalRuntime(Brand.current.productName)),
         const SizedBox(height: 12),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

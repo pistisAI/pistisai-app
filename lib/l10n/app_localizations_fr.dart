@@ -3164,16 +3164,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le contrôle de l\'interface est désactivé pour cet environnement. C\'est le plugin de l\'environnement qui le fait, et celui-ci n\'en a pas.';
 
   @override
-  String get guiLocalRuntime =>
-      'Les outils computer-use de Hermes font le contrôle de l\'interface. Cette application ne capture pas l\'écran et ne l\'envoie nulle part.';
+  String guiLocalRuntime(String product) {
+    return 'L\'outil computer-use de Hermes est bloqué. Le contrôle du bureau passe par le plugin $product, et vous approuvez chaque action dans cette application. Ces commandes ne sont pas encore disponibles. Cette application ne capture pas l\'écran et ne l\'envoie nulle part.';
+  }
 
   @override
   String get guiHarnessConsent =>
-      'Autoriser le plugin de l\'environnement à utiliser ses outils d\'interface';
+      'Autoriser le plugin de l\'environnement à utiliser ses autres outils de capture d\'écran';
 
   @override
   String get guiHarnessAllowed =>
-      'Autorisé. Le plugin de l\'environnement fait le travail. Cette application ne capture pas l\'écran.';
+      'Autorisé pour les autres outils de capture d\'écran seulement. L\'outil computer-use de Hermes reste bloqué. Cette application ne capture pas l\'écran.';
 
   @override
   String get guiAuditUnavailable =>
@@ -5287,11 +5288,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get knowledgeSearchKeyword =>
-      'Mode de recherche : mots-clés. Les embeddings locaux ne sont pas activés.';
+      'Mode de recherche : mots-clés seulement. Aucun modèle d\'embeddings n\'a été trouvé sur cet ordinateur (Ollama ou LM Studio), donc rien n\'est vectorisé.';
 
   @override
-  String get knowledgeSearchSemantic =>
-      'Mode de recherche : embeddings locaux.';
+  String knowledgeSearchSemantic(String provider, String model) {
+    return 'Mode de recherche : embeddings locaux, $provider, modèle $model. Les passages sont vectorisés sur cet ordinateur seulement.';
+  }
+
+  @override
+  String knowledgeSearchPartial(
+    String provider,
+    String model,
+    int embedded,
+    int total,
+  ) {
+    return 'Un modèle d\'embeddings a été trouvé sur cet ordinateur ($provider, modèle $model), mais seulement $embedded passages sur $total sont vectorisés avec lui. La recherche utilise les mots-clés jusqu\'à la réindexation.';
+  }
+
+  @override
+  String get knowledgeEmbeddingLocalServer => 'un serveur local';
+
+  @override
+  String get knowledgeEmbeddingNote =>
+      'Les embeddings viennent d\'un serveur de modèles sur cet ordinateur (Ollama ou LM Studio, adresses locales seulement). Rien n\'est envoyé dans le nuage. Si aucun n\'est trouvé, ou s\'il cesse de répondre, l\'application utilise la recherche par mots-clés, sans erreur.';
+
+  @override
+  String get knowledgeEmbeddingRecheck =>
+      'Chercher de nouveau un modèle d\'embeddings';
 
   @override
   String get knowledgeLimits =>

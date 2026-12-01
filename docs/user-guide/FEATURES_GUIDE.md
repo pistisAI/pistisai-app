@@ -113,9 +113,9 @@ Earn visual achievements based on conversation history and evolution:
 
 ## 🖥️ 3. Desktop Control (GUI Automation)
 
-Today, controlling your screen is done by the agent runtime's own tools (for example Hermes), after you allow them. The app does not move your mouse or type on your keyboard itself. It includes a native screen-region capture component, which the vision settings only initialize and report on; no feature uses it to take screenshots yet. App-owned desktop control, with your consent and approval for each action, is planned but not available. See [Desktop Control](../architecture/DESKTOP_CONTROL.md).
+Today nothing controls your screen. The agent runtime's own computer-use tool is blocked, and the app does not move your mouse or type on your keyboard itself. It includes a native screen-region capture component, which the vision settings only initialize and report on; no feature uses it to take screenshots yet. App-owned desktop control, with your consent and approval for each action, is planned but not available. See [Desktop Control](../architecture/DESKTOP_CONTROL.md).
 
-*   **Hermes:** its computer-use tools, after you allow them.
+*   **Hermes:** its own computer-use tool is blocked. Desktop control is meant to go through the PistisAI plugin, where you approve each action in the app; no screen or input backend is built yet, so it does nothing today.
 *   **OpenClaw or another harness:** that harness's own GUI plugin. If it has none, GUI control stays off.
 *   **This app:** harness selection, consent before the first use, and the audit log.
 

@@ -34,6 +34,7 @@ import 'package:pistisai/services/settings_import_export_service.dart';
 import 'package:pistisai/services/agent_backup_service.dart';
 import 'package:pistisai/services/local_agent_data_portability_service.dart';
 import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
+import 'package:pistisai/services/knowledge/knowledge_embedding_detector.dart';
 import 'package:pistisai/services/local_conversation_storage.dart';
 import 'package:pistisai/services/agent_session/drift_channel_store.dart';
 import 'package:pistisai/models/conversation.dart' as models;
@@ -75,6 +76,8 @@ import 'package:pistisai/services/avatar/memory_service.dart';
 import 'package:path_provider/path_provider.dart'
     show getApplicationSupportDirectory;
 import 'package:pistisai/services/agent_action_audit_service.dart';
+import 'package:pistisai/services/desktop_control/desktop_bridge.dart';
+import 'package:pistisai/services/desktop_control/desktop_bridge_token_store.dart';
 import 'package:pistisai/services/desktop_control/desktop_control_backend.dart';
 import 'package:pistisai/services/desktop_control/desktop_control_consent_store.dart';
 import 'package:pistisai/services/desktop_control/desktop_control_service.dart';
@@ -359,6 +362,16 @@ Future<void> setupCoreServices() async {
         authSecret: remoteHubToken,
         hermesApiKey: hermesApiKey,
         channelStore: DriftChannelStore(localBrain),
+        // Harness bridge for desktop control (#1289): desktop only, loopback
+        // only, its own token. No local Hermes home means no token file, so
+        // a remote Hermes cannot drive desktop control.
+        desktopBridge:
+            (Platform.isLinux || Platform.isMacOS || Platform.isWindows)
+                ? DesktopBridge(
+                    service: () => serviceLocator.get<DesktopControlService>(),
+                    tokens: FileDesktopBridgeTokenStore(),
+                  )
+                : null,
       );
       serviceLocator.registerSingleton<RouterServer>(routerServer);
 
@@ -570,11 +583,16 @@ Future<void> setupCoreServices() async {
           }
         };
       }
-      // Permissioned local business knowledge (#1178). No embedding client is
-      // set: search is keyword search until a loopback one is opted into.
-      serviceLocator.registerSingleton<KnowledgeBaseService>(
-        KnowledgeBaseService(brain: portabilityBrain),
+      // Permissioned local business knowledge (#1178). Search is keyword
+      // search unless an embedding model is found on this machine (Ollama or
+      // LM Studio, loopback only; #1290). The look-up runs in the background
+      // and again when the settings screen opens; no cloud provider exists.
+      final knowledgeBase = KnowledgeBaseService(
+        brain: portabilityBrain,
+        embeddingDetector: detectLoopbackEmbedding,
       );
+      serviceLocator.registerSingleton<KnowledgeBaseService>(knowledgeBase);
+      unawaited(knowledgeBase.refreshEmbeddingSource());
       serviceLocator.registerSingleton<AgentBackupService>(
         AgentBackupService(
           brain: portabilityBrain,

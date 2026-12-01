@@ -3116,16 +3116,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.';
 
   @override
-  String get guiLocalRuntime =>
-      'Hermes computer-use tools do GUI control. This app does not capture the screen or send it anywhere.';
+  String guiLocalRuntime(String product) {
+    return 'The Hermes computer-use tool is blocked. Desktop control goes through the $product plugin, and you approve every action in this app. Those controls are not available yet. This app does not capture the screen or send it anywhere.';
+  }
 
   @override
   String get guiHarnessConsent =>
-      'Allow the runtime plugin to use its GUI tools';
+      'Allow the runtime plugin to use its other screenshot tools';
 
   @override
   String get guiHarnessAllowed =>
-      'Allowed. The runtime plugin does the work. This app does not capture the screen.';
+      'Allowed for the other screenshot tools only. The Hermes computer-use tool stays blocked. This app does not capture the screen.';
 
   @override
   String get guiAuditUnavailable =>
@@ -5219,10 +5220,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get knowledgeSearchKeyword =>
-      'Search mode: keywords. Local embeddings are not turned on.';
+      'Search mode: keywords only. No embedding model was found on this computer (Ollama or LM Studio), so nothing is embedded.';
 
   @override
-  String get knowledgeSearchSemantic => 'Search mode: local embeddings.';
+  String knowledgeSearchSemantic(String provider, String model) {
+    return 'Search mode: local embeddings, $provider, model $model. Passages are embedded on this computer only.';
+  }
+
+  @override
+  String knowledgeSearchPartial(
+    String provider,
+    String model,
+    int embedded,
+    int total,
+  ) {
+    return 'An embedding model was found on this computer ($provider, model $model), but only $embedded of $total passages are embedded with it. Search uses keywords until you re-index.';
+  }
+
+  @override
+  String get knowledgeEmbeddingLocalServer => 'a local server';
+
+  @override
+  String get knowledgeEmbeddingNote =>
+      'Embeddings come from a model server on this computer (Ollama or LM Studio, loopback addresses only). Nothing is sent to the cloud. If none is found, or it stops answering, the app uses keyword search without an error.';
+
+  @override
+  String get knowledgeEmbeddingRecheck => 'Look for an embedding model again';
 
   @override
   String get knowledgeLimits =>

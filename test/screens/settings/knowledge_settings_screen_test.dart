@@ -15,6 +15,8 @@ import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/screens/settings/knowledge_settings_screen.dart';
 import 'package:pistisai/services/documents/pdf_text_extractor.dart';
 import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
+import 'package:pistisai/services/knowledge/knowledge_embedding_client.dart';
+import 'package:pistisai/services/knowledge/knowledge_embedding_detector.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -138,7 +140,7 @@ void main() {
     expect(find.text('Use my documents in chat'), findsOneWidget);
     expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
         isFalse);
-    expect(find.textContaining('Local embeddings are not turned on'),
+    expect(find.textContaining('keywords only. No embedding model was found'),
         findsOneWidget);
     await shot(tester, 'knowledge_empty_en');
   });
@@ -206,5 +208,48 @@ void main() {
     expect(find.textContaining('Les PDF sont indexés à partir de leur couche'),
         findsOneWidget);
     await shot(tester, 'knowledge_empty_fr');
+  });
+
+  testWidgets('with no embedding model the page says keywords only',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(700, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(app());
+    await settle(tester);
+    expect(find.textContaining('keywords only'), findsOneWidget);
+    expect(find.textContaining('local embeddings,'), findsNothing);
+    expect(find.textContaining('loopback addresses only'), findsOneWidget);
+  });
+
+  testWidgets('a detected local model is named, in English and French',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(700, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    service = KnowledgeBaseService(
+      brain: brain,
+      pdfExtractor: _FakePdfExtractor(),
+      embeddingDetector: () async => KnowledgeEmbeddingSelection(
+        provider: KnowledgeEmbeddingProvider.ollama,
+        baseUri: Uri.parse('http://127.0.0.1:11434'),
+        client: OllamaEmbeddingClient(
+          baseUri: Uri.parse('http://127.0.0.1:11434'),
+          model: 'nomic-embed-text:latest',
+        ),
+      ),
+    );
+    await tester.pumpWidget(app());
+    await settle(tester);
+    expect(
+        find.textContaining(
+            'local embeddings, Ollama, model nomic-embed-text:latest'),
+        findsOneWidget);
+    expect(find.textContaining('keywords only'), findsNothing);
+
+    await tester.pumpWidget(app(locale: const Locale('fr')));
+    await settle(tester);
+    expect(
+        find.textContaining('embeddings locaux, Ollama, modèle '
+            'nomic-embed-text:latest'),
+        findsOneWidget);
   });
 }

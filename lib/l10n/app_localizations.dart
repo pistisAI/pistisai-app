@@ -5471,19 +5471,19 @@ abstract class AppLocalizations {
   /// No description provided for @guiLocalRuntime.
   ///
   /// In en, this message translates to:
-  /// **'Hermes computer-use tools do GUI control. This app does not capture the screen or send it anywhere.'**
-  String get guiLocalRuntime;
+  /// **'The Hermes computer-use tool is blocked. Desktop control goes through the {product} plugin, and you approve every action in this app. Those controls are not available yet. This app does not capture the screen or send it anywhere.'**
+  String guiLocalRuntime(String product);
 
   /// No description provided for @guiHarnessConsent.
   ///
   /// In en, this message translates to:
-  /// **'Allow the runtime plugin to use its GUI tools'**
+  /// **'Allow the runtime plugin to use its other screenshot tools'**
   String get guiHarnessConsent;
 
   /// No description provided for @guiHarnessAllowed.
   ///
   /// In en, this message translates to:
-  /// **'Allowed. The runtime plugin does the work. This app does not capture the screen.'**
+  /// **'Allowed for the other screenshot tools only. The Hermes computer-use tool stays blocked. This app does not capture the screen.'**
   String get guiHarnessAllowed;
 
   /// No description provided for @guiAuditUnavailable.
@@ -8999,14 +8999,43 @@ abstract class AppLocalizations {
   /// No description provided for @knowledgeSearchKeyword.
   ///
   /// In en, this message translates to:
-  /// **'Search mode: keywords. Local embeddings are not turned on.'**
+  /// **'Search mode: keywords only. No embedding model was found on this computer (Ollama or LM Studio), so nothing is embedded.'**
   String get knowledgeSearchKeyword;
 
   /// No description provided for @knowledgeSearchSemantic.
   ///
   /// In en, this message translates to:
-  /// **'Search mode: local embeddings.'**
-  String get knowledgeSearchSemantic;
+  /// **'Search mode: local embeddings, {provider}, model {model}. Passages are embedded on this computer only.'**
+  String knowledgeSearchSemantic(String provider, String model);
+
+  /// No description provided for @knowledgeSearchPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'An embedding model was found on this computer ({provider}, model {model}), but only {embedded} of {total} passages are embedded with it. Search uses keywords until you re-index.'**
+  String knowledgeSearchPartial(
+    String provider,
+    String model,
+    int embedded,
+    int total,
+  );
+
+  /// No description provided for @knowledgeEmbeddingLocalServer.
+  ///
+  /// In en, this message translates to:
+  /// **'a local server'**
+  String get knowledgeEmbeddingLocalServer;
+
+  /// No description provided for @knowledgeEmbeddingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Embeddings come from a model server on this computer (Ollama or LM Studio, loopback addresses only). Nothing is sent to the cloud. If none is found, or it stops answering, the app uses keyword search without an error.'**
+  String get knowledgeEmbeddingNote;
+
+  /// No description provided for @knowledgeEmbeddingRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for an embedding model again'**
+  String get knowledgeEmbeddingRecheck;
 
   /// No description provided for @knowledgeLimits.
   ///
