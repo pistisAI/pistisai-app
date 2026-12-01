@@ -144,4 +144,79 @@ void main() {
       );
     });
   });
+
+  group('findHermesExecutable', () {
+    test('falls back to a hermes that is only on PATH', () {
+      if (Platform.isWindows) return;
+      final home = Directory.systemTemp.createTempSync('hermes-home-');
+      final bin = Directory.systemTemp.createTempSync('hermes-bin-');
+      addTearDown(() => home.deleteSync(recursive: true));
+      addTearDown(() => bin.deleteSync(recursive: true));
+      final launcher = File('${bin.path}${Platform.pathSeparator}hermes')
+        ..writeAsStringSync('#!/bin/sh\nexit 0\n');
+
+      expect(
+        findHermesExecutable(home.path, environment: <String, String>{
+          'PATH': bin.path,
+        }),
+        launcher.path,
+      );
+    });
+
+    test('prefers the launcher next to home over the one on PATH', () {
+      if (Platform.isWindows) return;
+      final home = Directory.systemTemp.createTempSync('hermes-home-');
+      final bin = Directory.systemTemp.createTempSync('hermes-bin-');
+      addTearDown(() => home.deleteSync(recursive: true));
+      addTearDown(() => bin.deleteSync(recursive: true));
+      final homeLauncher = File(
+        '${home.path}${Platform.pathSeparator}hermes-agent'
+        '${Platform.pathSeparator}.hermes${Platform.pathSeparator}bin'
+        '${Platform.pathSeparator}hermes',
+      )..createSync(recursive: true);
+      File('${bin.path}${Platform.pathSeparator}hermes')
+          .writeAsStringSync('#!/bin/sh\nexit 0\n');
+
+      expect(
+        findHermesExecutable(home.path, environment: <String, String>{
+          'PATH': bin.path,
+        }),
+        homeLauncher.path,
+      );
+    });
+
+    test('returns null when neither home nor PATH has hermes', () {
+      if (Platform.isWindows) return;
+      final home = Directory.systemTemp.createTempSync('hermes-home-');
+      final bin = Directory.systemTemp.createTempSync('hermes-bin-');
+      addTearDown(() => home.deleteSync(recursive: true));
+      addTearDown(() => bin.deleteSync(recursive: true));
+
+      expect(
+        findHermesExecutable(home.path, environment: <String, String>{
+          'PATH': bin.path,
+        }),
+        isNull,
+      );
+      expect(
+        findHermesExecutable(home.path, environment: <String, String>{
+          'PATH': '',
+        }),
+        isNull,
+      );
+    });
+
+    test('skips empty PATH entries instead of matching a bare name', () {
+      if (Platform.isWindows) return;
+      final home = Directory.systemTemp.createTempSync('hermes-home-');
+      addTearDown(() => home.deleteSync(recursive: true));
+
+      expect(
+        findHermesExecutable(home.path, environment: <String, String>{
+          'PATH': '${Platform.pathSeparator}::',
+        }),
+        isNull,
+      );
+    });
+  });
 }

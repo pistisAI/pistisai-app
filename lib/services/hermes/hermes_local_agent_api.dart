@@ -269,7 +269,12 @@ Future<bool> restartHermesGateway(String home) async {
 }
 
 /// Launcher for the Hermes CLI next to [home], or `hermes` on PATH.
-String? findHermesExecutable(String home) {
+///
+/// A Hermes installed by the user with its own package manager (pipx, pip
+/// `--user`, uv tool) is not created by the app, so it lives on PATH rather
+/// than next to [home]. [environment] exists so the PATH fallback can be
+/// tested without mutating the running process environment.
+String? findHermesExecutable(String home, {Map<String, String>? environment}) {
   final separator = Platform.pathSeparator;
   final candidates = <String>[
     '$home${separator}hermes-agent$separator.hermes${separator}bin${separator}hermes.exe',
@@ -283,5 +288,31 @@ String? findHermesExecutable(String home) {
       return candidate;
     }
   }
+  return findHermesOnPath(environment ?? Platform.environment);
+}
+
+/// The `hermes` launcher found in the environment's PATH, or null.
+String? findHermesOnPath(Map<String, String> environment) {
+  final pathValue =
+      environment['PATH'] ?? environment['Path'] ?? environment['path'] ?? '';
+  if (pathValue.isEmpty) {
+    return null;
+  }
+  final entries = pathValue.split(Platform.isWindows ? ';' : ':');
+  final names = Platform.isWindows
+      ? const <String>['hermes.exe', 'hermes.cmd', 'hermes']
+      : const <String>['hermes'];
+  for (final entry in entries) {
+    if (entry.isEmpty) {
+      continue;
+    }
+    for (final name in names) {
+      final candidate = '$entry${Platform.pathSeparator}$name';
+      if (File(candidate).existsSync()) {
+        return candidate;
+      }
+    }
+  }
   return null;
 }
+
