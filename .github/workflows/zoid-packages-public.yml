@@ -1,0 +1,32 @@
+name: zoid packages public
+
+# One-off: flip the PistisAI container packages to public so any host (CI and
+# the Dokploy VPS) can pull them without a registry credential. The repo is
+# public and the images carry no secrets. Safe to delete after it runs.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  packages: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Set container package visibility to public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for pkg in pistisai-app-web api-backend streaming-proxy; do
+            code=$(curl -sS -o /tmp/body.json -w '%{http_code}' -X PATCH \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/orgs/pistisAI/packages/container/${pkg}" \
+              -d '{"visibility":"public"}')
+            echo "${pkg} -> HTTP ${code}"
+            head -c 300 /tmp/body.json || true
+            echo
+          done
