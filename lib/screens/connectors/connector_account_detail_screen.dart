@@ -8,18 +8,24 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../connectors/connector_models.dart';
+import '../../connectors/triage/slack_triage_notifier.dart';
 import '../../l10n/app_localizations.dart';
+import 'email_triage_settings_card.dart';
 
 class ConnectorAccountDetailScreen extends StatelessWidget {
   final ConnectorCatalogItem item;
   final ConnectorAccount? account;
   final List<ConnectorScope> offeredScopes;
 
+  /// Where the email triage Slack opt-in is kept. Defaults to secure storage.
+  final SlackTriageSettingsStore? triageStore;
+
   const ConnectorAccountDetailScreen({
     super.key,
     required this.item,
     this.account,
     this.offeredScopes = const [],
+    this.triageStore,
   });
 
   bool get _granted {
@@ -77,10 +83,7 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
             spacing: 12,
             runSpacing: 8,
             children: [
-              TextButton(
-                onPressed: null,
-                child: Text(l10n.connectorsRevoke),
-              ),
+              TextButton(onPressed: null, child: Text(l10n.connectorsRevoke)),
               TextButton(
                 onPressed: null,
                 child: Text(l10n.connectorsReconnect),
@@ -88,6 +91,8 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
             ],
           ),
           Text(l10n.connectorsActionNotAvailable),
+          const SizedBox(height: 28),
+          EmailTriageSettingsCard(store: triageStore),
         ],
       ),
     );

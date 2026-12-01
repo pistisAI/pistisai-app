@@ -4233,6 +4233,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectorsReadOnlyNote => 'Read-only. Nothing is sent.';
 
   @override
+  String get emailTriageTitle => 'Email triage';
+
+  @override
+  String emailTriageUnavailable(String product) {
+    return 'Email triage is not available yet. It needs a connected mailbox, and $product has no mailbox connector yet, so no email is read or classified.';
+  }
+
+  @override
+  String get emailTriageSlackToggle => 'Post triage results to Slack';
+
+  @override
+  String get emailTriageSlackOffHint =>
+      'Off by default. While off, nothing is sent to Slack.';
+
+  @override
+  String get emailTriageSlackNeedsWebhook =>
+      'Save a Slack webhook URL below to turn this on.';
+
+  @override
+  String get emailTriageSlackExplain =>
+      'When on, each triage decision is posted to your Slack channel through the incoming webhook you save below, at hooks.slack.com. The post has the category, how it was decided and a short reference. It never has the subject, sender or body.';
+
+  @override
+  String get emailTriageWebhookLabel => 'Slack incoming webhook URL';
+
+  @override
+  String get emailTriageWebhookSave => 'Save webhook';
+
+  @override
+  String get emailTriageWebhookRemove => 'Remove webhook';
+
+  @override
+  String get emailTriageWebhookSaved => 'Webhook saved on this device.';
+
+  @override
+  String get emailTriageWebhookRemoved =>
+      'Webhook removed. Posting to Slack is off.';
+
+  @override
+  String get emailTriageWebhookInvalid =>
+      'Only https://hooks.slack.com/services/... addresses are accepted.';
+
+  @override
+  String get emailTriageSaveFailed =>
+      'Could not save to secure storage on this device. The change was not saved.';
+
+  @override
+  String get emailTriagePreviewTitle => 'Preview of a Slack post';
+
+  @override
+  String get emailTriageCategoryUrgent => 'Urgent';
+
+  @override
+  String get emailTriageCategoryRoutine => 'Routine';
+
+  @override
+  String get emailTriageCategorySpam => 'Spam';
+
+  @override
+  String get emailTriageSourceRules => 'keyword rules';
+
+  @override
+  String get emailTriageSourceModel => 'local model';
+
+  @override
+  String emailTriageSlackText(String category, String source, String ref) {
+    return 'Email triage: $category (decided by $source). Ref $ref.';
+  }
+
+  @override
   String get accountDeletionTitle => 'Delete my account';
 
   @override

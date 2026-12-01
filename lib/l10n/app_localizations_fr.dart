@@ -4294,6 +4294,77 @@ class AppLocalizationsFr extends AppLocalizations {
   String get connectorsReadOnlyNote => 'Lecture seule. Rien n\'est envoyé.';
 
   @override
+  String get emailTriageTitle => 'Tri des courriels';
+
+  @override
+  String emailTriageUnavailable(String product) {
+    return 'Le tri des courriels n\'est pas encore disponible. Il faut une boîte courriel connectée, et $product n\'a pas encore de connecteur de boîte courriel : aucun courriel n\'est lu ni classé.';
+  }
+
+  @override
+  String get emailTriageSlackToggle =>
+      'Publier les résultats du tri dans Slack';
+
+  @override
+  String get emailTriageSlackOffHint =>
+      'Désactivé par défaut. Tant que c\'est désactivé, rien n\'est envoyé à Slack.';
+
+  @override
+  String get emailTriageSlackNeedsWebhook =>
+      'Enregistrez une adresse de webhook Slack ci-dessous pour l\'activer.';
+
+  @override
+  String get emailTriageSlackExplain =>
+      'Lorsque c\'est activé, chaque décision de tri est publiée dans votre canal Slack par le webhook entrant enregistré ci-dessous, à hooks.slack.com. La publication contient la catégorie, la méthode de décision et une courte référence. Elle ne contient jamais l\'objet, l\'expéditeur ni le corps du message.';
+
+  @override
+  String get emailTriageWebhookLabel => 'Adresse du webhook entrant Slack';
+
+  @override
+  String get emailTriageWebhookSave => 'Enregistrer le webhook';
+
+  @override
+  String get emailTriageWebhookRemove => 'Retirer le webhook';
+
+  @override
+  String get emailTriageWebhookSaved => 'Webhook enregistré sur cet appareil.';
+
+  @override
+  String get emailTriageWebhookRemoved =>
+      'Webhook retiré. La publication dans Slack est désactivée.';
+
+  @override
+  String get emailTriageWebhookInvalid =>
+      'Seules les adresses https://hooks.slack.com/services/... sont acceptées.';
+
+  @override
+  String get emailTriageSaveFailed =>
+      'Impossible d\'enregistrer dans le stockage sécurisé de cet appareil. Le changement n\'a pas été enregistré.';
+
+  @override
+  String get emailTriagePreviewTitle => 'Aperçu d\'une publication Slack';
+
+  @override
+  String get emailTriageCategoryUrgent => 'Urgent';
+
+  @override
+  String get emailTriageCategoryRoutine => 'Courant';
+
+  @override
+  String get emailTriageCategorySpam => 'Pourriel';
+
+  @override
+  String get emailTriageSourceRules => 'règles par mots-clés';
+
+  @override
+  String get emailTriageSourceModel => 'modèle local';
+
+  @override
+  String emailTriageSlackText(String category, String source, String ref) {
+    return 'Tri des courriels : $category (décidé par $source). Réf. $ref.';
+  }
+
+  @override
   String get accountDeletionTitle => 'Supprimer mon compte';
 
   @override
