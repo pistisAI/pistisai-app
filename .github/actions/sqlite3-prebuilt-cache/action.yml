@@ -1,0 +1,47 @@
+name: "SQLite3 prebuilt cache"
+description: >
+  Restores the sqlite3 build hook's downloaded prebuilt library so Flutter jobs do
+  not fetch it from GitHub Releases on every run. Keyed on the resolved sqlite3
+  version and the runner platform. The hook re-hashes the restored file and
+  downloads again when it does not match, so a stale or damaged entry is never
+  used and the download source does not change.
+
+outputs:
+  cache-hit:
+    description: "Whether the prebuilt library was restored from the cache."
+    value: ${{ steps.cache.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve the sqlite3 version
+      id: version
+      shell: bash
+      run: |
+        set -euo pipefail
+        version="$(sed -n '/^  sqlite3:$/,/^  [a-z]/p' pubspec.lock \
+          | sed -n 's/^    version: "\(.*\)"$/\1/p' | head -n 1)"
+        if [[ -z "${version}" ]]; then
+          echo "::error title=sqlite3 version::Could not read the sqlite3 version from pubspec.lock"
+          exit 1
+        fi
+        echo "value=${version}" >>"${GITHUB_OUTPUT}"
+
+    # The hook writes verified downloads under this directory: a file is cached
+    # only after its sha256 matched, and is checked again when it is reused.
+    - name: Restore the prebuilt library
+      id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6
+      with:
+        path: .dart_tool/hooks_runner/shared/sqlite3
+        key: sqlite3-prebuilt-${{ runner.os }}-${{ runner.arch }}-${{ steps.version.outputs.value }}
+
+    - name: Report the restore outcome
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [[ "${{ steps.cache.outputs.cache-hit }}" == "true" ]]; then
+          echo "Restored the prebuilt SQLite library; the build hook verifies its sha256 before use."
+        else
+          echo "No cached prebuilt SQLite library; the build hook downloads it as before."
+        fi
