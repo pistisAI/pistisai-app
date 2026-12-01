@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../documents/pdf_text_extractor.dart';
 import '../vision/ocr_engine_service.dart';
 import 'bookkeeping_csv_exporter.dart';
 import 'bookkeeping_entry.dart';
@@ -51,7 +52,7 @@ abstract class ReceiptTextReader {
 }
 
 /// [ReceiptTextReader] backed by [OcrEngineService] (local Tesseract).
-/// It reads images only; PDFs are not supported.
+/// It reads images only; PDFs go through the PDF text extractor.
 class OcrEngineReceiptReader implements ReceiptTextReader {
   OcrEngineReceiptReader(this._engine);
   final OcrEngineService _engine;
@@ -65,8 +66,18 @@ class OcrEngineReceiptReader implements ReceiptTextReader {
 
 /// Why a file was not turned into a draft.
 enum ImportSkipReason {
-  /// PDF: no local PDF text extraction exists in the app yet.
+  /// PDF text cannot be read on this platform (web).
   pdfNotSupported,
+
+  /// PDF without a text layer (a scan). Scanned PDFs are not read: OCR is
+  /// only done on images.
+  pdfNoTextLayer,
+
+  /// PDF that is password protected, damaged or could not be opened.
+  pdfUnreadable,
+
+  /// PDF with more pages than a receipt should have; not read.
+  pdfTooManyPages,
 
   /// No OCR engine on this platform.
   ocrUnavailable,
@@ -125,6 +136,9 @@ String baseName(String path) {
   return parts.isEmpty ? path : parts.last;
 }
 
+/// Most pages a PDF receipt or invoice may have to be read.
+const int maxReceiptPdfPages = 10;
+
 /// Most drafts in one import that are sent to the local model; the rest use
 /// the keyword rules. Drafts go to the model one at a time.
 const int maxModelSuggestionsPerImport = 50;
@@ -153,13 +167,16 @@ class BookkeepingService extends ChangeNotifier {
     required this._storage,
     this._reader,
     this._categoryModel,
+    PdfTextExtractor? pdfExtractor,
     DateTime Function()? now,
     this._french = false,
-  })  : _now = now ?? DateTime.now;
+  })  : _pdf = pdfExtractor,
+        _now = now ?? DateTime.now;
 
   final BookkeepingStorage _storage;
   final ReceiptTextReader? _reader;
   final LocalCategoryModel? _categoryModel;
+  final PdfTextExtractor? _pdf;
   final DateTime Function() _now;
   final bool _french;
 
@@ -293,8 +310,13 @@ class BookkeepingService extends ChangeNotifier {
   }
 
   /// Turns receipt files into drafts. [files] maps display name to the local
-  /// path. PDFs are skipped: the app has no local PDF text extraction yet.
-  Future<ImportReport> importReceipts(Map<String, String> files) async {
+  /// path. Images are read with local OCR. PDFs are read in memory with the
+  /// local PDF text extractor, through [readBytes]; a PDF without a text layer
+  /// is skipped and reported (scans are not OCR'd).
+  Future<ImportReport> importReceipts(
+    Map<String, String> files, {
+    Future<Uint8List> Function(String path)? readBytes,
+  }) async {
     final List<ImportSkip> skipped = <ImportSkip>[];
     int added = 0;
     bool? ocrOk;
@@ -302,7 +324,11 @@ class BookkeepingService extends ChangeNotifier {
     for (final MapEntry<String, String> f in files.entries) {
       final String ext = _extension(f.key);
       if (ext == 'pdf') {
-        skipped.add(ImportSkip(f.key, ImportSkipReason.pdfNotSupported));
+        final String? pdfText = await _readPdf(f, readBytes, skipped);
+        if (pdfText != null) {
+          await _addReceipt(batch, f.key, pdfText);
+          added++;
+        }
         continue;
       }
       if (!receiptImageExtensions.contains(ext)) {
@@ -320,21 +346,64 @@ class BookkeepingService extends ChangeNotifier {
         skipped.add(ImportSkip(f.key, ImportSkipReason.noText));
         continue;
       }
-      final ParsedReceipt p = parseReceiptText(text);
-      _entries.add(await _build(
-        batch,
-        date: p.date ?? _now(),
-        payee: p.vendor ?? '',
-        totalCents: p.totalCents ?? 0,
-        gstCents: p.gstCents ?? 0,
-        qstCents: p.qstCents ?? 0,
-        source: baseName(f.key),
-        suggestionText: '${p.vendor ?? ''}\n$text',
-      ));
+      await _addReceipt(batch, f.key, text);
       added++;
     }
     if (added > 0) await _save();
     return ImportReport(added: added, skipped: skipped);
+  }
+
+  /// Text layer of a PDF, or null after adding the reason to [skipped].
+  Future<String?> _readPdf(
+    MapEntry<String, String> f,
+    Future<Uint8List> Function(String path)? readBytes,
+    List<ImportSkip> skipped,
+  ) async {
+    final PdfTextExtractor? pdf = _pdf;
+    if (pdf == null || !pdf.isSupported) {
+      skipped.add(ImportSkip(f.key, ImportSkipReason.pdfNotSupported));
+      return null;
+    }
+    PdfTextExtraction r;
+    try {
+      if (readBytes == null) throw StateError('no reader');
+      r = await pdf.extract(
+        await readBytes(f.value),
+        maxPages: maxReceiptPdfPages,
+      );
+    } catch (_) {
+      skipped.add(ImportSkip(f.key, ImportSkipReason.pdfUnreadable));
+      return null;
+    }
+    switch (r.status) {
+      case PdfExtractionStatus.text:
+        if (r.text.trim().isNotEmpty) return r.text;
+        skipped.add(ImportSkip(f.key, ImportSkipReason.pdfNoTextLayer));
+      case PdfExtractionStatus.noTextLayer:
+        skipped.add(ImportSkip(f.key, ImportSkipReason.pdfNoTextLayer));
+      case PdfExtractionStatus.unreadable:
+        skipped.add(ImportSkip(f.key, ImportSkipReason.pdfUnreadable));
+      case PdfExtractionStatus.tooManyPages:
+        skipped.add(ImportSkip(f.key, ImportSkipReason.pdfTooManyPages));
+      case PdfExtractionStatus.unsupported:
+        skipped.add(ImportSkip(f.key, ImportSkipReason.pdfNotSupported));
+    }
+    return null;
+  }
+
+  /// Parses receipt [text] (from OCR or a PDF) into one draft.
+  Future<void> _addReceipt(_ModelBatch batch, String name, String text) async {
+    final ParsedReceipt p = parseReceiptText(text);
+    _entries.add(await _build(
+      batch,
+      date: p.date ?? _now(),
+      payee: p.vendor ?? '',
+      totalCents: p.totalCents ?? 0,
+      gstCents: p.gstCents ?? 0,
+      qstCents: p.qstCents ?? 0,
+      source: baseName(name),
+      suggestionText: '${p.vendor ?? ''}\n$text',
+    ));
   }
 
   /// Turns bank CSV text into drafts, one per expense row. Deposits are

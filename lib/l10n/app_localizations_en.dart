@@ -4577,7 +4577,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookkeepingOcrNote =>
-      'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.';
+      'Receipt text is read on this device from images (PNG, JPG, and similar) and from PDFs that contain text. Scanned PDFs without a text layer cannot be read, and PDFs are not available in the web version. Text recognition is not available on every platform. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.';
 
   @override
   String get bookkeepingImportReceipts => 'Import receipts';
@@ -4665,7 +4665,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bookkeepingSkippedPdf(String name) {
-    return '$name: PDF text cannot be read yet, not imported.';
+    return '$name: PDF text cannot be read on this platform, not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfNoText(String name) {
+    return '$name: this PDF has no text layer (for example a scan). Scanned PDFs cannot be read; import a photo of the receipt instead. Not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfUnreadable(String name) {
+    return '$name: the PDF is password protected, damaged or could not be opened, not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfTooLong(String name) {
+    return '$name: the PDF has too many pages for a receipt, not imported.';
   }
 
   @override

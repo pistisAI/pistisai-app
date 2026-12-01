@@ -7943,7 +7943,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookkeepingOcrNote.
   ///
   /// In en, this message translates to:
-  /// **'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.'**
+  /// **'Receipt text is read on this device from images (PNG, JPG, and similar) and from PDFs that contain text. Scanned PDFs without a text layer cannot be read, and PDFs are not available in the web version. Text recognition is not available on every platform. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.'**
   String get bookkeepingOcrNote;
 
   /// No description provided for @bookkeepingImportReceipts.
@@ -8105,8 +8105,26 @@ abstract class AppLocalizations {
   /// No description provided for @bookkeepingSkippedPdf.
   ///
   /// In en, this message translates to:
-  /// **'{name}: PDF text cannot be read yet, not imported.'**
+  /// **'{name}: PDF text cannot be read on this platform, not imported.'**
   String bookkeepingSkippedPdf(String name);
+
+  /// No description provided for @bookkeepingSkippedPdfNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: this PDF has no text layer (for example a scan). Scanned PDFs cannot be read; import a photo of the receipt instead. Not imported.'**
+  String bookkeepingSkippedPdfNoText(String name);
+
+  /// No description provided for @bookkeepingSkippedPdfUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the PDF is password protected, damaged or could not be opened, not imported.'**
+  String bookkeepingSkippedPdfUnreadable(String name);
+
+  /// No description provided for @bookkeepingSkippedPdfTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the PDF has too many pages for a receipt, not imported.'**
+  String bookkeepingSkippedPdfTooLong(String name);
 
   /// No description provided for @bookkeepingSkippedOcr.
   ///
