@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -5334,7 +5335,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String knowledgeLastRun(
-      int indexed, int unchanged, int removed, int skipped) {
+    int indexed,
+    int unchanged,
+    int removed,
+    int skipped,
+  ) {
     return 'Dernière réindexation : $indexed nouveaux ou modifiés, $unchanged inchangés, $removed retirés, $skipped ignorés';
   }
 
@@ -5349,7 +5354,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String knowledgeSearchPartial(
-      String provider, String model, int embedded, int total) {
+    String provider,
+    String model,
+    int embedded,
+    int total,
+  ) {
     return 'Un modèle d\'embeddings a été trouvé sur cet ordinateur ($provider, modèle $model), mais seulement $embedded passages sur $total sont vectorisés avec lui. La recherche utilise les mots-clés jusqu\'à la réindexation.';
   }
 
