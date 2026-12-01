@@ -9,10 +9,32 @@ import 'package:pistisai/services/providers/hermes_adapter.dart';
 
 /// Live tests against a local Hermes gateway at 127.0.0.1:8642.
 ///
-/// Skip when no gateway is running so CI stays green without Hermes.
+/// They need a real, configured gateway and a real model behind it, and some
+/// assert on model output. So they run only when asked for with
+/// `PISTISAI_LIVE_HERMES=1` (#1263): a gateway that happens to be running on a
+/// developer machine must not turn the plain `flutter test` run red. Without
+/// the variable they show up as skipped. They still skip themselves when the
+/// gateway is not reachable.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = _RealHttpOverrides();
+
+  final liveEnabled = Platform.environment['PISTISAI_LIVE_HERMES'] == '1';
+
+  void liveTest(
+    String description,
+    Future<void> Function() body, {
+    Timeout? timeout,
+  }) {
+    test(
+      description,
+      body,
+      timeout: timeout,
+      skip: liveEnabled
+          ? null
+          : 'live Hermes test: set PISTISAI_LIVE_HERMES=1 to run it',
+    );
+  }
 
   late String? apiKey;
 
@@ -35,7 +57,7 @@ void main() {
   }
 
   group('Hermes Connection', () {
-    test('can connect to local Hermes gateway at :8642', () async {
+    liveTest('can connect to local Hermes gateway at :8642', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
@@ -50,7 +72,7 @@ void main() {
       hermesService.dispose();
     });
 
-    test('health endpoint returns healthy', () async {
+    liveTest('health endpoint returns healthy', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
@@ -66,7 +88,7 @@ void main() {
   });
 
   group('Hermes Streaming', () {
-    test('lists hermes-agent from the live gateway', () async {
+    liveTest('lists hermes-agent from the live gateway', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
@@ -84,7 +106,7 @@ void main() {
       hermesService.dispose();
     });
 
-    test('omits models when the gateway API key is missing', () async {
+    liveTest('omits models when the gateway API key is missing', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
@@ -101,7 +123,7 @@ void main() {
       hermesService.dispose();
     });
 
-    test('streams a MiniMax chat reply through the app runtime client',
+    liveTest('streams a MiniMax chat reply through the app runtime client',
         () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
@@ -127,7 +149,7 @@ void main() {
       await client.disconnect();
     }, timeout: const Timeout(Duration(seconds: 90)));
 
-    test('yields data chunks then completion from streamChat', () async {
+    liveTest('yields data chunks then completion from streamChat', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
@@ -162,7 +184,7 @@ void main() {
       await client.disconnect();
     }, timeout: const Timeout(Duration(seconds: 90)));
 
-    test('follow-up chat uses conversation history', () async {
+    liveTest('follow-up chat uses conversation history', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
@@ -204,7 +226,7 @@ void main() {
   });
 
   group('HermesProviderAdapter', () {
-    test('complete() talks to the live gateway', () async {
+    liveTest('complete() talks to the live gateway', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
@@ -230,7 +252,7 @@ void main() {
       adapter.dispose();
     }, timeout: const Timeout(Duration(seconds: 90)));
 
-    test('streamCompletion() yields OpenAI SSE from MiniMax', () async {
+    liveTest('streamCompletion() yields OpenAI SSE from MiniMax', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
@@ -261,7 +283,7 @@ void main() {
       adapter.dispose();
     }, timeout: const Timeout(Duration(seconds: 90)));
 
-    test('complete() without API key is rejected', () async {
+    liveTest('complete() without API key is rejected', () async {
       final reachable = await hermesGatewayReachable();
       if (!reachable) {
         return;
