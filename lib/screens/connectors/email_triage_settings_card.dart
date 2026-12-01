@@ -1,6 +1,6 @@
 /// Email triage settings shown on a connector's detail screen (#1281).
 ///
-/// Triage cannot run yet: no mailbox connector exists. The card says so, and
+/// Triage does not run yet: nothing calls the mailbox from here. The card says so, and
 /// only offers the one setting that is real today, the opt-in to post triage
 /// results to a Slack incoming webhook. Both the switch and the webhook are
 /// off until a person sets them, and every control reports what was saved.

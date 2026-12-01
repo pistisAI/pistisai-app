@@ -7379,7 +7379,7 @@ abstract class AppLocalizations {
   /// No description provided for @emailTriageUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Email triage is not available yet. It needs a connected mailbox, and {product} has no mailbox connector yet, so no email is read or classified.'**
+  /// **'Email triage does not run yet. Connecting a mailbox only lets {product} read it when asked; no email is read or classified until triage is switched on in a later update.'**
   String emailTriageUnavailable(String product);
 
   /// No description provided for @emailTriageSlackToggle.
@@ -9204,6 +9204,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get knowledgeCancel;
+
+  /// No description provided for @imapDesktopOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox access is available in the desktop app only.'**
+  String get imapDesktopOnly;
+
+  /// No description provided for @imapIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{product} contacts only the mail server you enter, straight from this device, and only when you press Test connection or Connect. The connection must use TLS. Your password is kept in this device\'s secure storage.'**
+  String imapIntro(String product);
+
+  /// No description provided for @imapHostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail server (IMAP host)'**
+  String get imapHostLabel;
+
+  /// No description provided for @imapPortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get imapPortLabel;
+
+  /// No description provided for @imapUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get imapUsernameLabel;
+
+  /// No description provided for @imapPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password or app password'**
+  String get imapPasswordLabel;
+
+  /// No description provided for @imapSecurityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection security'**
+  String get imapSecurityLabel;
+
+  /// No description provided for @imapSecurityTls.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS (usually port 993)'**
+  String get imapSecurityTls;
+
+  /// No description provided for @imapSecurityStartTls.
+  ///
+  /// In en, this message translates to:
+  /// **'STARTTLS (usually port 143)'**
+  String get imapSecurityStartTls;
+
+  /// No description provided for @imapTestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get imapTestButton;
+
+  /// No description provided for @imapConnectButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get imapConnectButton;
+
+  /// No description provided for @imapTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacting the mail server...'**
+  String get imapTesting;
+
+  /// No description provided for @imapTestOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in to the mail server. Nothing was read or changed.'**
+  String get imapTestOk;
+
+  /// No description provided for @imapNeedsTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the connection first. Connect stays off until it works.'**
+  String get imapNeedsTest;
+
+  /// No description provided for @imapDraftsToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow drafts in the app'**
+  String get imapDraftsToggle;
+
+  /// No description provided for @imapDraftsExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default, so access is read-only. When on, an agent can write drafts that stay inside {product}. Nothing is sent and nothing is written to your mailbox. Drafts are kept in memory only and are lost when the app closes.'**
+  String imapDraftsExplain(String product);
+
+  /// No description provided for @imapConnectedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected as {account}'**
+  String imapConnectedAs(String account);
+
+  /// No description provided for @imapAccessReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Access: read-only'**
+  String get imapAccessReadOnly;
+
+  /// No description provided for @imapAccessDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Access: read, and create drafts in the app'**
+  String get imapAccessDrafts;
+
+  /// No description provided for @imapRevokeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect and delete password'**
+  String get imapRevokeButton;
+
+  /// No description provided for @imapRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected. The saved password was deleted from this device. To make an app password stop working, remove it at your mail provider.'**
+  String get imapRevoked;
+
+  /// No description provided for @imapConnectedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected.'**
+  String get imapConnectedOk;
+
+  /// No description provided for @imapErrUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the mail server. Check the server and port.'**
+  String get imapErrUnreachable;
+
+  /// No description provided for @imapErrTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The mail server did not answer in time.'**
+  String get imapErrTimeout;
+
+  /// No description provided for @imapErrTls.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set up a secure connection. The certificate was not accepted, or the server does not offer TLS on this port.'**
+  String get imapErrTls;
+
+  /// No description provided for @imapErrAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'The mail server refused the username or password.'**
+  String get imapErrAuth;
+
+  /// No description provided for @imapErrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the server, port, username and password. Unencrypted connections are not allowed.'**
+  String get imapErrInvalid;
+
+  /// No description provided for @imapErrGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'The mail server gave an unexpected answer.'**
+  String get imapErrGeneric;
+
+  /// No description provided for @imapAlreadyConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'A mailbox is already connected. Disconnect it first.'**
+  String get imapAlreadyConnected;
 }
 
 class _AppLocalizationsDelegate

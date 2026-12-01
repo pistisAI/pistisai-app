@@ -8,9 +8,12 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../connectors/connector_models.dart';
+import '../../connectors/imap/imap_connector_adapter.dart';
+import '../../connectors/imap/imap_connector_controller.dart';
 import '../../connectors/triage/slack_triage_notifier.dart';
 import '../../l10n/app_localizations.dart';
 import 'email_triage_settings_card.dart';
+import 'imap_account_card.dart';
 
 class ConnectorAccountDetailScreen extends StatelessWidget {
   final ConnectorCatalogItem item;
@@ -20,13 +23,24 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
   /// Where the email triage Slack opt-in is kept. Defaults to secure storage.
   final SlackTriageSettingsStore? triageStore;
 
+  /// Drives the IMAP form. Null on web and wherever the connector is not
+  /// registered, which shows a desktop-only note instead.
+  final ImapConnectorController? imapController;
+
+  /// Called after the IMAP account is connected, changed or revoked.
+  final VoidCallback? onAccountChanged;
+
   const ConnectorAccountDetailScreen({
     super.key,
     required this.item,
     this.account,
     this.offeredScopes = const [],
     this.triageStore,
+    this.imapController,
+    this.onAccountChanged,
   });
+
+  bool get _isImap => item.providerId == ImapConnectorAdapter.id;
 
   bool get _granted {
     final current = account;
@@ -79,18 +93,25 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(_healthLabel(l10n)),
           const SizedBox(height: 28),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            children: [
-              TextButton(onPressed: null, child: Text(l10n.connectorsRevoke)),
-              TextButton(
-                onPressed: null,
-                child: Text(l10n.connectorsReconnect),
-              ),
-            ],
-          ),
-          Text(l10n.connectorsActionNotAvailable),
+          if (_isImap)
+            ImapAccountCard(
+              controller: imapController,
+              onChanged: onAccountChanged,
+            )
+          else ...[
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                TextButton(onPressed: null, child: Text(l10n.connectorsRevoke)),
+                TextButton(
+                  onPressed: null,
+                  child: Text(l10n.connectorsReconnect),
+                ),
+              ],
+            ),
+            Text(l10n.connectorsActionNotAvailable),
+          ],
           const SizedBox(height: 28),
           EmailTriageSettingsCard(store: triageStore),
         ],

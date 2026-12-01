@@ -5,6 +5,7 @@
 /// and the screen does not start sign-in.
 library;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../config/theme.dart';
@@ -12,6 +13,9 @@ import '../../connectors/connector_catalog.dart';
 import '../../connectors/connector_models.dart';
 import '../../connectors/connector_provider_adapter.dart';
 import '../../connectors/google_workspace_connector_adapter.dart';
+import '../../connectors/imap/imap_connector_adapter.dart';
+import '../../connectors/imap/imap_connector_controller.dart';
+import '../../di/locator.dart';
 import '../../l10n/app_localizations.dart';
 import 'connector_account_detail_screen.dart';
 
@@ -19,10 +23,18 @@ class ConnectorCatalogScreen extends StatefulWidget {
   final ConnectorSnapshot snapshot;
   final List<ConnectorProviderAdapter> adapters;
 
+  /// The IMAP connector. Null resolves the registered one on desktop; web and
+  /// tests without one show the desktop-only note.
+  final ImapConnectorController? imapController;
+
   const ConnectorCatalogScreen({
     super.key,
     this.snapshot = ConnectorSnapshot.door,
-    this.adapters = const [GoogleWorkspaceConnectorAdapter()],
+    this.adapters = const [
+      GoogleWorkspaceConnectorAdapter(),
+      ImapConnectorAdapter(),
+    ],
+    this.imapController,
   });
 
   @override
@@ -35,17 +47,59 @@ class _ConnectorCatalogScreenState extends State<ConnectorCatalogScreen> {
   ConnectorCategory? _category;
   ConnectorCatalogChip _chip = ConnectorCatalogChip.all;
 
+  /// Accounts shown as connected: the snapshot plus the IMAP account, which
+  /// is read from secure storage on this device.
+  late final ValueNotifier<List<ConnectorAccount>> _accounts =
+      ValueNotifier<List<ConnectorAccount>>(widget.snapshot.accounts);
+
+  ImapConnectorController? get _imap {
+    if (widget.imapController != null) return widget.imapController;
+    if (kIsWeb || !serviceLocator.isRegistered<ImapConnectorController>()) {
+      return null;
+    }
+    return serviceLocator.get<ImapConnectorController>();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshAccounts();
+  }
+
+  Future<void> _refreshAccounts() async {
+    final imap = _imap;
+    if (imap == null) return;
+    final account = await imap.account();
+    if (!mounted) return;
+    _accounts.value = [
+      for (final a in widget.snapshot.accounts)
+        if (a.providerId != ImapConnectorAdapter.id) a,
+      ?account,
+    ];
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
+    _accounts.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<List<ConnectorAccount>>(
+      valueListenable: _accounts,
+      builder: (context, accounts, _) => _buildScreen(context, accounts),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context, List<ConnectorAccount> accounts) {
     final l10n = AppLocalizations.of(context);
     final view = ConnectorCatalogView.query(
-      snapshot: widget.snapshot,
+      snapshot: ConnectorSnapshot(
+        items: widget.snapshot.items,
+        accounts: accounts,
+      ),
       search: _search,
       category: _category,
       chip: _chip,
@@ -356,7 +410,7 @@ class _ConnectorCatalogScreenState extends State<ConnectorCatalogScreen> {
   }
 
   ConnectorAccount? _connectedAccount(ConnectorCatalogItem item) {
-    for (final account in widget.snapshot.accounts) {
+    for (final account in _accounts.value) {
       if (account.providerId == item.providerId &&
           account.status == ConnectionStatus.active &&
           account.grantedTools.isNotEmpty) {
@@ -376,10 +430,15 @@ class _ConnectorCatalogScreenState extends State<ConnectorCatalogScreen> {
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => ConnectorAccountDetailScreen(
-          item: item,
-          account: _connectedAccount(item),
-          offeredScopes: adapter?.offeredScopes ?? const [],
+        builder: (context) => ValueListenableBuilder<List<ConnectorAccount>>(
+          valueListenable: _accounts,
+          builder: (context, _, _) => ConnectorAccountDetailScreen(
+            item: item,
+            account: _connectedAccount(item),
+            offeredScopes: adapter?.offeredScopes ?? const [],
+            imapController: _imap,
+            onAccountChanged: _refreshAccounts,
+          ),
         ),
       ),
     );

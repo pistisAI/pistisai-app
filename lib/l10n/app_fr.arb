@@ -1241,7 +1241,7 @@
   "connectorsActionNotAvailable": "Pas encore disponible",
   "connectorsReadOnlyNote": "Lecture seule. Rien n'est envoyé.",
   "emailTriageTitle": "Tri des courriels",
-  "emailTriageUnavailable": "Le tri des courriels n'est pas encore disponible. Il faut une boîte courriel connectée, et {product} n'a pas encore de connecteur de boîte courriel : aucun courriel n'est lu ni classé.",
+  "emailTriageUnavailable": "Le tri des courriels ne s'exécute pas encore. Connecter une boîte courriel permet seulement à {product} de la lire sur demande : aucun courriel n'est lu ni classé tant que le tri n'est pas activé dans une prochaine mise à jour.",
   "emailTriageSlackToggle": "Publier les résultats du tri dans Slack",
   "emailTriageSlackOffHint": "Désactivé par défaut. Tant que c'est désactivé, rien n'est envoyé à Slack.",
   "emailTriageSlackNeedsWebhook": "Enregistrez une adresse de webhook Slack ci-dessous pour l'activer.",
@@ -1547,5 +1547,55 @@
   "knowledgeReindexing": "Indexation...",
   "knowledgeRemoveConfirmTitle": "Retirer ce dossier ?",
   "knowledgeRemoveConfirmBody": "Son index sur cet appareil est supprimé. Les fichiers eux-mêmes ne sont pas touchés.",
-  "knowledgeCancel": "Annuler"
+  "knowledgeCancel": "Annuler",
+  "imapDesktopOnly": "L'accès à la boîte courriel est offert dans l'application de bureau seulement.",
+  "imapIntro": "{product} ne contacte que le serveur de courriel que vous indiquez, directement depuis cet appareil, et seulement quand vous appuyez sur Tester la connexion ou Connecter. La connexion doit utiliser TLS. Votre mot de passe est gardé dans le stockage sécurisé de cet appareil.",
+  "@imapIntro": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "imapHostLabel": "Serveur de courriel (hôte IMAP)",
+  "imapPortLabel": "Port",
+  "imapUsernameLabel": "Nom d'utilisateur",
+  "imapPasswordLabel": "Mot de passe ou mot de passe d'application",
+  "imapSecurityLabel": "Sécurité de la connexion",
+  "imapSecurityTls": "TLS (habituellement le port 993)",
+  "imapSecurityStartTls": "STARTTLS (habituellement le port 143)",
+  "imapTestButton": "Tester la connexion",
+  "imapConnectButton": "Connecter",
+  "imapTesting": "Contact du serveur de courriel...",
+  "imapTestOk": "Connexion au serveur de courriel réussie. Rien n'a été lu ni modifié.",
+  "imapNeedsTest": "Testez d'abord la connexion. Connecter reste désactivé tant qu'elle ne fonctionne pas.",
+  "imapDraftsToggle": "Autoriser les brouillons dans l'application",
+  "imapDraftsExplain": "Désactivé par défaut : l'accès est en lecture seule. Activé, un agent peut écrire des brouillons qui restent dans {product}. Rien n'est envoyé et rien n'est écrit dans votre boîte courriel. Les brouillons ne sont gardés qu'en mémoire et sont perdus à la fermeture de l'application.",
+  "@imapDraftsExplain": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "imapConnectedAs": "Connecté en tant que {account}",
+  "@imapConnectedAs": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "imapAccessReadOnly": "Accès : lecture seule",
+  "imapAccessDrafts": "Accès : lecture et création de brouillons dans l'application",
+  "imapRevokeButton": "Déconnecter et supprimer le mot de passe",
+  "imapRevoked": "Déconnecté. Le mot de passe enregistré a été supprimé de cet appareil. Pour qu'un mot de passe d'application cesse de fonctionner, retirez-le chez votre fournisseur de courriel.",
+  "imapConnectedOk": "Connecté.",
+  "imapErrUnreachable": "Impossible de joindre le serveur de courriel. Vérifiez le serveur et le port.",
+  "imapErrTimeout": "Le serveur de courriel n'a pas répondu à temps.",
+  "imapErrTls": "Impossible d'établir une connexion sécurisée. Le certificat n'a pas été accepté, ou le serveur n'offre pas TLS sur ce port.",
+  "imapErrAuth": "Le serveur de courriel a refusé le nom d'utilisateur ou le mot de passe.",
+  "imapErrInvalid": "Vérifiez le serveur, le port, le nom d'utilisateur et le mot de passe. Les connexions non chiffrées ne sont pas permises.",
+  "imapErrGeneric": "Le serveur de courriel a donné une réponse inattendue.",
+  "imapAlreadyConnected": "Une boîte courriel est déjà connectée. Déconnectez-la d'abord."
 }

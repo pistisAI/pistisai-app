@@ -4298,7 +4298,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String emailTriageUnavailable(String product) {
-    return 'Le tri des courriels n\'est pas encore disponible. Il faut une boîte courriel connectée, et $product n\'a pas encore de connecteur de boîte courriel : aucun courriel n\'est lu ni classé.';
+    return 'Le tri des courriels ne s\'exécute pas encore. Connecter une boîte courriel permet seulement à $product de la lire sur demande : aucun courriel n\'est lu ni classé tant que le tri n\'est pas activé dans une prochaine mise à jour.';
   }
 
   @override
@@ -5437,4 +5437,109 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get knowledgeCancel => 'Annuler';
+
+  @override
+  String get imapDesktopOnly =>
+      'L\'accès à la boîte courriel est offert dans l\'application de bureau seulement.';
+
+  @override
+  String imapIntro(String product) {
+    return '$product ne contacte que le serveur de courriel que vous indiquez, directement depuis cet appareil, et seulement quand vous appuyez sur Tester la connexion ou Connecter. La connexion doit utiliser TLS. Votre mot de passe est gardé dans le stockage sécurisé de cet appareil.';
+  }
+
+  @override
+  String get imapHostLabel => 'Serveur de courriel (hôte IMAP)';
+
+  @override
+  String get imapPortLabel => 'Port';
+
+  @override
+  String get imapUsernameLabel => 'Nom d\'utilisateur';
+
+  @override
+  String get imapPasswordLabel => 'Mot de passe ou mot de passe d\'application';
+
+  @override
+  String get imapSecurityLabel => 'Sécurité de la connexion';
+
+  @override
+  String get imapSecurityTls => 'TLS (habituellement le port 993)';
+
+  @override
+  String get imapSecurityStartTls => 'STARTTLS (habituellement le port 143)';
+
+  @override
+  String get imapTestButton => 'Tester la connexion';
+
+  @override
+  String get imapConnectButton => 'Connecter';
+
+  @override
+  String get imapTesting => 'Contact du serveur de courriel...';
+
+  @override
+  String get imapTestOk =>
+      'Connexion au serveur de courriel réussie. Rien n\'a été lu ni modifié.';
+
+  @override
+  String get imapNeedsTest =>
+      'Testez d\'abord la connexion. Connecter reste désactivé tant qu\'elle ne fonctionne pas.';
+
+  @override
+  String get imapDraftsToggle => 'Autoriser les brouillons dans l\'application';
+
+  @override
+  String imapDraftsExplain(String product) {
+    return 'Désactivé par défaut : l\'accès est en lecture seule. Activé, un agent peut écrire des brouillons qui restent dans $product. Rien n\'est envoyé et rien n\'est écrit dans votre boîte courriel. Les brouillons ne sont gardés qu\'en mémoire et sont perdus à la fermeture de l\'application.';
+  }
+
+  @override
+  String imapConnectedAs(String account) {
+    return 'Connecté en tant que $account';
+  }
+
+  @override
+  String get imapAccessReadOnly => 'Accès : lecture seule';
+
+  @override
+  String get imapAccessDrafts =>
+      'Accès : lecture et création de brouillons dans l\'application';
+
+  @override
+  String get imapRevokeButton => 'Déconnecter et supprimer le mot de passe';
+
+  @override
+  String get imapRevoked =>
+      'Déconnecté. Le mot de passe enregistré a été supprimé de cet appareil. Pour qu\'un mot de passe d\'application cesse de fonctionner, retirez-le chez votre fournisseur de courriel.';
+
+  @override
+  String get imapConnectedOk => 'Connecté.';
+
+  @override
+  String get imapErrUnreachable =>
+      'Impossible de joindre le serveur de courriel. Vérifiez le serveur et le port.';
+
+  @override
+  String get imapErrTimeout =>
+      'Le serveur de courriel n\'a pas répondu à temps.';
+
+  @override
+  String get imapErrTls =>
+      'Impossible d\'établir une connexion sécurisée. Le certificat n\'a pas été accepté, ou le serveur n\'offre pas TLS sur ce port.';
+
+  @override
+  String get imapErrAuth =>
+      'Le serveur de courriel a refusé le nom d\'utilisateur ou le mot de passe.';
+
+  @override
+  String get imapErrInvalid =>
+      'Vérifiez le serveur, le port, le nom d\'utilisateur et le mot de passe. Les connexions non chiffrées ne sont pas permises.';
+
+  @override
+  String get imapErrGeneric =>
+      'Le serveur de courriel a donné une réponse inattendue.';
+
+  @override
+  String get imapAlreadyConnected =>
+      'Une boîte courriel est déjà connectée. Déconnectez-la d\'abord.';
 }
