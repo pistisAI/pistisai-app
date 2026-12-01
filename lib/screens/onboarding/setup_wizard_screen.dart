@@ -10,6 +10,7 @@ import 'package:pistisai/services/hardware/hardware_capability_service.dart';
 import 'package:pistisai/di/locator.dart' show serviceLocator;
 import 'package:pistisai/screens/onboarding/steps/tailscale_discovery_step.dart';
 import 'package:pistisai/screens/onboarding/steps/hermes_location_step.dart';
+import 'package:pistisai/screens/onboarding/steps/hermes_install_step.dart';
 import 'package:pistisai/screens/onboarding/steps/hermes_url_step.dart';
 import 'package:pistisai/screens/onboarding/steps/connection_test_step.dart';
 import 'package:pistisai/screens/onboarding/steps/hermes_bot_step.dart';
@@ -165,6 +166,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                       : null,
             ),
           WizardStepKind.location => const HermesLocationStep(),
+          WizardStepKind.hermesInstall => const HermesInstallStep(),
           WizardStepKind.tailscaleDiscovery => const TailscaleDiscoveryStep(),
           WizardStepKind.hermesUrl => const HermesUrlStep(),
           WizardStepKind.connectionTest => const ConnectionTestStep(),

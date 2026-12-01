@@ -107,6 +107,9 @@ import 'package:pistisai/services/skill_service.dart';
 import 'package:pistisai/services/cron_service.dart';
 import 'package:pistisai/services/session_service.dart';
 import 'package:pistisai/services/channel_service.dart';
+import 'package:pistisai/services/hermes/hermes_install_platform.dart';
+import 'package:pistisai/services/hermes/hermes_installer.dart';
+import 'package:pistisai/services/hermes/hermes_pin.dart';
 
 final GetIt serviceLocator = GetIt.instance;
 
@@ -727,6 +730,7 @@ Future<void> setupCoreServices() async {
       providerConfigurationManager,
       settings: settingsPreferenceService,
       localAgentApi: HermesLocalAgentApi(),
+      hermesInstaller: await _createHermesInstaller(),
     );
     serviceLocator.registerSingleton<SetupWizardService>(setupWizardService);
 
@@ -1420,4 +1424,21 @@ Future<void> _initializeProviderDiscoveryAndAutoConfig(
 /// Now delegates to setupCoreServices() to maintain existing code.
 Future<void> setupServiceLocator() async {
   await setupCoreServices();
+}
+
+
+/// The Hermes installer for the setup wizard. Null on web and mobile, and when
+/// the bundled version manifest cannot be read, so the wizard then shows no
+/// install step instead of one that cannot work.
+Future<HermesInstaller?> _createHermesInstaller() async {
+  final platform = createHermesInstallPlatform();
+  if (!platform.isSupported) {
+    return null;
+  }
+  try {
+    return HermesInstaller(platform: platform, pin: await HermesPin.load());
+  } catch (error) {
+    debugPrint('[Locator] Hermes installer unavailable: $error');
+    return null;
+  }
 }

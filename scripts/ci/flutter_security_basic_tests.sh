@@ -13,6 +13,7 @@ flutter test \
   test/screens/onboarding/mobile_connection_screen_test.dart \
   test/screens/onboarding/local_model_capability_card_test.dart \
   test/screens/onboarding/setup_wizard_screen_test.dart \
+  test/screens/onboarding/hermes_install_step_test.dart \
   test/screens/onboarding/welcome_step_test.dart \
   test/screens/onboarding/welcome_layout_test.dart \
   test/screens/onboarding/connection_test_step_hermes_default_test.dart \

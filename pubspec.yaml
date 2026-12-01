@@ -192,6 +192,7 @@ flutter:
     - assets/images/lobster_avatar_128.png
     - assets/version.json
     - brand/example/assets/
+    - assets/pistisai/hermes/supported-hermes.json
     - assets/pistisai/hermes/plugins/pistisai/
     - assets/pistisai/hermes/plugins/pistisai/desktop/
     - assets/pistisai/hermes/skills/pistisai-pillars/

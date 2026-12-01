@@ -9378,6 +9378,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A mailbox is already connected. Disconnect it first.'**
   String get imapAlreadyConnected;
+
+  /// No description provided for @hermesInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Hermes'**
+  String get hermesInstallTitle;
+
+  /// No description provided for @hermesInstallIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{product} works with Hermes, the agent that runs on this computer. {product} supports Hermes {version}. The only download is the Hermes package and the Python packages it needs, from PyPI, and only after you click Install.'**
+  String hermesInstallIntro(String product, String version);
+
+  /// No description provided for @hermesInstallChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking this computer for Hermes…'**
+  String get hermesInstallChecking;
+
+  /// No description provided for @hermesInstallUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing Hermes is available in the desktop app only.'**
+  String get hermesInstallUnsupported;
+
+  /// No description provided for @hermesInstallAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is not installed on this computer.'**
+  String get hermesInstallAbsent;
+
+  /// No description provided for @hermesInstallMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes {version} is installed. This is the version {product} supports.'**
+  String hermesInstallMatch(String version, String product);
+
+  /// No description provided for @hermesInstallOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes {installed} is installed. {product} supports {version}. You can install that version.'**
+  String hermesInstallOlder(String installed, String product, String version);
+
+  /// No description provided for @hermesInstallNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes {installed} is installed. {product} was tested with {version}, so some features may not work. You can install the supported version.'**
+  String hermesInstallNewer(String installed, String product, String version);
+
+  /// No description provided for @hermesInstallUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'A Hermes launcher was found, but its version could not be read. You can install the supported version {version}.'**
+  String hermesInstallUnknown(String version);
+
+  /// No description provided for @hermesInstallButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Hermes {version}'**
+  String hermesInstallButton(String version);
+
+  /// No description provided for @hermesInstallProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing Hermes. This can take several minutes. You can cancel at any time.'**
+  String get hermesInstallProgress;
+
+  /// No description provided for @hermesStepPython.
+  ///
+  /// In en, this message translates to:
+  /// **'Python found'**
+  String get hermesStepPython;
+
+  /// No description provided for @hermesStepVenv.
+  ///
+  /// In en, this message translates to:
+  /// **'Private environment ready'**
+  String get hermesStepVenv;
+
+  /// No description provided for @hermesStepDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Package downloaded'**
+  String get hermesStepDownload;
+
+  /// No description provided for @hermesStepVerifyHash.
+  ///
+  /// In en, this message translates to:
+  /// **'Package fingerprint checked'**
+  String get hermesStepVerifyHash;
+
+  /// No description provided for @hermesStepInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Packages installed'**
+  String get hermesStepInstall;
+
+  /// No description provided for @hermesStepVerifyVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed version checked'**
+  String get hermesStepVerifyVersion;
+
+  /// No description provided for @hermesStepStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes started'**
+  String get hermesStepStart;
+
+  /// No description provided for @hermesStepHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health check on this computer'**
+  String get hermesStepHealth;
+
+  /// No description provided for @hermesReportInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed: Hermes {version}'**
+  String hermesReportInstalled(String version);
+
+  /// No description provided for @hermesReportModelNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: none loaded. Choosing a model is a separate step that is not part of this install.'**
+  String get hermesReportModelNone;
+
+  /// No description provided for @hermesReportModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {models}'**
+  String hermesReportModels(String models);
+
+  /// No description provided for @hermesReportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Hermes {version} is running on this computer and answers health checks.'**
+  String hermesReportReady(String version);
+
+  /// No description provided for @hermesReportNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready.'**
+  String get hermesReportNotReady;
+
+  /// No description provided for @hermesFailUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing Hermes is available in the desktop app only.'**
+  String get hermesFailUnsupported;
+
+  /// No description provided for @hermesFailPython.
+  ///
+  /// In en, this message translates to:
+  /// **'Python {min} up to, but not including, {max} is required and was not found. Install it, then try again.'**
+  String hermesFailPython(String min, String max);
+
+  /// No description provided for @hermesFailVenv.
+  ///
+  /// In en, this message translates to:
+  /// **'The private environment for Hermes could not be created.'**
+  String get hermesFailVenv;
+
+  /// No description provided for @hermesFailDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'The Hermes package could not be downloaded. Check your internet connection, then try again.'**
+  String get hermesFailDownload;
+
+  /// No description provided for @hermesFailHash.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded package is not the one {product} expects. Nothing was installed.'**
+  String hermesFailHash(String product);
+
+  /// No description provided for @hermesFailInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'The Hermes packages could not be installed.'**
+  String get hermesFailInstall;
+
+  /// No description provided for @hermesFailVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes is not the supported version {version}.'**
+  String hermesFailVersion(String version);
+
+  /// No description provided for @hermesFailStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes could not be started.'**
+  String get hermesFailStart;
+
+  /// No description provided for @hermesFailHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes was installed but did not answer its health check in time.'**
+  String get hermesFailHealth;
+
+  /// No description provided for @hermesFailCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Install cancelled. Nothing further was changed.'**
+  String get hermesFailCancelled;
+
+  /// No description provided for @hermesFailBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'The install took longer than the allowed time and was stopped.'**
+  String get hermesFailBudget;
 }
 
 class _AppLocalizationsDelegate
