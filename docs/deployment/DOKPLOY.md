@@ -113,6 +113,8 @@ Repository secrets:
 | `DOKPLOY_API_URL` | Optional. Dokploy API base URL, used to confirm the deploy after the webhook. |
 | `DOKPLOY_API_KEY` | Optional. API key for that confirmation. |
 | `DOKPLOY_WEB_APPLICATION_ID` | Optional. Dokploy id of the web Application. |
+| `CF_ACCESS_CLIENT_ID` | Optional. Cloudflare Access service token id. With `CF_ACCESS_CLIENT_SECRET`, sent as `CF-Access-Client-Id` / `CF-Access-Client-Secret` so CI can pass the Access login gate in front of the Dokploy host. Set both or neither. |
+| `CF_ACCESS_CLIENT_SECRET` | Optional. Cloudflare Access service token secret, paired with `CF_ACCESS_CLIENT_ID`. |
 | `DOKPLOY_BACKEND_COMPOSE_ID` | Optional. Dokploy id of the backend Compose service. |
 
 ### Fail-closed behaviour

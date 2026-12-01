@@ -21,6 +21,8 @@ Verified against `secrets.*` references in `.github/workflows/`:
 | `DOKPLOY_WEB_APPLICATION_ID` | Dokploy application id for the web image | `deploy-web.yml` `deploy_dokploy` |
 | `DOKPLOY_BACKEND_WEBHOOK_URL` | Dokploy webhook for the backend stack | `deploy-backend.yml` `deploy_dokploy` |
 | `DOKPLOY_BACKEND_COMPOSE_ID` | Dokploy compose id for the backend stack | `deploy-backend.yml` `deploy_dokploy` |
+| `CF_ACCESS_CLIENT_ID` | Cloudflare Access service token id, when the Dokploy host sits behind Access; sent as `CF-Access-Client-Id` | both `deploy_dokploy` jobs |
+| `CF_ACCESS_CLIENT_SECRET` | Cloudflare Access service token secret, sent as `CF-Access-Client-Secret`; without it Access answers the trigger with a 302 to its login page | both `deploy_dokploy` jobs |
 | `BUMP_APP_ID` | GitHub App client ID used to mint a token for the release bump PR | `auto-version-bump.yml` |
 | `BUMP_APP_KEY` | GitHub App private key for the same bump PR | `auto-version-bump.yml` |
 | `SENTRY_DSN` | Sentry DSN referenced by CI workflows | `.github/workflows/` |

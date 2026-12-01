@@ -14,6 +14,14 @@
 # Optional DOKPLOY_API_KEY is sent as the x-api-key header on the webhook.
 # The API always requires that header.
 #
+# Optional CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET are sent as the
+# CF-Access-Client-Id and CF-Access-Client-Secret headers. The Dokploy host
+# sits behind Cloudflare Access, which answers an unauthenticated request with
+# a 302 to its login page instead of reaching Dokploy. When CI calls Dokploy,
+# it authenticates as a Cloudflare Access service token instead: the Access
+# application carries a non-identity policy for that token. Set both or
+# neither; one alone fails closed below.
+#
 # Fail closed: when neither path is configured, the script exits 1 with an
 # ::error:: naming the missing secret names (DOKPLOY_CONFIG_NAMES, for the
 # message only). There is no skip mode. Every run, accepted or rejected, writes
@@ -30,6 +38,8 @@ api_key="${DOKPLOY_API_KEY:-}"
 app_id="${DOKPLOY_APPLICATION_ID:-}"
 compose_id="${DOKPLOY_COMPOSE_ID:-}"
 image_name="${DOKPLOY_IMAGE_NAME:-}"
+cf_id="${CF_ACCESS_CLIENT_ID:-}"
+cf_secret="${CF_ACCESS_CLIENT_SECRET:-}"
 config_names="${DOKPLOY_CONFIG_NAMES:-DOKPLOY_WEBHOOK_URL, or DOKPLOY_API_URL with DOKPLOY_API_KEY and an application or compose id}"
 
 outcome="rejected"
@@ -99,6 +109,10 @@ dokploy_post() {
   if [[ "$send_key" == "yes" ]]; then
     args+=(--header "x-api-key: ${api_key}")
   fi
+  if [[ -n "$cf_id" && -n "$cf_secret" ]]; then
+    args+=(--header "CF-Access-Client-Id: ${cf_id}")
+    args+=(--header "CF-Access-Client-Secret: ${cf_secret}")
+  fi
 
   code="$(curl "${args[@]}" --url "$url" 2>"$err_file" || true)"
   rm -f "$body_file" "$err_file"
@@ -112,6 +126,12 @@ dokploy_post() {
   fi
 }
 
+
+# A half-configured Access token would post without credentials and come back
+# as an opaque 302 from the Access login page, so refuse it up front.
+if [[ -n "$cf_id" && -z "$cf_secret" ]] || [[ -z "$cf_id" && -n "$cf_secret" ]]; then
+  reject "CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET must be set together. Nothing was deployed."
+fi
 
 if [[ -n "$webhook" ]]; then
   require_http_url "$webhook"
