@@ -14,9 +14,12 @@
 # Optional DOKPLOY_API_KEY is sent as the x-api-key header on the webhook.
 # The API always requires that header.
 #
-# When neither path is configured, the script warns and exits 0. Set
-# DOKPLOY_REQUIRED=true to fail instead. DOKPLOY_TARGET_LABEL is only a log
-# label. This script never prints the URL, the token, or the ids.
+# Fail closed: when neither path is configured, the script exits 1 with an
+# ::error:: naming the missing secret names (DOKPLOY_CONFIG_NAMES, for the
+# message only). There is no skip mode. Every run, accepted or rejected, writes
+# one audit line (UTC time, ref, actor, target, outcome) to stdout and to
+# $GITHUB_STEP_SUMMARY. DOKPLOY_TARGET_LABEL is only a log label. This script
+# never prints the URL, the token, or the ids.
 set -euo pipefail
 
 label="${DOKPLOY_TARGET_LABEL:-deploy}"
@@ -27,7 +30,32 @@ api_key="${DOKPLOY_API_KEY:-}"
 app_id="${DOKPLOY_APPLICATION_ID:-}"
 compose_id="${DOKPLOY_COMPOSE_ID:-}"
 image_name="${DOKPLOY_IMAGE_NAME:-}"
-required="${DOKPLOY_REQUIRED:-}"
+config_names="${DOKPLOY_CONFIG_NAMES:-DOKPLOY_WEBHOOK_URL, or DOKPLOY_API_URL with DOKPLOY_API_KEY and an application or compose id}"
+
+outcome="rejected"
+reason="deploy trigger did not complete"
+audit() {
+  local status=$?
+  local line
+  line="$(date -u +%Y-%m-%dT%H:%M:%SZ) | ref=${GITHUB_REF:-unknown} | sha=${GITHUB_SHA:-unknown} | actor=${GITHUB_ACTOR:-unknown} | target=${label} | outcome=${outcome} | ${reason}"
+  echo "Dokploy audit: ${line}"
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    {
+      echo "### Dokploy deploy trigger (${label})"
+      echo
+      echo "- ${line}"
+    } >>"$GITHUB_STEP_SUMMARY" || true
+  fi
+  return "$status"
+}
+trap audit EXIT
+
+# Writes a GitHub error annotation, records the reason, and exits non-zero.
+reject() {
+  reason="$1"
+  echo "::error title=Dokploy deploy rejected::Dokploy (${label}): $1" >&2
+  exit 1
+}
 
 if [[ -z "$tag" ]]; then
   tag="latest"
@@ -37,8 +65,7 @@ require_http_url() {
   case "$1" in
     http://*|https://*) ;;
     *)
-      echo "Dokploy (${label}): endpoint must be an http or https URL." >&2
-      exit 1
+      reject "endpoint must be an http or https URL."
       ;;
   esac
 }
@@ -78,23 +105,13 @@ dokploy_post() {
 
   if [[ ! "$code" =~ ^2[0-9][0-9]$ ]]; then
     if [[ -z "$code" || "$code" == "000" ]]; then
-      echo "Dokploy (${label}): deploy trigger failed (no HTTP response)." >&2
+      reject "deploy trigger failed (no HTTP response)."
     else
-      echo "Dokploy (${label}): deploy trigger failed (HTTP ${code})." >&2
+      reject "deploy trigger failed (HTTP ${code})."
     fi
-    return 1
   fi
 }
 
-skip_unconfigured() {
-  local required_flag="${required,,}"
-  if [[ "$required_flag" == "true" || "$required_flag" == "1" ]]; then
-    echo "Dokploy (${label}): not configured and DOKPLOY_REQUIRED is set, so the job fails." >&2
-    exit 1
-  fi
-  echo "Dokploy (${label}): not configured; skipping deploy trigger."
-  exit 0
-}
 
 if [[ -n "$webhook" ]]; then
   require_http_url "$webhook"
@@ -116,21 +133,21 @@ if [[ -n "$webhook" ]]; then
   fi
   dokploy_post "$webhook" "$payload" "$send_key" "$user_agent"
   echo "Dokploy (${label}): deploy trigger accepted."
+  outcome="accepted"
+  reason="webhook accepted"
   exit 0
 fi
 
 if [[ -z "$api_url" ]]; then
-  skip_unconfigured
+  reject "production deploy is not configured; set the missing repository secrets: ${config_names}. Nothing was deployed."
 fi
 
 require_http_url "$api_url"
 if [[ -z "$api_key" ]]; then
-  echo "Dokploy (${label}): DOKPLOY_API_URL is set but DOKPLOY_API_KEY is missing." >&2
-  exit 1
+  reject "DOKPLOY_API_URL is set but DOKPLOY_API_KEY is missing. Nothing was deployed."
 fi
 if [[ -z "$app_id" && -z "$compose_id" ]]; then
-  echo "Dokploy (${label}): set DOKPLOY_APPLICATION_ID or DOKPLOY_COMPOSE_ID." >&2
-  exit 1
+  reject "DOKPLOY_APPLICATION_ID or DOKPLOY_COMPOSE_ID is missing (${config_names}). Nothing was deployed."
 fi
 
 base="${api_url%/}"
@@ -151,3 +168,5 @@ if [[ -n "$compose_id" ]]; then
   dokploy_post "${prefix}/compose.deploy" "$payload" "yes"
   echo "Dokploy (${label}): compose deploy trigger accepted."
 fi
+outcome="accepted"
+reason="API deploy accepted"

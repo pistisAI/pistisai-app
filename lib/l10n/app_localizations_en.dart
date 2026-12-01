@@ -3794,6 +3794,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approvalCategoryDeletion => 'Delete something';
 
   @override
+  String get approvalCategoryDesktopInput => 'Control the desktop';
+
+  @override
+  String desktopInputApprovalHeading(String requester) {
+    return '$requester wants to do this on your desktop';
+  }
+
+  @override
+  String get desktopInputApp => 'Application';
+
+  @override
+  String get desktopInputWindow => 'Window';
+
+  @override
+  String get desktopInputAction => 'Action';
+
+  @override
+  String get desktopInputTarget => 'Element';
+
+  @override
+  String get desktopInputText => 'Text to type (exactly as it will be typed)';
+
+  @override
+  String get desktopInputKeys => 'Key combination';
+
+  @override
+  String get desktopInputNotReported => '(not reported)';
+
+  @override
+  String get desktopInputKindClick => 'Click';
+
+  @override
+  String get desktopInputKindTypeText => 'Type text';
+
+  @override
+  String get desktopInputKindKeyChord => 'Press keys';
+
+  @override
+  String get desktopInputKindScroll => 'Scroll';
+
+  @override
+  String desktopInputTargetValue(String role, String name) {
+    return '$role: $name';
+  }
+
+  @override
+  String get desktopInputOnceNotice =>
+      'Approving allows this one action only. The next action asks again.';
+
+  @override
   String approvalToolLine(String tool) {
     return 'Tool: $tool';
   }
@@ -4597,7 +4647,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookkeepingOcrNote =>
-      'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.';
+      'Receipt text is read on this device from images (PNG, JPG, and similar) and from PDFs that contain text. Scanned PDFs without a text layer cannot be read, and PDFs are not available in the web version. Text recognition is not available on every platform. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.';
 
   @override
   String get bookkeepingImportReceipts => 'Import receipts';
@@ -4685,7 +4735,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bookkeepingSkippedPdf(String name) {
-    return '$name: PDF text cannot be read yet, not imported.';
+    return '$name: PDF text cannot be read on this platform, not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfNoText(String name) {
+    return '$name: this PDF has no text layer (for example a scan). Scanned PDFs cannot be read; import a photo of the receipt instead. Not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfUnreadable(String name) {
+    return '$name: the PDF is password protected, damaged or could not be opened, not imported.';
+  }
+
+  @override
+  String bookkeepingSkippedPdfTooLong(String name) {
+    return '$name: the PDF has too many pages for a receipt, not imported.';
   }
 
   @override

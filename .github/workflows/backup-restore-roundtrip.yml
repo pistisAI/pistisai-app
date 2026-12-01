@@ -1,0 +1,93 @@
+name: "💾 Backup restore round trip"
+
+# Proves the backup service code path end to end (#1122): pg_dump, SHA-256
+# verify, then psql restore into a throwaway Postgres, and a seeded row must
+# survive. This proves the code path, not any deployment: it never touches a
+# real database, and the service's runtime `restoreTested` flag is unchanged.
+# Credentials below are dummy values for the job-local service container.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "services/api-backend/services/backup-recovery-service.js"
+      - "services/api-backend/database/db-pool.js"
+      - "services/api-backend/jest.restore-roundtrip.config.js"
+      - "services/api-backend/package.json"
+      - "test/api-backend/backup-restore-roundtrip-1122.test.js"
+      - ".github/workflows/backup-restore-roundtrip.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "services/api-backend/services/backup-recovery-service.js"
+      - "services/api-backend/database/db-pool.js"
+      - "test/api-backend/backup-restore-roundtrip-1122.test.js"
+      - ".github/workflows/backup-restore-roundtrip.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: backup-restore-roundtrip-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  roundtrip:
+    name: "💾 pg_dump → verify → restore"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/api-backend
+
+    services:
+      # Same major version as docker-compose.yml (postgres:17).
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7
+        with:
+          node-version-file: .nvmrc
+
+      # pg_dump must be the same major version as the server, or it refuses
+      # to dump. The runner image ships an older client, so add the 17 tools
+      # from the PostgreSQL apt repository.
+      - name: "📦 PostgreSQL 17 client tools"
+        working-directory: .
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: "📦 npm ci"
+        run: npm ci --no-audit --no-fund
+
+      - name: "💾 npm run test:restore-roundtrip"
+        env:
+          RESTORE_ROUNDTRIP: "1"
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+        run: |
+          set -euo pipefail
+          export PATH="/usr/lib/postgresql/17/bin:$PATH"
+          pg_dump --version
+          npm run test:restore-roundtrip

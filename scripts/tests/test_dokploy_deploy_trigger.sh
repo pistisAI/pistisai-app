@@ -121,30 +121,48 @@ assert_clean() {
   done
 }
 
-echo "1. nothing configured warns and exits 0"
+echo "1. nothing configured fails closed, names the secrets, and writes an audit line"
+SUMMARY="$TMP/summary.md"
+: >"$SUMMARY"
 set +e
-out="$(run_trigger DOKPLOY_TARGET_LABEL=web 2>&1)"
+out="$(run_trigger DOKPLOY_TARGET_LABEL=web \
+  DOKPLOY_CONFIG_NAMES="DOKPLOY_WEBHOOK_URL" \
+  GITHUB_STEP_SUMMARY="$SUMMARY" GITHUB_REF=refs/heads/main \
+  GITHUB_SHA=abc123 GITHUB_ACTOR=octocat 2>&1)"
 status=$?
 set -e
-[[ "$status" -eq 0 ]] || fail "unconfigured exit $status: $out"
+[[ "$status" -ne 0 ]] || fail "unconfigured must fail: $out"
+[[ "$out" == *"::error"* ]] || fail "missing ::error:: annotation: $out"
 [[ "$out" == *"Dokploy (web)"* ]] || fail "missing label: $out"
-[[ "$out" == *"not configured"* ]] || fail "missing warning: $out"
+[[ "$out" == *"not configured"* ]] || fail "missing message: $out"
+[[ "$out" == *"DOKPLOY_WEBHOOK_URL"* ]] || fail "should name the missing secret: $out"
+[[ "$out" == *"Nothing was deployed"* ]] || fail "missing outcome text: $out"
+grep -q "outcome=rejected" "$SUMMARY" || fail "summary lacks rejected outcome"
+grep -q "ref=refs/heads/main" "$SUMMARY" || fail "summary lacks ref"
+grep -q "actor=octocat" "$SUMMARY" || fail "summary lacks actor"
+grep -Eq '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z' "$SUMMARY" || fail "summary lacks timestamp"
 
-echo "2. DOKPLOY_REQUIRED=true fails when nothing is configured"
+echo "2. the former DOKPLOY_REQUIRED opt-out no longer skips"
+for value in false true 0; do
+  set +e
+  out="$(run_trigger DOKPLOY_TARGET_LABEL=backend DOKPLOY_REQUIRED=$value 2>&1)"
+  status=$?
+  set -e
+  [[ "$status" -ne 0 ]] || fail "DOKPLOY_REQUIRED=$value must not skip: $out"
+done
+
+echo "3. an accepted trigger is audited as accepted"
+start_server 200
+SUMMARY="$TMP/summary-ok.md"
+: >"$SUMMARY"
 set +e
-out="$(run_trigger DOKPLOY_TARGET_LABEL=backend DOKPLOY_REQUIRED=true 2>&1)"
+out="$(run_trigger DOKPLOY_TARGET_LABEL=web \
+  DOKPLOY_WEBHOOK_URL="http://127.0.0.1:${PORT}/hook/x" \
+  GITHUB_STEP_SUMMARY="$SUMMARY" 2>&1)"
 status=$?
 set -e
-[[ "$status" -ne 0 ]] || fail "required mode should fail: $out"
-[[ "$out" == *"Dokploy (backend)"* ]] || fail "missing label: $out"
-[[ "$out" == *"DOKPLOY_REQUIRED"* ]] || fail "missing required notice: $out"
-
-echo "3. DOKPLOY_REQUIRED=false still skips"
-set +e
-out="$(run_trigger DOKPLOY_TARGET_LABEL=web DOKPLOY_REQUIRED=false 2>&1)"
-status=$?
-set -e
-[[ "$status" -eq 0 ]] || fail "false required should skip: $out"
+[[ "$status" -eq 0 ]] || fail "accepted exit $status: $out"
+grep -q "outcome=accepted" "$SUMMARY" || fail "summary lacks accepted outcome"
 
 echo "4. webhook posts a registry payload whose tag matches"
 start_server 200
@@ -211,6 +229,7 @@ status=$?
 set -e
 [[ "$status" -ne 0 ]] || fail "HTTP 500 should fail: $out"
 [[ "$out" == *"HTTP 500"* ]] || fail "missing status: $out"
+[[ "$out" == *"outcome=rejected"* ]] || fail "HTTP failure not audited: $out"
 assert_clean "$out" "$SECRET_PATH" "$WEBHOOK_URL"
 
 echo "7. API mode deploys an application"
@@ -408,6 +427,11 @@ for label, text in ("web", web["purge_cache"]), ("backend", backend["purge_cache
 
 if "DOKPLOY_WEB_APPLICATION_ID" not in web["deploy_dokploy"]:
     raise SystemExit("web job missing application id secret")
+for label, block in ("web", web["deploy_dokploy"]), ("backend", backend["deploy_dokploy"]):
+    if "DOKPLOY_CONFIG_NAMES" not in block:
+        raise SystemExit(f"{label} deploy_dokploy must name its secrets for the error")
+    if "DOKPLOY_REQUIRED" in block:
+        raise SystemExit(f"{label} deploy_dokploy must not depend on DOKPLOY_REQUIRED")
 if "DOKPLOY_IMAGE_TAG: latest" not in web["deploy_dokploy"]:
     raise SystemExit("web job must send the latest tag")
 if "DOKPLOY_TARGET_LABEL: web" not in web["deploy_dokploy"]:

@@ -556,7 +556,10 @@ reasons.push('file_missing');
       restoreReadiness: {
         ready: reasons.length === 0,
         reasons,
-        // Verification does not run a trial restore into a scratch database.
+        // Always false at runtime: nothing in the running service restores a
+        // dump into a scratch database. The code path (dump, verify, restore)
+        // is proven in CI by test/api-backend/backup-restore-roundtrip-1122.test.js
+        // against a throwaway Postgres; that says nothing about this deployment.
         restoreTested: false,
       },
       // Outcome of the last backup run; null if none was recorded.

@@ -637,7 +637,7 @@ export function initializePool() {
   // Handle client acquisition
   pool.on('acquire', (_client) => {
     logger.debug('🟡 [DB Pool] Client acquired from pool', {
-      totalCount: pool.totalCount,
+      totalCount: pool?.totalCount,
       idleCount: pool.idleCount,
       waitingCount: pool.waitingCount,
     });
@@ -653,10 +653,12 @@ export function initializePool() {
   });
 
   // Handle client removal
+  // closePool() clears the module-level pool before the last clients report
+  // removal, so read it defensively.
   pool.on('remove', (_client) => {
     logger.debug('🔴 [DB Pool] Client removed from pool', {
-      totalCount: pool.totalCount,
-      idleCount: pool.idleCount,
+      totalCount: pool?.totalCount,
+      idleCount: pool?.idleCount,
     });
   });
 

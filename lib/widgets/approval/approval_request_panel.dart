@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/approval_gate_service.dart';
+import '../../services/desktop_control/desktop_control_models.dart';
 
 /// Host that surfaces pending critical-action approvals as a modal dialog.
 ///
@@ -38,24 +39,20 @@ class _ApprovalGateHostState extends State<ApprovalGateHost> {
     return Consumer<ApprovalGateService>(
       builder: (context, gate, _) {
         // Requests shown inline in the chat do not also open this dialog.
-        final pending =
-            gate.pendingRequests.where((a) => !a.inline).toList(growable: false);
+        final pending = gate.pendingRequests
+            .where((a) => !a.inline)
+            .toList(growable: false);
         return Stack(
           children: [
             widget.child,
             if (pending.isNotEmpty)
-              ModalBarrier(
-                dismissible: false,
-                color: Colors.black54,
-              ),
+              ModalBarrier(dismissible: false, color: Colors.black54),
             if (pending.isNotEmpty)
               Center(
                 child: ApprovalRequestPanel(
                   action: pending.first,
-                  onApprove: () => gate.resolve(
-                    pending.first.id,
-                    ApprovalVerdict.approved,
-                  ),
+                  onApprove: () =>
+                      gate.resolve(pending.first.id, ApprovalVerdict.approved),
                   onDeny: () => gate.resolve(
                     pending.first.id,
                     ApprovalVerdict.denied,
@@ -72,7 +69,9 @@ class _ApprovalGateHostState extends State<ApprovalGateHost> {
 
 /// Localized name of a critical-action category.
 String approvalCategoryLabel(
-    AppLocalizations l10n, CriticalActionCategory category) {
+  AppLocalizations l10n,
+  CriticalActionCategory category,
+) {
   switch (category) {
     case CriticalActionCategory.dataExport:
       return l10n.approvalCategoryDataExport;
@@ -90,6 +89,8 @@ String approvalCategoryLabel(
       return l10n.approvalCategoryPayment;
     case CriticalActionCategory.deletion:
       return l10n.approvalCategoryDeletion;
+    case CriticalActionCategory.desktopInput:
+      return l10n.approvalCategoryDesktopInput;
   }
 }
 
@@ -114,6 +115,7 @@ class ApprovalRequestPanel extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final detailEntries = action.details.entries.toList();
+    final desktop = action.category == CriticalActionCategory.desktopInput;
 
     return Material(
       elevation: 8,
@@ -126,63 +128,76 @@ class ApprovalRequestPanel extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.approvalTitle,
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.approvalSubtitle,
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                action.title,
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _categoryLabel(l10n),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.secondary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(action.summary, style: theme.textTheme.bodyLarge),
-              if (action.workflowId != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  l10n.approvalWorkflow(action.workflowId!),
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-              if (detailEntries.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(l10n.approvalDetailsHeading,
-                    style: theme.textTheme.labelLarge),
-                const SizedBox(height: 4),
-                ...detailEntries.map(
-                  (e) => Padding(
-                    padding: const EdgeInsets.only(bottom: 2),
-                    child: Text(
-                      '${e.key}: ${e.value}',
-                      style: theme.textTheme.bodySmall,
-                    ),
+              // Scrolls on a short window so Approve and Deny stay in reach.
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.approvalTitle,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.approvalSubtitle,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 16),
+                      if (desktop)
+                        DesktopInputApprovalDetails(details: action.details)
+                      else ...[
+                        Text(action.title, style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 4),
+                        Text(
+                          _categoryLabel(l10n),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.secondary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(action.summary, style: theme.textTheme.bodyLarge),
+                        if (action.workflowId != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.approvalWorkflow(action.workflowId!),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                        if (detailEntries.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.approvalDetailsHeading,
+                            style: theme.textTheme.labelLarge,
+                          ),
+                          const SizedBox(height: 4),
+                          ...detailEntries.map(
+                            (e) => Padding(
+                              padding: const EdgeInsets.only(bottom: 2),
+                              child: Text(
+                                '${e.key}: ${e.value}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ],
                   ),
                 ),
-              ],
+              ),
               const SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(
-                    onPressed: onDeny,
-                    child: Text(l10n.approvalDeny),
-                  ),
+                  TextButton(onPressed: onDeny, child: Text(l10n.approvalDeny)),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: onApprove,
-                    child: Text(l10n.approvalApprove),
+                    child: Text(
+                      desktop ? l10n.approvalApproveOnce : l10n.approvalApprove,
+                    ),
                   ),
                 ],
               ),
@@ -190,6 +205,96 @@ class ApprovalRequestPanel extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The card body for one desktop act: the application, the window, the kind
+/// of act, the target element, the full text to type and any key chord.
+/// The typed text is shown whole, never shortened.
+class DesktopInputApprovalDetails extends StatelessWidget {
+  const DesktopInputApprovalDetails({required this.details, super.key});
+
+  final Map<String, dynamic> details;
+
+  String _value(String key) => (details[key] as String?) ?? '';
+
+  String _kindLabel(AppLocalizations l10n, String kind) {
+    switch (kind) {
+      case 'click':
+        return l10n.desktopInputKindClick;
+      case 'typeText':
+        return l10n.desktopInputKindTypeText;
+      case 'keyChord':
+        return l10n.desktopInputKindKeyChord;
+      case 'scroll':
+        return l10n.desktopInputKindScroll;
+      default:
+        return kind;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    String shown(String key) {
+      final v = _value(key);
+      return v.trim().isEmpty ? l10n.desktopInputNotReported : v;
+    }
+
+    final role = _value(DesktopInputApprovalKeys.targetRole);
+    final name = _value(DesktopInputApprovalKeys.targetName);
+    final target = role.isNotEmpty && name.isNotEmpty
+        ? l10n.desktopInputTargetValue(role, name)
+        : (role.isNotEmpty ? role : shown(DesktopInputApprovalKeys.targetName));
+    final text = details[DesktopInputApprovalKeys.text] as String?;
+    final keys = details[DesktopInputApprovalKeys.keys] as String?;
+
+    Widget row(String label, String value, {bool mono = false}) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: theme.textTheme.labelMedium),
+          SelectableText(
+            value,
+            style: mono
+                ? theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace')
+                : theme.textTheme.bodyMedium,
+          ),
+        ],
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.desktopInputApprovalHeading(
+            shown(DesktopInputApprovalKeys.requester),
+          ),
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 12),
+        row(l10n.desktopInputApp, shown(DesktopInputApprovalKeys.app)),
+        row(l10n.desktopInputWindow, shown(DesktopInputApprovalKeys.window)),
+        row(
+          l10n.desktopInputAction,
+          _kindLabel(l10n, _value(DesktopInputApprovalKeys.actKind)),
+        ),
+        row(l10n.desktopInputTarget, target),
+        if (keys != null) row(l10n.desktopInputKeys, keys, mono: true),
+        if (text != null)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 200),
+            child: SingleChildScrollView(
+              child: row(l10n.desktopInputText, text, mono: true),
+            ),
+          ),
+        Text(l10n.desktopInputOnceNotice, style: theme.textTheme.bodySmall),
+      ],
     );
   }
 }

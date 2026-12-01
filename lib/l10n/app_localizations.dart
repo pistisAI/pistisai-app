@@ -6656,6 +6656,96 @@ abstract class AppLocalizations {
   /// **'Delete something'**
   String get approvalCategoryDeletion;
 
+  /// Label for a request to click, type or press keys in another application.
+  ///
+  /// In en, this message translates to:
+  /// **'Control the desktop'**
+  String get approvalCategoryDesktopInput;
+
+  /// Heading of the approval card for one desktop action. {requester} is the name of the program that asked.
+  ///
+  /// In en, this message translates to:
+  /// **'{requester} wants to do this on your desktop'**
+  String desktopInputApprovalHeading(String requester);
+
+  /// Card row: the application the action goes to.
+  ///
+  /// In en, this message translates to:
+  /// **'Application'**
+  String get desktopInputApp;
+
+  /// Card row: the window the action goes to.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get desktopInputWindow;
+
+  /// Card row: the kind of action.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get desktopInputAction;
+
+  /// Card row: the element the action hits.
+  ///
+  /// In en, this message translates to:
+  /// **'Element'**
+  String get desktopInputTarget;
+
+  /// Card row: the full text that will be typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Text to type (exactly as it will be typed)'**
+  String get desktopInputText;
+
+  /// Card row: the key chord that will be pressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Key combination'**
+  String get desktopInputKeys;
+
+  /// Shown when the system did not report a value.
+  ///
+  /// In en, this message translates to:
+  /// **'(not reported)'**
+  String get desktopInputNotReported;
+
+  /// Kind of desktop action.
+  ///
+  /// In en, this message translates to:
+  /// **'Click'**
+  String get desktopInputKindClick;
+
+  /// Kind of desktop action.
+  ///
+  /// In en, this message translates to:
+  /// **'Type text'**
+  String get desktopInputKindTypeText;
+
+  /// Kind of desktop action.
+  ///
+  /// In en, this message translates to:
+  /// **'Press keys'**
+  String get desktopInputKindKeyChord;
+
+  /// Kind of desktop action.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll'**
+  String get desktopInputKindScroll;
+
+  /// Card value: element role and name.
+  ///
+  /// In en, this message translates to:
+  /// **'{role}: {name}'**
+  String desktopInputTargetValue(String role, String name);
+
+  /// Explains that an approval covers one desktop action.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving allows this one action only. The next action asks again.'**
+  String get desktopInputOnceNotice;
+
   /// Names the agent tool waiting for approval.
   ///
   /// In en, this message translates to:
@@ -7973,7 +8063,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookkeepingOcrNote.
   ///
   /// In en, this message translates to:
-  /// **'Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.'**
+  /// **'Receipt text is read on this device from images (PNG, JPG, and similar) and from PDFs that contain text. Scanned PDFs without a text layer cannot be read, and PDFs are not available in the web version. Text recognition is not available on every platform. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.'**
   String get bookkeepingOcrNote;
 
   /// No description provided for @bookkeepingImportReceipts.
@@ -8135,8 +8225,26 @@ abstract class AppLocalizations {
   /// No description provided for @bookkeepingSkippedPdf.
   ///
   /// In en, this message translates to:
-  /// **'{name}: PDF text cannot be read yet, not imported.'**
+  /// **'{name}: PDF text cannot be read on this platform, not imported.'**
   String bookkeepingSkippedPdf(String name);
+
+  /// No description provided for @bookkeepingSkippedPdfNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: this PDF has no text layer (for example a scan). Scanned PDFs cannot be read; import a photo of the receipt instead. Not imported.'**
+  String bookkeepingSkippedPdfNoText(String name);
+
+  /// No description provided for @bookkeepingSkippedPdfUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the PDF is password protected, damaged or could not be opened, not imported.'**
+  String bookkeepingSkippedPdfUnreadable(String name);
+
+  /// No description provided for @bookkeepingSkippedPdfTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the PDF has too many pages for a receipt, not imported.'**
+  String bookkeepingSkippedPdfTooLong(String name);
 
   /// No description provided for @bookkeepingSkippedOcr.
   ///

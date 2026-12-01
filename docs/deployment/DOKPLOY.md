@@ -102,7 +102,7 @@ Unset variables render as empty strings. `IMAGE_TAG` renders as `latest`.
 
 Deploys run only through GitHub Actions. Pushing to `main` starts [Web Deploy](../operations/cicd/WEB_DEPLOY.md). [Backend Deploy](../../.github/workflows/deploy-backend.yml) follows on `workflow_run`.
 
-Each of those workflows has a `deploy_dokploy` job that calls `scripts/ci/trigger_dokploy_deploy.sh` ([#1056](https://github.com/pistisAI/pistisai-app/issues/1056)). The job runs after the image push and before the full-zone Cloudflare purge, so the purge waits until Dokploy has been asked to pull. This document describes that job. It does not edit `.github/workflows/deploy-*.yml` or the script.
+Each of those workflows has a `deploy_dokploy` job that calls `scripts/ci/trigger_dokploy_deploy.sh` ([#1056](https://github.com/pistisAI/pistisai-app/issues/1056)). The job runs after the image push and before the full-zone Cloudflare purge, so the purge waits until Dokploy has been asked to pull. This document describes that job.
 
 Repository secrets:
 
@@ -115,11 +115,13 @@ Repository secrets:
 | `DOKPLOY_WEB_APPLICATION_ID` | Optional. Dokploy id of the web Application. |
 | `DOKPLOY_BACKEND_COMPOSE_ID` | Optional. Dokploy id of the backend Compose service. |
 
-Repository variable (Settings → Secrets and variables → Actions → Variables), not a secret:
+### Fail-closed behaviour
 
-| Name | Role |
-| --- | --- |
-| `DOKPLOY_REQUIRED` | When `true`, a missing webhook secret fails the `deploy_dokploy` job. When unset or any other value, the job skips the trigger and the image publish still succeeds. |
+The script fails closed. If neither a webhook URL nor the API values (`DOKPLOY_API_URL`, `DOKPLOY_API_KEY`, and an application or compose id) are configured for that job, `deploy_dokploy` exits non-zero before it sends any request. It prints an `::error::` annotation that names the missing secrets (never their values) and says nothing was deployed. Because `purge_cache` needs `deploy_dokploy`, the purge does not run either. There is no skip mode: the former `DOKPLOY_REQUIRED` repository variable is no longer read and can be deleted.
+
+Every run, accepted or rejected, writes one audit line to the job log and to the job summary (`$GITHUB_STEP_SUMMARY`): UTC time, ref, commit, actor, target (`web` or `backend`), outcome (`accepted` or `rejected`) and a short reason. Requests that fail (non-2xx, no response, non-http endpoint) are recorded as `rejected` too. The log lines never contain webhook URLs, API keys or ids.
+
+`scripts/tests/test_dokploy_deploy_trigger.sh` covers this and runs in CI.
 
 Copy the webhook URL from the Dokploy service (Deployments → Webhook) into the matching secret. The optional API values are only for the confirmation step. The webhook is what tells Dokploy to pull.
 
@@ -140,6 +142,6 @@ After Dokploy marks the deploy healthy:
 1. Web: open the hostname attached to the Application. The Flutter shell loads from port 80. The image healthcheck requests `http://127.0.0.1/` with `wget`.
 2. API: request `/health` on the hostname attached to `api-backend` (container port 8080). Expect a JSON health document.
 3. Streaming proxy: request `/health` on the hostname attached to `streaming-proxy` (container port 3001). Expect `{"status":"healthy",...}`.
-4. Actions: `gh run list --workflow=deploy-web.yml --limit 3` and the same for `deploy-backend.yml`. The `deploy_dokploy` job and the purge job both succeed when `DOKPLOY_REQUIRED` is `true`.
+4. Actions: `gh run list --workflow=deploy-web.yml --limit 3` and the same for `deploy-backend.yml`. Both the `deploy_dokploy` job and the purge job succeed once the secrets are configured. The job summary of `deploy_dokploy` carries the audit line.
 
 A registry pull error in the Dokploy logs means the GHCR credential is missing `read:packages`, or the image tag does not exist. A database error in the api-backend logs means `DB_HOST` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` are empty or the database is not on `dokploy-network`.

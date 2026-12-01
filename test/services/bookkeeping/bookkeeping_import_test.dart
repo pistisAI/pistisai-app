@@ -2,12 +2,16 @@
 // Fixtures under test/fixtures/bookkeeping are synthetic.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/services/bookkeeping/bookkeeping_entry.dart';
 import 'package:pistisai/services/bookkeeping/bookkeeping_service.dart';
 import 'package:pistisai/services/bookkeeping/chart_of_accounts.dart';
 import 'package:pistisai/services/bookkeeping/receipt_parser.dart';
+import 'package:pistisai/services/documents/pdf_text_extractor.dart';
+
+import '../../helpers/minimal_pdf.dart';
 
 const String _dir = 'test/fixtures/bookkeeping';
 
@@ -94,7 +98,8 @@ void main() {
     }
   });
 
-  test('PDF and unsupported files are reported, not imported', () async {
+  test('PDF without an extractor and unsupported files are reported',
+      () async {
     final s = make(reader: FakeReader());
     await s.load();
     final r = await s.importReceipts(<String, String>{
@@ -252,6 +257,115 @@ void main() {
     }, _CountingOverrides(() => attempts++));
     expect(attempts, 0);
   });
+
+  group('PDF receipts', () {
+    final textOf = File('$_dir/receipt_01.txt').readAsStringSync();
+
+    BookkeepingService makePdf(PdfTextExtractor x, {DateTime? now}) =>
+        BookkeepingService(
+          storage: MemoryBookkeepingStorage(),
+          pdfExtractor: x,
+          now: () => now ?? DateTime(2026, 11, 29),
+        );
+
+    test('PDF text goes through the receipt parser into an editable draft',
+        () async {
+      final s = makePdf(_FakePdf(PdfExtractionStatus.text, text: textOf));
+      await s.load();
+      final r = await s.importReceipts(
+        <String, String>{'receipt.pdf': 'p'},
+        readBytes: (_) async => Uint8List(1),
+      );
+      expect(r.added, 1);
+      expect(r.skipped, isEmpty);
+      final e = s.entries.single;
+      expect(e.payee, 'Cafe Exemple');
+      expect(e.date, DateTime(2026, 11, 2));
+      expect(e.totalCents, 518);
+      expect(e.gstCents, 23);
+      expect(e.qstCents, 45);
+      expect(e.sourceReference, 'receipt.pdf');
+      expect(e.confirmed, isFalse);
+      expect(e.accountCode, isNotNull); // category suggested, still a draft
+    });
+
+    test('a PDF with no text layer is reported, not imported or OCR-ed',
+        () async {
+      final reader = FakeReader();
+      final s = BookkeepingService(
+        storage: MemoryBookkeepingStorage(),
+        reader: reader,
+        pdfExtractor: PdfTextExtractor.create(), // real PDFium
+      );
+      await s.load();
+      final r = await s.importReceipts(
+        <String, String>{'scan.pdf': 'p'},
+        readBytes: (_) async => buildMinimalPdf(<String?>[null]),
+      );
+      expect(r.added, 0);
+      expect(r.skipped.single.reason, ImportSkipReason.pdfNoTextLayer);
+      expect(reader.reads, 0);
+      expect(s.entries, isEmpty);
+    });
+
+    test('a real text PDF produces a draft', () async {
+      final s = BookkeepingService(
+        storage: MemoryBookkeepingStorage(),
+        pdfExtractor: PdfTextExtractor.create(),
+        now: () => DateTime(2026, 11, 29),
+      );
+      await s.load();
+      final r = await s.importReceipts(
+        <String, String>{'invoice.pdf': 'p'},
+        readBytes: (_) async =>
+            buildMinimalPdf(<String?>['Cafe Exemple 2026-11-02 Total 5.18']),
+      );
+      expect(r.added, 1);
+      expect(s.entries.single.totalCents, 518);
+    });
+
+    test('unsupported platform, unreadable, too many pages and read errors',
+        () async {
+      for (final c in <(PdfExtractionStatus, ImportSkipReason)>[
+        (PdfExtractionStatus.unsupported, ImportSkipReason.pdfNotSupported),
+        (PdfExtractionStatus.unreadable, ImportSkipReason.pdfUnreadable),
+        (PdfExtractionStatus.tooManyPages, ImportSkipReason.pdfTooManyPages),
+        (PdfExtractionStatus.noTextLayer, ImportSkipReason.pdfNoTextLayer),
+      ]) {
+        final s = makePdf(_FakePdf(c.$1));
+        await s.load();
+        final r = await s.importReceipts(
+          <String, String>{'a.pdf': 'p'},
+          readBytes: (_) async => Uint8List(1),
+        );
+        expect(r.added, 0);
+        expect(r.skipped.single.reason, c.$2);
+      }
+      final s = makePdf(_FakePdf(PdfExtractionStatus.text, text: textOf));
+      await s.load();
+      final r = await s.importReceipts(
+        <String, String>{'a.pdf': 'p'},
+        readBytes: (_) async => throw const FileSystemException('gone'),
+      );
+      expect(r.skipped.single.reason, ImportSkipReason.pdfUnreadable);
+    });
+
+    test('a PDF import makes no network connection', () async {
+      var created = 0;
+      await HttpOverrides.runZoned(() async {
+        final s = makePdf(_FakePdf(PdfExtractionStatus.text, text: textOf));
+        await s.load();
+        await s.importReceipts(
+          <String, String>{'a.pdf': 'p'},
+          readBytes: (_) async => Uint8List(1),
+        );
+      }, createHttpClient: (c) {
+        created++;
+        return HttpClient(context: c);
+      });
+      expect(created, 0);
+    });
+  });
 }
 
 class _CountingOverrides extends HttpOverrides {
@@ -263,4 +377,18 @@ class _CountingOverrides extends HttpOverrides {
     onCreate();
     return super.createHttpClient(context);
   }
+}
+
+class _FakePdf implements PdfTextExtractor {
+  _FakePdf(this.status, {this.text = ''});
+  final PdfExtractionStatus status;
+  final String text;
+
+  @override
+  bool get isSupported => status != PdfExtractionStatus.unsupported;
+
+  @override
+  Future<PdfTextExtraction> extract(Uint8List bytes,
+          {int maxPages = 200}) async =>
+      PdfTextExtraction(status, text: text, pageCount: 1);
 }

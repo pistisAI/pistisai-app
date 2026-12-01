@@ -49,6 +49,9 @@ export default {
     'environment-configuration\\.test\\.js$',
     'cloudflare-dns-resolution\\.test\\.js$',
     'error-recovery-integration\\.test\\.js$',
+    // #1122: needs a real Postgres plus pg_dump/psql; run only through
+    // jest.restore-roundtrip.config.js (npm run test:restore-roundtrip).
+    'backup-restore-roundtrip-1122\\.test\\.js$',
   ],
 
   // Expand Jest roots to include repository test directory

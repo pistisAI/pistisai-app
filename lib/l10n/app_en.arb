@@ -2389,6 +2389,68 @@
   "@approvalCategoryDeletion": {
     "description": "Label for an agent tool call that deletes data."
   },
+  "approvalCategoryDesktopInput": "Control the desktop",
+  "@approvalCategoryDesktopInput": {
+    "description": "Label for a request to click, type or press keys in another application."
+  },
+  "desktopInputApprovalHeading": "{requester} wants to do this on your desktop",
+  "@desktopInputApprovalHeading": {
+    "description": "Heading of the approval card for one desktop action. {requester} is the name of the program that asked.",
+    "placeholders": {"requester": {"type": "String"}}
+  },
+  "desktopInputApp": "Application",
+  "@desktopInputApp": {
+    "description": "Card row: the application the action goes to."
+  },
+  "desktopInputWindow": "Window",
+  "@desktopInputWindow": {
+    "description": "Card row: the window the action goes to."
+  },
+  "desktopInputAction": "Action",
+  "@desktopInputAction": {
+    "description": "Card row: the kind of action."
+  },
+  "desktopInputTarget": "Element",
+  "@desktopInputTarget": {
+    "description": "Card row: the element the action hits."
+  },
+  "desktopInputText": "Text to type (exactly as it will be typed)",
+  "@desktopInputText": {
+    "description": "Card row: the full text that will be typed."
+  },
+  "desktopInputKeys": "Key combination",
+  "@desktopInputKeys": {
+    "description": "Card row: the key chord that will be pressed."
+  },
+  "desktopInputNotReported": "(not reported)",
+  "@desktopInputNotReported": {
+    "description": "Shown when the system did not report a value."
+  },
+  "desktopInputKindClick": "Click",
+  "@desktopInputKindClick": {
+    "description": "Kind of desktop action."
+  },
+  "desktopInputKindTypeText": "Type text",
+  "@desktopInputKindTypeText": {
+    "description": "Kind of desktop action."
+  },
+  "desktopInputKindKeyChord": "Press keys",
+  "@desktopInputKindKeyChord": {
+    "description": "Kind of desktop action."
+  },
+  "desktopInputKindScroll": "Scroll",
+  "@desktopInputKindScroll": {
+    "description": "Kind of desktop action."
+  },
+  "desktopInputTargetValue": "{role}: {name}",
+  "@desktopInputTargetValue": {
+    "description": "Card value: element role and name.",
+    "placeholders": {"role": {"type": "String"}, "name": {"type": "String"}}
+  },
+  "desktopInputOnceNotice": "Approving allows this one action only. The next action asks again.",
+  "@desktopInputOnceNotice": {
+    "description": "Explains that an approval covers one desktop action."
+  },
   "approvalToolLine": "Tool: {tool}",
   "@approvalToolLine": {
     "description": "Names the agent tool waiting for approval.",
@@ -3003,7 +3065,7 @@
   "configPageBookkeepingSubtitle": "Receipts and bank CSV into reviewed drafts",
   "bookkeepingTitle": "Bookkeeping drafts",
   "bookkeepingLocalNote": "Everything stays on this device. Nothing is posted or sent: only drafts you confirm are exported to a CSV file you save.",
-  "bookkeepingOcrNote": "Receipt text is read on this device from images (PNG, JPG, and similar). Text recognition is not available on every platform, and PDFs cannot be read yet. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.",
+  "bookkeepingOcrNote": "Receipt text is read on this device from images (PNG, JPG, and similar) and from PDFs that contain text. Scanned PDFs without a text layer cannot be read, and PDFs are not available in the web version. Text recognition is not available on every platform. Suggested categories come from a model running on this computer when one is found, otherwise from keyword rules. They are never sent to a cloud service.",
   "bookkeepingImportReceipts": "Import receipts",
   "bookkeepingImportBankCsv": "Import bank CSV",
   "bookkeepingExportConfirmed": "Export confirmed ({count})",
@@ -3040,8 +3102,26 @@
       "count": {"type": "int"}
     }
   },
-  "bookkeepingSkippedPdf": "{name}: PDF text cannot be read yet, not imported.",
+  "bookkeepingSkippedPdf": "{name}: PDF text cannot be read on this platform, not imported.",
   "@bookkeepingSkippedPdf": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedPdfNoText": "{name}: this PDF has no text layer (for example a scan). Scanned PDFs cannot be read; import a photo of the receipt instead. Not imported.",
+  "@bookkeepingSkippedPdfNoText": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedPdfUnreadable": "{name}: the PDF is password protected, damaged or could not be opened, not imported.",
+  "@bookkeepingSkippedPdfUnreadable": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "bookkeepingSkippedPdfTooLong": "{name}: the PDF has too many pages for a receipt, not imported.",
+  "@bookkeepingSkippedPdfTooLong": {
     "placeholders": {
       "name": {"type": "String"}
     }
