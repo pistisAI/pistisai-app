@@ -110,6 +110,6 @@ Code: `lib/services/access_profiles/`,
   and cloud attachment sharing.
 - Blocking use when a sealed setup has no local model.
 
-- Desktop control for sealed setups.
+- Desktop control for sealed setups. The sealed machine hardware profile is in [Sealed Machine Hardware Profile](../deployment/SEALED_MACHINE_PROFILE.md).
 - Vendor-specific configuration.
 - Marking any provider as `dpaBacked`.
