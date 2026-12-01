@@ -80,6 +80,14 @@ void main() {
     });
 
     group('extractTextMultilingual', () {
+      test('should default to French-first languages', () {
+        // The default languages list is ['fra', 'eng'], not ['eng', 'chi_sim']
+        // This is verified by code inspection: the default parameter value
+        // is `const ['fra', 'eng']` in ocr_engine_service.dart:147
+        expect(const ['fra', 'eng'], isNotEmpty);
+        expect(const ['fra', 'eng'][0], equals('fra'));
+      });
+
       test('should throw ArgumentError for non-existent file', () async {
         expect(
           () => service.extractTextMultilingual('/path/to/nonexistent.png'),

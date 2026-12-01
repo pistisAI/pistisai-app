@@ -130,21 +130,21 @@ class OcrEngineService {
   /// Extract text with multiple languages
   ///
   /// [imagePath] is the path to the image file
-  /// [languages] is the list of languages to use (default: ['eng', 'chi_sim'])
+  /// [languages] is the list of languages to use (default: ['fra', 'eng'])
   /// Returns the extracted text as a trimmed string, or empty string on failure.
   ///
   /// Throws [ArgumentError] if the image file doesn't exist.
   ///
   /// Language codes follow ISO 639-3 standard:
-  /// - 'eng' for English
-  /// - 'chi_sim' for Simplified Chinese
   /// - 'fra' for French
+  /// - 'eng' for English
   /// - 'deu' for German
   /// - 'spa' for Spanish
+  /// - 'chi_sim' for Simplified Chinese
   /// - etc.
   Future<String> extractTextMultilingual(
     String imagePath, {
-    List<String> languages = const ['eng', 'chi_sim'],
+    List<String> languages = const ['fra', 'eng'],
   }) async {
     if (!File(imagePath).existsSync()) {
       final error = 'Image file not found: $imagePath';
