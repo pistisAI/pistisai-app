@@ -23,6 +23,11 @@ class OcrEngineService {
   /// The last error that occurred (null if no error)
   String? get lastError => _lastError;
 
+  /// Returns the default languages list for multilingual OCR
+  /// This is exposed for testing to verify the default is French-first.
+  @visibleForTesting
+  List<String> get defaultLanguages => const ['fra', 'eng'];
+
   /// Initialize the OCR engine
   ///
   /// Uses the native Tesseract integration when the platform channel reports
@@ -186,6 +191,22 @@ class OcrEngineService {
       _lastError = null;
       return result;
     } catch (e) {
+      // Check if the error is due to an unavailable language pack
+      final errorStr = e.toString();
+      if (errorStr.contains('language') || errorStr.contains('Lang')) {
+        // Extract language names from the languages list that aren't available
+        final unavailableLangs = <String>[];
+        for (final lang in languages) {
+          if (errorStr.contains(lang)) {
+            unavailableLangs.add(lang);
+          }
+        }
+        if (unavailableLangs.isNotEmpty) {
+          _lastError = 'Language pack not available: ${unavailableLangs.join(', ')}';
+          debugPrint('[OCR] $_lastError');
+          return '';
+        }
+      }
       _lastError = 'Multilingual OCR extraction failed: $e';
       debugPrint('[OCR] $_lastError');
       return '';
