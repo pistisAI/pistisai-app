@@ -2745,7 +2745,7 @@
   "connectorsActionNotAvailable": "Not available yet",
   "connectorsReadOnlyNote": "Read-only. Nothing is sent.",
   "emailTriageTitle": "Email triage",
-  "emailTriageUnavailable": "Email triage is not available yet. It needs a connected mailbox, and {product} has no mailbox connector yet, so no email is read or classified.",
+  "emailTriageUnavailable": "Email triage does not run yet. Connecting a mailbox only lets {product} read it when asked; no email is read or classified until triage is switched on in a later update.",
   "@emailTriageUnavailable": {
     "placeholders": {
       "product": {
@@ -3431,5 +3431,55 @@
   "knowledgeReindexing": "Indexing...",
   "knowledgeRemoveConfirmTitle": "Remove this folder?",
   "knowledgeRemoveConfirmBody": "Its index on this device is deleted. The files themselves are not touched.",
-  "knowledgeCancel": "Cancel"
+  "knowledgeCancel": "Cancel",
+  "imapDesktopOnly": "Mailbox access is available in the desktop app only.",
+  "imapIntro": "{product} contacts only the mail server you enter, straight from this device, and only when you press Test connection or Connect. The connection must use TLS. Your password is kept in this device's secure storage.",
+  "@imapIntro": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "imapHostLabel": "Mail server (IMAP host)",
+  "imapPortLabel": "Port",
+  "imapUsernameLabel": "Username",
+  "imapPasswordLabel": "Password or app password",
+  "imapSecurityLabel": "Connection security",
+  "imapSecurityTls": "TLS (usually port 993)",
+  "imapSecurityStartTls": "STARTTLS (usually port 143)",
+  "imapTestButton": "Test connection",
+  "imapConnectButton": "Connect",
+  "imapTesting": "Contacting the mail server...",
+  "imapTestOk": "Signed in to the mail server. Nothing was read or changed.",
+  "imapNeedsTest": "Test the connection first. Connect stays off until it works.",
+  "imapDraftsToggle": "Allow drafts in the app",
+  "imapDraftsExplain": "Off by default, so access is read-only. When on, an agent can write drafts that stay inside {product}. Nothing is sent and nothing is written to your mailbox. Drafts are kept in memory only and are lost when the app closes.",
+  "@imapDraftsExplain": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "imapConnectedAs": "Connected as {account}",
+  "@imapConnectedAs": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "imapAccessReadOnly": "Access: read-only",
+  "imapAccessDrafts": "Access: read, and create drafts in the app",
+  "imapRevokeButton": "Disconnect and delete password",
+  "imapRevoked": "Disconnected. The saved password was deleted from this device. To make an app password stop working, remove it at your mail provider.",
+  "imapConnectedOk": "Connected.",
+  "imapErrUnreachable": "Could not reach the mail server. Check the server and port.",
+  "imapErrTimeout": "The mail server did not answer in time.",
+  "imapErrTls": "Could not set up a secure connection. The certificate was not accepted, or the server does not offer TLS on this port.",
+  "imapErrAuth": "The mail server refused the username or password.",
+  "imapErrInvalid": "Check the server, port, username and password. Unencrypted connections are not allowed.",
+  "imapErrGeneric": "The mail server gave an unexpected answer.",
+  "imapAlreadyConnected": "A mailbox is already connected. Disconnect it first."
 }

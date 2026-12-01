@@ -4237,7 +4237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emailTriageUnavailable(String product) {
-    return 'Email triage is not available yet. It needs a connected mailbox, and $product has no mailbox connector yet, so no email is read or classified.';
+    return 'Email triage does not run yet. Connecting a mailbox only lets $product read it when asked; no email is read or classified until triage is switched on in a later update.';
   }
 
   @override
@@ -5365,4 +5365,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get knowledgeCancel => 'Cancel';
+
+  @override
+  String get imapDesktopOnly =>
+      'Mailbox access is available in the desktop app only.';
+
+  @override
+  String imapIntro(String product) {
+    return '$product contacts only the mail server you enter, straight from this device, and only when you press Test connection or Connect. The connection must use TLS. Your password is kept in this device\'s secure storage.';
+  }
+
+  @override
+  String get imapHostLabel => 'Mail server (IMAP host)';
+
+  @override
+  String get imapPortLabel => 'Port';
+
+  @override
+  String get imapUsernameLabel => 'Username';
+
+  @override
+  String get imapPasswordLabel => 'Password or app password';
+
+  @override
+  String get imapSecurityLabel => 'Connection security';
+
+  @override
+  String get imapSecurityTls => 'TLS (usually port 993)';
+
+  @override
+  String get imapSecurityStartTls => 'STARTTLS (usually port 143)';
+
+  @override
+  String get imapTestButton => 'Test connection';
+
+  @override
+  String get imapConnectButton => 'Connect';
+
+  @override
+  String get imapTesting => 'Contacting the mail server...';
+
+  @override
+  String get imapTestOk =>
+      'Signed in to the mail server. Nothing was read or changed.';
+
+  @override
+  String get imapNeedsTest =>
+      'Test the connection first. Connect stays off until it works.';
+
+  @override
+  String get imapDraftsToggle => 'Allow drafts in the app';
+
+  @override
+  String imapDraftsExplain(String product) {
+    return 'Off by default, so access is read-only. When on, an agent can write drafts that stay inside $product. Nothing is sent and nothing is written to your mailbox. Drafts are kept in memory only and are lost when the app closes.';
+  }
+
+  @override
+  String imapConnectedAs(String account) {
+    return 'Connected as $account';
+  }
+
+  @override
+  String get imapAccessReadOnly => 'Access: read-only';
+
+  @override
+  String get imapAccessDrafts => 'Access: read, and create drafts in the app';
+
+  @override
+  String get imapRevokeButton => 'Disconnect and delete password';
+
+  @override
+  String get imapRevoked =>
+      'Disconnected. The saved password was deleted from this device. To make an app password stop working, remove it at your mail provider.';
+
+  @override
+  String get imapConnectedOk => 'Connected.';
+
+  @override
+  String get imapErrUnreachable =>
+      'Could not reach the mail server. Check the server and port.';
+
+  @override
+  String get imapErrTimeout => 'The mail server did not answer in time.';
+
+  @override
+  String get imapErrTls =>
+      'Could not set up a secure connection. The certificate was not accepted, or the server does not offer TLS on this port.';
+
+  @override
+  String get imapErrAuth => 'The mail server refused the username or password.';
+
+  @override
+  String get imapErrInvalid =>
+      'Check the server, port, username and password. Unencrypted connections are not allowed.';
+
+  @override
+  String get imapErrGeneric => 'The mail server gave an unexpected answer.';
+
+  @override
+  String get imapAlreadyConnected =>
+      'A mailbox is already connected. Disconnect it first.';
 }

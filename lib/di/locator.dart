@@ -27,6 +27,12 @@ import 'package:pistisai/services/tunnel_service.dart';
 import 'package:pistisai/services/tunnel/tunnel_config_manager.dart';
 import 'package:pistisai/services/unified_connection_service.dart';
 import 'package:pistisai/services/cloud_connector_service.dart';
+import 'package:pistisai/connectors/connector_runtime.dart';
+import 'package:pistisai/connectors/connector_secure_storage.dart';
+import 'package:pistisai/connectors/imap/imap_connector_adapter.dart';
+import 'package:pistisai/connectors/imap/imap_connector_client.dart';
+import 'package:pistisai/connectors/imap/imap_connector_controller.dart';
+import 'package:pistisai/connectors/imap/imap_session_factory.dart';
 import 'package:pistisai/services/web_download_prompt_service.dart'
     if (dart.library.io) 'package:pistisai/services/web_download_prompt_service_stub.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
@@ -226,6 +232,32 @@ Future<void> setupCoreServices() async {
           approvalGate: serviceLocator.get<ApprovalGateService>(),
         ),
       );
+    }
+
+    // Local IMAP connector (#1124): desktop only. Lazy, so no storage is read
+    // and no network is used until the person opens Connector Center and
+    // connects a mailbox. Credentials stay in secure storage on this device.
+    if (!kIsWeb &&
+        (Platform.isLinux || Platform.isMacOS || Platform.isWindows)) {
+      serviceLocator.registerLazySingleton<ImapConnectorController>(() {
+        final vault = SecureConnectorCredentialVault();
+        final client = ImapConnectorClient(
+          sessionFactory: createPlatformImapSession,
+        );
+        return ImapConnectorController(
+          service: ConnectorService(
+            adapter: const ImapConnectorAdapter(),
+            client: client,
+            vault: vault,
+            store: SecureConnectorAccountStore(),
+            // Resolved on first use; the gate is registered further down.
+            // The IMAP adapter has no send tool, so the gate is never asked.
+            gate: serviceLocator.get<ApprovalGateService>(),
+          ),
+          client: client,
+          vault: vault,
+        );
+      });
     }
 
     if (!kIsWeb) {

@@ -79,7 +79,7 @@ void main() {
     await pump(tester, EmailTriageSettingsCard(store: store));
 
     expect(find.byKey(const Key('email-triage-unavailable')), findsOneWidget);
-    expect(find.textContaining('no mailbox connector yet'), findsOneWidget);
+    expect(find.textContaining('does not run yet'), findsOneWidget);
     expect(toggleValue(tester), isFalse);
     // Cannot be turned on until a webhook is saved.
     expect(toggleHandler(tester), isNull);

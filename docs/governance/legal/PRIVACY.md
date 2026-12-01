@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 28 November 2026 · Effective: 28 November 2026_
+_Last updated: 1 December 2026 · Effective: 1 December 2026_
 
 > The public copy of this policy is at
 > [https://example.com/privacy](https://example.com/privacy) (`web/privacy.html`).
@@ -230,8 +230,8 @@ a paid Cloudflare plan. It is separate from sign-in (section 2.1).
 
 ### 2.9 Optional Slack posts for email triage
 
-Off by default, and not usable yet: email triage needs a connected mailbox and
-no mailbox connector exists in the app today. When it does run, a decision
+Off by default, and not running yet: email triage needs a connected mailbox
+(section 2.10) and the app does not start triage on its own today. When it does run, a decision
 (urgent, routine or spam) is posted to Slack only if you turn on **Post triage
 results to Slack** (Connectors, then a connector's detail page) and save a
 Slack incoming webhook URL there. The app accepts only addresses of the form
@@ -246,6 +246,37 @@ logs or to the audit journal; removing the webhook deletes it and turns the
 setting off. Posts already delivered stay in Slack. Each decision is recorded
 in the local audit journal on this device. The web build does not offer this
 setting.
+
+### 2.10 Your own mailbox (IMAP)
+
+Off until you connect a mailbox yourself (Connectors, then **IMAP mailbox**).
+Desktop app only; the web build does not offer it. You type the address of your
+own mail server, the port, your username and your password or app password.
+Pistisai has no default mail server and contacts none until you press
+**Test connection** or **Connect**.
+
+After you connect, the app contacts that server, and only that server, directly
+from your device whenever an agent you allowed lists or reads your inbox. No
+Pistisai server sees the connection, your password or your mail. The connection
+must use TLS (TLS from the first byte, or STARTTLS before the login is sent);
+an unencrypted connection is accepted only for a server on the same device
+(loopback). The operating system checks the server certificate, and a
+certificate that fails the check is not accepted. The mail server receives your
+IP address, username and password, and handles them under its own terms.
+
+Access is read-only by default. The app opens the inbox read-only, lists
+recent messages and reads one at a time (sender, subject and text); it does not
+mark messages as read or change the mailbox. An optional switch, off by default,
+lets an agent write drafts. Drafts stay inside the app, are kept in memory only
+and are lost when the app closes; nothing is written to your mailbox. This
+connector has no code to send email, so nothing is sent through it.
+
+Your password is stored in the operating system's secure storage on this device
+and is not written to logs, to the audit journal or to any result. Disconnecting
+deletes the saved password and any drafts from this device. It cannot make the
+mail server forget a password, so to make an app password stop working, remove
+it at your mail provider. What an agent does with the text of a message follows
+the runtime and model you chose, as for any other content you give it.
 
 ## 3. How we use information
 
@@ -299,6 +330,7 @@ We share information only in these limited circumstances:
 - **Error diagnostics (Sentry)** — crash reports from the app, only if you turn crash reporting on; error reports from our servers when the server operator configures Sentry (section 2.7);
 - **Microsoft speech service** — only when you enable Microsoft online speech, the text of replies read aloud with that online voice;
 - **Optional cloud model providers (Zhipu, Moonshot, Google Gemini)** — only when you enable cloud LLM providers, a build includes their API key, and you use that provider;
+- **Your mail server** — only if you connect a mailbox: your username, password and the requests to list and read your mail, sent over TLS directly from your device to the host you entered (section 2.10);
 - **Slack** — only if you turn on Slack posts for email triage and save a webhook: the category, how it was decided and a short reference for each triage decision, sent to `https://hooks.slack.com` (section 2.9);
 - **Runtimes and providers you choose** — only the data you direct Pistisai to send to them.
 
