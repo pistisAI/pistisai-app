@@ -6,6 +6,7 @@ import '../../config/theme.dart';
 import '../../di/locator.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/knowledge/knowledge_base_service.dart';
+import '../../services/knowledge/knowledge_embedding_detector.dart';
 import '../../services/settings_preference_service.dart';
 
 /// Settings page for the permissioned business knowledge layer (#1178):
@@ -38,6 +39,8 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
   KnowledgeBaseService? _service;
   List<KnowledgeFolderStatus> _folders = const [];
   KnowledgeIndexReport? _lastRun;
+  KnowledgeSearchStatus? _searchStatus;
+  bool _checkingEmbeddings = false;
   String? _busyFolder; // folder path being indexed, '*' for all
   bool _loaded = false;
   bool _useDocuments = false;
@@ -53,6 +56,22 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
             : null);
     _refresh();
     _loadUseDocuments();
+    _recheckEmbeddings();
+  }
+
+  /// Looks again for a local embedding model (loopback only) and shows what
+  /// search will use.
+  Future<void> _recheckEmbeddings() async {
+    final service = _service;
+    if (service == null || !service.isSupported || _checkingEmbeddings) return;
+    setState(() => _checkingEmbeddings = true);
+    try {
+      await service.refreshEmbeddingSource();
+      final status = await service.searchStatus();
+      if (mounted) setState(() => _searchStatus = status);
+    } finally {
+      if (mounted) setState(() => _checkingEmbeddings = false);
+    }
   }
 
   Future<void> _loadUseDocuments() async {
@@ -85,9 +104,11 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
       return;
     }
     final folders = await service.folderStatuses();
+    final status = await service.searchStatus();
     if (!mounted) return;
     setState(() {
       _folders = folders;
+      _searchStatus = status;
       _loaded = true;
     });
   }
@@ -155,6 +176,8 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
     final l10n = AppLocalizations.of(context);
     setState(() => _busyFolder = path ?? '*');
     try {
+      // Pick up an embedding model started since the page opened.
+      await service.refreshEmbeddingSource();
       final report = path == null
           ? await service.indexAll()
           : await service.indexFolder(path);
@@ -166,6 +189,27 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
       if (mounted) setState(() => _busyFolder = null);
     }
     await _refresh();
+  }
+
+  String _providerName(AppLocalizations l10n, KnowledgeEmbeddingProvider? p) =>
+      switch (p) {
+        KnowledgeEmbeddingProvider.ollama => 'Ollama',
+        KnowledgeEmbeddingProvider.lmStudio => 'LM Studio',
+        null => l10n.knowledgeEmbeddingLocalServer,
+      };
+
+  /// Says which search is in use: keywords only, local embeddings, or a model
+  /// found whose vectors do not cover every passage yet.
+  String _searchModeText(AppLocalizations l10n) {
+    final st = _searchStatus;
+    final model = st?.model;
+    if (st == null || model == null) return l10n.knowledgeSearchKeyword;
+    final provider = _providerName(l10n, st.provider);
+    if (st.mode == KnowledgeSearchMode.semantic) {
+      return l10n.knowledgeSearchSemantic(provider, model);
+    }
+    return l10n.knowledgeSearchPartial(
+        provider, model, st.embeddedChunks, st.totalChunks);
   }
 
   String _fileName(String path) =>
@@ -327,12 +371,18 @@ class _KnowledgeSettingsScreenState extends State<KnowledgeSettingsScreen> {
                     _lastRun!.skippedUnreadable)),
             ],
             const SizedBox(height: 16),
-            if (service != null)
-              Text(
-                service.searchMode == KnowledgeSearchMode.semantic
-                    ? l10n.knowledgeSearchSemantic
-                    : l10n.knowledgeSearchKeyword,
+            if (service != null) Text(_searchModeText(l10n)),
+            const SizedBox(height: 4),
+            Text(l10n.knowledgeEmbeddingNote, style: theme.textTheme.bodySmall),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: _checkingEmbeddings || _busyFolder != null
+                    ? null
+                    : _recheckEmbeddings,
+                child: Text(l10n.knowledgeEmbeddingRecheck),
               ),
+            ),
             const SizedBox(height: 8),
             Text(l10n.knowledgeLimits, style: theme.textTheme.bodySmall),
             const SizedBox(height: 4),
