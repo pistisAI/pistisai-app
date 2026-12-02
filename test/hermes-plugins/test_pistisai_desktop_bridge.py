@@ -129,7 +129,7 @@ class DesktopBridgeTest(unittest.TestCase):
         for name in ("pistisai_desktop_capabilities", "pistisai_desktop_read",
                      "pistisai_desktop_act"):
             self.assertFalse(self.mod._is_screen_tool(name), msg=name)
-            self.assertIsNone(self.mod._category_for_name(name), msg=name)
+            self.assertIsNone(self.mod._on_pre_tool_call(tool_name=name), msg=name)
 
     def test_tools_are_offered_only_while_a_bridge_exists(self):
         ctx = _Ctx()
