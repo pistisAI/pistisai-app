@@ -58,7 +58,7 @@ What the run shows and does not show:
 - Verified in this review: nothing about a replacement official URL. The sandbox proxy blocks the UB Mannheim host and the Chocolatey site, so no new direct URL could be checked from here and none is pinned. The direct attempt is removed from the script; Chocolatey (`choco install tesseract`) is the primary path and `winget install UB-Mannheim.TesseractOCR` the fallback. The winget fallback has not run yet.
 - The Chocolatey install is machine-wide under `C:\Program Files\Tesseract-OCR`, not per-user, and it needs admin. The earlier per-user silent install is not shown to work.
 - The `tesseract-install` MiB cell is empty because the script measured the folder it had planned (`$tessDir`) before the fallback moved the install directory. The script now measures after the step, from the final directory; a manual run of this branch ([46986816703](https://github.com/pistisAI/pistisai-app/actions/runs/46986816703), commit `801b1b26`) then recorded `tesseract-install` at 14.7 s and 111.0 MiB (source=chocolatey, no direct attempt, 8 of 8 ok). The shorter time is not comparable with 87.1 s, which included three failed direct downloads and their pauses.
-- No OCR check ran on Windows: only `tesseract --version` and `--list-langs`.
+- OCR check (commit `175f5309`, manual run [46987962107](https://github.com/pistisAI/pistisai-app/actions/runs/46987962107) of this branch): the new `tesseract-ocr` step reads the fixture `scripts/spikes/install/fixtures/ocr-sample.png` (lines "Invoice total 125" and "Facture réglée à Québec", DejaVu Sans 44 px) with `tesseract -l eng+fra` and requires both lines exactly. Result: FAIL in 0.3 s. Tesseract returned `Invoice total 125 Facture réglée a Québec`: the English line and the accents é and é were right, but "à" came back as "a". So OCR runs on Windows, English works, and the French accent check is not met with the `tessdata_fast` models on this one synthetic image. The step was not loosened to hide this. The workflow job itself still ended green, because the script records step failures in `results.json`. Not tried: `tessdata_best`, a larger or scanned image, other fonts.
 
 Limits of that job:
 
@@ -70,7 +70,7 @@ Limits of that job:
 ## Not yet measured
 
 - Anything on macOS.
-- On Windows: a clean Windows 11 machine and a non-admin account (the owner's VM), an OCR check on a real image, and the winget fallback.
+- On Windows: a clean Windows 11 machine and a non-admin account (the owner's VM), an OCR check on a real image (the fixture misreads "à"), and the winget fallback.
 - Whether Hermes's own local-model system downloads and loads a model unattended, and which endpoints report it. A separate llama.cpp server was used; Hermes was not pointed at it.
 - Whether Hermes accepts a 1B model (context-window minimum) as its model.
 - `hermes gateway` as a background service on Windows.
@@ -85,7 +85,7 @@ Limits of that job:
 | Hermes pinned install, no admin | go | Headless, hash-checked, health check passes. Budget about 5 minutes and 230 MiB. |
 | Tesseract eng + fra, no admin | go with a change | Engine and OCR work without admin via private-prefix unpack, but a wizard should bundle or self-host language data (rate limit) and ship its own engine build per OS rather than rely on distribution packages. |
 | Local model server and small model | go for the mechanism | A user-space server plus a verified GGUF downloaded and answered in under a minute here. Model choice, and whether Hermes accepts it, are open. |
-| Windows | go on a hosted admin runner, open for consumer PCs | All 8 steps passed in run 46976316592; Tesseract came from Chocolatey (machine-wide, admin). Non-admin, clean-VM and OCR-on-image checks are pending the owner. |
+| Windows | go on a hosted admin runner, open for consumer PCs | All 8 steps passed in run 46976316592 (before the OCR step existed; with it, run 46987962107 shows the French "à" misread); Tesseract came from Chocolatey (machine-wide, admin). Non-admin, clean-VM and OCR-on-image checks are pending the owner. |
 | macOS | open | Not measured. Needs an owner machine. Anything that cannot be automated goes to the owner before it becomes a manual user step. |
 
 Reproduce on Linux: `bash scripts/spikes/install/linux-install-spike.sh --work "$HOME/spike"` as a non-root user (stages `hermes`, `tesseract`, `model`; `--stage` selects one). It needs `python3` with Pillow for the OCR test image and `apt-get download` access for the Tesseract packages.
