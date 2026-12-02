@@ -54,7 +54,7 @@ Upstream already has a blocking human-approval gate, and it reaches API-server c
 - The tool thread blocks in `_await_gateway_decision` (`tools/approval_gateway_wait.py:169`) until a decision, a timeout or a withdrawal. Outcomes are `once`, `session`, `always`, `deny`, `timeout` and `cancelled` (`tools/approval.py:1106-1130`). Silence is never consent.
 - On the session stream, `_register_session_stream_approval` (`api_server.py:3199-3209`) sets run status `waiting_for_approval` and emits SSE `approval.request`. The payload (`api_server.py:83-96`) carries `command`, `description`, `pattern_key(s)`, `allow_session`, `allow_permanent`, the run envelope (`event`, `run_id`, `timestamp`) and `choices`. The command and description are redacted. A per-prompt `request_id` is minted at `tools/approval_gateway_wait.py:38`.
 - Response endpoint: `POST /v1/runs/{run_id}/approval` (`api_server_runs.py:1358-1400`). Body `{"choice": "once"|"session"|"always"|"deny", "request_id"?: "...", "all"?: bool}`. It answers `{"object": "hermes.run.approval_response", "run_id", "choice", "resolved"}`, 409 `approval_not_pending` when nothing is waiting, and records `approval.responded`.
-- Timeout: `approvals.timeout`, default 300 s, clamped to a platform-safe maximum (`tools/approval_context.py:327-345`). Cron and other unattended contexts follow `approvals.cron_mode` (default deny) or fail closed (`tools/approval.py:1377-1381`). `approvals.mode` is `manual`, `smart` or `off`.
+- Timeout: `approvals.timeout`. Hermes 0.19.0 defaults to 60 s (`hermes_cli/config.py:2675-2677`, as reported in `docs/development/spikes/APPROVAL_PARK_RESUME_SPIKE.md`, PR #1376). The app's approval gate uses a 5-minute (300 s) timeout (`lib/services/approval_gate_service.dart:128`). The two do not match today. Aligning them is planned work, not done. The value is clamped to a platform-safe maximum (`tools/approval_context.py:327-345`). Cron and other unattended contexts follow `approvals.cron_mode` (default deny) or fail closed (`tools/approval.py:1377-1381`). `approvals.mode` is `manual`, `smart` or `off`.
 - Advertised as `features.approval_events` and `features.run_approval_response` (`api_server.py:50`).
 
 Gaps against what the app needs:
@@ -87,7 +87,7 @@ data: {
 **B. Per-run approval policy.** Accept an optional body field on `POST /api/sessions/{id}/chat/stream` (and `POST /v1/runs`): `"approval": {"policy": "interactive" | "unattended"}`. Default `unattended`, which is today's behaviour.
 
 - `interactive`: the request has no expiry. It queues, so several requests can be pending at once (`request_id` and `all` already exist on the response endpoint). It ends only on an answer, on `POST /v1/runs/{run_id}/stop`, or on SSE disconnect, and then resolves as `cancelled`, which already fails closed (`tools/approval.py:1113-1118`).
-- `unattended`: `approvals.timeout`, default 300 s (5 minutes). On expiry the call is denied with outcome `timeout`. This matches the existing fail-closed path.
+- `unattended`: `approvals.timeout`, set to the planned 5-minute (300 s) value. Hermes 0.19.0 defaults to 60 s, so the 300 s value is not yet set upstream (see Timeout above). On expiry the call is denied with outcome `timeout`. This matches the existing fail-closed path.
 
 **C. Expiry event.** On timeout or withdrawal, emit `approval.expired` with `{run_id, request_id, outcome: "timeout" | "cancelled"}`, alongside the existing `approval.responded`.
 
