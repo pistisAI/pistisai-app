@@ -1,10 +1,18 @@
 # Extended Tests Required Check
 
-This document records the change made to make the Extended Tests workflow a required check.
+This document records the change that makes the Extended Tests suite a required check on `main`.
 
 ## Change
 
-Added `🧪 Extended tests` as a required status check on the `main` branch.
+The required status check is `🧪 Flutter — extended`, the **job** name in
+`.github/workflows/extended-tests.yml`. GitHub reports a check under the job
+name, not under the workflow name (`🧪 Extended tests`), so a ruleset or branch
+protection entry that uses the workflow name never matches a reported check and
+leaves every pull request blocked. `test.yml` says the same thing at its
+`ci_gate` job:
+
+> GitHub reports this job name, not the workflow name. A ruleset that requires
+> checks must use this exact name.
 
 ## API Call
 
@@ -20,7 +28,7 @@ gh api --method PATCH \
     "🔒 Backend — extended auth & access",
     "🔎 actionlint",
     "🧪 CI — Test & Build Every Branch",
-    "🧪 Extended tests"
+    "🧪 Flutter — extended"
   ]
 }
 EOF
@@ -29,14 +37,18 @@ EOF
 ## Verification
 
 ```bash
-gh api repos/pistisAI/pistisai-app/branches/main/protection/required_status_checks
+gh api repos/pistisAI/pistisai-app/branches/main/protection/required_status_checks --jq '.contexts'
 ```
 
-Response shows `🧪 Extended tests` in the contexts list.
+The response lists `🧪 Flutter — extended`. Pull requests now report that check
+and reach `mergeStateStatus=CLEAN` when it passes.
 
 ## Workflow
 
-The Extended Tests workflow is defined in `.github/workflows/extended-tests.yml` and runs on every pull request to main with no path filter.
+The suite is defined in `.github/workflows/extended-tests.yml` (`name: "🧪 Extended tests"`)
+and runs on every pull request to `main` with no path filter. The suite's jobs are
+`🧪 Flutter — extended`, `🔒 Backend — extended auth & access`,
+`🧪 Proxy, auth, SDK, policy, plugin & skill tests` and `📋 Known-failure register`.
 
 ## References
 
