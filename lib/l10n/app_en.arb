@@ -3481,5 +3481,22 @@
   "imapErrAuth": "The mail server refused the username or password.",
   "imapErrInvalid": "Check the server, port, username and password. Unencrypted connections are not allowed.",
   "imapErrGeneric": "The mail server gave an unexpected answer.",
-  "imapAlreadyConnected": "A mailbox is already connected. Disconnect it first."
+  "imapAlreadyConnected": "A mailbox is already connected. Disconnect it first.",
+  "adminMachineTitle": "This machine",
+  "adminMachineLabel": "Label",
+  "adminMachineLabelNotSet": "Not set",
+  "adminMachineEditLabel": "Edit label",
+  "adminMachineLabelHint": "A short name, for example Front desk",
+  "adminMachineSave": "Save",
+  "adminMachineCancel": "Cancel",
+  "adminMachineErrorAddress": "Use a plain name. Network addresses are not allowed.",
+  "adminMachineErrorEmpty": "Enter a name.",
+  "adminMachineErrorTooLong": "Use 40 characters or fewer.",
+  "adminMachineRole": "Role",
+  "adminMachineRoleHub": "Hub",
+  "adminMachineHealth": "Health",
+  "adminMachineHealthRunning": "Local router running",
+  "adminMachineHealthStopped": "Local router not running",
+  "adminMachineNotAvailable": "Not available in this version",
+  "adminMachineNote": "The label stays on this device. Network addresses are never shown."
 }

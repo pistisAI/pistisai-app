@@ -5542,4 +5542,57 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get imapAlreadyConnected =>
       'Une boîte courriel est déjà connectée. Déconnectez-la d\'abord.';
+
+  @override
+  String get adminMachineTitle => 'Cet ordinateur';
+
+  @override
+  String get adminMachineLabel => 'Nom';
+
+  @override
+  String get adminMachineLabelNotSet => 'Non défini';
+
+  @override
+  String get adminMachineEditLabel => 'Modifier le nom';
+
+  @override
+  String get adminMachineLabelHint => 'Un nom court, par exemple Accueil';
+
+  @override
+  String get adminMachineSave => 'Enregistrer';
+
+  @override
+  String get adminMachineCancel => 'Annuler';
+
+  @override
+  String get adminMachineErrorAddress =>
+      'Utilisez un nom simple. Les adresses réseau ne sont pas permises.';
+
+  @override
+  String get adminMachineErrorEmpty => 'Entrez un nom.';
+
+  @override
+  String get adminMachineErrorTooLong => 'Utilisez 40 caractères ou moins.';
+
+  @override
+  String get adminMachineRole => 'Rôle';
+
+  @override
+  String get adminMachineRoleHub => 'Centre (hub)';
+
+  @override
+  String get adminMachineHealth => 'État';
+
+  @override
+  String get adminMachineHealthRunning => 'Routeur local en marche';
+
+  @override
+  String get adminMachineHealthStopped => 'Routeur local arrêté';
+
+  @override
+  String get adminMachineNotAvailable => 'Non disponible dans cette version';
+
+  @override
+  String get adminMachineNote =>
+      'Le nom reste sur cet appareil. Les adresses réseau ne sont jamais affichées.';
 }

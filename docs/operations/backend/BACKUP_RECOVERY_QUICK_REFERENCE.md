@@ -185,8 +185,29 @@ What the business-data backup checks today, stated plainly:
   treat the backup as restore-tested. Making this flag report a runtime restore
   drill would need an admin-only, opt-in drill into a scratch database; that is
   not built and needs an owner decision.
-- The status response does not show host or network identity. That is held back
-  until the owner decides what may be shown.
+- Neither the status response nor the app shows an address (no IP, MAC, host
+  name or port). This is an owner decision for the whole IT section.
+
+## IT section in the app
+
+The Admin Center has an **IT** tab (`lib/screens/admin/backups_tab.dart`) with
+two cards. Both are read-only apart from the machine label.
+
+- **Backups** (`lib/widgets/admin/backup_status_card.dart`): reads
+  `GET /backup-recovery/backup/status` (admin-only, so a non-admin sees a
+  "not allowed" message, and a request to a non-local host needs the Cloud
+  services switch). The front door shows restore ready, last backup age and the
+  last verification result; retention, app version, environment and the last
+  attempt are behind "Show details". It never starts a backup, verification or
+  restore. It says plainly that no trial restore has been run.
+- **This machine** (`lib/widgets/admin/machine_info_card.dart`): a label the
+  user chooses, the role ("Hub" on desktop builds; "Not available in this
+  version" elsewhere) and the health of the local router (running, not running,
+  or "Not available in this version" when the app cannot tell). The label is
+  stored on this device only (`it_machine_label`, local preferences) and is
+  never sent anywhere. A label that reads as an address is refused. Only this
+  machine is shown; a view of the customer's other machines and the status of
+  the relay are not built yet and depend on later hub work.
 
 The agent backup is described in
 [Local agent data export and deletion](../../user-guide/LOCAL_DATA_EXPORT_DELETION.md#agent-backup-agent-state-only).

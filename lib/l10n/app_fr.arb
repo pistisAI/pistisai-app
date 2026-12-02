@@ -1597,5 +1597,22 @@
   "imapErrAuth": "Le serveur de courriel a refusé le nom d'utilisateur ou le mot de passe.",
   "imapErrInvalid": "Vérifiez le serveur, le port, le nom d'utilisateur et le mot de passe. Les connexions non chiffrées ne sont pas permises.",
   "imapErrGeneric": "Le serveur de courriel a donné une réponse inattendue.",
-  "imapAlreadyConnected": "Une boîte courriel est déjà connectée. Déconnectez-la d'abord."
+  "imapAlreadyConnected": "Une boîte courriel est déjà connectée. Déconnectez-la d'abord.",
+  "adminMachineTitle": "Cet ordinateur",
+  "adminMachineLabel": "Nom",
+  "adminMachineLabelNotSet": "Non défini",
+  "adminMachineEditLabel": "Modifier le nom",
+  "adminMachineLabelHint": "Un nom court, par exemple Accueil",
+  "adminMachineSave": "Enregistrer",
+  "adminMachineCancel": "Annuler",
+  "adminMachineErrorAddress": "Utilisez un nom simple. Les adresses réseau ne sont pas permises.",
+  "adminMachineErrorEmpty": "Entrez un nom.",
+  "adminMachineErrorTooLong": "Utilisez 40 caractères ou moins.",
+  "adminMachineRole": "Rôle",
+  "adminMachineRoleHub": "Centre (hub)",
+  "adminMachineHealth": "État",
+  "adminMachineHealthRunning": "Routeur local en marche",
+  "adminMachineHealthStopped": "Routeur local arrêté",
+  "adminMachineNotAvailable": "Non disponible dans cette version",
+  "adminMachineNote": "Le nom reste sur cet appareil. Les adresses réseau ne sont jamais affichées."
 }

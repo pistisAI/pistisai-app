@@ -140,7 +140,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
       ),
       _NavigationItem(
         id: 'backups',
-        label: 'Backups',
+        label: 'IT',
         icon: Icons.backup,
         builder: () => const BackupsTab(),
         requiredPermissions: [], // The server enforces the admin role
