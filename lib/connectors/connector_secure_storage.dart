@@ -9,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'connector_models.dart';
 import 'connector_runtime.dart';
+import 'imap/imap_account_index.dart';
 
 /// Credentials, one entry per account. The value is the provider's own
 /// credential string (for IMAP, host, port, username and password) and is
@@ -143,4 +144,34 @@ class SecureConnectorAccountStore implements ConnectorAccountStore {
       return null;
     }
   }
+}
+
+/// The list of IMAP account ids, in secure storage next to the accounts.
+/// Ids only: no address, host or password.
+class SecureImapAccountIndex implements ImapAccountIndex {
+  SecureImapAccountIndex({FlutterSecureStorage? storage})
+    : _storage = storage ?? const FlutterSecureStorage();
+
+  static const String key = 'connector_imap_account_ids';
+
+  final FlutterSecureStorage _storage;
+
+  /// Null only when nothing was ever written. A storage or format error is
+  /// thrown, so a failed read is never mistaken for "no index yet" and the
+  /// stored list is not overwritten.
+  @override
+  Future<List<String>?> read() async {
+    final raw = await _storage.read(key: key);
+    if (raw == null) return null;
+    final data = jsonDecode(raw);
+    if (data is! List) throw const FormatException('IMAP account index');
+    return [
+      for (final id in data)
+        if (id is String && id.isNotEmpty) id,
+    ];
+  }
+
+  @override
+  Future<void> write(List<String> accountIds) =>
+      _storage.write(key: key, value: jsonEncode(accountIds));
 }

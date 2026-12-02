@@ -259,6 +259,7 @@ Future<void> setupCoreServices() async {
           ),
           client: client,
           vault: vault,
+          index: SecureImapAccountIndex(),
         );
       });
     }

@@ -1,11 +1,9 @@
 // Email triage over the connector runtime (#1281, tests for #1282).
 //
-// Everything is faked: the mailbox client, the Slack HTTP client, the local
-// model endpoint and the settings store. No real mailbox, model or network is
+// Everything is faked: the mailbox client and the local model endpoint. No real mailbox, model or network is
 // used, and every test that sends something checks which hosts were reached.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,17 +16,12 @@ import 'package:pistisai/connectors/connector_state_machine.dart';
 import 'package:pistisai/connectors/triage/email_triage_classifier.dart';
 import 'package:pistisai/connectors/triage/email_triage_models.dart';
 import 'package:pistisai/connectors/triage/email_triage_service.dart';
-import 'package:pistisai/connectors/triage/slack_triage_notifier.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
-import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/services/agent_action_audit_service.dart';
 import 'package:pistisai/services/approval_gate_service.dart';
 import 'package:pistisai/services/bookkeeping/local_category_model.dart';
 import 'package:pistisai/services/hardware/local_model_capability.dart';
 import 'package:pistisai/services/hardware/local_model_harness.dart';
-
-// Obviously fake: not a real webhook.
-const String _webhook = 'https://hooks.slack.com/services/T000/B000/XXXX';
 
 const _listScope = ConnectorScope(
   id: 'mail.list',
@@ -185,28 +178,6 @@ class _StaleStore extends _Store {
   Future<ConnectorAccount?> load(String id) async => account;
 }
 
-class _Settings implements SlackTriageSettingsStore {
-  _Settings({this.enabled = false, this.webhook});
-  bool enabled;
-  String? webhook;
-  @override
-  Future<bool> readEnabled() async => enabled;
-  @override
-  Future<String?> readWebhook() async => webhook;
-  @override
-  Future<bool> writeEnabled(bool v) async {
-    enabled = v;
-    return true;
-  }
-
-  @override
-  Future<bool> writeWebhook(String? url) async {
-    webhook = url;
-    if (url == null) enabled = false;
-    return true;
-  }
-}
-
 class _FakeModel implements LocalCategoryModel {
   _FakeModel({this.available = true, this.answer, this.throws = false});
   final bool available;
@@ -286,7 +257,6 @@ void main() {
   late ConnectorService connector;
   late LocalBrain db;
   late AgentActionAuditService audit;
-  late AppLocalizations l10n;
 
   setUp(() {
     mailbox = _Mailbox([_urgentMail, _routineMail, _spamMail]);
@@ -303,7 +273,6 @@ void main() {
     );
     db = LocalBrain.withExecutor(NativeDatabase.memory());
     audit = AgentActionAuditService(database: db);
-    l10n = lookupAppLocalizations(const Locale('en'));
   });
 
   tearDown(() async {
@@ -327,32 +296,8 @@ void main() {
     expect(done.account.status, ConnectionStatus.active);
   }
 
-  /// Slack side: records every request and answers [status].
-  late List<http.BaseRequest> slackRequests;
-  late List<String> slackBodies;
-  MockClient slackClient({int status = 200, Future<void> Function()? after}) {
-    slackRequests = [];
-    slackBodies = [];
-    return MockClient((request) async {
-      slackRequests.add(request);
-      slackBodies.add(request.body);
-      await after?.call();
-      return http.Response('ok', status);
-    });
-  }
-
-  SlackTriageNotifier notifierFor(
-    SlackTriageSettingsStore settings,
-    http.Client client,
-  ) => SlackTriageNotifier(
-    store: settings,
-    client: client,
-    formatText: (d) => slackTriageText(d, l10n),
-  );
-
   EmailTriageService serviceWith({
     EmailTriageClassifier classifier = const KeywordRuleClassifier(),
-    SlackTriageNotifier? notifier,
     ConnectorAccountStore? accountStore,
   }) => EmailTriageService(
     connector: connector,
@@ -360,7 +305,6 @@ void main() {
     accountId: 'a1',
     classifier: classifier,
     audit: audit,
-    notifier: notifier,
   );
 
   Future<List<Map<String, dynamic>>> auditDetails(String action) async {
@@ -514,119 +458,11 @@ void main() {
     });
   });
 
-  group('slack webhook url', () {
-    test('accepts only https hooks.slack.com services urls', () {
-      expect(parseSlackWebhookUrl(_webhook), isNotNull);
-      expect(parseSlackWebhookUrl('  $_webhook  '), isNotNull);
-      for (final bad in [
-        '',
-        'not a url',
-        'http://hooks.slack.com/services/T000/B000/XXXX',
-        'https://example.com/services/T000/B000/XXXX',
-        'https://hooks.slack.com.example.com/services/T000/B000/XXXX',
-        'https://hooks.slack.com@example.com/services/T000/B000/XXXX',
-        'https://user:pw@hooks.slack.com/services/T000/B000/XXXX',
-        'https://hooks.slack.com:8443/services/T000/B000/XXXX',
-        'https://hooks.slack.com/services/T000/B000/XXXX?x=1',
-        'https://hooks.slack.com/services/T000/B000/XXXX#frag',
-        'https://hooks.slack.com/other/T000/B000/XXXX',
-        'https://hooks.slack.com/services/T000',
-        'https://hooks.slack.com/',
-      ]) {
-        expect(parseSlackWebhookUrl(bad), isNull, reason: bad);
-      }
-      expect(parseSlackWebhookUrl(null), isNull);
-    });
-  });
-
-  group('slack notifier', () {
-    final decision = TriageDecision(
-      messageIdHash: TriageDecision.hashMessageId('m-1'),
-      category: TriageCategory.urgent,
-      source: TriageSource.rules,
-      accountAlias: 'Work',
-    );
-
-    test(
-      'off by default: nothing is sent and the webhook is not used',
-      () async {
-        final client = slackClient();
-        final status = await notifierFor(
-          _Settings(webhook: _webhook),
-          client,
-        ).notify(decision);
-        expect(status, SlackNotifyStatus.disabled);
-        expect(slackRequests, isEmpty);
-      },
-    );
-
-    test('enabled without a valid webhook sends nothing', () async {
-      for (final hook in <String?>[
-        null,
-        'https://example.com/services/T000/B000/XXXX',
-        'http://hooks.slack.com/services/T000/B000/XXXX',
-      ]) {
-        final client = slackClient();
-        final status = await notifierFor(
-          _Settings(enabled: true, webhook: hook),
-          client,
-        ).notify(decision);
-        expect(status, SlackNotifyStatus.notConfigured, reason: '$hook');
-        expect(slackRequests, isEmpty, reason: '$hook');
-      }
-    });
-
-    test('posts one minimal message to hooks.slack.com over https', () async {
-      final client = slackClient();
-      final status = await notifierFor(
-        _Settings(enabled: true, webhook: _webhook),
-        client,
-      ).notify(decision);
-      expect(status, SlackNotifyStatus.sent);
-      final request = slackRequests.single as http.Request;
-      expect(request.method, 'POST');
-      expect(request.url.scheme, 'https');
-      expect(request.url.host, 'hooks.slack.com');
-      expect(request.followRedirects, isFalse);
-      final text = (jsonDecode(slackBodies.single) as Map)['text'] as String;
-      expect(text, slackTriageText(decision, l10n));
-      expect(text, contains('Urgent'));
-      expect(text, contains(decision.shortRef));
-      expect(text, isNot(contains('m-1')));
-      expect(text, isNot(contains('Work')));
-      expect(jsonDecode(slackBodies.single), hasLength(1));
-    });
-
-    test(
-      'a failing or throwing endpoint reports failure without the url',
-      () async {
-        final bad = slackClient(status: 500);
-        expect(
-          await notifierFor(
-            _Settings(enabled: true, webhook: _webhook),
-            bad,
-          ).notify(decision),
-          SlackNotifyStatus.failed,
-        );
-        final thrower = MockClient((_) async => throw StateError(_webhook));
-        expect(
-          await notifierFor(
-            _Settings(enabled: true, webhook: _webhook),
-            thrower,
-          ).notify(decision),
-          SlackNotifyStatus.failed,
-        );
-      },
-    );
-  });
-
   group('triage run (#1282)', () {
-    test('a test email is classified, notified to Slack and logged', () async {
+    test('a test email is classified and logged', () async {
       await connect();
-      final settings = _Settings(enabled: true, webhook: _webhook);
-      final result = await serviceWith(
-        notifier: notifierFor(settings, slackClient()),
-      ).run();
+      final shown = <TriagedMessage>[];
+      final result = await serviceWith().run(onItem: shown.add);
 
       expect(result.status, TriageRunStatus.completed);
       expect(
@@ -634,17 +470,17 @@ void main() {
         [TriageCategory.urgent, TriageCategory.routine, TriageCategory.spam],
       );
 
-      // Slack: one post per decision, only to hooks.slack.com.
-      expect(slackRequests, hasLength(3));
-      expect(
-        slackRequests.every(
-          (r) => r.url.scheme == 'https' && r.url.host == 'hooks.slack.com',
-        ),
-        isTrue,
-      );
-      expect(slackBodies[0], contains('Urgent'));
-      expect(slackBodies[1], contains('Routine'));
-      expect(slackBodies[2], contains('Spam'));
+      // The screen gets the subject and sender in memory, in order.
+      expect(shown.map((i) => i.subject), [
+        'URGENT: contract deadline today',
+        'Weekly notes',
+        'You have won a free gift',
+      ]);
+      expect(result.items.map((i) => i.from), [
+        'boss@example.com',
+        'team@example.com',
+        'promo@example.com',
+      ]);
 
       // Audit: one decision row each, with only allowlisted details.
       final rows = await auditDetails(EmailTriageService.decisionAction);
@@ -656,12 +492,10 @@ void main() {
           'category',
           'source',
           'accountAlias',
-          'slack',
         });
         expect(row['issue'], '#1281');
         expect(row['source'], 'rules');
         expect(row['accountAlias'], 'Work');
-        expect(row['slack'], 'sent');
       }
       expect(
         rows.map((r) => r['category']),
@@ -700,18 +534,6 @@ void main() {
       },
     );
 
-    test('Slack off (default): triage still logs and nothing leaves', () async {
-      await connect();
-      final client = slackClient();
-      final result = await serviceWith(
-        notifier: notifierFor(_Settings(webhook: _webhook), client),
-      ).run();
-      expect(result.decisions, hasLength(3));
-      expect(slackRequests, isEmpty);
-      final rows = await auditDetails(EmailTriageService.decisionAction);
-      expect(rows.every((r) => r['slack'] == 'disabled'), isTrue);
-    });
-
     test(
       'uses the model when available, and records the model as source',
       () async {
@@ -747,18 +569,11 @@ void main() {
       expect(await store.writesEnabled('a1'), isFalse);
     });
 
-    test('not connected: no read, no notification, a blocked row', () async {
-      final client = slackClient();
-      final result = await serviceWith(
-        notifier: notifierFor(
-          _Settings(enabled: true, webhook: _webhook),
-          client,
-        ),
-      ).run();
+    test('not connected: no read and a blocked row', () async {
+      final result = await serviceWith().run();
       expect(result.status, TriageRunStatus.stoppedRevoked);
       expect(result.errorCode, 'CONNECTION_REQUIRED');
       expect(mailbox.reads, 0);
-      expect(slackRequests, isEmpty);
       final stopped = await auditDetails(EmailTriageService.stoppedAction);
       expect(stopped.single['reason'], 'CONNECTION_REQUIRED');
     });
@@ -767,25 +582,17 @@ void main() {
       'revoked while a message is being classified: stops at once',
       () async {
         await connect();
-        final client = slackClient();
         final classifier = _HookClassifier(const KeywordRuleClassifier(), (
           m,
         ) async {
           if (m.id == 'm-1') await connector.revoke('a1');
         });
-        final result = await serviceWith(
-          classifier: classifier,
-          notifier: notifierFor(
-            _Settings(enabled: true, webhook: _webhook),
-            client,
-          ),
-        ).run();
+        final result = await serviceWith(classifier: classifier).run();
 
         expect(result.status, TriageRunStatus.stoppedRevoked);
         expect(result.decisions, isEmpty);
         // list + the one message read; nothing after the revoke.
         expect(mailbox.reads, 2);
-        expect(slackRequests, isEmpty);
         expect(await auditDetails(EmailTriageService.decisionAction), isEmpty);
         expect(
           await auditDetails(EmailTriageService.stoppedAction),
@@ -796,25 +603,20 @@ void main() {
     );
 
     test(
-      'revoked after the first message: no further reads or posts',
+      'revoked after the first message: no further reads or decisions',
       () async {
         await connect();
-        final client = slackClient(
-          after: () async {
-            await connector.revoke('a1');
-          },
-        );
-        final result = await serviceWith(
-          notifier: notifierFor(
-            _Settings(enabled: true, webhook: _webhook),
-            client,
-          ),
-        ).run();
+        final classifier = _HookClassifier(const KeywordRuleClassifier(), (
+          m,
+        ) async {
+          if (m.id == 'm-2') await connector.revoke('a1');
+        });
+        final result = await serviceWith(classifier: classifier).run();
 
         expect(result.status, TriageRunStatus.stoppedRevoked);
         expect(result.decisions, hasLength(1));
-        expect(mailbox.reads, 2, reason: 'list + first message only');
-        expect(slackRequests, hasLength(1));
+        expect(result.items, hasLength(1));
+        expect(mailbox.reads, 3, reason: 'list + two messages, none after');
         final decisions = await auditDetails(EmailTriageService.decisionAction);
         expect(decisions, hasLength(1));
         final stopped = await auditDetails(EmailTriageService.stoppedAction);
@@ -911,7 +713,7 @@ void main() {
   });
 
   group('no unexpected network', () {
-    test('triage code has no http client except the Slack notifier', () {
+    test('triage code has no http client, socket or dart:io', () {
       final dir = Directory('lib/connectors/triage');
       final files = dir
           .listSync()
@@ -925,21 +727,16 @@ void main() {
         expect(text, isNot(contains('dart:io')), reason: name);
         expect(text, isNot(contains('HttpClient')), reason: name);
         expect(text, isNot(contains('WebSocket')), reason: name);
-        if (name != 'slack_triage_notifier.dart') {
-          expect(text, isNot(contains('package:http/')), reason: name);
-        }
+        expect(text, isNot(contains('package:http/')), reason: name);
+        expect(text, isNot(contains('hooks.slack.com')), reason: name);
       }
     });
 
-    test('the only hardcoded host is hooks.slack.com', () {
-      final text = File('lib/connectors/triage/slack_triage_notifier.dart')
-          .readAsStringSync();
-      final hosts = RegExp(r'https?://([a-z0-9.-]+)')
-          .allMatches(text)
-          .map((m) => m.group(1))
-          .toSet();
-      expect(hosts.difference({'hooks.slack.com'}), isEmpty);
-      expect(slackWebhookHost, 'hooks.slack.com');
+    test('no Slack notifier exists any more', () {
+      expect(
+        File('lib/connectors/triage/slack_triage_notifier.dart').existsSync(),
+        isFalse,
+      );
     });
   });
 }

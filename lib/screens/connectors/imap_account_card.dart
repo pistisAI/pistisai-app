@@ -1,8 +1,10 @@
-/// Add, test and revoke the IMAP mailbox (#1124). Desktop only.
+/// List, add, test and revoke IMAP mailboxes (#1124). Desktop only.
 ///
 /// Nothing contacts a mail server until a person presses "Test connection" or
 /// "Connect". Connect stays off until a test with the same values worked.
-/// The new account is read-only; drafts are a separate switch, and there is
+/// Each mailbox is its own account: read-only on connect, a drafts switch and
+/// a disconnect button per mailbox. Disconnecting one deletes only that
+/// mailbox's password and drafts. Adding stops at the account limit. There is
 /// no send control because the connector cannot send.
 library;
 
@@ -42,8 +44,9 @@ class _ImapAccountCardState extends State<ImapAccountCard> {
   bool _loaded = false;
   _Step _step = _Step.idle;
 
-  ConnectorAccount? _account;
-  bool _draftsOn = false;
+  List<ConnectorAccount> _accounts = const [];
+  final Set<String> _draftsOn = {};
+  bool _limitReached = false;
 
   /// Credential string of the last successful test. Connect needs it to match
   /// what is typed now, so editing a field turns Connect off again.
@@ -78,14 +81,12 @@ class _ImapAccountCardState extends State<ImapAccountCard> {
   }
 
   ImapConnectionSettings _current() => ImapConnectionSettings(
-    host: _host.text,
-    port: int.tryParse(_port.text.trim()) ?? 0,
-    username: _user.text,
-    password: _password.text,
-    security: _security,
-  );
-
-  bool get _connected => _account?.status == ConnectionStatus.active;
+        host: _host.text,
+        port: int.tryParse(_port.text.trim()) ?? 0,
+        username: _user.text,
+        password: _password.text,
+        security: _security,
+      );
 
   Future<void> _load() async {
     final controller = widget.controller;
@@ -93,13 +94,25 @@ class _ImapAccountCardState extends State<ImapAccountCard> {
       setState(() => _loaded = true);
       return;
     }
-    final account = await controller.account();
-    final drafts = await controller.draftsEnabled();
+    await _reload(controller);
+    if (!mounted) return;
+    setState(() => _loaded = true);
+  }
+
+  Future<void> _reload(ImapConnectorController controller) async {
+    final accounts = await controller.accounts();
+    final drafts = <String>{
+      for (final a in accounts)
+        if (await controller.draftsEnabled(a.id)) a.id,
+    };
+    final limit = await controller.limitReached();
     if (!mounted) return;
     setState(() {
-      _account = account;
-      _draftsOn = drafts;
-      _loaded = true;
+      _accounts = accounts;
+      _draftsOn
+        ..clear()
+        ..addAll(drafts);
+      _limitReached = limit;
     });
   }
 
@@ -177,13 +190,13 @@ class _ImapAccountCardState extends State<ImapAccountCard> {
     if (!mounted) return;
     if (result.outcome == ImapConnectOutcome.connected) {
       _password.clear();
-      final account = await controller.account();
-      final drafts = await controller.draftsEnabled();
+      _host.clear();
+      _user.clear();
+      await _reload(controller);
       if (!mounted) return;
       setState(() {
         _step = _Step.idle;
-        _account = account;
-        _draftsOn = drafts;
+        _allowDrafts = false;
         _testedCredential = null;
         _message = l10n.imapConnectedOk;
         _messageIsError = false;
@@ -192,39 +205,42 @@ class _ImapAccountCardState extends State<ImapAccountCard> {
       return;
     }
     setState(() => _step = _Step.idle);
+    if (result.outcome == ImapConnectOutcome.limitReached) {
+      await _reload(controller);
+    }
+    if (!mounted) return;
     _show(
-      result.outcome == ImapConnectOutcome.alreadyConnected
-          ? l10n.imapAlreadyConnected
-          : _failureText(
-              l10n,
-              result.outcome == ImapConnectOutcome.invalidSettings
-                  ? ImapFailure.invalidSettings
-                  : result.failure,
-            ),
+      result.outcome == ImapConnectOutcome.limitReached
+          ? l10n.imapLimitReached(controller.accountLimit)
+          : result.outcome == ImapConnectOutcome.alreadyConnected
+              ? l10n.imapAlreadyConnected
+              : _failureText(
+                  l10n,
+                  result.outcome == ImapConnectOutcome.invalidSettings
+                      ? ImapFailure.invalidSettings
+                      : result.failure,
+                ),
       error: true,
     );
   }
 
-  Future<void> _toggleDrafts(bool value) async {
+  Future<void> _toggleDrafts(String id, bool value) async {
     final controller = widget.controller;
     if (controller == null) return;
-    final done = await controller.setDraftsAllowed(value);
-    final drafts = await controller.draftsEnabled();
+    final done = await controller.setDraftsAllowed(value, id: id);
+    await _reload(controller);
     if (!mounted) return;
-    setState(() => _draftsOn = drafts);
     if (!done) _show(AppLocalizations.of(context).imapErrGeneric, error: true);
     widget.onChanged?.call();
   }
 
-  Future<void> _revoke() async {
+  Future<void> _revoke(String id) async {
     final controller = widget.controller;
     if (controller == null) return;
-    await controller.revoke();
-    final account = await controller.account();
+    await controller.revoke(id: id);
+    await _reload(controller);
     if (!mounted) return;
     setState(() {
-      _account = account;
-      _draftsOn = false;
       _testedCredential = null;
       _message = AppLocalizations.of(context).imapRevoked;
       _messageIsError = false;
@@ -243,16 +259,31 @@ class _ImapAccountCardState extends State<ImapAccountCard> {
       key: const Key('imap-card'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (_connected) ..._connectedView(l10n) else ..._form(l10n),
+        for (final account in _accounts) ..._accountView(l10n, account),
+        if (_limitReached)
+          Text(
+            l10n.imapLimitReached(widget.controller!.accountLimit),
+            key: const Key('imap-limit'),
+          )
+        else ...[
+          if (_accounts.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.imapAddAnother,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+          ],
+          ..._form(l10n),
+        ],
         if (_message != null) ...[
           const SizedBox(height: 12),
           Text(
             _message!,
             key: const Key('imap-message'),
             style: TextStyle(
-              color: _messageIsError
-                  ? Theme.of(context).colorScheme.error
-                  : null,
+              color:
+                  _messageIsError ? Theme.of(context).colorScheme.error : null,
             ),
           ),
         ],
@@ -260,40 +291,55 @@ class _ImapAccountCardState extends State<ImapAccountCard> {
     );
   }
 
-  List<Widget> _connectedView(AppLocalizations l10n) {
+  List<Widget> _accountView(AppLocalizations l10n, ConnectorAccount account) {
+    final id = account.id;
+    final draftsOn = _draftsOn.contains(id);
     return [
-      Text(
-        l10n.imapConnectedAs(_account?.alias ?? ''),
-        key: const Key('imap-connected-as'),
-        style: Theme.of(context).textTheme.titleSmall,
-      ),
-      const SizedBox(height: 4),
-      Text(
-        _draftsOn ? l10n.imapAccessDrafts : l10n.imapAccessReadOnly,
-        key: const Key('imap-access'),
-      ),
-      const SizedBox(height: 12),
-      SwitchListTile(
-        key: const Key('imap-drafts-switch'),
-        contentPadding: EdgeInsets.zero,
-        title: Text(l10n.imapDraftsToggle),
-        subtitle: Text(l10n.imapDraftsExplain(Brand.current.productName)),
-        value: _draftsOn,
-        onChanged: _toggleDrafts,
-      ),
-      const SizedBox(height: 8),
-      OutlinedButton(
-        key: const Key('imap-revoke'),
-        onPressed: _revoke,
-        child: Text(l10n.imapRevokeButton),
+      Container(
+        key: Key('imap-account-$id'),
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).dividerColor),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.imapConnectedAs(account.alias),
+              key: Key('imap-connected-as-$id'),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              draftsOn ? l10n.imapAccessDrafts : l10n.imapAccessReadOnly,
+              key: Key('imap-access-$id'),
+            ),
+            const SizedBox(height: 12),
+            SwitchListTile(
+              key: Key('imap-drafts-switch-$id'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.imapDraftsToggle),
+              subtitle: Text(l10n.imapDraftsExplain(Brand.current.productName)),
+              value: draftsOn,
+              onChanged: (value) => _toggleDrafts(id, value),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: Key('imap-revoke-$id'),
+              onPressed: () => _revoke(id),
+              child: Text(l10n.imapRevokeButton),
+            ),
+          ],
+        ),
       ),
     ];
   }
 
   List<Widget> _form(AppLocalizations l10n) {
     final busy = _step != _Step.idle;
-    final canConnect =
-        !busy &&
+    final canConnect = !busy &&
         _testedCredential != null &&
         _testedCredential == _current().toCredential();
     return [
@@ -396,9 +442,8 @@ class _ImapAccountCardState extends State<ImapAccountCard> {
         title: Text(l10n.imapDraftsToggle),
         subtitle: Text(l10n.imapDraftsExplain(Brand.current.productName)),
         value: _allowDrafts,
-        onChanged: busy
-            ? null
-            : (value) => setState(() => _allowDrafts = value),
+        onChanged:
+            busy ? null : (value) => setState(() => _allowDrafts = value),
       ),
       const SizedBox(height: 12),
       Wrap(

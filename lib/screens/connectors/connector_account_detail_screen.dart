@@ -10,9 +10,9 @@ import 'package:flutter/material.dart';
 import '../../connectors/connector_models.dart';
 import '../../connectors/imap/imap_connector_adapter.dart';
 import '../../connectors/imap/imap_connector_controller.dart';
-import '../../connectors/triage/slack_triage_notifier.dart';
+import '../../connectors/triage/email_triage_controller.dart';
 import '../../l10n/app_localizations.dart';
-import 'email_triage_settings_card.dart';
+import 'email_triage_card.dart';
 import 'imap_account_card.dart';
 
 class ConnectorAccountDetailScreen extends StatelessWidget {
@@ -20,8 +20,9 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
   final ConnectorAccount? account;
   final List<ConnectorScope> offeredScopes;
 
-  /// Where the email triage Slack opt-in is kept. Defaults to secure storage.
-  final SlackTriageSettingsStore? triageStore;
+  /// Runs "Triage inbox now" for the IMAP account. Null (web, or no mailbox
+  /// connector) leaves the button off and says why.
+  final EmailTriageController? triageController;
 
   /// Drives the IMAP form. Null on web and wherever the connector is not
   /// registered, which shows a desktop-only note instead.
@@ -35,7 +36,7 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
     required this.item,
     this.account,
     this.offeredScopes = const [],
-    this.triageStore,
+    this.triageController,
     this.imapController,
     this.onAccountChanged,
   });
@@ -112,8 +113,13 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
             ),
             Text(l10n.connectorsActionNotAvailable),
           ],
-          const SizedBox(height: 28),
-          EmailTriageSettingsCard(store: triageStore),
+          if (_isImap) ...[
+            const SizedBox(height: 28),
+            EmailTriageCard(
+              controller: triageController,
+              accountToken: account,
+            ),
+          ],
         ],
       ),
     );
