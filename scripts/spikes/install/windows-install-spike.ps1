@@ -166,15 +166,25 @@ Step 'tesseract-langdata' (Join-Path $tessDir 'tessdata') {
 }
 
 # OCR check on a committed fixture (one English line, one French line with accents).
-Step 'tesseract-ocr' $null {
+# Run once with the tessdata_fast models installed above, and once with tessdata_best
+# in a separate folder, to compare them. Both checks are strict.
+function Test-Ocr([string]$TessdataDir) {
   if ($tessSource -eq 'none') { throw 'skipped: no Tesseract engine was installed' }
   $img = Join-Path $root 'scripts\spikes\install\fixtures\ocr-sample.png'
   [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-  $text = (& (Join-Path $tessDir 'tesseract.exe') $img stdout -l eng+fra 2>$null) -join ' '
+  $text = (& (Join-Path $tessDir 'tesseract.exe') $img stdout --tessdata-dir $TessdataDir -l eng+fra 2>$null) -join ' '
   $norm = ($text -replace '\s+', ' ').Trim()
   $missing = @('Invoice total 125', 'Facture réglée à Québec') | Where-Object { $norm -notmatch [regex]::Escape($_) }
   Fail-If ($missing) "not recognised: $($missing -join ' | '); got: $norm"
   "recognised: $norm"
+}
+Step 'tesseract-ocr' $null { Test-Ocr (Join-Path $tessDir 'tessdata') }
+$TessdataBestBase = 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/4.1.0'
+$bestDir = Join-Path $Work 'tessdata_best'
+Step 'tesseract-ocr-best' { $bestDir } {
+  New-Item -ItemType Directory -Force -Path $bestDir | Out-Null
+  foreach ($l in 'eng', 'fra') { Get-File "$TessdataBestBase/$l.traineddata" (Join-Path $bestDir "$l.traineddata") }
+  Test-Ocr $bestDir
 }
 
 # --- Local model: llama.cpp release + small GGUF from an OCI registry -------
