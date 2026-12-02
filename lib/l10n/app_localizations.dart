@@ -9792,6 +9792,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mailbox: {alias}'**
   String emailTriageDraftMailbox(String alias);
+
+  /// Error message shown when the app fails to initialize.
+  ///
+  /// In en, this message translates to:
+  /// **'Initialization Error'**
+  String get commonInitializationError;
+
+  /// No description provided for @commonErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String commonErrorMessage(String error);
 }
 
 class _AppLocalizationsDelegate
