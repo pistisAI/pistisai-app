@@ -1618,5 +1618,145 @@
       }
     }
   },
-  "imapAddAnother": "Ajouter une autre boîte courriel"
+  "imapAddAnother": "Ajouter une autre boîte courriel",
+  "hermesInstallTitle": "Installer Hermes",
+  "hermesInstallIntro": "{product} fonctionne avec Hermes, l'agent qui s'exécute sur cet ordinateur. {product} prend en charge Hermes {version}. Le seul téléchargement est le paquet Hermes et les paquets Python dont il a besoin, depuis PyPI, et seulement après votre clic sur Installer.",
+  "@hermesInstallIntro": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesInstallChecking": "Recherche de Hermes sur cet ordinateur…",
+  "hermesInstallUnsupported": "L'installation de Hermes est disponible uniquement dans l'application de bureau.",
+  "hermesInstallAbsent": "Hermes n'est pas installé sur cet ordinateur.",
+  "hermesInstallMatch": "Hermes {version} est installé. C'est la version prise en charge par {product}.",
+  "@hermesInstallMatch": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesInstallOlder": "Hermes {installed} est installé. {product} prend en charge la version {version}. Vous pouvez installer cette version.",
+  "@hermesInstallOlder": {
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesInstallNewer": "Hermes {installed} est installé. {product} a été testé avec la version {version}; certaines fonctions pourraient ne pas marcher. Vous pouvez installer la version prise en charge.",
+  "@hermesInstallNewer": {
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesInstallUnknown": "Un lanceur Hermes a été trouvé, mais sa version n'a pas pu être lue. Vous pouvez installer la version prise en charge {version}.",
+  "@hermesInstallUnknown": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesInstallButton": "Installer Hermes {version}",
+  "@hermesInstallButton": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesInstallProgress": "Installation de Hermes en cours. Cela peut prendre plusieurs minutes. Vous pouvez annuler à tout moment.",
+  "hermesStepPython": "Python trouvé",
+  "hermesStepVenv": "Environnement privé prêt",
+  "hermesStepDownload": "Paquet téléchargé",
+  "hermesStepVerifyHash": "Empreinte du paquet vérifiée",
+  "hermesStepInstall": "Paquets installés",
+  "hermesStepVerifyVersion": "Version installée vérifiée",
+  "hermesStepStart": "Hermes démarré",
+  "hermesStepHealth": "Contrôle de santé sur cet ordinateur",
+  "hermesReportInstalled": "Installé : Hermes {version}",
+  "@hermesReportInstalled": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesReportModelNone": "Modèle : aucun chargé. Le choix d'un modèle est une étape distincte qui ne fait pas partie de cette installation.",
+  "hermesReportModels": "Modèle : {models}",
+  "@hermesReportModels": {
+    "placeholders": {
+      "models": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesReportReady": "Prêt. Hermes {version} s'exécute sur cet ordinateur et répond aux contrôles de santé.",
+  "@hermesReportReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesReportNotReady": "Pas prêt.",
+  "hermesFailUnsupported": "L'installation de Hermes est disponible uniquement dans l'application de bureau.",
+  "hermesFailPython": "Python {min} jusqu'à {max} exclus est requis et n'a pas été trouvé. Installez-le, puis réessayez.",
+  "@hermesFailPython": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesFailVenv": "L'environnement privé pour Hermes n'a pas pu être créé.",
+  "hermesFailDownload": "Le paquet Hermes n'a pas pu être téléchargé. Vérifiez votre connexion Internet, puis réessayez.",
+  "hermesFailHash": "Le paquet téléchargé n'est pas celui que {product} attend. Rien n'a été installé.",
+  "@hermesFailHash": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesFailInstall": "Les paquets Hermes n'ont pas pu être installés.",
+  "hermesFailVersion": "Hermes n'est pas la version prise en charge {version}.",
+  "@hermesFailVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "hermesFailStart": "Hermes n'a pas pu être démarré.",
+  "hermesFailHealth": "Hermes a été installé mais n'a pas répondu à son contrôle de santé à temps.",
+  "hermesFailCancelled": "Installation annulée. Rien d'autre n'a été modifié.",
+  "hermesFailBudget": "L'installation a dépassé le temps alloué et a été arrêtée."
 }

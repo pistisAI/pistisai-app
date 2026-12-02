@@ -1,0 +1,68 @@
+name: "Hermes install"
+
+# Proves that the one supported Hermes version (assets/pistisai/hermes/
+# supported-hermes.json) installs headless on a clean runner and answers
+# /health on loopback. The steps are the scripts in scripts/hermes/, which do
+# what the app installer does. Acceptance tests against a real Hermes build on
+# this job later; nothing here deploys anything.
+
+on:
+  pull_request:
+    paths:
+      - "assets/pistisai/hermes/supported-hermes.json"
+      - "scripts/hermes/**"
+      - ".github/workflows/hermes-install.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "assets/pistisai/hermes/supported-hermes.json"
+      - "scripts/hermes/**"
+      - ".github/workflows/hermes-install.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hermes-install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: "Install pinned Hermes and check health"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Install the supported Hermes version
+        run: bash scripts/hermes/install-hermes.sh --venv "$RUNNER_TEMP/hermes-venv"
+
+      - name: Installed version equals the declared version
+        run: bash scripts/hermes/install-hermes.sh --venv "$RUNNER_TEMP/hermes-venv" --verify-only
+
+      - name: A different declared version fails the check
+        run: |
+          python3 -I - "$RUNNER_TEMP/other-manifest.json" <<'PY'
+          import json, sys
+          manifest = json.load(open("assets/pistisai/hermes/supported-hermes.json"))
+          manifest["version"] = "0.0.1"
+          json.dump(manifest, open(sys.argv[1], "w"))
+          PY
+          if HERMES_MANIFEST="$RUNNER_TEMP/other-manifest.json" \
+            bash scripts/hermes/install-hermes.sh --venv "$RUNNER_TEMP/hermes-venv" --verify-only; then
+            echo "The version check passed for a version that differs from the install" >&2
+            exit 1
+          fi
+
+      - name: Health check on loopback
+        run: bash scripts/hermes/health-check-hermes.sh --venv "$RUNNER_TEMP/hermes-venv"
+
+      - name: Hermes absent fails, it does not skip
+        run: |
+          if bash scripts/hermes/health-check-hermes.sh --venv "$RUNNER_TEMP/no-such-venv"; then
+            echo "The health check passed without Hermes installed" >&2
+            exit 1
+          fi

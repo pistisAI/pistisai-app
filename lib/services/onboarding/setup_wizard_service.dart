@@ -7,6 +7,7 @@ import 'package:pistisai/config/app_config.dart';
 import 'package:pistisai/utils/logger.dart';
 import 'package:pistisai/services/hermes/hermes_bot_install_service.dart';
 import 'package:pistisai/services/hermes/hermes_endpoint_resolver.dart';
+import 'package:pistisai/services/hermes/hermes_installer.dart';
 import 'package:pistisai/services/hermes/hermes_local_agent_api.dart';
 import 'package:pistisai/services/provider_discovery_service.dart';
 import 'package:pistisai/services/setup_status_service.dart';
@@ -133,6 +134,7 @@ enum _WizardOperation {
 enum WizardStepKind {
   welcome,
   location,
+  hermesInstall,
   tailscaleDiscovery,
   hermesUrl,
   connectionTest,
@@ -154,6 +156,10 @@ class SetupWizardService extends ChangeNotifier {
   final HermesLocalAgentApi? _localAgentApi;
   final HermesBotInstallService? _botInstaller;
 
+  /// Installs the supported Hermes. Null where the app cannot (web, mobile),
+  /// and then the wizard has no install step.
+  final HermesInstaller? hermesInstaller;
+
   WizardState _state =
       const WizardState(selectedMethod: ConnectionMethod.hermes);
   Timer? _testTimeoutTimer;
@@ -172,6 +178,7 @@ class SetupWizardService extends ChangeNotifier {
     HermesEndpointResolver? hermesResolver,
     this._localAgentApi,
     this._botInstaller,
+    this.hermesInstaller,
   })  : _hermesResolver = hermesResolver ?? HermesEndpointResolver();
 
   WizardState get state => _state;
@@ -960,6 +967,10 @@ class SetupWizardService extends ChangeNotifier {
       WizardStepKind.welcome,
       WizardStepKind.location,
     ];
+    if (_state.hermesLocation == HermesLocation.local &&
+        hermesInstaller != null) {
+      kinds.add(WizardStepKind.hermesInstall);
+    }
     if (_state.hermesLocation == HermesLocation.tailscale) {
       kinds.add(WizardStepKind.tailscaleDiscovery);
     }

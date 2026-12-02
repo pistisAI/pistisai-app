@@ -35,6 +35,7 @@ These come from the product's promises to users (README, privacy policy) and the
 - `backend/auth/` — quarantined legacy Auth0 package (CommonJS). `node handlers.js` exits non-zero and does not listen. Active auth is Cloudflare Access in `services/api-backend`. Do not start it.
 - `services/sdk/` — TypeScript SDK (ESM, Node `>=18`), `main: dist/index.js` — run `npm run build` (`tsc`) before use
 - `services/openclaw-skills/` — avatar personality skill, tests use **Vitest** (`vitest run`), not Jest
+- `assets/pistisai/hermes/supported-hermes.json` — the one supported Hermes version (pinned PyPI version, wheel SHA-256, Python range); read by `lib/services/hermes/hermes_installer.dart`, `scripts/hermes/*.sh` and the `hermes-install.yml` job. Bump it in one place, then rerun `bash scripts/hermes/install-hermes.sh --venv DIR && bash scripts/hermes/health-check-hermes.sh --venv DIR`
 - `lib/shared/` — separate shared package (Dart `>=3.9.0 <4.0.0`, version `1.0.6+33`) needing its own `flutter pub get`
 - Discovery defaults: OpenClaw Gateway `localhost:18789`, Hermes `127.0.0.1:8642`, Ollama `localhost:11434`, LM Studio `localhost:1234`
 
