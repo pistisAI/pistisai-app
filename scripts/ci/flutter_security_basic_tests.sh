@@ -9,6 +9,7 @@ flutter test \
   test/database/local_brain_encryption_test.dart \
   test/smoke/ \
   test/config/ \
+  test/l10n/ \
   test/services/onboarding/mobile_connection_service_test.dart \
   test/screens/onboarding/mobile_connection_screen_test.dart \
   test/screens/onboarding/local_model_capability_card_test.dart \
