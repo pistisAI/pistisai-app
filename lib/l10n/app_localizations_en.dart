@@ -5668,6 +5668,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hermesFailBudget =>
       'The install took longer than the allowed time and was stopped.';
 
+  @override
   String get emailTriageAccountLabel => 'Mailbox';
 
   @override
