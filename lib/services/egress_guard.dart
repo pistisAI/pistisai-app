@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../brand/brand.dart';
 import '../brand/brand_config.dart';
+import '../config/app_config.dart';
 import 'cloud_egress.dart';
 
 /// Why [EgressGuard] allowed or refused a request. Holds a host and a
@@ -94,11 +95,24 @@ class EgressGuard {
     return hosts;
   }
 
-  /// [thirdPartyHosts] plus the hosts of [brand] (the baked brand by default).
-  static Set<String> defaultRegisteredHosts([BrandConfig? brand]) => <String>{
-    ...thirdPartyHosts,
-    ...brandHosts(brand),
-  };
+  /// [thirdPartyHosts] plus the hosts of [brand] (the baked brand by default)
+  /// plus the Cloudflare Access team host the build actually uses
+  /// ([AppConfig.cloudflareAccessTeamDomain], which a
+  /// `--dart-define=CF_ACCESS_TEAM_DOMAIN` can override). [accessTeamDomain]
+  /// replaces that lookup, for tests.
+  static Set<String> defaultRegisteredHosts([
+    BrandConfig? brand,
+    String? accessTeamDomain,
+  ]) {
+    final access = (accessTeamDomain ?? AppConfig.cloudflareAccessTeamDomain)
+        .trim()
+        .toLowerCase();
+    return <String>{
+      ...thirdPartyHosts,
+      ...brandHosts(brand),
+      if (access.isNotEmpty) access,
+    };
+  }
 
   /// Process-wide guard used by the shared client factories. Replace it in
   /// tests; wire [onDecision] to a ledger once one exists.
