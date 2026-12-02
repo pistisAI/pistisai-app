@@ -147,3 +147,12 @@ After Dokploy marks the deploy healthy:
 4. Actions: `gh run list --workflow=deploy-web.yml --limit 3` and the same for `deploy-backend.yml`. Both the `deploy_dokploy` job and the purge job succeed once the secrets are configured. The job summary of `deploy_dokploy` carries the audit line.
 
 A registry pull error in the Dokploy logs means the GHCR credential is missing `read:packages`, or the image tag does not exist. A database error in the api-backend logs means `DB_HOST` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` are empty or the database is not on `dokploy-network`.
+
+## Notifications
+
+Deploy, build-error and backup events post to the ops Slack channel. Dokploy's own `slack` channel needs an incoming webhook URL, which cannot be created from this repository, so the notification uses Dokploy's `custom` channel against a small relay on the host: [ops/dokploy-notify](../../ops/dokploy-notify/README.md). The relay authenticates the request by a secret path and posts to Slack with the bot token.
+
+Two things to keep in mind:
+
+- The custom payload carries no repo, commit, branch, duration or artifact list, and no backup size, age or location. Notifications render what Dokploy sends; anything more needs a Dokploy source change or a second data source.
+- The email channel has no SMTP credential in this project. Until one exists, Slack is the only notification channel.
