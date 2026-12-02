@@ -9462,6 +9462,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another mailbox'**
   String get imapAddAnother;
+
   /// No description provided for @hermesInstallTitle.
   ///
   /// In en, this message translates to:
