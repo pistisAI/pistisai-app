@@ -7,6 +7,7 @@ import '../utils/web_interop_stub.dart'
 
 import '../config/app_config.dart';
 import 'package:pistisai/brand/brand.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Whether the user allows client logs to leave the device.
 typedef LogUploadConsent = Future<bool> Function();
@@ -34,7 +35,7 @@ class LogBufferService {
 
   LogBufferService._internal()
       : maxEntries = 500,
-        _dio = Dio(
+        _dio = EgressGuard.live.guardedDio(
           BaseOptions(
             baseUrl: AppConfig.apiBaseUrl,
             connectTimeout: const Duration(seconds: 10),

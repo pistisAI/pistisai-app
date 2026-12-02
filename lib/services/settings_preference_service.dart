@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import '../database/local_brain_key_store.dart';
 import 'deployment_profile.dart';
+import 'user_endpoint_hosts.dart';
 
 enum BackendType { hermes }
 
@@ -532,6 +533,7 @@ class SettingsPreferenceService {
       await prefs.remove(_gatewayUrlKey);
     } else {
       await prefs.setString(_gatewayUrlKey, value);
+      UserEndpointHosts.instance.remember(value);
     }
   }
 
@@ -591,6 +593,7 @@ class SettingsPreferenceService {
       await prefs.remove(_hermesUrlKey);
     } else {
       await prefs.setString(_hermesUrlKey, AppConfig.normalizeHermesUrl(value));
+      UserEndpointHosts.instance.remember(value);
     }
   }
 

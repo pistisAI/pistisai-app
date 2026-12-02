@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Subagent Registry Service
 ///
@@ -33,7 +34,7 @@ class SubagentRegistryService {
     http.Client? client,
     this._accessToken,
   })  : _apiBaseUrl = apiBaseUrl ?? AppConfig.adminServerUrl,
-        _client = client ?? http.Client();
+        _client = client ?? EgressGuard.live.wrapClient();
 
   Future<Map<String, String>> _headers() async {
     final headers = {'Content-Type': 'application/json'};

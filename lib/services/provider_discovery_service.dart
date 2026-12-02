@@ -6,6 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'package:pistisai/models/provider_configuration.dart';
 import 'package:pistisai/services/hermes/hermes_endpoint_resolver.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
+import 'package:pistisai/services/egress_guard.dart';
+
+/// Client for the one-shot calls in this file; refuses hosts that are not
+/// local, registered or user-configured (#1347).
+final http.Client _egressHttp = EgressGuard.live.wrapClient();
 
 /// Provider Discovery Service
 /// Discovers agent runtimes and optional support model providers.
@@ -96,7 +101,7 @@ class ProviderDiscoveryService {
     final url = Uri.parse('http://$host:$port/v1/models');
 
     try {
-      final response = await http.get(url).timeout(_scanTimeout);
+      final response = await _egressHttp.get(url).timeout(_scanTimeout);
 
       if (response.statusCode == 200) {
         debugPrint('[ProviderDiscovery] Found LM Studio at $url');
@@ -146,7 +151,7 @@ class ProviderDiscoveryService {
         }
       }
       final healthUrl = Uri.parse('$baseUrl/health');
-      final response = await http.get(healthUrl).timeout(_scanTimeout);
+      final response = await _egressHttp.get(healthUrl).timeout(_scanTimeout);
       debugPrint('[ProviderDiscovery] Found Hermes Agent at $baseUrl');
       return ProviderInfo(
         id: 'hermes_discovered',
@@ -218,7 +223,7 @@ class ProviderDiscoveryService {
     final tagsUrl = Uri.parse('$baseUrl/api/tags');
 
     try {
-      final response = await http.get(tagsUrl).timeout(_scanTimeout);
+      final response = await _egressHttp.get(tagsUrl).timeout(_scanTimeout);
 
       if (response.statusCode == 200) {
         final models = _extractOllamaModels(response.body);
@@ -496,7 +501,7 @@ Future<int> countLoadedModels(
   if (!loopbackHosts.contains(url.host.toLowerCase())) return 0;
   try {
     final response =
-        await (client?.get(url) ?? http.get(url)).timeout(_loadedModelTimeout);
+        await (client?.get(url) ?? _egressHttp.get(url)).timeout(_loadedModelTimeout);
     if (response.statusCode != 200) return 0;
     final data = jsonDecode(response.body);
     if (data is Map && data[key] is List) return (data[key] as List).length;

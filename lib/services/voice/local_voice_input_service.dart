@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 import 'voice_conversation_service.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// UI-facing state for the local voice input path.
 class LocalVoiceInputSnapshot {
@@ -201,6 +202,7 @@ class LocalVoiceInputService extends ChangeNotifier {
 
     final client = HttpClient();
     try {
+      EgressGuard.live.ensureAllowed(Uri.parse(sttUrl));
       final request = await client.postUrl(Uri.parse(sttUrl));
       request.headers.set('Content-Type', 'multipart/form-data; boundary=$boundary');
       request.headers.set('Content-Length', body.length.toString());
@@ -260,7 +262,9 @@ class LocalVoiceInputService extends ChangeNotifier {
     final client = HttpClient();
     client.connectionTimeout = const Duration(seconds: 2);
     try {
-      final request = await client.getUrl(Uri.parse(sttUrl.replaceAll('/v1/audio/transcriptions', '/health')));
+      final healthUri = Uri.parse(sttUrl.replaceAll('/v1/audio/transcriptions', '/health'));
+      EgressGuard.live.ensureAllowed(healthUri);
+      final request = await client.getUrl(healthUri);
       final response = await request.close();
       return response.statusCode == 200;
     } catch (_) {

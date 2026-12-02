@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
 import 'package:uuid/uuid.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Memory Service
 /// Manages avatar long-term memory with vector embeddings for semantic search
@@ -26,6 +27,7 @@ class MemoryService {
   /// Generate embedding vector for text using LM Studio embedding endpoint.
   Future<List<double>> _generateEmbedding(String text) async {
     try {
+      EgressGuard.live.ensureAllowed(Uri.parse(_embeddingEndpoint));
       final client = HttpClient();
       final request = await client.postUrl(Uri.parse(_embeddingEndpoint));
       request.headers.contentType = ContentType.json;

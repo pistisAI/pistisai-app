@@ -4,6 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:pistisai/brand/brand_copy.dart';
 import 'package:pistisai/config/app_config.dart';
+import 'package:pistisai/services/egress_guard.dart';
+
+/// Client for the one-shot calls in this file; refuses hosts that are not
+/// local, registered or user-configured (#1347).
+final http.Client _egressHttp = EgressGuard.live.wrapClient();
 
 /// What a local Hermes URL turned out to be.
 enum HermesEndpointKind {
@@ -182,7 +187,7 @@ const String hermesUnreachableMessage =
 /// GET [uri] and return the status code, or null on failure.
 Future<int?> probeHermesEndpoint(Uri uri) async {
   try {
-    final response = await http.get(uri).timeout(const Duration(seconds: 3));
+    final response = await _egressHttp.get(uri).timeout(const Duration(seconds: 3));
     return response.statusCode;
   } catch (_) {
     return null;

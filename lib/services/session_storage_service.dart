@@ -7,13 +7,14 @@ import '../models/user_model.dart';
 import '../models/session_model.dart';
 import '../config/app_config.dart';
 import '../database/local_brain_key_store.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Session storage service for managing authentication sessions in PostgreSQL
 class SessionStorageService {
   static const String _sessionTokenKey = 'session_token';
 
   final String _baseUrl = AppConfig.apiBaseUrl;
-  final Dio _dio = Dio();
+  final Dio _dio = EgressGuard.live.guardedDio();
   final LocalBrainKeyVault _secureVault;
   SessionModel? _currentSession;
 

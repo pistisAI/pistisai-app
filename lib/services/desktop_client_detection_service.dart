@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import '../config/app_config.dart';
 import 'auth_service.dart';
 import 'cloud_egress.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Service to detect if desktop clients are connected to the web interface
 ///
@@ -38,7 +39,7 @@ class DesktopClientDetectionService extends ChangeNotifier {
     this._cloudAllowed,
     Dio? dio,
     bool? enabledOnThisPlatform,
-  })  : _dio = dio ?? Dio(),
+  })  : _dio = dio ?? EgressGuard.live.guardedDio(),
         _enabledOnThisPlatform = enabledOnThisPlatform ?? kIsWeb {
     _setupDio();
   }

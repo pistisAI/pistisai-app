@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'voice_conversation_service.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 class HermesVoiceBridgeService {
   HermesVoiceBridgeService({
@@ -129,6 +130,7 @@ class HermesVoiceBridgeService {
     final client = HttpClient();
     client.connectionTimeout = const Duration(seconds: 2);
     try {
+      EgressGuard.live.ensureAllowed(Uri.parse(_healthUrl));
       final request = await client.getUrl(Uri.parse(_healthUrl));
       final response = await request.close();
       if (response.statusCode != 200) {

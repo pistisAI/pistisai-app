@@ -2,6 +2,7 @@ import 'package:logging/logging.dart';
 
 import '../models/provider_configuration.dart';
 import '../services/providers/hermes_provider.dart';
+import 'user_endpoint_hosts.dart';
 
 final Logger _log = Logger('ProviderConfigurationManager');
 
@@ -16,6 +17,7 @@ class ProviderConfigurationManager {
 
   Future<void> setConfiguration(ProviderConfiguration configuration) async {
     _configurations[configuration.providerId] = configuration;
+    UserEndpointHosts.instance.remember(configuration.baseUrl);
   }
 
   /// Backward-compatible alias for the main runtime selection.

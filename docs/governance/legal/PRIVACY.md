@@ -92,17 +92,25 @@ app sends:
 Turning the switch off stops new uploads but does not delete data already on our
 server.
 
-**Host allowlist (partial).** The cloud model providers (GLM, Kimi, Gemini) and
-the update check use a client that refuses any request to a host that is not on
-this device or local network and is not in our published list of hosts. Other
-parts of the app do not use this client yet.
+**Host allowlist (partial).** Most of the app's own HTTP clients refuse any
+request to a host that is not on this device or local network, not in our
+published list of hosts, and not the address of an endpoint you configured (your
+agent gateway or Hermes URL, or the base URL of a provider you added). This
+covers the cloud model providers (GLM, Kimi, Gemini), the update check, the
+calls to the Hermes runtime and local model servers, the account, admin,
+conversation, backup, billing and log-upload calls to our server, the device
+connector and the brain sync. It does not yet cover the mobile hub pairing probe,
+the developer API tester in the debug screen, WebSocket and tunnel connections,
+mailbox (IMAP/SMTP) connections and
+third-party SDKs. The hosts of your configured endpoints are read from your
+saved settings and kept in memory; only host names are kept.
 
 **Request ledger (on this device, guarded clients only).** For each request made
 through that client, allowed or refused, the app writes one row to the local
 database on this device: the time, the host name, the reason code and whether
 it was allowed. It does not store the path, query string, headers or body. The
 newest 5,000 rows are kept and older rows are deleted. The ledger is not sent
-to us. It covers only the clients listed above, not every request the app
+to us. It covers only the guarded clients described above, not every request the app
 makes, and the app has no screen to view or export it yet.
 
 **Chat history on our server.** The app sends your conversations to our server

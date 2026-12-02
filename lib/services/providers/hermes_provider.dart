@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:logging/logging.dart';
 import 'package:http/http.dart' as http;
+import 'package:pistisai/services/egress_guard.dart';
 
 final Logger _log = Logger('HermesProvider');
 
@@ -21,7 +22,7 @@ class HermesProvider {
   HermesProvider({
     this._baseUrl = 'http://localhost:1337',
     required this._apiKey,
-  })  : _client = http.Client();
+  })  : _client = EgressGuard.live.wrapClient();
 
   /// Make a chat completion request.
   ///

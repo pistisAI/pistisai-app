@@ -11,6 +11,7 @@ import 'auth_logger.dart';
 // Conditional import for web interop
 import '../utils/web_interop_stub.dart'
     if (dart.library.html) '../utils/web_interop.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Administrative data flush service for Pistisai
 ///
@@ -45,7 +46,7 @@ class AdminDataFlushService extends ChangeNotifier {
     FlutterSecureStorage? secureStorage,
     this._conversationStorage,
     this._cloudAllowed,
-  })  : _dio = dio ?? Dio(),
+  })  : _dio = dio ?? EgressGuard.live.guardedDio(),
         _secureStorage = secureStorage ?? const FlutterSecureStorage() {
     _setupDio();
   }

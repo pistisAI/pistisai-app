@@ -8,6 +8,7 @@ import '../hardware/local_model_harness.dart';
 import '../hermes/hermes_endpoint_resolver.dart';
 import '../knowledge/knowledge_embedding_client.dart';
 import 'chart_of_accounts.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// A model on this computer that can pick a category code for a draft.
 ///
@@ -111,7 +112,7 @@ class LoopbackCategoryModel implements LocalCategoryModel {
     _kind = null;
     _base = null;
     _model = null;
-    final http.Client client = _client ?? http.Client();
+    final http.Client client = _client ?? EgressGuard.live.wrapClient();
     try {
       final LocalModelHarnessDetection d = await _detect();
       final LocalModelHarnessKind kind = d.kind;
@@ -184,7 +185,7 @@ class LoopbackCategoryModel implements LocalCategoryModel {
     if (base == null || model == null || kind == null || !_isLoopback(base)) {
       return null;
     }
-    final http.Client client = _client ?? http.Client();
+    final http.Client client = _client ?? EgressGuard.live.wrapClient();
     try {
       final bool ollama = kind == LocalModelHarnessKind.ollama;
       final Uri uri =

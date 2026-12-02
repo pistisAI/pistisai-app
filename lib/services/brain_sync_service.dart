@@ -5,6 +5,11 @@ import 'package:http/http.dart' as http;
 import 'package:drift/drift.dart';
 import '../database/local_brain.dart';
 import 'package:pistisai/brand/brand.dart';
+import 'package:pistisai/services/egress_guard.dart';
+
+/// Client for the one-shot calls in this file; refuses hosts that are not
+/// local, registered or user-configured (#1347).
+final http.Client _egressHttp = EgressGuard.live.wrapClient();
 
 /// Service to synchronize local Drift database with cloud PostgreSQL
 class BrainSyncService {
@@ -185,7 +190,7 @@ class BrainSyncService {
           'timestamp': event.timestamp.toIso8601String(),
         };
 
-        final response = await http.post(
+        final response = await _egressHttp.post(
           Uri.parse('$_backendUrl/api/agent/events'),
           headers: {
             'Content-Type': 'application/json',
@@ -218,7 +223,7 @@ class BrainSyncService {
       switch (op.operation) {
         case 'insert':
         case 'update':
-          response = await http.post(
+          response = await _egressHttp.post(
             url,
             headers: {
               'Content-Type': 'application/json',
@@ -228,7 +233,7 @@ class BrainSyncService {
           );
           break;
         case 'delete':
-          response = await http.delete(
+          response = await _egressHttp.delete(
             url,
             headers: {
               if (_authToken != null) 'Authorization': 'Bearer $_authToken',
@@ -250,7 +255,7 @@ class BrainSyncService {
   /// Download recent events from cloud
   Future<int> _downloadRecentEvents() async {
     try {
-      final response = await http.get(
+      final response = await _egressHttp.get(
         Uri.parse('$_backendUrl/api/agent/events?limit=100'),
         headers: {
           if (_authToken != null) 'Authorization': 'Bearer $_authToken',

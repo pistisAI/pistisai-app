@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pistisai/brand/brand.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Semantic version components
 class VersionComponents {
@@ -160,8 +161,10 @@ class AutoUpdateService extends ChangeNotifier {
     final client = HttpClient();
 
     try {
-      final request = await client.getUrl(Uri.parse(
-          'https://api.github.com/repos/${Brand.current.githubRepoSlug}/releases/latest'));
+      final releaseUri = Uri.parse(
+          'https://api.github.com/repos/${Brand.current.githubRepoSlug}/releases/latest');
+      EgressGuard.live.ensureAllowed(releaseUri);
+      final request = await client.getUrl(releaseUri);
       final response = await request.close();
 
       if (response.statusCode != 200) {

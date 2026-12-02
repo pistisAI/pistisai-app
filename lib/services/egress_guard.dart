@@ -104,6 +104,12 @@ class EgressGuard {
   /// tests; wire [onDecision] to a ledger once one exists.
   static EgressGuard instance = EgressGuard(onDecision: _logRefusal);
 
+  /// A guard that asks [instance] at request time. Long-lived clients (a Dio
+  /// held in a field, a client built before the locator replaces [instance])
+  /// use this one, so they always follow the current guard, its ledger and its
+  /// user-configured hosts.
+  static final EgressGuard live = _LiveEgressGuard();
+
   final Set<String> _registered;
   final Set<String> Function()? _userHosts;
 
@@ -146,6 +152,13 @@ class EgressGuard {
       // A failing sink must never turn into a sent or a lost request.
     }
     return decision;
+  }
+
+  /// For clients that cannot take a wrapper (`dart:io` `HttpClient`): checks
+  /// [uri] and throws [EgressBlockedException] when it is refused.
+  void ensureAllowed(Uri uri) {
+    final decision = check(uri);
+    if (!decision.allowed) throw EgressBlockedException(decision.host);
   }
 
   /// An [http.Client] that refuses requests this guard does not allow.
@@ -198,4 +211,15 @@ class GuardedHttpClient extends http.BaseClient {
 
   @override
   void close() => _inner.close();
+}
+
+/// Delegates every decision to [EgressGuard.instance]. See [EgressGuard.live].
+class _LiveEgressGuard extends EgressGuard {
+  _LiveEgressGuard() : super(registeredHosts: const <String>{});
+
+  @override
+  EgressDecision evaluate(Uri uri) => EgressGuard.instance.evaluate(uri);
+
+  @override
+  EgressDecision check(Uri uri) => EgressGuard.instance.check(uri);
 }

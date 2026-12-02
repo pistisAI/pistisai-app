@@ -1,6 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:pistisai/services/egress_guard.dart';
+
+/// Client for the one-shot calls in this file; refuses hosts that are not
+/// local, registered or user-configured (#1347).
+final http.Client _egressHttp = EgressGuard.live.wrapClient();
 
 /// Tailscale VPN integration for secure mobile-to-PC connectivity.
 ///
@@ -28,7 +33,7 @@ class TailscaleIntegrationService {
   /// Check if Tailscale daemon is running
   Future<bool> isTailscaleDaemonRunning() async {
     try {
-      final response = await http.get(
+      final response = await _egressHttp.get(
         Uri.parse(_tailscaleStatusEndpoint),
       ).timeout(_apiTimeout);
 
@@ -42,7 +47,7 @@ class TailscaleIntegrationService {
   /// Get Tailscale status and device information
   Future<TailscaleStatus?> getTailscaleStatus() async {
     try {
-      final response = await http.get(
+      final response = await _egressHttp.get(
         Uri.parse(_tailscaleStatusEndpoint),
       ).timeout(_apiTimeout);
 
@@ -62,7 +67,7 @@ class TailscaleIntegrationService {
   /// Get list of connected Tailscale peers (other devices on the network)
   Future<List<TailscalePeer>> getTailscalePeers() async {
     try {
-      final response = await http.get(
+      final response = await _egressHttp.get(
         Uri.parse(_tailscalePeersEndpoint),
       ).timeout(_apiTimeout);
 
@@ -153,7 +158,7 @@ class TailscaleIntegrationService {
       final url = await getHermesApiUrlViaTs(hermesPort: hermesPort);
       if (url == null) return false;
 
-      final response = await http.get(
+      final response = await _egressHttp.get(
         Uri.parse('$url/health'),
       ).timeout(_apiTimeout);
 

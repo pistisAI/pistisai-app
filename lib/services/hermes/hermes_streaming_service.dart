@@ -16,6 +16,8 @@ import '../agent_session/hermes_owned_session.dart';
 import '../streaming_service.dart';
 import 'hermes_session_transcript.dart';
 import '../../utils/logger.dart';
+import 'package:pistisai/services/egress_guard.dart';
+import 'package:pistisai/services/user_endpoint_hosts.dart';
 
 /// Streaming service for the first-class Hermes **pistisai** messaging platform.
 ///
@@ -111,7 +113,9 @@ class HermesStreamingService extends StreamingService {
     this._client,
     this._transcriptFetchTimeout = const Duration(seconds: 30),
     this._mappingRefreshInterval = const Duration(minutes: 1),
-  })  : _baseUrl = baseUrl ?? 'http://127.0.0.1:8642';
+  })  : _baseUrl = baseUrl ?? 'http://127.0.0.1:8642' {
+    UserEndpointHosts.instance.remember(_baseUrl);
+  }
 
   String get baseUrl => _baseUrl;
 
@@ -124,6 +128,7 @@ class HermesStreamingService extends StreamingService {
     _baseUrl = trimmed.endsWith('/')
         ? trimmed.substring(0, trimmed.length - 1)
         : trimmed;
+    UserEndpointHosts.instance.remember(_baseUrl);
   }
 
   /// Apply a bearer key after pairing with a remote hub (#981). Without
@@ -153,7 +158,7 @@ class HermesStreamingService extends StreamingService {
 
   @override
   Future<void> establishConnection() async {
-    _client ??= http.Client();
+    _client ??= EgressGuard.live.wrapClient();
     try {
       final response = await _client!
           .get(
@@ -253,7 +258,7 @@ class HermesStreamingService extends StreamingService {
     return HermesOwnedSessionApi(
       baseUrl: _baseUrl,
       headers: _headers,
-      client: _client ?? http.Client(),
+      client: _client ?? EgressGuard.live.wrapClient(),
     );
   }
 
@@ -406,7 +411,7 @@ class HermesStreamingService extends StreamingService {
     try {
       final id = await _resolvePistisaiSessionId();
       if (id == null) return const [];
-      final client = _client ?? http.Client();
+      final client = _client ?? EgressGuard.live.wrapClient();
       final response = await client.get(
         Uri.parse(
           '$_baseUrl/api/sessions/${Uri.encodeComponent(id)}/messages'
@@ -612,7 +617,7 @@ class HermesStreamingService extends StreamingService {
     bool refreshMapping = false,
   }) async {
     try {
-      final client = _client ?? http.Client();
+      final client = _client ?? EgressGuard.live.wrapClient();
       final runtimeId = _sessionForConversation(sessionId);
 
       Future<http.Response> getMessages(String id) {
@@ -714,7 +719,7 @@ class HermesStreamingService extends StreamingService {
   /// active `source=pistisai` session.
   Future<String?> _resolvePistisaiSessionId() async {
     try {
-      final client = _client ?? http.Client();
+      final client = _client ?? EgressGuard.live.wrapClient();
       final response = await client.get(
         // Ask for this app's own chat only: other chats can also carry
         // source=pistisai, and the most recent of those is not ours (#629).
@@ -788,7 +793,7 @@ class HermesStreamingService extends StreamingService {
     final payload = _personalityPayload;
     if (payload == null || !_personalityPending) return false;
     try {
-      _client ??= http.Client();
+      _client ??= EgressGuard.live.wrapClient();
       final response = await _client!
           .post(
             Uri.parse('$_baseUrl/api/pistisai/personality'),
@@ -828,7 +833,7 @@ class HermesStreamingService extends StreamingService {
 
   Future<void> _fetchModels() async {
     try {
-      final client = _client ?? http.Client();
+      final client = _client ?? EgressGuard.live.wrapClient();
       final response = await client
           .get(
             Uri.parse('$_baseUrl/v1/models'),

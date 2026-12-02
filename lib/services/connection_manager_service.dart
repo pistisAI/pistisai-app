@@ -12,6 +12,7 @@ import 'agent_runtime/hermes_runtime_client.dart';
 import 'hermes/hermes_streaming_service.dart';
 import 'settings_preference_service.dart' as preferences;
 import 'streaming_service.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 final Logger _log = Logger('ConnectionManagerService');
 
@@ -112,6 +113,7 @@ class ConnectionManagerService extends ChangeNotifier {
   Future<void> loadGatewayToken() async {
     try {
       final url = Uri.parse('http://127.0.0.1:8080/api/gateway/token');
+      EgressGuard.live.ensureAllowed(url);
       final client = HttpClient();
       final request = await client.getUrl(url);
       final response = await request.close();

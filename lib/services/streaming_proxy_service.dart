@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../config/app_config.dart';
 import 'auth_service.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Represents a queued request for parallel processing
 class _QueuedRequest {
@@ -35,7 +36,7 @@ class StreamingProxyService extends ChangeNotifier {
   final String _baseUrl;
   final Duration _timeout;
   final AuthService? _authService;
-  final Dio _dio = Dio();
+  final Dio _dio = EgressGuard.live.guardedDio();
 
   // Connection multiplexing and parallel processing
   final Queue<_QueuedRequest> _requestQueue = Queue<_QueuedRequest>();

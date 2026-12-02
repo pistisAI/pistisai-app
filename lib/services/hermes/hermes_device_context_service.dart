@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Reports this desktop/mobile session's device context to Hermes.
 ///
@@ -16,7 +17,7 @@ class HermesDeviceContextService {
     required this.baseUrl,
     this.apiKey,
     http.Client? client,
-  }) : _client = client ?? http.Client();
+  }) : _client = client ?? EgressGuard.live.wrapClient();
 
   final String baseUrl;
   final String? apiKey;
