@@ -239,6 +239,58 @@ The `pg_dump` and `psql` major version must match the server's (CI uses 17,
 the version in `docker-compose.yml`). Without `RESTORE_ROUNDTRIP=1` the test
 fails on purpose instead of being skipped.
 
+## Retention policy — defined in code, not in force
+
+**Status on 2026-12-02: no backup destination that survives the host exists, so
+no retention policy is in force.** `BACKUP_DIR` is `/app/backups`, a named
+Docker volume on the same VPS as the database. Losing the host loses the
+database and every "backup" with it. Dokploy's own Volume Backups cannot run
+either: they require an S3 destination and
+`GET /api/trpc/destination.all` returns `[]` on the production instance.
+
+The rule below is what will apply the moment a host-surviving destination
+exists. Its effective date is the date the first backup verifies there — no
+planned date is written in advance (owner decision, 2026-12-02).
+
+### What the code does today
+
+`services/api-backend/services/backup-recovery-service.js`:
+
+- `BACKUP_RETENTION_DAYS` defaults to **30** (line 104-106), `MAX_BACKUPS` to
+  **10** (line 107-108). The 90-day figure this policy is written against is not
+  configured anywhere yet.
+- `_cleanupOldBackups()` (line 963) deletes backups older than
+  `retentionDays`, then keeps only the newest `maxBackups`.
+- It is called once, from `createFullBackup()` (line 367). **There is no
+  scheduler**, so an idle deployment never purges and never backs up.
+
+### A hazard to close before enabling
+
+The purge is age-first and unconditional: if every retained backup is older
+than the retention window, **all of them are deleted, including the last one
+that verified**. Making the newest verified backup undeletable is a
+precondition for turning this on, not a nicety.
+
+### Verification procedure
+
+Run against a backup before treating it as one:
+
+1. `gzip -t <file>` — the archive decompresses.
+2. Count `CREATE TABLE` and `COPY` statements — on 2026-12-02 the production
+   dump had **83 and 83**.
+3. `verifyBackup(<id>)` returns `{ verified: true }` — the SHA-256 matches the
+   file on disk.
+4. Record the checksum next to the backup id.
+
+`verifyBackup` proves the file is intact; it does not prove the dump restores.
+Restoring is the round trip described above, and on this deployment it has
+never been done.
+
+### Responsible party
+
+Zoid runs the verification and records the result. Christopher approves the
+destination and the retention numbers, and reviews them at each release.
+
 ## Configuration
 
 ### Environment Variables
