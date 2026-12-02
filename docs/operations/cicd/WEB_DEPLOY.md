@@ -37,14 +37,14 @@ The exact `flutter_bootstrap.js` location exists because the long-cache regex wo
 
 ## Pipeline
 
-`deploy-web.yml` runs on push to `main` (ignoring docs/markdown/image-only changes) or on `workflow_dispatch`. See [Deploy trigger chain](DEPLOY_TRIGGER_CHAIN.md).
+`deploy-web.yml` runs on a push of a `v*` version tag, or on `workflow_dispatch` whose ref is a tag. A push to `main` does not deploy. The job that publishes the image uses the GitHub Environment `production` and waits for approval. See [Deploy trigger chain](DEPLOY_TRIGGER_CHAIN.md).
 
-1. **analyze** — Flutter pin from `pubspec.yaml` on `ubuntu-24.04`, `flutter pub get`, `flutter analyze lib/`.
+1. **analyze** — Check the tag against the version files, then Flutter pin from `pubspec.yaml` on `ubuntu-24.04`, `flutter pub get`, `flutter analyze lib/`.
 2. **build_and_push** — Build `Dockerfile.web` and push `ghcr.io/pistisai/pistisai-app-web:{version}` and `:latest`. `{version}` is the `version` field in `assets/version.json`. The job fails if the build action returns no digest.
 3. **deploy_dokploy** — Ask Dokploy to pull and start that image. A webhook (`DOKPLOY_WEBHOOK_URL`) wins over the API (`DOKPLOY_API_URL`, `DOKPLOY_API_KEY`, `DOKPLOY_WEB_APPLICATION_ID`). The webhook body is a registry push whose tag is `latest`. If nothing is configured the step fails with an `::error::` naming the missing secrets, so the purge never runs.
 4. **purge_cache** — Wait until the public site serves `flutter_bootstrap.js?v={version}.{build_number}` from this build, then purge the whole Cloudflare zone. The job, and so the deploy, fails if `CLOUDFLARE_CACHE_PURGE_TOKEN` or `CF_ZONE_ID` is unset, the new version is not served within 10 minutes, or Cloudflare does not answer `success`. `WEB_SERVED_VERSION_URL` overrides the default `https://pistisai.app/`.
 
-Desktop, mobile, and backend workflows start from a completed Web Deploy run. See [CI/CD Quick Reference](CI_CD_QUICK_REFERENCE.md).
+Desktop, mobile, and backend workflows start from the same tag push, not from Web Deploy. See [CI/CD Quick Reference](CI_CD_QUICK_REFERENCE.md).
 
 ### Deploy with Docker Compose
 
