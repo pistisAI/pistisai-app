@@ -1,0 +1,87 @@
+name: "Approval spike (park and resume)"
+
+# Manual only. Runs the WP-14a / #1351 experiment against the pinned Hermes:
+# scripts/spikes/approval/run_spike.py. The pinned runtime comes from the
+# shared hermes-service action (install, health, version check); the spike
+# then stops that instance and starts its own Hermes processes, because it
+# kills and restarts them on purpose.
+#
+# No model key is used. A scripted stub stands in for the model, so nothing
+# leaves the runner beyond the package downloads. Nothing is deployed and
+# nothing in the product changes. See
+# docs/development/spikes/APPROVAL_PARK_RESUME_SPIKE.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      idle_seconds:
+        description: "Seconds Hermes and the app stay dead between kill and restart (330 outlives Hermes' own timeouts)"
+        required: false
+        default: "330"
+      controls:
+        description: "Also run the in-hook wait control"
+        required: false
+        type: boolean
+        default: true
+      control_seconds:
+        description: "Length of the in-hook wait in the control (330 crosses the 300 s the runtime contract documents)"
+        required: false
+        default: "330"
+
+concurrency:
+  group: approval-spike-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  spike:
+    name: "Park and resume against the pinned Hermes"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Pinned Hermes (install and health check only)
+        uses: ./.github/actions/hermes-service
+
+      - name: Stop the shared instance, the spike runs its own
+        shell: bash
+        run: bash scripts/hermes/stop-hermes.sh --state-dir "$RUNNER_TEMP/hermes-state"
+
+      - name: Run the experiment
+        shell: bash
+        env:
+          IDLE_SECONDS: ${{ inputs.idle_seconds }}
+          CONTROLS: ${{ inputs.controls }}
+          CONTROL_SECONDS: ${{ inputs.control_seconds }}
+        run: |
+          args=(--venv "$RUNNER_TEMP/hermes-venv" --out "$RUNNER_TEMP/approval-spike-out" --idle-seconds "$IDLE_SECONDS")
+          if [ "$CONTROLS" = "true" ]; then args+=(--controls --control-seconds "$CONTROL_SECONDS"); fi
+          bash scripts/spikes/approval/run_spike.sh "${args[@]}"
+
+      - name: Evidence summary
+        if: always()
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/approval-spike-out"
+          {
+            echo "### Approval spike"
+            if [ -f "$out/evidence.json" ]; then
+              python3 -I scripts/spikes/approval/summarize.py "$out/evidence.json"
+            else
+              echo "No evidence file was written."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: approval-spike-evidence
+          path: |
+            ${{ runner.temp }}/approval-spike-out/evidence.json
+            ${{ runner.temp }}/approval-spike-out/*.log
+            ${{ runner.temp }}/approval-spike-out/stub-requests.jsonl
+          if-no-files-found: warn

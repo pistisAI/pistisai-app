@@ -1,0 +1,10 @@
+name: spike_approval
+version: 0.0.1
+description: "Spike only (WP-14a). Prototype park-and-resume gate and three harmless tools. Not shipped."
+author: "spike"
+provides_tools:
+  - spike_read_note
+  - spike_send_email
+  - spike_unlisted
+provides_hooks:
+  - pre_tool_call
