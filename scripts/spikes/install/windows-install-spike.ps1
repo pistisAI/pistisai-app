@@ -167,12 +167,13 @@ Step 'tesseract-langdata' (Join-Path $tessDir 'tessdata') {
 
 # OCR check on a committed fixture (one English line, one French line with accents).
 # Run once with the tessdata_fast models installed above, and once with tessdata_best
-# in a separate folder, to compare them. Both checks are strict.
+# in a separate folder, to compare them. Both checks are strict. Language order is
+# fra+eng: with eng+fra the accent "à" was read as "a" (local matrix in INSTALL_SPIKE.md).
 function Test-Ocr([string]$TessdataDir) {
   if ($tessSource -eq 'none') { throw 'skipped: no Tesseract engine was installed' }
   $img = Join-Path $root 'scripts\spikes\install\fixtures\ocr-sample.png'
   [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-  $text = (& (Join-Path $tessDir 'tesseract.exe') $img stdout --tessdata-dir $TessdataDir -l eng+fra 2>$null) -join ' '
+  $text = (& (Join-Path $tessDir 'tesseract.exe') $img stdout --tessdata-dir $TessdataDir -l fra+eng 2>$null) -join ' '
   $norm = ($text -replace '\s+', ' ').Trim()
   $missing = @('Invoice total 125', 'Facture réglée à Québec') | Where-Object { $norm -notmatch [regex]::Escape($_) }
   Fail-If ($missing) "not recognised: $($missing -join ' | '); got: $norm"
