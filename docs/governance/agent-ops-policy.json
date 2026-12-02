@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "scope": "Actions taken by development agents (and humans using the same workflow) on this repository. Not the in-app product approval gate.",
+  "default_decision": "approval-required",
+  "default_timeout_hours": 24,
+  "categories": [
+    {
+      "id": "routine-build",
+      "decision": "pre-approved",
+      "description": "Routine builds of the app from a checked-out branch.",
+      "examples": ["flutter build linux", "flutter build web", "docker compose build for local testing"],
+      "actions": ["build-flutter-linux", "build-flutter-web", "build-flutter-desktop", "build-sdk", "build-docker-local"]
+    },
+    {
+      "id": "routine-config",
+      "decision": "pre-approved",
+      "description": "Routine configuration changes made through a pull request.",
+      "examples": ["SDK floor bump", "lint fix", "formatter run"],
+      "actions": ["sdk-floor-bump", "lint-fix", "format-fix"]
+    },
+    {
+      "id": "deploy",
+      "decision": "approval-required",
+      "description": "Any deploy to a shared or production environment. Deploys run only through GitHub Actions.",
+      "examples": ["web deploy", "backend deploy", "desktop or mobile release publish"],
+      "actions": ["deploy-*", "release-publish", "cache-purge"]
+    },
+    {
+      "id": "data-purge",
+      "decision": "approval-required",
+      "description": "Anything that irreversibly removes data.",
+      "examples": ["backup cleanup", "volume pruning", "database row deletion"],
+      "actions": ["purge-*", "backup-cleanup", "volume-prune", "delete-*"]
+    }
+  ]
+}
