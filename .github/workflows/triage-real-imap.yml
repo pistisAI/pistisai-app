@@ -1,0 +1,77 @@
+name: "Triage against a real IMAP server"
+
+# Runs email triage (#1281) through the real IMAP client against a disposable
+# GreenMail container on loopback, seeded over SMTP with test mails. This is a
+# throwaway server and account, not a live provider account. No secrets; the
+# credentials below are test values for the container only.
+
+on:
+  pull_request:
+    paths:
+      - "lib/connectors/**"
+      - "test/connectors/triage/email_triage_real_imap_test.dart"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - ".github/workflows/triage-real-imap.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: triage-real-imap-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  triage-real-imap:
+    name: "Triage vs real IMAP (GreenMail)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      greenmail:
+        image: greenmail/standalone:2.1.16
+        env:
+          GREENMAIL_OPTS: >-
+            -Dgreenmail.setup.test.smtp
+            -Dgreenmail.setup.test.imap
+            -Dgreenmail.hostname=0.0.0.0
+            -Dgreenmail.users=triage:throwaway-test-pw@example.com
+        ports:
+          - 127.0.0.1:3025:3025
+          - 127.0.0.1:3143:3143
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: "flutter pub get"
+        run: flutter pub get
+
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
+      - name: "Native build deps (for build hooks)"
+        run: |
+          apt_opts="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get update -qq $apt_opts
+          sudo apt-get install -y -qq --no-install-recommends $apt_opts \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev libx11-dev libxi-dev liblzma-dev libstdc++-12-dev
+
+      - name: Bake Pistisai brand
+        run: bash tool/brand.sh pistisai
+
+      - name: "Triage against the disposable IMAP server"
+        env:
+          PISTISAI_IMAP_TEST_HOST: 127.0.0.1
+          PISTISAI_IMAP_TEST_PORT: "3143"
+          PISTISAI_IMAP_TEST_SMTP_PORT: "3025"
+        run: |
+          set -o pipefail
+          flutter test --reporter expanded test/connectors/triage/email_triage_real_imap_test.dart | tee test-output.txt
+          # A skipped test would also exit 0; require that it really ran.
+          grep -q "All tests passed" test-output.txt
+          if grep -qE "~[0-9]" test-output.txt; then echo "test was skipped"; exit 1; fi

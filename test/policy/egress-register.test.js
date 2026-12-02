@@ -165,3 +165,36 @@ describe("egress register: consistent with privacy text", () => {
     expect(open).toEqual(["api.dicebear.com"]);
   });
 });
+
+describe("egress register: runtime guard mirror", () => {
+  const dart = read("lib/services/egress_guard.dart");
+  const guarded = register.hosts.filter((h) => h.runtime_guard === true);
+
+  it("EgressGuard.thirdPartyHosts equals the non-brand runtime_guard entries", () => {
+    const block = dart.match(/thirdPartyHosts\s*=\s*<String>\{([^}]*)\}/);
+    expect(block).not.toBeNull();
+    const inCode = [...block[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
+    const inRegister = guarded
+      .filter((h) => h.brand_owned !== true)
+      .map((h) => h.host)
+      .sort();
+    expect(inCode).toEqual(inRegister);
+  });
+
+  it("brand-owned entries match the baked brand and are not hardcoded in the guard", () => {
+    const brand = read("lib/brand/active_brand.g.dart");
+    const field = (name) => brand.match(new RegExp(`${name}:\\s*"([^"]*)"`))?.[1] ?? "";
+    const hostOf = (url) => (url ? new URL(url).hostname.toLowerCase() : "");
+    const fromBrand = [
+      hostOf(field("websiteUrl")),
+      hostOf(field("appUrl")),
+      hostOf(field("apiBaseUrl")),
+      hostOf(field("streamingBaseUrl")),
+      field("websiteDomain").toLowerCase(),
+      field("accessTeamDomain").toLowerCase(),
+    ].filter(Boolean);
+    const owned = guarded.filter((h) => h.brand_owned === true).map((h) => h.host);
+    expect([...new Set(fromBrand)].sort()).toEqual(owned.sort());
+    for (const host of owned) expect(dart).not.toContain(host);
+  });
+});
