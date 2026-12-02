@@ -3688,5 +3688,15 @@
   "hermesFailStart": "Hermes could not be started.",
   "hermesFailHealth": "Hermes was installed but did not answer its health check in time.",
   "hermesFailCancelled": "Install cancelled. Nothing further was changed.",
-  "hermesFailBudget": "The install took longer than the allowed time and was stopped."
+  "hermesFailBudget": "The install took longer than the allowed time and was stopped.",
+  "emailTriageAccountLabel": "Mailbox",
+  "emailTriageAccountAll": "All mailboxes",
+  "emailTriageDraftMailbox": "Mailbox: {alias}",
+  "@emailTriageDraftMailbox": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  }
 }

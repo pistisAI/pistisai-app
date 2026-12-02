@@ -1775,5 +1775,8 @@
   "hermesFailStart": "Hermes n'a pas pu être démarré.",
   "hermesFailHealth": "Hermes a été installé mais n'a pas répondu à son contrôle de santé à temps.",
   "hermesFailCancelled": "Installation annulée. Rien d'autre n'a été modifié.",
-  "hermesFailBudget": "L'installation a dépassé le temps alloué et a été arrêtée."
+  "hermesFailBudget": "L'installation a dépassé le temps alloué et a été arrêtée.",
+  "emailTriageAccountLabel": "Boîte courriel",
+  "emailTriageAccountAll": "Toutes les boîtes courriel",
+  "emailTriageDraftMailbox": "Boîte courriel : {alias}"
 }

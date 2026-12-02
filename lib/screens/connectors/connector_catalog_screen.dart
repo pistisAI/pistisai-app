@@ -458,7 +458,8 @@ class _ConnectorCatalogScreenState extends State<ConnectorCatalogScreen> {
       MaterialPageRoute<void>(
         builder: (context) => ValueListenableBuilder<List<ConnectorAccount>>(
           valueListenable: _accounts,
-          builder: (context, _, _) => ConnectorAccountDetailScreen(
+          builder: (context, accounts, _) => ConnectorAccountDetailScreen(
+            accountsToken: accounts,
             item: item,
             account: _connectedAccount(item),
             offeredScopes: adapter?.offeredScopes ?? const [],

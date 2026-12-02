@@ -68,6 +68,7 @@ class _HookClassifier implements EmailTriageClassifier {
 
 void main() {
   late FakeImapServer server;
+  late FakeImapServer serverB;
   late _Vault vault;
   late _Store store;
   late ApprovalGateService gate;
@@ -76,6 +77,7 @@ void main() {
   late LocalBrain db;
   late AgentActionAuditService audit;
   var ops = 0;
+  var accountIds = 0;
   late String accountId;
 
   setUp(() async {
@@ -98,6 +100,21 @@ void main() {
         ),
       },
     );
+    serverB = await FakeImapServer.start(
+      messages: {
+        1: sampleMessage(
+          from: 'Client Example <client@example.org>',
+          subject: 'URGENT: invoice overdue',
+          body: 'Please pay immediately.\r\n',
+        ),
+        2: sampleMessage(
+          from: 'news@example.org',
+          subject: 'Monthly digest',
+          body: 'Your digest.\r\n',
+        ),
+      },
+    );
+    accountIds = 0;
     vault = _Vault();
     store = _Store();
     gate = ApprovalGateService();
@@ -114,6 +131,7 @@ void main() {
       client: client,
       vault: vault,
       operationId: () => 'op-${++ops}',
+      newAccountId: () => 'imap-${++accountIds}',
     );
     db = LocalBrain.withExecutor(NativeDatabase.memory());
     audit = AgentActionAuditService(database: db);
@@ -122,6 +140,7 @@ void main() {
   tearDown(() async {
     gate.dispose();
     await server.stop();
+    await serverB.stop();
     await db.close();
   });
 
@@ -129,6 +148,14 @@ void main() {
     host: '127.0.0.1',
     port: server.port,
     username: 'me@example.com',
+    password: _password,
+    security: ImapSecurity.none,
+  );
+
+  ImapConnectionSettings settingsB() => ImapConnectionSettings(
+    host: '127.0.0.1',
+    port: serverB.port,
+    username: 'work@example.org',
     password: _password,
     security: ImapSecurity.none,
   );
@@ -146,6 +173,13 @@ void main() {
     accountId = result.accountId!;
   }
 
+  Future<void> connectBoth({bool drafts = false}) async {
+    await connect(drafts: drafts);
+    final result = await imap.connect(settingsB(), allowDrafts: drafts);
+    expect(result.outcome, ImapConnectOutcome.connected);
+    expect(result.accountId, 'imap-2');
+  }
+
   int logins() => server.commands.where((c) => c == 'LOGIN').length;
 
   Future<List<Map<String, dynamic>>> auditDetails(String action) async => [
@@ -154,8 +188,8 @@ void main() {
         jsonDecode(r.detailsJson!) as Map<String, dynamic>,
   ];
 
-  void expectNoMailboxWrites() {
-    final all = server.commands.join('\n').toUpperCase();
+  void expectNoMailboxWrites([FakeImapServer? which]) {
+    final all = (which ?? server).commands.join('\n').toUpperCase();
     expect(all, contains('EXAMINE'));
     expect(all, isNot(contains('SELECT')));
     expect(all, contains('BODY.PEEK[]'));
@@ -237,6 +271,7 @@ void main() {
           'category',
           'source',
           'accountAlias',
+          'accountId',
         });
         expect(row['issue'], '#1281');
       }
@@ -381,5 +416,175 @@ void main() {
     final again = await triage().run();
     expect(again.status, TriageRunStatus.completed);
     expect(again.items, hasLength(3));
+  });
+  group('two mailboxes', () {
+    test('run for each mailbox: results and audit rows per account', () async {
+      await connectBoth();
+      final shown = <TriagedMessage>[];
+      final runs = await triage().runAll(onItem: shown.add);
+
+      expect([for (final r in runs) r.accountId], ['imap-1', 'imap-2']);
+      expect(
+        [for (final r in runs) r.alias],
+        ['me@example.com', 'work@example.org'],
+      );
+      expect(
+        runs.map((r) => r.result.status),
+        everyElement(TriageRunStatus.completed),
+      );
+      expect(runs[0].result.items, hasLength(3));
+      expect(runs[1].result.items, hasLength(2));
+      expect(shown, hasLength(5));
+      expect(
+        runs[0].result.items.map((i) => i.accountId),
+        everyElement('imap-1'),
+      );
+      expect(
+        runs[1].result.items.map((i) => i.accountId),
+        everyElement('imap-2'),
+      );
+      expect(
+        [
+          for (final i in runs[1].result.items)
+            (i.subject, i.decision.category),
+        ],
+        [
+          ('Monthly digest', TriageCategory.routine),
+          ('URGENT: invoice overdue', TriageCategory.urgent),
+        ],
+      );
+
+      // Every decision names the account it came from.
+      final rows = await auditDetails(EmailTriageService.decisionAction);
+      expect(rows, hasLength(5));
+      final byAccount = <String, int>{};
+      for (final row in rows) {
+        byAccount.update(
+          row['accountId'] as String,
+          (n) => n + 1,
+          ifAbsent: () => 1,
+        );
+        expect(
+          row['accountAlias'],
+          row['accountId'] == 'imap-1' ? 'me@example.com' : 'work@example.org',
+        );
+      }
+      expect(byAccount, {'imap-1': 3, 'imap-2': 2});
+
+      // Each mailbox was only read; `\Seen` is not set on either.
+      expectNoMailboxWrites(server);
+      expectNoMailboxWrites(serverB);
+    });
+
+    test('run for one chosen mailbox leaves the other untouched', () async {
+      await connectBoth();
+      final before = List<String>.of(server.commands);
+      final result = await triage().run(accountId: 'imap-2');
+      expect(result.status, TriageRunStatus.completed);
+      expect(result.items, hasLength(2));
+      expect(result.items.map((i) => i.accountId), everyElement('imap-2'));
+      expect(server.commands, before, reason: 'mailbox 1 was not contacted');
+      expect(await triage().availability('imap-2'), TriageAvailability.ready);
+      expect(
+        await triage().availability('imap-9'),
+        TriageAvailability.notConnected,
+      );
+    });
+
+    test('a draft is stored under the mailbox its message came from', () async {
+      await connectBoth(drafts: true);
+      final controller = triage();
+      final runs = await controller.runAll();
+      final fromB = runs[1].result.items.firstWhere(
+        (i) => i.decision.category == TriageCategory.urgent,
+      );
+      final commands = (
+        List<String>.of(server.commands),
+        List<String>.of(serverB.commands),
+      );
+      expect(
+        await controller.createDraft(fromB, body: 'Paying today.'),
+        DraftOutcome.saved,
+      );
+      expect(await client.drafts.list('imap-1'), isEmpty);
+      final drafts = await client.drafts.list('imap-2');
+      expect(drafts, hasLength(1));
+      expect(drafts.single.to, 'client@example.org');
+      expect(server.commands, commands.$1);
+      expect(serverB.commands, commands.$2, reason: 'drafts stay in the app');
+
+      final rows = await auditDetails(EmailTriageService.draftAction);
+      expect(rows, hasLength(1));
+      expect(rows.single['accountId'], 'imap-2');
+      expect(rows.single['accountAlias'], 'work@example.org');
+      expectNoMailboxWrites(serverB);
+    });
+
+    test('drafts follow the account setting, not another account', () async {
+      await connect(drafts: true);
+      final second = await imap.connect(settingsB());
+      expect(second.outcome, ImapConnectOutcome.connected);
+      final controller = triage();
+      expect(await controller.draftsEnabled('imap-1'), isTrue);
+      expect(await controller.draftsEnabled('imap-2'), isFalse);
+      final runs = await controller.runAll();
+      expect(
+        await controller.createDraft(
+          runs[1].result.items.first,
+          body: 'Thanks.',
+        ),
+        DraftOutcome.draftsOff,
+      );
+      expect(await client.drafts.list('imap-2'), isEmpty);
+      expect(await client.drafts.list('imap-1'), isEmpty);
+    });
+
+    test('revoking one mailbox stops only its run and its drafts', () async {
+      await connectBoth(drafts: true);
+      final controller = triage(
+        _HookClassifier((m) async {
+          if (await imap.account('imap-1') != null) {
+            await imap.revoke(id: 'imap-1');
+          }
+        }),
+      );
+      final runs = await controller.runAll();
+      // The first mailbox lost access while it was being triaged; the run for
+      // it stopped. The second mailbox is not affected by that revoke.
+      expect(runs[0].result.status, TriageRunStatus.stoppedRevoked);
+      expect(runs[0].result.items, isEmpty);
+      expect(runs[1].result.status, TriageRunStatus.completed);
+      expect(runs[1].result.items, hasLength(2));
+      expect((await imap.accounts()).map((a) => a.id), ['imap-2']);
+      expect(vault.data.keys, ['imap-2']);
+
+      final stopped = await auditDetails(EmailTriageService.stoppedAction);
+      expect(stopped, hasLength(1));
+      expect(stopped.single['accountId'], 'imap-1');
+      final decisions = await auditDetails(EmailTriageService.decisionAction);
+      expect(decisions.map((d) => d['accountId']), everyElement('imap-2'));
+    });
+
+    test('a result of a revoked mailbox cannot get a draft', () async {
+      await connectBoth(drafts: true);
+      final controller = triage();
+      final runs = await controller.runAll();
+      final fromA = runs[0].result.items.first;
+      final fromB = runs[1].result.items.first;
+      await imap.revoke(id: 'imap-1');
+      expect(
+        await controller.createDraft(fromA, body: 'Hello'),
+        DraftOutcome.draftsOff,
+      );
+      expect(await client.drafts.list('imap-1'), isEmpty);
+      expect(
+        await controller.createDraft(fromB, body: 'Hello'),
+        DraftOutcome.saved,
+      );
+      // After the revoke, "all" means the one mailbox that is left.
+      final again = await controller.runAll();
+      expect([for (final r in again) r.accountId], ['imap-2']);
+      expect(await controller.availability(), TriageAvailability.ready);
+    });
   });
 }
