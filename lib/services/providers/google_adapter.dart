@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../egress_guard.dart';
 import 'base_provider.dart';
 
 /// Google Gemini provider adapter
@@ -30,7 +31,7 @@ class GoogleAdapter implements LlmProvider {
       },
     };
 
-    final client = http.Client();
+    final client = EgressGuard.instance.wrapClient();
     try {
       final streamedResponse = await client.send(
         http.Request('POST', url)

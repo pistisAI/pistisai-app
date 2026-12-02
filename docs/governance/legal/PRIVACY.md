@@ -92,6 +92,12 @@ app sends:
 Turning the switch off stops new uploads but does not delete data already on our
 server.
 
+**Host allowlist (partial).** The cloud model providers (GLM, Kimi, Gemini) and
+the update check use a client that refuses any request to a host that is not on
+this device or local network and is not in our published list of hosts. The
+refusal is logged on this device with the host name only. Other parts of the app do not use this client yet, and the app does not yet
+keep a list of the requests it made.
+
 **Chat history on our server.** The app sends your conversations to our server
 only when you are signed in **and** the Cloud services switch is on. That
 includes the web app. The web app has no chat store in the browser: with the

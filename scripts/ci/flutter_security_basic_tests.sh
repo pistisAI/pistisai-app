@@ -76,6 +76,7 @@ flutter test \
   test/widgets/settings/cloud_services_tile_test.dart \
   test/services/deployment_profile_test.dart \
   test/services/router_server_test.dart \
+  test/services/egress_guard_test.dart \
   test/services/cloud_outbound_policy_test.dart \
   test/widgets/settings/deployment_profile_tile_test.dart \
   test/widgets/settings/self_improvement_tile_test.dart \
