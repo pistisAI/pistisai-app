@@ -5529,4 +5529,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imapAddAnother => 'Add another mailbox';
+
+  @override
+  String get emailTriageAccountLabel => 'Mailbox';
+
+  @override
+  String get emailTriageAccountAll => 'All mailboxes';
+
+  @override
+  String emailTriageDraftMailbox(String alias) {
+    return 'Mailbox: $alias';
+  }
 }

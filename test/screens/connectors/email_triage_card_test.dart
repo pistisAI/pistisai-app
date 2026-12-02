@@ -22,6 +22,22 @@ import 'package:pistisai/services/approval_gate_service.dart';
 
 class _World {
   int opens = 0;
+
+  /// Mail of the second mailbox, which signs in as `work@example.org`.
+  final Map<String, ImapMessageContent> second = {
+    '9-2': const ImapMessageContent(
+      id: '9-2',
+      from: 'news@example.org',
+      subject: 'Monthly digest',
+      body: 'Digest.',
+    ),
+    '9-1': const ImapMessageContent(
+      id: '9-1',
+      from: 'Client <client@example.org>',
+      subject: 'URGENT: invoice overdue',
+      body: 'Pay now.',
+    ),
+  };
   final Map<String, ImapMessageContent> messages = {
     '7-3': const ImapMessageContent(
       id: '7-3',
@@ -47,15 +63,21 @@ class _World {
 class _Session implements ImapMailSession {
   _Session(this.world);
   final _World world;
+  Map<String, ImapMessageContent> _mail = const {};
   @override
-  Future<void> open(ImapConnectionSettings settings) async => world.opens++;
+  Future<void> open(ImapConnectionSettings settings) async {
+    world.opens++;
+    _mail = settings.username == 'work@example.org'
+        ? world.second
+        : world.messages;
+  }
+
   @override
   Future<List<String>> listRecent(int limit) async =>
-      world.messages.keys.take(limit).toList();
+      _mail.keys.take(limit).toList();
   @override
   Future<ImapMessageContent> read(String id) async =>
-      world.messages[id] ??
-      (throw const ImapSessionException(ImapFailure.notFound));
+      _mail[id] ?? (throw const ImapSessionException(ImapFailure.notFound));
   @override
   Future<void> close() async {}
 }
@@ -103,8 +125,10 @@ void main() {
   late LocalBrain db;
   late AgentActionAuditService audit;
   var ops = 0;
+  var accounts = 0;
 
   setUp(() {
+    accounts = 0;
     world = _World();
     gate = ApprovalGateService();
     client = ImapConnectorClient(sessionFactory: () => _Session(world));
@@ -120,6 +144,7 @@ void main() {
       client: client,
       vault: vault,
       operationId: () => 'op-${++ops}',
+      newAccountId: () => 'imap-${++accounts}',
     );
     db = LocalBrain.withExecutor(NativeDatabase.memory());
     audit = AgentActionAuditService(database: db);
@@ -224,7 +249,7 @@ void main() {
     )) {
       expect(button.onPressed, isNull);
     }
-    expect(await client.drafts.list('imap-primary'), isEmpty);
+    expect(await client.drafts.list('imap-1'), isEmpty);
   });
 
   testWidgets('create a draft reply: it stays in the app and is not sent', (
@@ -235,8 +260,9 @@ void main() {
     await run(tester);
     expect(find.byKey(const Key('email-triage-drafts-off')), findsNothing);
 
-    await tester
-        .tap(find.widgetWithText(TextButton, 'Create draft reply').last);
+    await tester.tap(
+      find.widgetWithText(TextButton, 'Create draft reply').last,
+    );
     await tester.pumpAndSettle();
     expect(find.text('To: boss@example.com'), findsOneWidget);
     expect(
@@ -247,7 +273,8 @@ void main() {
     expect(
       tester
           .widget<FilledButton>(
-              find.byKey(const Key('email-triage-draft-save')))
+            find.byKey(const Key('email-triage-draft-save')),
+          )
           .onPressed,
       isNull,
     );
@@ -264,7 +291,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Draft saved in the app (not sent).'), findsOneWidget);
-    final drafts = await client.drafts.list('imap-primary');
+    final drafts = await client.drafts.list('imap-1');
     expect(drafts.single.to, 'boss@example.com');
     expect(drafts.single.body, 'Signed and returned.');
   });
@@ -273,12 +300,13 @@ void main() {
     await imap.connect(settings, allowDrafts: true);
     await pump(tester, EmailTriageCard(controller: controllerWith()));
     await run(tester);
-    await tester
-        .tap(find.widgetWithText(TextButton, 'Create draft reply').first);
+    await tester.tap(
+      find.widgetWithText(TextButton, 'Create draft reply').first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('email-triage-draft-cancel')));
     await tester.pumpAndSettle();
-    expect(await client.drafts.list('imap-primary'), isEmpty);
+    expect(await client.drafts.list('imap-1'), isEmpty);
     expect(find.byKey(const Key('email-triage-draft-message')), findsNothing);
   });
 
@@ -306,7 +334,8 @@ void main() {
     );
     expect(
       find.text(
-          'This message has no reply address, so no draft can be created.'),
+        'This message has no reply address, so no draft can be created.',
+      ),
       findsOneWidget,
     );
   });
@@ -348,8 +377,131 @@ void main() {
     await run(tester);
     expect(find.text('3 messages triés.'), findsOneWidget);
     expect(find.text('Pourriel'), findsOneWidget);
-    expect(find.textContaining('Décidé par : règles par mots-clés'),
-        findsNWidgets(3));
+    expect(
+      find.textContaining('Décidé par : règles par mots-clés'),
+      findsNWidgets(3),
+    );
+  });
+
+  const settingsB = ImapConnectionSettings(
+    host: 'mail.example.org',
+    port: 993,
+    username: 'work@example.org',
+    password: 'app-pass-b',
+  );
+
+  testWidgets('one mailbox: no mailbox picker and no group headings', (
+    tester,
+  ) async {
+    await imap.connect(settings);
+    await pump(tester, EmailTriageCard(controller: controllerWith()));
+    expect(find.byKey(const Key('email-triage-account')), findsNothing);
+    await run(tester);
+    expect(find.byKey(const Key('email-triage-group-imap-1')), findsNothing);
+  });
+
+  testWidgets('two mailboxes: all are triaged and grouped by alias', (
+    tester,
+  ) async {
+    await imap.connect(settings);
+    await imap.connect(settingsB);
+    await pump(tester, EmailTriageCard(controller: controllerWith()));
+    expect(find.byKey(const Key('email-triage-account')), findsOneWidget);
+    expect(find.text('All mailboxes'), findsOneWidget);
+
+    await run(tester);
+    expect(find.text('Triaged 5 messages.'), findsOneWidget);
+    final first = tester.getTopLeft(
+      find.byKey(const Key('email-triage-group-imap-1')),
+    );
+    final second = tester.getTopLeft(
+      find.byKey(const Key('email-triage-group-imap-2')),
+    );
+    expect(first.dy, lessThan(second.dy));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('email-triage-group-imap-1')),
+        matching: find.text('me@example.com'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Weekly notes'), findsOneWidget);
+    expect(find.text('Monthly digest'), findsOneWidget);
+  });
+
+  testWidgets('choosing one mailbox triages only that mailbox', (tester) async {
+    await imap.connect(settings);
+    await imap.connect(settingsB);
+    await pump(tester, EmailTriageCard(controller: controllerWith()));
+    final opens = world.opens;
+    await tester.tap(find.byKey(const Key('email-triage-account')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('work@example.org').last);
+    await tester.pumpAndSettle();
+    expect(world.opens, opens, reason: 'choosing reads nothing');
+
+    await run(tester);
+    expect(find.text('Triaged 2 messages.'), findsOneWidget);
+    expect(find.text('Monthly digest'), findsOneWidget);
+    expect(find.text('Weekly notes'), findsNothing);
+  });
+
+  testWidgets('a draft is written under the mailbox of its message', (
+    tester,
+  ) async {
+    await imap.connect(settings, allowDrafts: true);
+    await imap.connect(settingsB, allowDrafts: true);
+    await pump(tester, EmailTriageCard(controller: controllerWith()));
+    await run(tester);
+    final row = find.ancestor(
+      of: find.text('URGENT: invoice overdue'),
+      matching: find.byType(Padding),
+    );
+    await tester.tap(
+      find.descendant(
+        of: row.first,
+        matching: find.widgetWithText(TextButton, 'Create draft reply'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mailbox: work@example.org'), findsOneWidget);
+    expect(find.text('To: client@example.org'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('email-triage-draft-body')),
+      'Paying today.',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('email-triage-draft-save')));
+    await tester.pumpAndSettle();
+    expect(await client.drafts.list('imap-1'), isEmpty);
+    expect(
+      (await client.drafts.list('imap-2')).single.to,
+      'client@example.org',
+    );
+  });
+
+  testWidgets('disconnecting a mailbox removes its results from the screen', (
+    tester,
+  ) async {
+    await imap.connect(settings, allowDrafts: true);
+    await imap.connect(settingsB, allowDrafts: true);
+    final controller = controllerWith();
+    await pump(tester, EmailTriageCard(controller: controller));
+    await run(tester);
+    expect(find.text('Weekly notes'), findsOneWidget);
+    expect(find.text('Monthly digest'), findsOneWidget);
+
+    await imap.revoke(id: 'imap-1');
+    await pump(
+      tester,
+      EmailTriageCard(controller: controller, accountToken: Object()),
+    );
+    expect(find.text('Weekly notes'), findsNothing);
+    expect(find.byKey(const Key('email-triage-group-imap-1')), findsNothing);
+    expect(find.text('Monthly digest'), findsOneWidget);
+    // One mailbox is left, so the picker is gone and triage still works.
+    expect(find.byKey(const Key('email-triage-account')), findsNothing);
+    expect(runButton(tester).onPressed, isNotNull);
   });
 
   testWidgets('shows on the IMAP detail screen only', (tester) async {

@@ -60,25 +60,39 @@ String replySubjectOf(String subject) {
       : 'Re: $text';
 }
 
+/// The outcome of triage for one mailbox.
+class AccountTriageRun {
+  final String accountId;
+  final String alias;
+  final TriageRunResult result;
+
+  const AccountTriageRun({
+    required this.accountId,
+    required this.alias,
+    required this.result,
+  });
+}
+
 class EmailTriageController {
   EmailTriageController({
     required this.imap,
     required this.audit,
     EmailTriageClassifier Function()? classifierFactory,
     this.maxMessages = 20,
-  }) : _classifierFactory =
-           classifierFactory ??
-           (() => ModelEmailTriageClassifier(model: LoopbackCategoryModel()));
+  }) : _classifierFactory = classifierFactory ??
+            (() => ModelEmailTriageClassifier(model: LoopbackCategoryModel()));
 
   final ImapConnectorController imap;
   final AgentActionAuditService audit;
   final int maxMessages;
   final EmailTriageClassifier Function() _classifierFactory;
 
-  Future<ConnectorAccount?> account() => imap.account();
+  /// Every connected mailbox, in the order they were added.
+  Future<List<ConnectorAccount>> accounts() => imap.accounts();
 
-  Future<TriageAvailability> availability() async {
-    final current = await imap.account();
+  Future<ConnectorAccount?> account([String? id]) => imap.account(id);
+
+  static TriageAvailability _availabilityOf(ConnectorAccount? current) {
     if (current == null || current.status != ConnectionStatus.active) {
       return TriageAvailability.notConnected;
     }
@@ -89,14 +103,32 @@ class EmailTriageController {
         : TriageAvailability.readNotGranted;
   }
 
-  Future<bool> draftsEnabled() => imap.draftsEnabled();
+  /// Whether triage can run for one mailbox. With no [accountId], whether it
+  /// can run for at least one.
+  Future<TriageAvailability> availability([String? accountId]) async {
+    if (accountId != null) {
+      return _availabilityOf(await imap.account(accountId));
+    }
+    var best = TriageAvailability.notConnected;
+    for (final current in await imap.accounts()) {
+      final one = _availabilityOf(current);
+      if (one == TriageAvailability.ready) return one;
+      best = one;
+    }
+    return best;
+  }
 
-  /// Triage the connected mailbox once. The account id comes from the stored
-  /// account, so this follows whatever account the connector layer holds.
+  Future<bool> draftsEnabled([String? accountId]) =>
+      imap.draftsEnabled(accountId);
+
+  /// Triage one mailbox once (the first one when [accountId] is null). The
+  /// account id comes from the stored account, so a revoked mailbox stops the
+  /// run through the connector layer.
   Future<TriageRunResult> run({
+    String? accountId,
     void Function(TriagedMessage item)? onItem,
   }) async {
-    final current = await imap.account();
+    final current = await imap.account(accountId);
     if (current == null) {
       return const TriageRunResult(
         status: TriageRunStatus.stoppedRevoked,
@@ -113,17 +145,36 @@ class EmailTriageController {
     ).run(onItem: onItem);
   }
 
-  /// Write an in-app draft reply to [item]. Goes through the connector's
-  /// draft tool, which keeps it inside the app: nothing is sent and nothing
-  /// is written to the mailbox.
+  /// Triage every connected mailbox, one after the other. A mailbox that
+  /// stops or fails does not stop the others; each result says which mailbox
+  /// it is for.
+  Future<List<AccountTriageRun>> runAll({
+    void Function(TriagedMessage item)? onItem,
+  }) async {
+    final runs = <AccountTriageRun>[];
+    for (final current in await imap.accounts()) {
+      runs.add(
+        AccountTriageRun(
+          accountId: current.id,
+          alias: current.alias,
+          result: await run(accountId: current.id, onItem: onItem),
+        ),
+      );
+    }
+    return runs;
+  }
+
+  /// Write an in-app draft reply to [item], under the mailbox the message was
+  /// read from. Goes through the connector's draft tool, which keeps it inside
+  /// the app: nothing is sent and nothing is written to the mailbox.
   Future<DraftOutcome> createDraft(
     TriagedMessage item, {
     required String body,
   }) async {
     final to = replyAddressOf(item.from);
     if (to == null) return DraftOutcome.noReplyAddress;
-    final current = await imap.account();
-    if (current == null || !await imap.draftsEnabled()) {
+    final current = await imap.account(item.accountId);
+    if (current == null || !await imap.draftsEnabled(current.id)) {
       return DraftOutcome.draftsOff;
     }
     final result = await imap.service.write(
@@ -150,6 +201,7 @@ class EmailTriageController {
           'issue': EmailTriageService.issueReference,
           'messageIdHash': item.decision.messageIdHash,
           'accountAlias': current.alias,
+          'accountId': current.id,
         },
       );
     } catch (_) {

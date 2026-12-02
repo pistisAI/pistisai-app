@@ -9462,6 +9462,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add another mailbox'**
   String get imapAddAnother;
+
+  /// No description provided for @emailTriageAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox'**
+  String get emailTriageAccountLabel;
+
+  /// No description provided for @emailTriageAccountAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All mailboxes'**
+  String get emailTriageAccountAll;
+
+  /// No description provided for @emailTriageDraftMailbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Mailbox: {alias}'**
+  String emailTriageDraftMailbox(String alias);
 }
 
 class _AppLocalizationsDelegate

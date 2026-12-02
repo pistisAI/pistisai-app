@@ -36,11 +36,18 @@ class TriagedMessage {
   final String from;
   final String subject;
 
+  /// The mailbox account this message was read from. A draft for it is
+  /// written under this account, never another one.
+  final String accountId;
+
   const TriagedMessage({
     required this.decision,
     required this.from,
     required this.subject,
+    required this.accountId,
   });
+
+  String get accountAlias => decision.accountAlias;
 }
 
 class TriageRunResult {
@@ -164,6 +171,7 @@ class EmailTriageService {
             'category': decision.category.name,
             'source': decision.source.name,
             'accountAlias': decision.accountAlias,
+            'accountId': accountId,
           },
         );
       } catch (_) {
@@ -180,6 +188,7 @@ class EmailTriageService {
         decision: decision,
         from: message.from,
         subject: message.subject,
+        accountId: accountId,
       );
       items.add(item);
       onItem?.call(item);
@@ -233,6 +242,7 @@ class EmailTriageService {
           'issue': issueReference,
           'reason': code,
           'accountAlias': await _alias(),
+          'accountId': accountId,
           'processed': decisions.length,
         },
       );

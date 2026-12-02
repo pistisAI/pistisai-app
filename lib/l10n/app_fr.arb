@@ -1618,5 +1618,8 @@
       }
     }
   },
-  "imapAddAnother": "Ajouter une autre boîte courriel"
+  "imapAddAnother": "Ajouter une autre boîte courriel",
+  "emailTriageAccountLabel": "Boîte courriel",
+  "emailTriageAccountAll": "Toutes les boîtes courriel",
+  "emailTriageDraftMailbox": "Boîte courriel : {alias}"
 }

@@ -492,6 +492,7 @@ void main() {
           'category',
           'source',
           'accountAlias',
+          'accountId',
         });
         expect(row['issue'], '#1281');
         expect(row['source'], 'rules');

@@ -1,4 +1,9 @@
-/// "Triage inbox now" for the connected IMAP mailbox (#1281). Desktop only.
+/// "Triage inbox now" for the connected IMAP mailboxes (#1281). Desktop only.
+///
+/// With several mailboxes connected, a person picks one, or all of them, and
+/// the results are grouped by mailbox. A draft is stored under the mailbox its
+/// message came from. Disconnecting a mailbox removes its results from the
+/// screen.
 ///
 /// Nothing is read until a person presses the button. The run only reads the
 /// mailbox, shows each message's category here, and writes decisions (without
@@ -10,6 +15,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../brand/brand.dart';
+import '../../connectors/connector_models.dart';
 import '../../connectors/triage/email_triage_controller.dart';
 import '../../connectors/triage/email_triage_models.dart';
 import '../../connectors/triage/email_triage_service.dart';
@@ -30,8 +36,17 @@ class EmailTriageCard extends StatefulWidget {
 }
 
 class _EmailTriageCardState extends State<EmailTriageCard> {
+  /// Value of the mailbox picker meaning "every mailbox".
+  static const String _all = '';
+
   TriageAvailability? _availability;
-  bool _draftsOn = false;
+  List<ConnectorAccount> _accounts = const [];
+
+  /// [_all], or the id of the one mailbox to triage.
+  String _selected = _all;
+
+  /// Account ids that currently allow drafts.
+  Set<String> _draftsOn = const {};
   bool _running = false;
 
   /// Bumped on every refresh and run, so a slow answer from before a revoke
@@ -42,7 +57,7 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
   String? _summary;
   bool _summaryIsError = false;
 
-  /// Draft text by message hash, for the "draft saved" line.
+  /// Draft text by account id and message hash, for the "draft saved" line.
   final Map<String, String> _drafts = {};
   String? _draftMessage;
   bool _draftMessageIsError = false;
@@ -62,6 +77,9 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
     }
   }
 
+  String _draftKey(TriagedMessage item) =>
+      '${item.accountId}|${item.decision.messageIdHash}';
+
   Future<void> _refresh() async {
     final controller = widget.controller;
     final generation = ++_generation;
@@ -69,18 +87,32 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
       setState(() => _availability = TriageAvailability.desktopOnly);
       return;
     }
-    final availability = await controller.availability();
-    final drafts = availability == TriageAvailability.ready
-        ? await controller.draftsEnabled()
-        : false;
+    final accounts = await controller.accounts();
+    final selected = accounts.any((a) => a.id == _selected) ? _selected : _all;
+    final availability = await controller.availability(
+      selected == _all ? null : selected,
+    );
+    final drafts = <String>{};
+    for (final account in accounts) {
+      if (await controller.draftsEnabled(account.id)) drafts.add(account.id);
+    }
     if (!mounted || generation != _generation) return;
+    final ids = {for (final a in accounts) a.id};
     setState(() {
+      _accounts = accounts;
+      _selected = selected;
       _availability = availability;
       _draftsOn = drafts;
-      if (availability != TriageAvailability.ready) {
-        // A disconnected mailbox leaves no results behind on screen.
-        _items = const [];
-        _drafts.clear();
+      // A disconnected mailbox leaves no results or drafts behind on screen.
+      final kept = [
+        for (final item in _items)
+          if (ids.contains(item.accountId)) item,
+      ];
+      final pruned = kept.length != _items.length;
+      _items = kept;
+      _drafts.removeWhere((key, _) => !ids.contains(key.split('|').first));
+      if (_items.isEmpty &&
+          (pruned || availability != TriageAvailability.ready)) {
         if (!_summaryIsError) _summary = null;
         _draftMessage = null;
       }
@@ -100,39 +132,48 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
       _draftMessage = null;
     });
     final progress = <TriagedMessage>[];
-    final result = await controller.run(
-      onItem: (item) {
-        progress.add(item);
-        if (!mounted || generation != _generation) return;
-        setState(() => _items = List.of(progress));
-      },
+    void onItem(TriagedMessage item) {
+      progress.add(item);
+      if (!mounted || generation != _generation) return;
+      setState(() => _items = List.of(progress));
+    }
+
+    final results = <TriageRunResult>[];
+    if (_selected == _all && _accounts.length > 1) {
+      for (final run in await controller.runAll(onItem: onItem)) {
+        results.add(run.result);
+      }
+    } else {
+      results.add(
+        await controller.run(
+          accountId: _selected == _all ? null : _selected,
+          onItem: onItem,
+        ),
+      );
+    }
+    if (!mounted) return;
+    final items = [for (final r in results) ...r.items];
+    final stopped = results.any(
+      (r) => r.status == TriageRunStatus.stoppedRevoked,
     );
-    if (!mounted) return;
-    final draftsOn = result.status == TriageRunStatus.stoppedRevoked
-        ? false
-        : await controller.draftsEnabled();
-    if (!mounted) return;
+    final failed = results.where((r) => r.status == TriageRunStatus.failed);
     setState(() {
       _running = false;
-      _draftsOn = draftsOn;
-      switch (result.status) {
-        case TriageRunStatus.completed:
-          _items = result.items;
-          _summary = l10n.emailTriageDone(result.items.length);
-          _summaryIsError = false;
-        case TriageRunStatus.stoppedRevoked:
-          _items = result.items;
-          _summary = l10n.emailTriageStopped(result.items.length);
-          _summaryIsError = true;
-        case TriageRunStatus.failed:
-          _items = result.items;
-          _summary = result.errorCode == 'AUDIT_FAILED'
-              ? l10n.emailTriageAuditFailed
-              : l10n.emailTriageListFailed;
-          _summaryIsError = true;
+      _items = items;
+      if (stopped) {
+        _summary = l10n.emailTriageStopped(items.length);
+        _summaryIsError = true;
+      } else if (failed.isNotEmpty) {
+        _summary = failed.any((r) => r.errorCode == 'AUDIT_FAILED')
+            ? l10n.emailTriageAuditFailed
+            : l10n.emailTriageListFailed;
+        _summaryIsError = true;
+      } else {
+        _summary = l10n.emailTriageDone(items.length);
+        _summaryIsError = false;
       }
     });
-    // Re-read the account: a revoke during the run changes what is offered.
+    // Re-read the accounts: a revoke during the run changes what is offered.
     await _refresh();
   }
 
@@ -141,7 +182,8 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
     if (controller == null) return;
     final body = await showDialog<String>(
       context: context,
-      builder: (context) => _DraftDialog(item: item),
+      builder: (context) =>
+          _DraftDialog(item: item, showMailbox: _accounts.length > 1),
     );
     if (body == null || !mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -150,11 +192,11 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
     setState(() {
       switch (outcome) {
         case DraftOutcome.saved:
-          _drafts[item.decision.messageIdHash] = body;
+          _drafts[_draftKey(item)] = body;
           _draftMessage = l10n.emailTriageDraftSaved;
           _draftMessageIsError = false;
         case DraftOutcome.draftsOff:
-          _draftsOn = false;
+          _draftsOn = {..._draftsOn}..remove(item.accountId);
           _draftMessage = l10n.emailTriageDraftsOff;
           _draftMessageIsError = true;
         case DraftOutcome.noReplyAddress:
@@ -213,6 +255,10 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
         Text(l10n.emailTriageTitle, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         Text(l10n.emailTriageIntro(Brand.current.productName)),
+        if (_accounts.length > 1) ...[
+          const SizedBox(height: 12),
+          _picker(l10n),
+        ],
         const SizedBox(height: 12),
         FilledButton(
           key: const Key('email-triage-run'),
@@ -241,14 +287,12 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
         ],
         if (_items.isNotEmpty) ...[
           const SizedBox(height: 8),
-          for (final item in _items) _row(l10n, theme, item),
+          ..._groups(l10n, theme),
           const SizedBox(height: 8),
-          Text(
-            l10n.emailTriageLocalNote,
-            style: theme.textTheme.bodySmall,
-          ),
+          Text(l10n.emailTriageLocalNote, style: theme.textTheme.bodySmall),
         ],
-        if (ready && _items.isNotEmpty && !_draftsOn) ...[
+        if (ready &&
+            _items.any((item) => !_draftsOn.contains(item.accountId))) ...[
           const SizedBox(height: 4),
           Text(
             l10n.emailTriageDraftsOff,
@@ -270,14 +314,78 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
     );
   }
 
+  String _aliasOf(AppLocalizations l10n, String alias) =>
+      alias.trim().isEmpty ? l10n.connectorsAliasEmpty : alias.trim();
+
+  Widget _picker(AppLocalizations l10n) {
+    return DropdownButtonFormField<String>(
+      key: const Key('email-triage-account'),
+      initialValue: _selected,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: l10n.emailTriageAccountLabel,
+        border: const OutlineInputBorder(),
+        isDense: true,
+      ),
+      items: [
+        DropdownMenuItem(value: _all, child: Text(l10n.emailTriageAccountAll)),
+        for (final account in _accounts)
+          DropdownMenuItem(
+            value: account.id,
+            child: Text(_aliasOf(l10n, account.alias)),
+          ),
+      ],
+      onChanged: _running
+          ? null
+          : (value) {
+              setState(() {
+                _selected = value ?? _all;
+                _items = const [];
+                _drafts.clear();
+                _summary = null;
+                _draftMessage = null;
+              });
+              _refresh();
+            },
+    );
+  }
+
+  /// The results, under a mailbox heading when more than one mailbox is
+  /// connected.
+  List<Widget> _groups(AppLocalizations l10n, ThemeData theme) {
+    if (_accounts.length < 2) {
+      return [for (final item in _items) _row(l10n, theme, item)];
+    }
+    final order = <String>[];
+    final byAccount = <String, List<TriagedMessage>>{};
+    for (final item in _items) {
+      if (!byAccount.containsKey(item.accountId)) order.add(item.accountId);
+      byAccount.putIfAbsent(item.accountId, () => []).add(item);
+    }
+    return [
+      for (final id in order) ...[
+        Padding(
+          key: Key('email-triage-group-$id'),
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            _aliasOf(l10n, byAccount[id]!.first.accountAlias),
+            style: theme.textTheme.titleSmall,
+          ),
+        ),
+        for (final item in byAccount[id]!) _row(l10n, theme, item),
+      ],
+    ];
+  }
+
   Widget _row(AppLocalizations l10n, ThemeData theme, TriagedMessage item) {
     final ref = item.decision.shortRef;
     final subject = item.subject.trim().isEmpty
         ? l10n.emailTriageNoSubject
         : item.subject.trim();
     final hasAddress = replyAddressOf(item.from) != null;
-    final draft = _drafts[item.decision.messageIdHash];
-    final canDraft = _draftsOn && hasAddress && !_running;
+    final draft = _drafts[_draftKey(item)];
+    final canDraft =
+        _draftsOn.contains(item.accountId) && hasAddress && !_running;
     return Padding(
       key: Key('email-triage-item-$ref'),
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -337,8 +445,9 @@ class _EmailTriageCardState extends State<EmailTriageCard> {
 
 class _DraftDialog extends StatefulWidget {
   final TriagedMessage item;
+  final bool showMailbox;
 
-  const _DraftDialog({required this.item});
+  const _DraftDialog({required this.item, required this.showMailbox});
 
   @override
   State<_DraftDialog> createState() => _DraftDialogState();
@@ -371,11 +480,17 @@ class _DraftDialogState extends State<_DraftDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (widget.showMailbox)
+              Text(
+                l10n.emailTriageDraftMailbox(
+                  widget.item.accountAlias.trim().isEmpty
+                      ? l10n.connectorsAliasEmpty
+                      : widget.item.accountAlias.trim(),
+                ),
+              ),
             Text(l10n.emailTriageDraftTo(to)),
             Text(
-              l10n.emailTriageDraftSubject(
-                replySubjectOf(widget.item.subject),
-              ),
+              l10n.emailTriageDraftSubject(replySubjectOf(widget.item.subject)),
             ),
             const SizedBox(height: 12),
             TextField(

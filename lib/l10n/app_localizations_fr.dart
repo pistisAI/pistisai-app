@@ -5606,4 +5606,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get imapAddAnother => 'Ajouter une autre boîte courriel';
+
+  @override
+  String get emailTriageAccountLabel => 'Boîte courriel';
+
+  @override
+  String get emailTriageAccountAll => 'Toutes les boîtes courriel';
+
+  @override
+  String emailTriageDraftMailbox(String alias) {
+    return 'Boîte courriel : $alias';
+  }
 }

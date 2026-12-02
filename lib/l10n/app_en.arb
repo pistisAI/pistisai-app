@@ -3531,5 +3531,15 @@
       }
     }
   },
-  "imapAddAnother": "Add another mailbox"
+  "imapAddAnother": "Add another mailbox",
+  "emailTriageAccountLabel": "Mailbox",
+  "emailTriageAccountAll": "All mailboxes",
+  "emailTriageDraftMailbox": "Mailbox: {alias}",
+  "@emailTriageDraftMailbox": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  }
 }

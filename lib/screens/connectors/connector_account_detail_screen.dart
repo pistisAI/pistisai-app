@@ -28,6 +28,10 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
   /// registered, which shows a desktop-only note instead.
   final ImapConnectorController? imapController;
 
+  /// Changes whenever the set of connected mailboxes changes, so the triage
+  /// card drops results of a mailbox that was disconnected.
+  final Object? accountsToken;
+
   /// Called after the IMAP account is connected, changed or revoked.
   final VoidCallback? onAccountChanged;
 
@@ -37,6 +41,7 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
     this.account,
     this.offeredScopes = const [],
     this.triageController,
+    this.accountsToken,
     this.imapController,
     this.onAccountChanged,
   });
@@ -117,7 +122,7 @@ class ConnectorAccountDetailScreen extends StatelessWidget {
             const SizedBox(height: 28),
             EmailTriageCard(
               controller: triageController,
-              accountToken: account,
+              accountToken: accountsToken ?? account,
             ),
           ],
         ],
