@@ -1,0 +1,58 @@
+name: "Install spike (Windows)"
+
+# WP-10a spike (issue #1350). Manual only: attempts the unattended install of
+# the pinned Hermes version, Tesseract (eng + fra) and a small local model on a
+# GitHub-hosted Windows runner and uploads what it measured as an artifact.
+# It is evidence for a decision, not a gate, and it deploys nothing. The hosted
+# runner is an administrator account and has its own Defender settings, so it
+# proves "silent and scriptable", not "works without admin" or "no antivirus
+# prompt"; docs/development/spikes/INSTALL_SPIKE.md says what is still open.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-spike-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: "Unattended install attempt on Windows"
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Run the install spike
+        shell: pwsh
+        run: scripts/spikes/install/windows-install-spike.ps1 -Work "$env:RUNNER_TEMP\install-spike"
+
+      - name: Show the result table
+        if: always()
+        shell: pwsh
+        run: |
+          $f = "$env:RUNNER_TEMP\install-spike\results.json"
+          if (Test-Path $f) {
+            $r = Get-Content $f -Raw | ConvertFrom-Json
+            $r.context | Format-List | Out-String | Write-Host
+            $r.steps | Format-Table stage, seconds, MiB_on_disk, status, note -AutoSize -Wrap | Out-String -Width 200 | Write-Host
+            $r.steps | ForEach-Object { "| $($_.stage) | $($_.seconds) | $($_.MiB_on_disk) | $($_.status) | $($_.note) |" } |
+              Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          } else {
+            Write-Host "No results.json was written"
+          }
+
+      - name: Upload the measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: install-spike-windows
+          path: |
+            ${{ runner.temp }}\install-spike\results.json
+            ${{ runner.temp }}\install-spike\logs\**
+          if-no-files-found: warn
+          retention-days: 30
