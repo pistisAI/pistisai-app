@@ -165,6 +165,18 @@ Step 'tesseract-langdata' (Join-Path $tessDir 'tessdata') {
   "tessdata dir $td; $langs"
 }
 
+# OCR check on a committed fixture (one English line, one French line with accents).
+Step 'tesseract-ocr' $null {
+  if ($tessSource -eq 'none') { throw 'skipped: no Tesseract engine was installed' }
+  $img = Join-Path $root 'scripts\spikes\install\fixtures\ocr-sample.png'
+  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+  $text = (& (Join-Path $tessDir 'tesseract.exe') $img stdout -l eng+fra 2>$null) -join ' '
+  $norm = ($text -replace '\s+', ' ').Trim()
+  $missing = @('Invoice total 125', 'Facture réglée à Québec') | Where-Object { $norm -notmatch [regex]::Escape($_) }
+  Fail-If ($missing) "not recognised: $($missing -join ' | '); got: $norm"
+  "recognised: $norm"
+}
+
 # --- Local model: llama.cpp release + small GGUF from an OCI registry -------
 $modelDir = Join-Path $Work 'model'
 New-Item -ItemType Directory -Force -Path $modelDir | Out-Null
