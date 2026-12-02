@@ -9,11 +9,12 @@ on:
       - "docs/**"
       - "images/**"
   # Run the same test gate on pull requests so tests block merges (#682).
+  # No paths-ignore here: "🔍 Flutter Analyze", "🧪 Flutter — smoke",
+  # "🔎 actionlint" and "🧪 CI — Test & Build Every Branch" are required status
+  # checks on main. A docs-only pull request that skips this workflow never
+  # reports them, so it can never merge. The change detection below already
+  # runs the suites when no known path matches, which covers docs-only changes.
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "images/**"
 
 concurrency:
   group: ci-test-${{ github.ref }}
@@ -102,9 +103,10 @@ jobs:
             echo "backend=${BACKEND}" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # paths-ignore already drops docs-only events. Reaching here means
-          # this workflow ran for files the filters do not name. Running
-          # nothing would let ci_gate pass on a green skip.
+          # A docs-only or otherwise unmatched change reaches here. The suites
+          # must run: silently skipping would leave the required checks
+          # unreported and the pull request blocked (see the pull_request
+          # trigger above).
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
             RANGE="${BASE_SHA}...HEAD"
           elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then

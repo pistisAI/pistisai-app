@@ -39,6 +39,8 @@ Network and admin ledger (Linux):
 
 Not yet measured. The workflow `Install spike (Windows)` (`workflow_dispatch`, `windows-latest`) runs `windows-install-spike.ps1`, which attempts the same steps (pinned Hermes in a venv, silent UB Mannheim Tesseract per-user install plus eng and fra data, llama.cpp CPU release plus the same GGUF, and a `uv.exe` run followed by a Defender detection query) and uploads `results.json` and logs as the artifact `install-spike-windows`. The results table below is to be filled from that artifact once the workflow has run. The PowerShell script itself has not been executed yet.
 
+First run (issue #1350): the `tesseract-install` step failed on the GitHub Windows runner with "The SSL connection could not be established" while downloading the installer from the UB Mannheim host. The script now requests TLS 1.2 (and 1.3 where available), retries each download three times with a 5 s then 15 s pause, and, if the direct download still fails, installs Tesseract with `choco install tesseract` and then `winget install UB-Mannheim.TesseractOCR`. The source that worked (`ub-mannheim-direct`, `chocolatey` or `winget`) is recorded in the step note and as `context.tesseractSource` in `results.json`. These fallbacks have not been run yet and may fetch from the same UB Mannheim host; the workflow must be rerun after this change is merged. The sandbox proxy blocked the UB Mannheim host and `github.com` release listings for this repository's tooling, so no alternative download URL could be confirmed from here; the UB Mannheim `github.com` repository is not used as a source.
+
 Limits of that job:
 
 - The hosted runner is an administrator account, so it proves "silent and scriptable", not "works without admin".

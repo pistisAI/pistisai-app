@@ -11,6 +11,12 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
+# Windows PowerShell 5.1 may default to old TLS; ask for 1.2 (and 1.3 where the runtime has it).
+try {
+  $tls = [Net.SecurityProtocolType]::Tls12
+  if ([enum]::GetNames([Net.SecurityProtocolType]) -contains 'Tls13') { $tls = $tls -bor [Net.SecurityProtocolType]::Tls13 }
+  [Net.ServicePointManager]::SecurityProtocol = $tls
+} catch { }
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 New-Item -ItemType Directory -Force -Path (Join-Path $Work 'logs') | Out-Null
 $results = New-Object System.Collections.ArrayList
@@ -24,6 +30,18 @@ $ModelSha = 'd09a21b91cf510e0a71724bf0d3427bf91189b0efa6372d182e8d42d40a7b9d8'
 $TessdataBase = 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0'
 # UB Mannheim is the Windows build the `tesseract` Chocolatey package installs.
 $TesseractSetupUrl = 'https://digi.bib.uni-mannheim.de/tesseract/tesseract-ocr-w64-setup-5.5.0.20241111.exe'
+
+# Download with retries and a growing pause (5 s, 15 s). Rethrows the last error.
+function Get-File([string]$Url, [string]$OutFile, [int]$Attempts = 3) {
+  for ($n = 1; $n -le $Attempts; $n++) {
+    try { Invoke-WebRequest $Url -OutFile $OutFile -UseBasicParsing; return }
+    catch {
+      if ($n -eq $Attempts) { throw }
+      Write-Host "download attempt $n of $Attempts failed for $Url : $($_.Exception.Message)"
+      Start-Sleep (5 * [math]::Pow(3, $n - 1))
+    }
+  }
+}
 
 function Get-MiB($path) {
   if (-not (Test-Path $path)) { return $null }
@@ -106,19 +124,47 @@ Step 'hermes-health' $null {
 }
 
 # --- Tesseract with eng + fra ----------------------------------------------
-# Per-user silent install of the UB Mannheim build (NSIS: /S, /D= must be last).
-# The runner is an administrator, so this proves silence, not non-admin.
+# Source 1: per-user silent install of the UB Mannheim build (NSIS: /S, /D= must
+# be last), downloaded with retries. If that download fails (the first run
+# failed with "The SSL connection could not be established"), fall back to the
+# Chocolatey package, then winget, both machine-wide installs. The source that
+# worked is written into the step note. The runner is an administrator, so this
+# proves silence, not non-admin.
 $tessDir = Join-Path $Work 'tesseract'
+$tessSource = 'none'
 Step 'tesseract-install' $tessDir {
+  $errors = @()
   $exe = Join-Path $Work 'tesseract-setup.exe'
-  Invoke-WebRequest $TesseractSetupUrl -OutFile $exe
-  $p = Start-Process $exe -ArgumentList '/S', "/D=$tessDir" -Wait -PassThru
-  Fail-If (-not (Test-Path (Join-Path $tessDir 'tesseract.exe'))) "tesseract.exe missing, installer exit code $($p.ExitCode)"
-  "installer exit code $($p.ExitCode); $((& (Join-Path $tessDir 'tesseract.exe') --version 2>&1 | Select-Object -First 1))"
+  try {
+    Get-File $TesseractSetupUrl $exe
+    $p = Start-Process $exe -ArgumentList '/S', "/D=$tessDir" -Wait -PassThru
+    Fail-If (-not (Test-Path (Join-Path $tessDir 'tesseract.exe'))) "tesseract.exe missing, installer exit code $($p.ExitCode)"
+    $script:tessSource = 'ub-mannheim-direct'
+  } catch { $errors += "direct: $($_.Exception.Message)" }
+  if ($script:tessSource -eq 'none' -and (Get-Command choco -ErrorAction SilentlyContinue)) {
+    try {
+      & choco install tesseract -y --no-progress --limit-output 2>&1 | Out-File (Join-Path $Work 'logs\tesseract-choco.log')
+      $c = Join-Path $env:ProgramFiles 'Tesseract-OCR'
+      Fail-If (-not (Test-Path (Join-Path $c 'tesseract.exe'))) "choco exit code $LASTEXITCODE, tesseract.exe missing"
+      $script:tessDir = $c; $script:tessSource = 'chocolatey'
+    } catch { $errors += "chocolatey: $($_.Exception.Message)" }
+  }
+  if ($script:tessSource -eq 'none' -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+    try {
+      & winget install --id UB-Mannheim.TesseractOCR -e --silent --accept-package-agreements --accept-source-agreements 2>&1 | Out-File (Join-Path $Work 'logs\tesseract-winget.log')
+      $c = Join-Path $env:ProgramFiles 'Tesseract-OCR'
+      Fail-If (-not (Test-Path (Join-Path $c 'tesseract.exe'))) "winget exit code $LASTEXITCODE, tesseract.exe missing"
+      $script:tessDir = $c; $script:tessSource = 'winget'
+    } catch { $errors += "winget: $($_.Exception.Message)" }
+  }
+  Fail-If ($script:tessSource -eq 'none') ("no Tesseract source worked. " + ($errors -join ' | '))
+  $ver = (& (Join-Path $script:tessDir 'tesseract.exe') --version 2>&1 | Select-Object -First 1)
+  "source=$($script:tessSource); $ver" + $(if ($errors) { "; earlier failures: " + ($errors -join ' | ') } else { '' })
 }
 Step 'tesseract-langdata' (Join-Path $tessDir 'tessdata') {
+  if ($tessSource -eq 'none') { throw 'skipped: no Tesseract engine was installed' }
   $td = Join-Path $tessDir 'tessdata'; New-Item -ItemType Directory -Force -Path $td | Out-Null
-  foreach ($l in 'eng', 'fra') { Invoke-WebRequest "$TessdataBase/$l.traineddata" -OutFile (Join-Path $td "$l.traineddata") }
+  foreach ($l in 'eng', 'fra') { Get-File "$TessdataBase/$l.traineddata" (Join-Path $td "$l.traineddata") }
   $langs = (& (Join-Path $tessDir 'tesseract.exe') --list-langs 2>&1) -join ' '
   Fail-If ($langs -notmatch 'fra') "fra not listed: $langs"
   "tessdata dir $td; $langs"
@@ -178,6 +224,7 @@ Step 'uv-defender-check' $null {
   "uv.exe runs ($v); Defender detections total=$($threats.Count), mentioning uv.exe=$($hits.Count). Hosted-runner Defender may be configured differently from a consumer PC."
 }
 
+$context['tesseractSource'] = $tessSource
 $out = [ordered]@{ context = $context; steps = $results }
 $out | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $Work 'results.json') -Encoding utf8
 Write-Host "results: $(Join-Path $Work 'results.json')"
