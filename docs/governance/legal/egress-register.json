@@ -8,7 +8,8 @@
     "sealed_enforced_in_code": "true only where code blocks the host under sealed today (provider adapters)",
     "privacy_terms": "strings that must appear in PRIVACY.md and web/privacy.html when privacy_documented is true",
     "gap_note": "required when privacy_documented is false",
-    "runtime_guard": "true: the app may call this host; mirrored by EgressGuard.defaultRegisteredHosts in lib/services/egress_guard.dart"
+    "runtime_guard": "true: the app may call this host; third-party hosts are mirrored by EgressGuard.thirdPartyHosts in lib/services/egress_guard.dart",
+    "brand_owned": "true: the host belongs to the brand (website, app, API, streaming, Access team) and is read from the baked brand config at run time, so it is not hardcoded in the guard"
   },
   "ignore_hosts": [
     "example.com",
@@ -79,7 +80,8 @@
       "privacy_terms": [
         "Cloud services"
       ],
-      "runtime_guard": true
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "pistisai.cloudflareaccess.com",
@@ -95,7 +97,8 @@
       "privacy_terms": [
         "Cloudflare Access"
       ],
-      "runtime_guard": true
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "streaming.pistisai.app",
@@ -111,7 +114,8 @@
       "privacy_terms": [
         "Cloud services"
       ],
-      "runtime_guard": true
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "pistisai.app",
@@ -127,7 +131,8 @@
       "privacy_terms": [
         "Cloud services"
       ],
-      "runtime_guard": true
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "app.pistisai.app",
@@ -143,7 +148,8 @@
       "privacy_terms": [
         "Cloud services"
       ],
-      "runtime_guard": true
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "docs.pistisai.app",

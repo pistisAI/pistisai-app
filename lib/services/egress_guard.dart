@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../brand/brand.dart';
+import '../brand/brand_config.dart';
 import 'cloud_egress.dart';
 
 /// Why [EgressGuard] allowed or refused a request. Holds a host and a
@@ -55,25 +57,47 @@ class EgressBlockedException implements Exception {
 /// This guard checks the host only. Consent (Cloud services switch,
 /// provider switches) stays with [CloudEgress] and the callers.
 class EgressGuard {
-  EgressGuard({
-    Set<String> registeredHosts = defaultRegisteredHosts,
-    this._userHosts,
-    this.onDecision,
-  }) : _registered = registeredHosts.map((h) => h.toLowerCase()).toSet();
+  EgressGuard({Set<String>? registeredHosts, this._userHosts, this.onDecision})
+    : _registered = (registeredHosts ?? defaultRegisteredHosts())
+          .map((h) => h.toLowerCase())
+          .toSet();
 
-  /// Hosts the app itself may call. Mirrors the entries of the register
-  /// that carry `"runtime_guard": true`; `test/policy/egress-register.test.js`
-  /// fails when the two drift apart.
-  static const Set<String> defaultRegisteredHosts = <String>{
+  /// Third-party hosts the app itself may call. Mirrors the entries of the
+  /// register that carry `"runtime_guard": true` and no `"brand_owned"`;
+  /// `test/policy/egress-register.test.js` fails when the two drift apart.
+  /// The brand's own hosts are not listed here: a white-label build must not
+  /// carry upstream hosts, so they come from [brandHosts].
+  static const Set<String> thirdPartyHosts = <String>{
     'api.github.com',
     'api.moonshot.cn',
-    'api.pistisai.app',
-    'app.pistisai.app',
     'generativelanguage.googleapis.com',
     'open.bigmodel.cn',
-    'pistisai.app',
-    'pistisai.cloudflareaccess.com',
-    'streaming.pistisai.app',
+  };
+
+  /// Hosts of the brand's own website, app, API, streaming proxy and
+  /// Cloudflare Access team, read from the baked brand config.
+  static Set<String> brandHosts([BrandConfig? brand]) {
+    final b = brand ?? Brand.current;
+    final hosts = <String>{};
+    for (final url in [
+      b.websiteUrl,
+      b.appUrl,
+      b.apiBaseUrl,
+      b.streamingBaseUrl,
+    ]) {
+      final host = Uri.tryParse(url)?.host ?? '';
+      if (host.isNotEmpty) hosts.add(host.toLowerCase());
+    }
+    for (final domain in [b.websiteDomain, b.accessTeamDomain]) {
+      if (domain.isNotEmpty) hosts.add(domain.toLowerCase());
+    }
+    return hosts;
+  }
+
+  /// [thirdPartyHosts] plus the hosts of [brand] (the baked brand by default).
+  static Set<String> defaultRegisteredHosts([BrandConfig? brand]) => <String>{
+    ...thirdPartyHosts,
+    ...brandHosts(brand),
   };
 
   /// Process-wide guard used by the shared client factories. Replace it in
@@ -130,21 +154,21 @@ class EgressGuard {
 
   /// A Dio interceptor that rejects requests this guard does not allow.
   Interceptor get dioInterceptor => InterceptorsWrapper(
-        onRequest: (options, handler) {
-          final decision = check(options.uri);
-          if (decision.allowed) {
-            handler.next(options);
-          } else {
-            handler.reject(
-              DioException(
-                requestOptions: options,
-                type: DioExceptionType.cancel,
-                error: EgressBlockedException(decision.host),
-              ),
-            );
-          }
-        },
-      );
+    onRequest: (options, handler) {
+      final decision = check(options.uri);
+      if (decision.allowed) {
+        handler.next(options);
+      } else {
+        handler.reject(
+          DioException(
+            requestOptions: options,
+            type: DioExceptionType.cancel,
+            error: EgressBlockedException(decision.host),
+          ),
+        );
+      }
+    },
+  );
 
   /// A new [Dio] with the guard installed first.
   Dio guardedDio([BaseOptions? options]) {

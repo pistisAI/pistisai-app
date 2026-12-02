@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:pistisai/brand/active_brand.g.dart';
 import 'package:pistisai/services/egress_guard.dart';
 
 void main() {
@@ -46,6 +47,34 @@ void main() {
     });
   });
 
+  group('brand hosts', () {
+    test('are read from the baked brand, not hardcoded', () {
+      final hosts = EgressGuard.brandHosts();
+      expect(hosts, contains(Uri.parse(activeBrand.apiBaseUrl).host));
+      expect(hosts, contains(Uri.parse(activeBrand.appUrl).host));
+      expect(hosts, contains(Uri.parse(activeBrand.streamingBaseUrl).host));
+      expect(hosts, contains(Uri.parse(activeBrand.websiteUrl).host));
+      if (activeBrand.accessTeamDomain.isNotEmpty) {
+        expect(hosts, contains(activeBrand.accessTeamDomain));
+      }
+      expect(hosts.intersection(EgressGuard.thirdPartyHosts), isEmpty);
+    });
+
+    test('the default guard allows brand and third-party hosts', () {
+      final guard = EgressGuard();
+      final api = Uri.parse(activeBrand.apiBaseUrl);
+      expect(guard.evaluate(api).reason, EgressReason.registered);
+      expect(
+        guard.evaluate(Uri.parse('https://api.github.com/x')).reason,
+        EgressReason.registered,
+      );
+      expect(
+        guard.evaluate(Uri.parse('https://tracker.invalid/')).allowed,
+        isFalse,
+      );
+    });
+  });
+
   group('GuardedHttpClient', () {
     test('forwards allowed requests and reports the decision', () async {
       final seen = <EgressDecision>[];
@@ -76,8 +105,11 @@ void main() {
       await expectLater(
         client.get(Uri.parse('https://tracker.invalid/collect?q=secret')),
         throwsA(
-          isA<EgressBlockedException>()
-              .having((e) => e.host, 'host', 'tracker.invalid'),
+          isA<EgressBlockedException>().having(
+            (e) => e.host,
+            'host',
+            'tracker.invalid',
+          ),
         ),
       );
       expect(sent, 0);
