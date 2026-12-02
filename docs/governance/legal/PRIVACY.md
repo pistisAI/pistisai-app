@@ -172,7 +172,7 @@ select that
 provider, the prompt and conversation content you send are transmitted to that
 provider under their own terms. Local agent runtimes (for example Hermes) and
 local support model providers (Ollama, LM Studio) stay on your machine unless
-you point them elsewhere. Client-facing data flow:
+you point them elsewhere. The Hermes runtime may also contact `https://openrouter.ai` at startup to look up model metadata; Pistisai does not yet block this. Client-facing data flow:
 `docs/governance/legal/CLOUD_PROVIDER_DATA_FLOW.md`.
 
 ### 2.6 Camera, microphone, screen, and desktop control

@@ -5810,4 +5810,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String emailTriageDraftMailbox(String alias) {
     return 'Boîte courriel : $alias';
   }
+
+  @override
+  String get commonInitializationError => 'Erreur d\'initialisation';
+
+  @override
+  String commonErrorMessage(String error) {
+    return 'Erreur : $error';
+  }
 }

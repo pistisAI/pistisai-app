@@ -67,6 +67,21 @@
   ],
   "hosts": [
     {
+      "host": "openrouter.ai",
+      "kind": "runtime",
+      "purpose": "Model metadata lookup at startup by the Hermes runtime (observed with Hermes 0.19.0 even when another endpoint is configured); not contacted by app code",
+      "default": "on",
+      "consent": "None in the app: the Hermes runtime contacts it at startup; the user chose to run Hermes",
+      "component": "Hermes runtime (third-party package, not this repository)",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "openrouter.ai"
+      ]
+    },
+    {
       "host": "api.pistisai.app",
       "kind": "runtime",
       "purpose": "Hosted API: device registration, sync, billing, hosted connectors",
