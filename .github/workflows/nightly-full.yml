@@ -47,7 +47,31 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: "📦 npm ci"
+      # The repo root has no committed lockfile (.gitignore line 15), so the
+      # root install resolves from package.json. The services keep their
+      # lockfiles, and the root suites import their code, so each is installed
+      # from its own lockfile below.
+      - name: "📦 npm install (root: no lockfile in the repo)"
+        run: npm install --no-audit --no-fund --no-package-lock
+
+      - name: "📦 npm ci (api-backend)"
+        working-directory: services/api-backend
+        run: npm ci --no-audit --no-fund
+
+      - name: "📦 npm ci (streaming-proxy)"
+        working-directory: services/streaming-proxy
+        run: npm ci --no-audit --no-fund
+
+      - name: "📦 npm ci (sdk)"
+        working-directory: services/sdk
+        run: npm ci --no-audit --no-fund
+
+      - name: "📦 npm ci (tailscale-relay)"
+        working-directory: services/tailscale-relay
+        run: npm ci --no-audit --no-fund
+
+      - name: "📦 npm ci (openclaw skill)"
+        working-directory: services/openclaw-skills/pistisai
         run: npm ci --no-audit --no-fund
 
       # continue-on-error: the run is expected to fail while registered known
