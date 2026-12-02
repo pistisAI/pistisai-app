@@ -23,8 +23,12 @@ FROM node:26-alpine
 
 WORKDIR /app
 
-# Install runtime utilities
-RUN apk add --no-cache curl wget bash
+# Install runtime utilities.
+# postgresql16-client provides pg_dump and psql: the backup-recovery service
+# spawns them for backup and restore. Without it createFullBackup dies with
+# `spawn pg_dump ENOENT` and no backup is ever written to BACKUP_DIR.
+# The version matches the postgres:16-alpine server the backend talks to.
+RUN apk add --no-cache curl wget bash postgresql16-client
 
 # Create pistisai user with UID 1001
 RUN addgroup -g 1001 -S pistisai && \
