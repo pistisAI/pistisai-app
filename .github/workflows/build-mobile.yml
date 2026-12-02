@@ -1,10 +1,6 @@
 name: "📱 Mobile Build & Release"
 
 on:
-  workflow_run:
-    workflows: ["🌐 Web Deploy"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       platforms:
@@ -12,15 +8,19 @@ on:
         required: false
         default: "android"
         type: string
+  push:
+    tags:
+      - "v*"
 
 concurrency:
   group: mobile-build-${{ github.ref }}
   cancel-in-progress: false
 
 env:
-  # workflow_run: the Web Deploy commit. Dispatch on main: that main SHA.
-  # A dispatch from another branch resolves to main, and analyze refuses it.
-  SOURCE_SHA: ${{ github.event.workflow_run.head_sha || (github.ref_name == 'main' && github.sha) || 'main' }}
+  # Tag push: that tag. Dispatch on main: that main SHA. A dispatch from
+  # another branch resolves to main, and analyze refuses it. Independent of
+  # the web deploy: a release is a tag, not a deploy result.
+  SOURCE_SHA: ${{ (github.ref_type == 'tag' && github.sha) || (github.ref_name == 'main' && github.sha) || 'main' }}
 
 permissions:
   contents: read
@@ -30,11 +30,9 @@ jobs:
   analyze:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    if: >-
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
     outputs:
       version: ${{ steps.read.outputs.version }}
+      build: ${{ steps.read.outputs.build }}
     steps:
       - name: Refuse a non-main dispatch
         if: github.event_name == 'workflow_dispatch' && github.ref_name != 'main'
@@ -57,12 +55,27 @@ jobs:
           flutter pub get
           flutter analyze lib/
           echo "✅ Analysis passed"
-      - name: Read version
+      - name: Resolve version and build number
         id: read
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          VERSION=$(jq -r '.version' assets/version.json | cut -d+ -f1)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "Building version: $VERSION"
+          set -euo pipefail
+          # Version and build come from the committed files; on a tag build
+          # they must equal the tag, and no other release tag may have an equal
+          # or higher build (scripts/release/release_version.py).
+          if [ "$REF_TYPE" = "tag" ]; then
+            git ls-remote --tags --refs origin 'refs/tags/v*' \
+              | sed 's#.*refs/tags/##' \
+              | python3 scripts/release/release_version.py resolve \
+                  --json assets/version.json --pubspec pubspec.yaml \
+                  --tag "$REF_NAME" --tags-stdin >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/release/release_version.py resolve \
+              --json assets/version.json --pubspec pubspec.yaml >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
 
   build_android:
     name: Android Build
@@ -88,8 +101,8 @@ jobs:
       - name: Set Version
         run: |
           VERSION=${{ needs.analyze.outputs.version }}
-          sed -i "s/^version: .*/version: $VERSION+${{ github.run_number }}/" pubspec.yaml
-          jq ".version = \"$VERSION\" | .build_number = \"${{ github.run_number }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
+          sed -i "s/^version: .*/version: $VERSION+${{ needs.analyze.outputs.build }}/" pubspec.yaml
+          jq ".version = \"$VERSION\" | .build_number = \"${{ needs.analyze.outputs.build }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
         with:
@@ -262,8 +275,8 @@ jobs:
       - name: Set Version
         run: |
           VERSION=${{ needs.analyze.outputs.version }}
-          sed -i "" "s/^version: .*/version: $VERSION+${{ github.run_number }}/" pubspec.yaml
-          jq ".version = \"$VERSION\" | .build_number = \"${{ github.run_number }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
+          sed -i "" "s/^version: .*/version: $VERSION+${{ needs.analyze.outputs.build }}/" pubspec.yaml
+          jq ".version = \"$VERSION\" | .build_number = \"${{ needs.analyze.outputs.build }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
         with:
@@ -287,8 +300,11 @@ jobs:
   create_release:
     timeout-minutes: 15
     needs: [analyze, build_android, build_ios]
+    # Only a version tag publishes a release; a manual dispatch on main
+    # builds the artifacts and stops there.
     if: >-
       always() &&
+      github.ref_type == 'tag' &&
       needs.analyze.result == 'success' &&
       (needs.build_android.result == 'success' || needs.build_android.result == 'skipped') &&
       (needs.build_ios.result == 'success' || needs.build_ios.result == 'skipped')
@@ -349,7 +365,7 @@ jobs:
         uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd  # v1
         with:
           artifacts: "release-assets/*"
-          tag: "mobile-v${{ needs.analyze.outputs.version }}+${{ github.run_number }}"
+          tag: "mobile-v${{ needs.analyze.outputs.version }}+${{ needs.analyze.outputs.build }}"
           commit: ${{ env.SOURCE_SHA }}
           name: "Pistisai Mobile v${{ needs.analyze.outputs.version }}"
           # Immutable releases: upload to a draft, publish in the next step.
@@ -363,7 +379,7 @@ jobs:
       - name: Require APK on the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: mobile-v${{ needs.analyze.outputs.version }}+${{ github.run_number }}
+          RELEASE_TAG: mobile-v${{ needs.analyze.outputs.version }}+${{ needs.analyze.outputs.build }}
         run: |
           set -euo pipefail
           names="$(gh release view "$RELEASE_TAG" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')"
@@ -373,5 +389,5 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: mobile-v${{ needs.analyze.outputs.version }}+${{ github.run_number }}
+          RELEASE_TAG: mobile-v${{ needs.analyze.outputs.version }}+${{ needs.analyze.outputs.build }}
         run: gh release edit "$RELEASE_TAG" --repo "${{ github.repository }}" --draft=false --latest=false

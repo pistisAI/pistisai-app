@@ -1,10 +1,6 @@
 name: "💻 Desktop Build & Release"
 
 on:
-  workflow_run:
-    workflows: ["🌐 Web Deploy"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       platforms:
@@ -18,10 +14,10 @@ on:
 
 env:
   PLATFORMS: ${{ inputs.platforms || 'linux,windows,macos' }}
-  # workflow_run: the Web Deploy commit. Tag push: that tag. Dispatch on
-  # main: that main SHA. Anything else stays on main and the analyze job
-  # refuses a non-main dispatch before it builds.
-  SOURCE_SHA: ${{ github.event.workflow_run.head_sha || (github.ref_type == 'tag' && github.sha) || (github.ref_name == 'main' && github.sha) || 'main' }}
+  # Tag push: that tag. Dispatch on main: that main SHA. Anything else stays
+  # on main and the analyze job refuses a non-main dispatch before it builds.
+  # Independent of the web deploy: a release is a tag, not a deploy result.
+  SOURCE_SHA: ${{ (github.ref_type == 'tag' && github.sha) || (github.ref_name == 'main' && github.sha) || 'main' }}
 
 concurrency:
   group: desktop-build-${{ github.ref }}
@@ -35,12 +31,9 @@ jobs:
   analyze:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    # Only proceed if triggered by workflow_run success, or manual/tag
-    if: >-
-      github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success'
     outputs:
       version: ${{ steps.read.outputs.version }}
+      build: ${{ steps.read.outputs.build }}
       platforms: ${{ steps.platforms.outputs.platforms }}
     steps:
       - name: Refuse a non-main dispatch
@@ -79,12 +72,27 @@ jobs:
             exit 1
           fi
           echo "platforms=$PLATFORMS" >> "$GITHUB_OUTPUT"
-      - name: Read version from version.json
+      - name: Resolve version and build number
         id: read
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          VERSION=$(jq -r '.version' assets/version.json | cut -d+ -f1)
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "Building version: $VERSION"
+          set -euo pipefail
+          # Version and build come from the committed files; on a tag build
+          # they must equal the tag, and no other release tag may have an equal
+          # or higher build (scripts/release/release_version.py).
+          if [ "$REF_TYPE" = "tag" ]; then
+            git ls-remote --tags --refs origin 'refs/tags/v*' \
+              | sed 's#.*refs/tags/##' \
+              | python3 scripts/release/release_version.py resolve \
+                  --json assets/version.json --pubspec pubspec.yaml \
+                  --tag "$REF_NAME" --tags-stdin >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/release/release_version.py resolve \
+              --json assets/version.json --pubspec pubspec.yaml >> "$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT"
 
   build_linux:
     name: Linux Build
@@ -107,8 +115,8 @@ jobs:
           set -euo pipefail
           VERSION=${{ needs.analyze.outputs.version }}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
-          sed -i "s/^version: .*/version: $VERSION+${{ github.run_number }}/" pubspec.yaml
-          jq ".version = \"$VERSION\" | .build_number = \"${{ github.run_number }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
+          sed -i "s/^version: .*/version: $VERSION+${{ needs.analyze.outputs.build }}/" pubspec.yaml
+          jq ".version = \"$VERSION\" | .build_number = \"${{ needs.analyze.outputs.build }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
 
       - name: Install Linux Dependencies
         run: |
@@ -193,8 +201,8 @@ jobs:
           set -euo pipefail
           VERSION=${{ needs.analyze.outputs.version }}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
-          sed -i "s/^version: .*/version: $VERSION+${{ github.run_number }}/" pubspec.yaml
-          jq ".version = \"$VERSION\" | .build_number = \"${{ github.run_number }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
+          sed -i "s/^version: .*/version: $VERSION+${{ needs.analyze.outputs.build }}/" pubspec.yaml
+          jq ".version = \"$VERSION\" | .build_number = \"${{ needs.analyze.outputs.build }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
         with:
@@ -276,8 +284,8 @@ jobs:
         run: |
           VERSION=${{ needs.analyze.outputs.version }}
           echo "VERSION=$VERSION" >> $GITHUB_ENV
-          sed -i "" "s/^version: .*/version: $VERSION+${{ github.run_number }}/" pubspec.yaml
-          jq ".version = \"$VERSION\" | .build_number = \"${{ github.run_number }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
+          sed -i "" "s/^version: .*/version: $VERSION+${{ needs.analyze.outputs.build }}/" pubspec.yaml
+          jq ".version = \"$VERSION\" | .build_number = \"${{ needs.analyze.outputs.build }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
         with:
@@ -315,8 +323,11 @@ jobs:
   create_release:
     timeout-minutes: 15
     needs: [analyze, build_linux, build_windows, build_macos]
+    # Only a version tag publishes a release; a manual dispatch on main
+    # builds the artifacts and stops there.
     if: >-
       always() &&
+      github.ref_type == 'tag' &&
       needs.build_linux.result == 'success' &&
       needs.build_windows.result == 'success' &&
       (needs.build_macos.result == 'success' || needs.build_macos.result == 'skipped' ||
@@ -412,19 +423,11 @@ jobs:
           } > release-notes.md
           cat release-notes.md
 
-      - name: Compute release tag
+      - name: Release tag
         id: release_tag
         env:
-          REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
-          RUN_NUMBER: ${{ github.run_number }}
-        run: |
-          set -euo pipefail
-          if [ "$REF_TYPE" = "tag" ]; then
-            printf 'tag=%s\n' "$REF_NAME" >> "$GITHUB_OUTPUT"
-          else
-            printf 'tag=v%s+%s\n' "$VERSION" "$RUN_NUMBER" >> "$GITHUB_OUTPUT"
-          fi
+        run: printf 'tag=%s\n' "$REF_NAME" >> "$GITHUB_OUTPUT"
 
       # The repository uses immutable releases: assets cannot be added once a
       # release is published. Create it as a draft, upload, then publish.

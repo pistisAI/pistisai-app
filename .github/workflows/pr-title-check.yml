@@ -1,8 +1,7 @@
 name: "🏷️ PR Title Check"
 
-# Every PR title must be Conventional Commits. The title sets the auto version
-# bump size (see scripts/version_bump_kind.py): type! or BREAKING CHANGE = major,
-# everything else including feat = patch. Minor is only a manual workflow_dispatch.
+# Every PR title must be Conventional Commits. Merging does not bump the
+# version: bumps happen only at release time (auto-version-bump.yml).
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]

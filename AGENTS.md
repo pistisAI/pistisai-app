@@ -79,6 +79,8 @@ Version is tracked in two files that must stay in sync:
 
 The `build_number` in `assets/version.json` should match the `+<build_number>` suffix in `pubspec.yaml`. When releasing, update both files together. Do not hand-increment `build_number` locally to "stay ahead" — only edit both files when you intend a specific release version.
 
+Releases are tags. Merging to `main` never bumps. To cut a release, run the "Auto Version Bump" workflow (`workflow_dispatch` on `main`, choose patch, minor or major): it opens and merges the bump PR, then pushes the tag `vX.Y.Z+BUILD`, where BUILD is the higher of the file's build and the highest `v*` tag build, plus one. The tag starts the desktop and mobile builds (they no longer depend on the web deploy). `scripts/release/release_version.py` holds the rules; `.github/workflows/version-check.yml` fails a PR that lowers the build number.
+
 ## Conventions
 
 - Dart: `snake_case.dart`, `PascalCase` classes, single quotes; `implicit-casts:false`, `implicit-dynamic:false` enforced via `analysis_options.yaml`
