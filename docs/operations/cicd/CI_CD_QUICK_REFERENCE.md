@@ -23,6 +23,16 @@ Flutter CI pins the exact version in root `pubspec.yaml` `environment.flutter` (
 
 There is no `deployment.yml` or `build-pipeline.yml` in `.github/workflows/`. [Unified Deployment Workflow](../../archive/historical-reports/operations/cicd/UNIFIED_DEPLOYMENT_WORKFLOW.md) describes that older pipeline and is not the current path.
 
+## Runner Security
+
+Pistisai uses GitHub-hosted runners (`ubuntu-24.04`) for all CI jobs. This provides:
+
+- **Per-job isolation**: Fresh VM for each job
+- **Ephemeral state**: No data persists between jobs
+- **GitHub-managed security**: Infrastructure patches and isolation
+
+For details, see [CI Runner Security](CI_RUNNER_SECURITY.md).
+
 ## Commands
 
 ```bash
