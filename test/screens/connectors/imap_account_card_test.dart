@@ -65,8 +65,10 @@ void main() {
   late ApprovalGateService gate;
   late ImapConnectorController controller;
   var ops = 0;
+  var ids = 0;
 
   setUp(() {
+    ids = 0;
     world = _World();
     vault = _Vault();
     gate = ApprovalGateService();
@@ -82,6 +84,7 @@ void main() {
       client: client,
       vault: vault,
       operationId: () => 'op-${++ops}',
+      newAccountId: () => 'acct-${++ids}',
     );
   });
 
@@ -198,13 +201,13 @@ void main() {
 
     await tester.tap(find.byKey(const Key('imap-connect')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('imap-connected-as')), findsOneWidget);
+    expect(find.byKey(const Key('imap-connected-as-acct-1')), findsOneWidget);
     expect(find.text('Connected as me@example.com'), findsOneWidget);
     expect(find.text('Access: read-only'), findsOneWidget);
     expect(vault.data, isNotEmpty);
     expect(find.text('app-pass'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('imap-revoke')));
+    await tester.tap(find.byKey(const Key('imap-revoke-acct-1')));
     await tester.pumpAndSettle();
     expect(vault.data, isEmpty);
     expect(find.byKey(const Key('imap-host')), findsOneWidget);
@@ -222,6 +225,52 @@ void main() {
     expect(find.textContaining('Nothing is sent'), findsWidgets);
     expect(find.widgetWithText(ElevatedButton, 'Send'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Send'), findsNothing);
+  });
+
+  testWidgets('several mailboxes: add three, the limit is shown, revoking one '
+      'keeps the others', (tester) async {
+    await pump(tester, withController: controller);
+    Future<void> add(String user, String host) async {
+      await tester.enterText(find.byKey(const Key('imap-host')), host);
+      await tester.enterText(find.byKey(const Key('imap-username')), user);
+      await tester.enterText(
+        find.byKey(const Key('imap-password')),
+        'app-pass',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('imap-test')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('imap-connect')));
+      await tester.pumpAndSettle();
+    }
+
+    await add('a@example.com', 'mail.example.com');
+    expect(find.byKey(const Key('imap-host')), findsOneWidget);
+    expect(find.text('Add another mailbox'), findsOneWidget);
+    await add('b@example.com', 'imap.example.com');
+    await add('c@example.com', 'mx.example.com');
+
+    expect(find.text('Connected as a@example.com'), findsOneWidget);
+    expect(find.text('Connected as b@example.com'), findsOneWidget);
+    expect(find.text('Connected as c@example.com'), findsOneWidget);
+    expect(find.text('Access: read-only'), findsNWidgets(3));
+    expect(find.byKey(const Key('imap-host')), findsNothing);
+    expect(
+      find.text(
+        'You can connect up to 3 mailboxes. Disconnect one to add another.',
+      ),
+      findsOneWidget,
+    );
+    expect(vault.data.keys.toSet(), {'acct-1', 'acct-2', 'acct-3'});
+
+    await tester.ensureVisible(find.byKey(const Key('imap-revoke-acct-2')));
+    await tester.tap(find.byKey(const Key('imap-revoke-acct-2')));
+    await tester.pumpAndSettle();
+    expect(vault.data.keys.toSet(), {'acct-1', 'acct-3'});
+    expect(find.text('Connected as b@example.com'), findsNothing);
+    expect(find.text('Connected as a@example.com'), findsOneWidget);
+    expect(find.text('Connected as c@example.com'), findsOneWidget);
+    expect(find.byKey(const Key('imap-host')), findsOneWidget);
   });
 
   testWidgets('French strings render', (tester) async {

@@ -95,12 +95,12 @@ class _ConnectorCatalogScreenState extends State<ConnectorCatalogScreen> {
   Future<void> _refreshAccounts() async {
     final imap = _imap;
     if (imap == null) return;
-    final account = await imap.account();
+    final accounts = await imap.accounts();
     if (!mounted) return;
     _accounts.value = [
       for (final a in widget.snapshot.accounts)
         if (a.providerId != ImapConnectorAdapter.id) a,
-      ?account,
+      ...accounts,
     ];
   }
 

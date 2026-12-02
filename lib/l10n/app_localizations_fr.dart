@@ -5597,6 +5597,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le serveur de courriel a donné une réponse inattendue.';
 
   @override
-  String get imapAlreadyConnected =>
-      'Une boîte courriel est déjà connectée. Déconnectez-la d\'abord.';
+  String get imapAlreadyConnected => 'Cette boîte courriel est déjà connectée.';
+
+  @override
+  String imapLimitReached(int limit) {
+    return 'Vous pouvez connecter jusqu\'à $limit boîtes courriel. Déconnectez-en une pour en ajouter une autre.';
+  }
+
+  @override
+  String get imapAddAnother => 'Ajouter une autre boîte courriel';
 }

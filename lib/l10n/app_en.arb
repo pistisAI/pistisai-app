@@ -3522,5 +3522,14 @@
   "imapErrAuth": "The mail server refused the username or password.",
   "imapErrInvalid": "Check the server, port, username and password. Unencrypted connections are not allowed.",
   "imapErrGeneric": "The mail server gave an unexpected answer.",
-  "imapAlreadyConnected": "A mailbox is already connected. Disconnect it first."
+  "imapAlreadyConnected": "This mailbox is already connected.",
+  "imapLimitReached": "You can connect up to {limit} mailboxes. Disconnect one to add another.",
+  "@imapLimitReached": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "imapAddAnother": "Add another mailbox"
 }

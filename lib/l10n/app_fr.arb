@@ -1609,5 +1609,14 @@
   "imapErrAuth": "Le serveur de courriel a refusé le nom d'utilisateur ou le mot de passe.",
   "imapErrInvalid": "Vérifiez le serveur, le port, le nom d'utilisateur et le mot de passe. Les connexions non chiffrées ne sont pas permises.",
   "imapErrGeneric": "Le serveur de courriel a donné une réponse inattendue.",
-  "imapAlreadyConnected": "Une boîte courriel est déjà connectée. Déconnectez-la d'abord."
+  "imapAlreadyConnected": "Cette boîte courriel est déjà connectée.",
+  "imapLimitReached": "Vous pouvez connecter jusqu'à {limit} boîtes courriel. Déconnectez-en une pour en ajouter une autre.",
+  "@imapLimitReached": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "imapAddAnother": "Ajouter une autre boîte courriel"
 }

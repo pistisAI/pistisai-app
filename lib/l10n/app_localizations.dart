@@ -9448,8 +9448,20 @@ abstract class AppLocalizations {
   /// No description provided for @imapAlreadyConnected.
   ///
   /// In en, this message translates to:
-  /// **'A mailbox is already connected. Disconnect it first.'**
+  /// **'This mailbox is already connected.'**
   String get imapAlreadyConnected;
+
+  /// No description provided for @imapLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can connect up to {limit} mailboxes. Disconnect one to add another.'**
+  String imapLimitReached(int limit);
+
+  /// No description provided for @imapAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another mailbox'**
+  String get imapAddAnother;
 }
 
 class _AppLocalizationsDelegate
