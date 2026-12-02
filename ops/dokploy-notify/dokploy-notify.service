@@ -1,0 +1,17 @@
+[Unit]
+Description=Dokploy custom-webhook to Slack relay
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/dokploy-notify.env
+ExecStart=/usr/bin/python3 /opt/dokploy-notify/dokploy_notify.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
