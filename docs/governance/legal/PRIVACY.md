@@ -94,9 +94,16 @@ server.
 
 **Host allowlist (partial).** The cloud model providers (GLM, Kimi, Gemini) and
 the update check use a client that refuses any request to a host that is not on
-this device or local network and is not in our published list of hosts. The
-refusal is logged on this device with the host name only. Other parts of the app do not use this client yet, and the app does not yet
-keep a list of the requests it made.
+this device or local network and is not in our published list of hosts. Other
+parts of the app do not use this client yet.
+
+**Request ledger (on this device, guarded clients only).** For each request made
+through that client, allowed or refused, the app writes one row to the local
+database on this device: the time, the host name, the reason code and whether
+it was allowed. It does not store the path, query string, headers or body. The
+newest 5,000 rows are kept and older rows are deleted. The ledger is not sent
+to us. It covers only the clients listed above, not every request the app
+makes, and the app has no screen to view or export it yet.
 
 **Chat history on our server.** The app sends your conversations to our server
 only when you are signed in **and** the Cloud services switch is on. That
