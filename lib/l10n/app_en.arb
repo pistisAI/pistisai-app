@@ -2745,45 +2745,86 @@
   "connectorsActionNotAvailable": "Not available yet",
   "connectorsReadOnlyNote": "Read-only. Nothing is sent.",
   "emailTriageTitle": "Email triage",
-  "emailTriageUnavailable": "Email triage does not run yet. Connecting a mailbox only lets {product} read it when asked; no email is read or classified until triage is switched on in a later update.",
-  "@emailTriageUnavailable": {
+  "emailTriageIntro": "Sort the latest messages of your connected mailbox into urgent, routine or spam when you ask. {product} only reads them: your mailbox is not changed and nothing is sent. Messages are classified on this computer, and the results stay here.",
+  "@emailTriageIntro": {
     "placeholders": {
       "product": {
         "type": "String"
       }
     }
   },
-  "emailTriageSlackToggle": "Post triage results to Slack",
-  "emailTriageSlackOffHint": "Off by default. While off, nothing is sent to Slack.",
-  "emailTriageSlackNeedsWebhook": "Save a Slack webhook URL below to turn this on.",
-  "emailTriageSlackExplain": "When on, each triage decision is posted to your Slack channel through the incoming webhook you save below, at hooks.slack.com. The post has the category, how it was decided and a short reference. It never has the subject, sender or body.",
-  "emailTriageWebhookLabel": "Slack incoming webhook URL",
-  "emailTriageWebhookSave": "Save webhook",
-  "emailTriageWebhookRemove": "Remove webhook",
-  "emailTriageWebhookSaved": "Webhook saved on this device.",
-  "emailTriageWebhookRemoved": "Webhook removed. Posting to Slack is off.",
-  "emailTriageWebhookInvalid": "Only https://hooks.slack.com/services/... addresses are accepted.",
-  "emailTriageSaveFailed": "Could not save to secure storage on this device. The change was not saved.",
-  "emailTriagePreviewTitle": "Preview of a Slack post",
+  "emailTriageRunButton": "Triage inbox now",
+  "emailTriageRunning": "Triaging...",
+  "emailTriageReasonDesktopOnly": "Triage is available in the desktop app only.",
+  "emailTriageReasonNotConnected": "Connect an IMAP mailbox above to triage it.",
+  "emailTriageReasonNoReadAccess": "This mailbox is not allowed to be read right now. Disconnect it and connect it again.",
+  "emailTriageDone": "{count, plural, =0{No messages were found in the mailbox.} =1{Triaged 1 message.} other{Triaged {count} messages.}}",
+  "@emailTriageDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emailTriageStopped": "Triage stopped because the mailbox was disconnected or can no longer be read. Messages triaged before that: {count}.",
+  "@emailTriageStopped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emailTriageAuditFailed": "Triage stopped because a decision could not be recorded in the audit journal on this device.",
+  "emailTriageListFailed": "Triage could not read the mailbox. Check the connection and try again.",
   "emailTriageCategoryUrgent": "Urgent",
   "emailTriageCategoryRoutine": "Routine",
   "emailTriageCategorySpam": "Spam",
   "emailTriageSourceRules": "keyword rules",
   "emailTriageSourceModel": "local model",
-  "emailTriageSlackText": "Email triage: {category} (decided by {source}). Ref {ref}.",
-  "@emailTriageSlackText": {
+  "emailTriageDecidedBy": "Decided by {source}",
+  "@emailTriageDecidedBy": {
     "placeholders": {
-      "category": {
-        "type": "String"
-      },
       "source": {
-        "type": "String"
-      },
-      "ref": {
         "type": "String"
       }
     }
   },
+  "emailTriageNoSubject": "(no subject)",
+  "emailTriageLocalNote": "These results and any drafts stay on this device and are lost when the app closes. The audit journal keeps only the category, how it was decided and a reference, never the subject, sender or text.",
+  "emailTriageDraftButton": "Create draft reply",
+  "emailTriageDraftsOff": "Drafts are off for this mailbox, so no draft reply can be created. Turn on drafts in the mailbox settings above.",
+  "emailTriageNoReplyAddress": "This message has no reply address, so no draft can be created.",
+  "emailTriageDraftTitle": "Draft reply",
+  "emailTriageDraftTo": "To: {to}",
+  "@emailTriageDraftTo": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "emailTriageDraftSubject": "Subject: {subject}",
+  "@emailTriageDraftSubject": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "emailTriageDraftBodyLabel": "Your reply",
+  "emailTriageDraftNotSent": "The draft stays inside {product}. It is not sent and not saved in your mailbox. You send it yourself.",
+  "@emailTriageDraftNotSent": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "emailTriageDraftSave": "Save draft",
+  "emailTriageDraftCancel": "Cancel",
+  "emailTriageDraftSaved": "Draft saved in the app. Nothing was sent.",
+  "emailTriageDraftInApp": "Draft saved in the app (not sent).",
+  "emailTriageDraftFailed": "The draft could not be saved.",
   "accountDeletionTitle": "Delete my account",
   "accountDeletionSubtitle": "Permanently delete your {product} cloud account and its server data.",
   "@accountDeletionSubtitle": {
@@ -3481,7 +3522,16 @@
   "imapErrAuth": "The mail server refused the username or password.",
   "imapErrInvalid": "Check the server, port, username and password. Unencrypted connections are not allowed.",
   "imapErrGeneric": "The mail server gave an unexpected answer.",
-  "imapAlreadyConnected": "A mailbox is already connected. Disconnect it first.",
+  "imapAlreadyConnected": "This mailbox is already connected.",
+  "imapLimitReached": "You can connect up to {limit} mailboxes. Disconnect one to add another.",
+  "@imapLimitReached": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "imapAddAnother": "Add another mailbox",
   "adminMachineTitle": "This machine",
   "adminMachineLabel": "Label",
   "adminMachineLabelNotSet": "Not set",
