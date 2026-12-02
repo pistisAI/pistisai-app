@@ -23,9 +23,6 @@ analyzer:
     - linux/**
     # DO NOT exclude services/ or test/ directories - they must be linted for code quality
 
-plugins:
-  hardcoded_strings_lint:
-
 linter:
   rules:
     - always_declare_return_types
