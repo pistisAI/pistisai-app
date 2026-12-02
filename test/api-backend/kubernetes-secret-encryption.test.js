@@ -556,8 +556,10 @@ describe("Kubernetes Secret Encryption - Property Tests", () => {
         "Pistisai",
       );
       expect(retrieved).toBe(secretValue);
-      expect(retrieved).not.toContain("encrypted");
-      expect(retrieved).not.toContain("iv");
+      // The plaintext comes back exactly; no envelope field is exposed. Do not
+      // assert on substrings like "iv": a random base64 secret can contain them
+      // by chance, which made this property test flaky.
+      expect(() => JSON.parse(retrieved)).toThrow();
     });
 
     test("should support multiple namespaces with isolation", () => {

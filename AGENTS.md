@@ -35,6 +35,7 @@ These come from the product's promises to users (README, privacy policy) and the
 - `backend/auth/` — quarantined legacy Auth0 package (CommonJS). `node handlers.js` exits non-zero and does not listen. Active auth is Cloudflare Access in `services/api-backend`. Do not start it.
 - `services/sdk/` — TypeScript SDK (ESM, Node `>=18`), `main: dist/index.js` — run `npm run build` (`tsc`) before use
 - `services/openclaw-skills/` — avatar personality skill, tests use **Vitest** (`vitest run`), not Jest
+- `assets/pistisai/hermes/supported-hermes.json` — the one supported Hermes version (pinned PyPI version, wheel SHA-256, Python range); read by `lib/services/hermes/hermes_installer.dart`, `scripts/hermes/*.sh` and the `hermes-install.yml` job. Bump it in one place, then rerun `bash scripts/hermes/install-hermes.sh --venv DIR && bash scripts/hermes/health-check-hermes.sh --venv DIR`
 - `lib/shared/` — separate shared package (Dart `>=3.9.0 <4.0.0`, version `1.0.6+33`) needing its own `flutter pub get`
 - Discovery defaults: OpenClaw Gateway `localhost:18789`, Hermes `127.0.0.1:8642`, Ollama `localhost:11434`, LM Studio `localhost:1234`
 
@@ -77,6 +78,8 @@ Version is tracked in two files that must stay in sync:
 - `pubspec.yaml` — `version: X.Y.Z+<build_number>`
 
 The `build_number` in `assets/version.json` should match the `+<build_number>` suffix in `pubspec.yaml`. When releasing, update both files together. Do not hand-increment `build_number` locally to "stay ahead" — only edit both files when you intend a specific release version.
+
+Releases are tags. Merging to `main` never bumps. To cut a release, run the "Auto Version Bump" workflow (`workflow_dispatch` on `main`, choose patch, minor or major): it opens and merges the bump PR, then pushes the tag `vX.Y.Z+BUILD`, where BUILD is the higher of the file's build and the highest `v*` tag build, plus one. The tag starts the desktop and mobile builds (they no longer depend on the web deploy). `scripts/release/release_version.py` holds the rules; `.github/workflows/version-check.yml` fails a PR that lowers the build number.
 
 ## Conventions
 

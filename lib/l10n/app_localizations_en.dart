@@ -5582,4 +5582,142 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminMachineNote =>
       'The label stays on this device. Network addresses are never shown.';
+
+  @override
+  String get hermesInstallTitle => 'Install Hermes';
+
+  @override
+  String hermesInstallIntro(String product, String version) {
+    return '$product works with Hermes, the agent that runs on this computer. $product supports Hermes $version. The only download is the Hermes package and the Python packages it needs, from PyPI, and only after you click Install.';
+  }
+
+  @override
+  String get hermesInstallChecking => 'Checking this computer for Hermes…';
+
+  @override
+  String get hermesInstallUnsupported =>
+      'Installing Hermes is available in the desktop app only.';
+
+  @override
+  String get hermesInstallAbsent => 'Hermes is not installed on this computer.';
+
+  @override
+  String hermesInstallMatch(String version, String product) {
+    return 'Hermes $version is installed. This is the version $product supports.';
+  }
+
+  @override
+  String hermesInstallOlder(String installed, String product, String version) {
+    return 'Hermes $installed is installed. $product supports $version. You can install that version.';
+  }
+
+  @override
+  String hermesInstallNewer(String installed, String product, String version) {
+    return 'Hermes $installed is installed. $product was tested with $version, so some features may not work. You can install the supported version.';
+  }
+
+  @override
+  String hermesInstallUnknown(String version) {
+    return 'A Hermes launcher was found, but its version could not be read. You can install the supported version $version.';
+  }
+
+  @override
+  String hermesInstallButton(String version) {
+    return 'Install Hermes $version';
+  }
+
+  @override
+  String get hermesInstallProgress =>
+      'Installing Hermes. This can take several minutes. You can cancel at any time.';
+
+  @override
+  String get hermesStepPython => 'Python found';
+
+  @override
+  String get hermesStepVenv => 'Private environment ready';
+
+  @override
+  String get hermesStepDownload => 'Package downloaded';
+
+  @override
+  String get hermesStepVerifyHash => 'Package fingerprint checked';
+
+  @override
+  String get hermesStepInstall => 'Packages installed';
+
+  @override
+  String get hermesStepVerifyVersion => 'Installed version checked';
+
+  @override
+  String get hermesStepStart => 'Hermes started';
+
+  @override
+  String get hermesStepHealth => 'Health check on this computer';
+
+  @override
+  String hermesReportInstalled(String version) {
+    return 'Installed: Hermes $version';
+  }
+
+  @override
+  String get hermesReportModelNone =>
+      'Model: none loaded. Choosing a model is a separate step that is not part of this install.';
+
+  @override
+  String hermesReportModels(String models) {
+    return 'Model: $models';
+  }
+
+  @override
+  String hermesReportReady(String version) {
+    return 'Ready. Hermes $version is running on this computer and answers health checks.';
+  }
+
+  @override
+  String get hermesReportNotReady => 'Not ready.';
+
+  @override
+  String get hermesFailUnsupported =>
+      'Installing Hermes is available in the desktop app only.';
+
+  @override
+  String hermesFailPython(String min, String max) {
+    return 'Python $min up to, but not including, $max is required and was not found. Install it, then try again.';
+  }
+
+  @override
+  String get hermesFailVenv =>
+      'The private environment for Hermes could not be created.';
+
+  @override
+  String get hermesFailDownload =>
+      'The Hermes package could not be downloaded. Check your internet connection, then try again.';
+
+  @override
+  String hermesFailHash(String product) {
+    return 'The downloaded package is not the one $product expects. Nothing was installed.';
+  }
+
+  @override
+  String get hermesFailInstall => 'The Hermes packages could not be installed.';
+
+  @override
+  String hermesFailVersion(String version) {
+    return 'Hermes is not the supported version $version.';
+  }
+
+  @override
+  String get hermesFailStart => 'Hermes could not be started.';
+
+  @override
+  String get hermesFailHealth =>
+      'Hermes was installed but did not answer its health check in time.';
+
+  @override
+  String get hermesFailCancelled =>
+      'Install cancelled. Nothing further was changed.';
+
+  @override
+  String get hermesFailBudget =>
+      'The install took longer than the allowed time and was stopped.';
 }
