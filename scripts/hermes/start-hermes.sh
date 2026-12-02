@@ -76,21 +76,9 @@ model_route="none"
 if [ -n "${ACCEPTANCE_MODEL_API_KEY:-}" ]; then
   : "${ACCEPTANCE_MODEL_ID:?ACCEPTANCE_MODEL_ID (the pinned model id) is required when a model key is set}"
   : "${ACCEPTANCE_MODEL_BASE_URL:?ACCEPTANCE_MODEL_BASE_URL is required when a model key is set}"
-  python3 -I - "$home/config.yaml" <<'PY'
-import json, os, sys
-cfg = {
-    "model": {
-        "default": os.environ["ACCEPTANCE_MODEL_ID"],
-        "provider": "custom",
-        "base_url": os.environ["ACCEPTANCE_MODEL_BASE_URL"],
-        "api_key": os.environ["ACCEPTANCE_MODEL_API_KEY"],
-    }
-}
-# JSON is valid YAML; avoids needing a YAML library and quoting bugs.
-fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-with os.fdopen(fd, "w") as f:
-    json.dump(cfg, f)
-PY
+  # Merge, not overwrite: keeps the plugins section that `plugins enable` wrote.
+  # The venv python has PyYAML because hermes-agent depends on it.
+  "$venv/bin/python" -I "$root/scripts/hermes/merge_model_config.py" "$home/config.yaml"
   model_route="configured"
 fi
 
