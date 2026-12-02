@@ -228,26 +228,7 @@ IP address, as it does for any script loaded from that host. We keep this host
 because the free plan does not let us remove or rebrand the beacon; that needs
 a paid Cloudflare plan. It is separate from sign-in (section 2.1).
 
-### 2.9 Optional Slack posts for email triage
-
-Off by default, and not running yet: email triage needs a connected mailbox
-(section 2.10) and the app does not start triage on its own today. When it does run, a decision
-(urgent, routine or spam) is posted to Slack only if you turn on **Post triage
-results to Slack** (Connectors, then a connector's detail page) and save a
-Slack incoming webhook URL there. The app accepts only addresses of the form
-`https://hooks.slack.com/services/...`, over https, and contacts no other host
-for this. Each post contains the category, whether keyword rules or the local
-model decided it, and a short reference derived from a hash of the message
-identifier. It never contains the subject, sender, body, attachments or account
-name. Slack receives the post, your IP address and the channel the webhook
-belongs to, and handles them under its own terms. The webhook URL is stored in
-the operating system's secure storage on this device and is not written to
-logs or to the audit journal; removing the webhook deletes it and turns the
-setting off. Posts already delivered stay in Slack. Each decision is recorded
-in the local audit journal on this device. The web build does not offer this
-setting.
-
-### 2.10 Your own mailbox (IMAP)
+### 2.9 Your own mailbox (IMAP)
 
 Off until you connect a mailbox yourself (Connectors, then **IMAP mailbox**).
 Desktop app only; the web build does not offer it. You type the address of your
@@ -270,6 +251,19 @@ mark messages as read or change the mailbox. An optional switch, off by default,
 lets an agent write drafts. Drafts stay inside the app, are kept in memory only
 and are lost when the app closes; nothing is written to your mailbox. This
 connector has no code to send email, so nothing is sent through it.
+
+**Triage inbox now** (on the same page) runs only when you press it. It lists
+and reads up to 20 recent messages and sorts each one as urgent, routine or
+spam. To decide, the app sends the sender, the subject and the first part of the
+text to a model running on this computer (Ollama, LM Studio or llama.cpp at a
+loopback address), never to a remote or cloud model. When no such model is
+found, or its answer is not usable, built-in keyword rules decide instead. The
+categories and any draft replies you write are shown in the app and kept in
+memory only; they are lost when the app closes. The local audit journal records
+each decision as the category, how it was decided and a short reference
+derived from a hash of the message identifier, never the subject, sender or
+text. The app posts triage results nowhere else and sends no notification
+outside the app.
 
 Your password is stored in the operating system's secure storage on this device
 and is not written to logs, to the audit journal or to any result. Disconnecting
@@ -331,7 +325,6 @@ We share information only in these limited circumstances:
 - **Microsoft speech service** — only when you enable Microsoft online speech, the text of replies read aloud with that online voice;
 - **Optional cloud model providers (Zhipu, Moonshot, Google Gemini)** — only when you enable cloud LLM providers, a build includes their API key, and you use that provider;
 - **Your mail server** — only if you connect a mailbox: your username, password and the requests to list and read your mail, sent over TLS directly from your device to the host you entered (section 2.10);
-- **Slack** — only if you turn on Slack posts for email triage and save a webhook: the category, how it was decided and a short reference for each triage decision, sent to `https://hooks.slack.com` (section 2.9);
 - **Runtimes and providers you choose** — only the data you direct Pistisai to send to them.
 
 We do not sell, rent, or trade your personal information.

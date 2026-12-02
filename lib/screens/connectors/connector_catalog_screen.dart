@@ -15,8 +15,10 @@ import '../../connectors/connector_provider_adapter.dart';
 import '../../connectors/google_workspace_connector_adapter.dart';
 import '../../connectors/imap/imap_connector_adapter.dart';
 import '../../connectors/imap/imap_connector_controller.dart';
+import '../../connectors/triage/email_triage_controller.dart';
 import '../../di/locator.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/agent_action_audit_service.dart';
 import 'connector_account_detail_screen.dart';
 
 class ConnectorCatalogScreen extends StatefulWidget {
@@ -27,6 +29,10 @@ class ConnectorCatalogScreen extends StatefulWidget {
   /// tests without one show the desktop-only note.
   final ImapConnectorController? imapController;
 
+  /// "Triage inbox now". Null builds one over the IMAP connector and the
+  /// registered audit journal.
+  final EmailTriageController? triageController;
+
   const ConnectorCatalogScreen({
     super.key,
     this.snapshot = ConnectorSnapshot.door,
@@ -35,6 +41,7 @@ class ConnectorCatalogScreen extends StatefulWidget {
       ImapConnectorAdapter(),
     ],
     this.imapController,
+    this.triageController,
   });
 
   @override
@@ -58,6 +65,25 @@ class _ConnectorCatalogScreenState extends State<ConnectorCatalogScreen> {
       return null;
     }
     return serviceLocator.get<ImapConnectorController>();
+  }
+
+  EmailTriageController? _triageController;
+
+  /// Triage over the IMAP account. Null where there is no mailbox connector or
+  /// no local audit journal, so the button stays off and says why.
+  EmailTriageController? get _triage {
+    if (widget.triageController != null) return widget.triageController;
+    final cached = _triageController;
+    if (cached != null) return cached;
+    final imap = _imap;
+    if (imap == null ||
+        !serviceLocator.isRegistered<AgentActionAuditService>()) {
+      return null;
+    }
+    return _triageController = EmailTriageController(
+      imap: imap,
+      audit: serviceLocator.get<AgentActionAuditService>(),
+    );
   }
 
   @override
@@ -437,6 +463,7 @@ class _ConnectorCatalogScreenState extends State<ConnectorCatalogScreen> {
             account: _connectedAccount(item),
             offeredScopes: adapter?.offeredScopes ?? const [],
             imapController: _imap,
+            triageController: _triage,
             onAccountChanged: _refreshAccounts,
           ),
         ),
