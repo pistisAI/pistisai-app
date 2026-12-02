@@ -47,6 +47,7 @@ import 'package:pistisai/models/conversation.dart' as models;
 import 'package:pistisai/services/provider_configuration_manager.dart';
 import 'package:pistisai/services/admin_center_service.dart';
 import 'package:pistisai/services/backup_status_service.dart';
+import 'package:pistisai/services/machine_info_service.dart';
 import 'package:pistisai/services/theme_provider.dart';
 import 'package:pistisai/services/platform_detection_service.dart';
 import 'package:pistisai/services/platform_adapter.dart';
@@ -1227,6 +1228,15 @@ Future<void> setupAuthenticatedServices() async {
     // Read-only backup status for the Admin Center (#1122)
     serviceLocator.registerSingleton<BackupStatusService>(
       BackupStatusService(authService: authService, cloudAllowed: cloudAllowed),
+    );
+
+    // This-machine facts for the IT section (#1122): label, role, health.
+    serviceLocator.registerSingleton<MachineInfoService>(
+      MachineInfoService(
+        routerRunning: () async => serviceLocator.isRegistered<RouterServer>()
+            ? serviceLocator.get<RouterServer>().isRunning
+            : null,
+      ),
     );
 
     // Vision services - screen capture, camera input, and OCR

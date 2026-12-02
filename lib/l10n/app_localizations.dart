@@ -9463,6 +9463,108 @@ abstract class AppLocalizations {
   /// **'Add another mailbox'**
   String get imapAddAnother;
 
+  /// No description provided for @adminMachineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine'**
+  String get adminMachineTitle;
+
+  /// No description provided for @adminMachineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get adminMachineLabel;
+
+  /// No description provided for @adminMachineLabelNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get adminMachineLabelNotSet;
+
+  /// No description provided for @adminMachineEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit label'**
+  String get adminMachineEditLabel;
+
+  /// No description provided for @adminMachineLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A short name, for example Front desk'**
+  String get adminMachineLabelHint;
+
+  /// No description provided for @adminMachineSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get adminMachineSave;
+
+  /// No description provided for @adminMachineCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get adminMachineCancel;
+
+  /// No description provided for @adminMachineErrorAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a plain name. Network addresses are not allowed.'**
+  String get adminMachineErrorAddress;
+
+  /// No description provided for @adminMachineErrorEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get adminMachineErrorEmpty;
+
+  /// No description provided for @adminMachineErrorTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 40 characters or fewer.'**
+  String get adminMachineErrorTooLong;
+
+  /// No description provided for @adminMachineRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get adminMachineRole;
+
+  /// No description provided for @adminMachineRoleHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Hub'**
+  String get adminMachineRoleHub;
+
+  /// No description provided for @adminMachineHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get adminMachineHealth;
+
+  /// No description provided for @adminMachineHealthRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Local router running'**
+  String get adminMachineHealthRunning;
+
+  /// No description provided for @adminMachineHealthStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Local router not running'**
+  String get adminMachineHealthStopped;
+
+  /// No description provided for @adminMachineNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in this version'**
+  String get adminMachineNotAvailable;
+
+  /// No description provided for @adminMachineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The label stays on this device. Network addresses are never shown.'**
+  String get adminMachineNote;
+
   /// No description provided for @hermesInstallTitle.
   ///
   /// In en, this message translates to:

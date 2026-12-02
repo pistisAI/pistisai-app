@@ -5531,6 +5531,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imapAddAnother => 'Add another mailbox';
 
   @override
+  String get adminMachineTitle => 'This machine';
+
+  @override
+  String get adminMachineLabel => 'Label';
+
+  @override
+  String get adminMachineLabelNotSet => 'Not set';
+
+  @override
+  String get adminMachineEditLabel => 'Edit label';
+
+  @override
+  String get adminMachineLabelHint => 'A short name, for example Front desk';
+
+  @override
+  String get adminMachineSave => 'Save';
+
+  @override
+  String get adminMachineCancel => 'Cancel';
+
+  @override
+  String get adminMachineErrorAddress =>
+      'Use a plain name. Network addresses are not allowed.';
+
+  @override
+  String get adminMachineErrorEmpty => 'Enter a name.';
+
+  @override
+  String get adminMachineErrorTooLong => 'Use 40 characters or fewer.';
+
+  @override
+  String get adminMachineRole => 'Role';
+
+  @override
+  String get adminMachineRoleHub => 'Hub';
+
+  @override
+  String get adminMachineHealth => 'Health';
+
+  @override
+  String get adminMachineHealthRunning => 'Local router running';
+
+  @override
+  String get adminMachineHealthStopped => 'Local router not running';
+
+  @override
+  String get adminMachineNotAvailable => 'Not available in this version';
+
+  @override
+  String get adminMachineNote =>
+      'The label stays on this device. Network addresses are never shown.';
+
+  @override
   String get hermesInstallTitle => 'Install Hermes';
 
   @override

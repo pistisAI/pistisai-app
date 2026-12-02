@@ -89,6 +89,9 @@ class RouterServer {
 
   HttpServer? _server;
 
+  /// True while the embedded router is listening.
+  bool get isRunning => _server != null;
+
   /// Endpoints that remain accessible without authentication.
   static const _publicPaths = {
     '/health',
