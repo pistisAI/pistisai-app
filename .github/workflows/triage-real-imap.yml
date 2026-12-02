@@ -69,4 +69,9 @@ jobs:
           PISTISAI_IMAP_TEST_HOST: 127.0.0.1
           PISTISAI_IMAP_TEST_PORT: "3143"
           PISTISAI_IMAP_TEST_SMTP_PORT: "3025"
-        run: flutter test test/connectors/triage/email_triage_real_imap_test.dart
+        run: |
+          set -o pipefail
+          flutter test --reporter expanded test/connectors/triage/email_triage_real_imap_test.dart | tee test-output.txt
+          # A skipped test would also exit 0; require that it really ran.
+          grep -q "All tests passed" test-output.txt
+          if grep -qE "~[0-9]" test-output.txt; then echo "test was skipped"; exit 1; fi
