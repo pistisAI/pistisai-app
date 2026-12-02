@@ -1,0 +1,48 @@
+name: 🧹 Chore / governance / tooling
+description: Task, governance change, or tooling update
+title: "chore(<area>): <title>"
+labels: ["type:chore"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for chores, governance updates, and tooling changes that don't add user-facing features.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is the goal of this chore? Reference any relevant proposals or decisions.
+      placeholder: "WP-XX: [goal description]"
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks
+      description: Checklist of tasks to complete this chore.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: How will you verify this chore is complete? Provide the command, test, or CI run output.
+      placeholder: "`flutter analyze lib/` returns 0 errors, `flutter test <path>` passes."
+    validations:
+      required: true
+  - type: input
+    id: priority
+    attributes:
+      label: Priority
+      placeholder: "high / medium / low"
+      description: "Use `priority:high` if this blocks user-facing work."
+  - type: checkboxes
+    id: will-pr
+    attributes:
+      label: Willing to submit a PR?
+      description: We welcome contributions. If you can do this chore, please mark this box.
+      options:
+        - label: I am willing to submit a PR for this chore
+          required: false
