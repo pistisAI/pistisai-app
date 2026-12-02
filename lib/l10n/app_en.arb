@@ -84,7 +84,7 @@
       }
     }
   },
-  "visionResultInitialized": "✅ {service} initialized",
+  "visionResultInitialized": "\u2705 {service} initialized",
   "@visionResultInitialized": {
     "placeholders": {
       "service": {
@@ -92,7 +92,7 @@
       }
     }
   },
-  "visionResultError": "❌ {service}: {error}",
+  "visionResultError": "\u274c {service}: {error}",
   "@visionResultError": {
     "placeholders": {
       "service": {
@@ -103,7 +103,7 @@
       }
     }
   },
-  "visionLinuxCameraStarted": "✅ Linux camera capture started ({device})",
+  "visionLinuxCameraStarted": "\u2705 Linux camera capture started ({device})",
   "@visionLinuxCameraStarted": {
     "placeholders": {
       "device": {
@@ -111,7 +111,7 @@
       }
     }
   },
-  "visionLinuxCameraError": "❌ Linux camera: {error}",
+  "visionLinuxCameraError": "\u274c Linux camera: {error}",
   "@visionLinuxCameraError": {
     "placeholders": {
       "error": {
@@ -119,7 +119,7 @@
       }
     }
   },
-  "visionFatalError": "❌ Fatal error: {error}",
+  "visionFatalError": "\u274c Fatal error: {error}",
   "@visionFatalError": {
     "placeholders": {
       "error": {
@@ -145,7 +145,7 @@
   "meshLoadFailed": "Failed to load devices",
   "meshNoDevices": "No other devices registered.",
   "meshStatusConnected": "Connected to cloud connector",
-  "meshStatusConnecting": "Connecting…",
+  "meshStatusConnecting": "Connecting\u2026",
   "meshStatusError": "Connection error",
   "meshStatusDisconnected": "Disconnected",
   "meshUnknownPlatform": "unknown platform",
@@ -763,15 +763,15 @@
     }
   },
   "mobileConnectTitle": "Connect this phone",
-  "mobileConnectIntro": "Your desktop app is the hub. This phone does not install Hermes — it joins that hub.",
+  "mobileConnectIntro": "Your desktop app is the hub. This phone does not install Hermes \u2014 it joins that hub.",
   "mobileTailscaleTitle": "Self-Hosted via Tailscale",
   "mobileTailscaleDescription": "Reach the desktop hub on your tailnet. Install Tailscale on this phone first.",
   "mobileHubHostLabel": "Desktop Tailscale MagicDNS name",
   "mobileHubHostHelper": "Same tailnet as the PC. Android allows cleartext only to *.ts.net.",
   "mobileHubConnect": "Connect to desktop hub",
   "mobileHubTokenLabel": "Hub token",
-  "mobileHubTokenHelper": "Copy this from desktop Settings → Connections → Remote hub access. Needed for chat through a remote hub.",
-  "mobileHubRemoteAccessNote": "By default the desktop hub only accepts this computer. On the PC, open Settings → Connections and turn on Remote hub access, then restart the desktop app and enter its hub token here.",
+  "mobileHubTokenHelper": "Copy this from desktop Settings \u2192 Connections \u2192 Remote hub access. Needed for chat through a remote hub.",
+  "mobileHubRemoteAccessNote": "By default the desktop hub only accepts this computer. On the PC, open Settings \u2192 Connections and turn on Remote hub access, then restart the desktop app and enter its hub token here.",
   "welcomeSubtitle": "Your agent companion.\nFully offline until you choose to connect.",
   "welcomeHint": "Type a message below or tap /new to start fresh. Connect an agent runtime in Settings for AI responses and agent features.",
   "messageInputPlaceholder": "Type your message...",
@@ -956,7 +956,7 @@
       }
     }
   },
-  "instancesHermesEnabledSnack": "Hermes Agent enabled — chat will use Hermes",
+  "instancesHermesEnabledSnack": "Hermes Agent enabled \u2014 chat will use Hermes",
   "instancesHermesDisabledSnack": "Switched back to default gateway",
   "instancesHermesApplyFailed": "Hermes settings saved, but the connection could not be switched: {error}",
   "@instancesHermesApplyFailed": {
@@ -974,9 +974,9 @@
       }
     }
   },
-  "instancesHermesTitle": "🦞 Hermes Agent",
-  "instancesHermesActive": "Active — routing chat through Hermes API server",
-  "instancesHermesInactive": "Disabled — using the default Hermes gateway",
+  "instancesHermesTitle": "\ud83e\udd9e Hermes Agent",
+  "instancesHermesActive": "Active \u2014 routing chat through Hermes API server",
+  "instancesHermesInactive": "Disabled \u2014 using the default Hermes gateway",
   "instancesHermesEnable": "Enable Hermes Agent",
   "instancesHermesEnableSubtitle": "Route chat through Hermes for tool use, file ops, web search, and code execution",
   "instancesHermesUrl": "Hermes API URL",
@@ -1802,7 +1802,7 @@
   "welcomeFeatureVisionDescription": "Screen understanding",
   "welcomeStepInfo": "We'll set up your local AI in about 2 minutes. Processing happens on the machine that runs your agent runtime: this computer, or another machine you choose.",
   "locationTitle": "Where is Hermes running?",
-  "locationSubtitle": "Hermes can run on this computer or on another machine you reach over Tailscale — including a VPS.",
+  "locationSubtitle": "Hermes can run on this computer or on another machine you reach over Tailscale \u2014 including a VPS.",
   "locationThisDevice": "This device",
   "locationThisDeviceDescription": "Hermes is installed and running locally",
   "locationTailscale": "Tailscale device or VPS",
@@ -1844,7 +1844,7 @@
   "urlApiKeyLocalHint": "Auto-discovered from Hermes config",
   "urlAutoDiscovered": "Auto-discovered from Hermes configuration",
   "urlSaveContinue": "Save and Continue",
-  "urlCommandCopied": "Command copied — run it on your VPS",
+  "urlCommandCopied": "Command copied \u2014 run it on your VPS",
   "urlRemoteHelp": "On your VPS, run this command and paste the output into the API key field above.",
   "urlCopyCommand": "Copy command",
   "connTesting": "Testing connection...",
@@ -1896,7 +1896,7 @@
   "eventsConnectHelp": "Connect to a Hermes runtime to see live events.",
   "eventsResume": "Resume",
   "eventsPause": "Pause",
-  "eventsWaiting": "Waiting for agent events…",
+  "eventsWaiting": "Waiting for agent events\u2026",
   "guiTitle": "GUI Automation",
   "guiActionsUnavailable": "GUI control is off for this runtime. The runtime plugin does that work, and this runtime has none.",
   "guiLocalRuntime": "The Hermes computer-use tool is blocked. Desktop control goes through the {product} plugin, and you approve every action in this app. Those controls are not available yet. This app does not capture the screen or send it anywhere.",
@@ -2403,7 +2403,11 @@
   "desktopInputApprovalHeading": "{requester} wants to do this on your desktop",
   "@desktopInputApprovalHeading": {
     "description": "Heading of the approval card for one desktop action. {requester} is the name of the program that asked.",
-    "placeholders": {"requester": {"type": "String"}}
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      }
+    }
   },
   "desktopInputApp": "Application",
   "@desktopInputApp": {
@@ -2452,7 +2456,14 @@
   "desktopInputTargetValue": "{role}: {name}",
   "@desktopInputTargetValue": {
     "description": "Card value: element role and name.",
-    "placeholders": {"role": {"type": "String"}, "name": {"type": "String"}}
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "desktopInputOnceNotice": "Approving allows this one action only. The next action asks again.",
   "@desktopInputOnceNotice": {
@@ -2478,17 +2489,29 @@
   "approvalNoticeTimedOut": "Nobody answered in time, so {tool} was refused and did not run.",
   "@approvalNoticeTimedOut": {
     "description": "Chat notice: an agent tool call that needed approval was refused because no one answered within the time limit (unattended request).",
-    "placeholders": {"tool": {"type": "String"}}
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
   },
   "approvalNoticeNotDescribed": "{tool} was refused without asking you, because the app could not show what it would do. It did not run.",
   "@approvalNoticeNotDescribed": {
     "description": "Chat notice: an agent tool call was refused without asking because the request did not say what it is for.",
-    "placeholders": {"tool": {"type": "String"}}
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
   },
   "approvalNoticeRunEnded": "The request for {tool} ended before you decided, so it was refused and did not run.",
   "@approvalNoticeRunEnded": {
     "description": "Chat notice: the run ended while an approval card was waiting, so the tool call was refused.",
-    "placeholders": {"tool": {"type": "String"}}
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
   },
   "approvalPendingBanner": "Pending approval",
   "@approvalPendingBanner": {
@@ -2880,19 +2903,25 @@
   "adminBackupAgeMinutes": "{count} min ago",
   "@adminBackupAgeMinutes": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "adminBackupAgeHours": "{count} h ago",
   "@adminBackupAgeHours": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "adminBackupAgeDays": "{count} d ago",
   "@adminBackupAgeDays": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "adminBackupLastVerification": "Last verification",
@@ -2901,7 +2930,9 @@
   "adminBackupVerifyFailed": "Failed: {reason}",
   "@adminBackupVerifyFailed": {
     "placeholders": {
-      "reason": {"type": "String"}
+      "reason": {
+        "type": "String"
+      }
     }
   },
   "adminBackupReasonChecksumMismatch": "the backup file does not match its checksum",
@@ -2919,8 +2950,12 @@
   "adminBackupRetentionValue": "{days} days, up to {max} backups",
   "@adminBackupRetentionValue": {
     "placeholders": {
-      "days": {"type": "int"},
-      "max": {"type": "int"}
+      "days": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
     }
   },
   "adminBackupAppVersion": "App version",
@@ -2931,14 +2966,20 @@
   "adminBackupAttemptOk": "Succeeded {when}",
   "@adminBackupAttemptOk": {
     "placeholders": {
-      "when": {"type": "String"}
+      "when": {
+        "type": "String"
+      }
     }
   },
   "adminBackupAttemptFailed": "Failed {when}: {reason}",
   "@adminBackupAttemptFailed": {
     "placeholders": {
-      "when": {"type": "String"},
-      "reason": {"type": "String"}
+      "when": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
     }
   },
   "adminBackupNoRestoreTest": "Verification checks the backup file only. No trial restore has been run.",
@@ -3119,7 +3160,9 @@
   "bookkeepingExportConfirmed": "Export confirmed ({count})",
   "@bookkeepingExportConfirmed": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bookkeepingChartOfAccounts": "Chart of accounts",
@@ -3147,82 +3190,112 @@
   "bookkeepingImported": "{count} drafts added",
   "@bookkeepingImported": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bookkeepingSkippedPdf": "{name}: PDF text cannot be read on this platform, not imported.",
   "@bookkeepingSkippedPdf": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingSkippedPdfNoText": "{name}: this PDF has no text layer (for example a scan). Scanned PDFs cannot be read; import a photo of the receipt instead. Not imported.",
   "@bookkeepingSkippedPdfNoText": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingSkippedPdfUnreadable": "{name}: the PDF is password protected, damaged or could not be opened, not imported.",
   "@bookkeepingSkippedPdfUnreadable": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingSkippedPdfTooLong": "{name}: the PDF has too many pages for a receipt, not imported.",
   "@bookkeepingSkippedPdfTooLong": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingSkippedOcr": "{name}: text recognition is not available on this device, not imported.",
   "@bookkeepingSkippedOcr": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingSkippedNoText": "{name}: no text found, not imported.",
   "@bookkeepingSkippedNoText": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingSkippedUnsupported": "{name}: unsupported file type, not imported.",
   "@bookkeepingSkippedUnsupported": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingSkippedCsv": "{name}: columns not recognised (a date, a description and an amount or debit column are needed).",
   "@bookkeepingSkippedCsv": {
     "placeholders": {
-      "name": {"type": "String"}
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingCsvSkipped": "{credits} deposits and {unreadable} unreadable rows skipped.",
   "@bookkeepingCsvSkipped": {
     "placeholders": {
-      "credits": {"type": "int"},
-      "unreadable": {"type": "int"}
+      "credits": {
+        "type": "int"
+      },
+      "unreadable": {
+        "type": "int"
+      }
     }
   },
   "bookkeepingImportFailed": "Import failed: {error}",
   "@bookkeepingImportFailed": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingExportNone": "No confirmed drafts to export.",
   "bookkeepingExported": "Exported {count} confirmed drafts as {filename}",
   "@bookkeepingExported": {
     "placeholders": {
-      "count": {"type": "int"},
-      "filename": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "filename": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingExportFailed": "Export failed: {error}",
   "@bookkeepingExportFailed": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "bookkeepingAccountCode": "Code",
@@ -3370,7 +3443,7 @@
   "accessProfileWhatItSets": "What this sets",
   "accessProfileCustomizeTitle": "Customize",
   "accessProfileApply": "Apply these settings",
-  "accessProfileApplying": "Applying…",
+  "accessProfileApplying": "Applying\u2026",
   "accessSettingDeploymentProfile": "Deployment profile",
   "accessSettingCloudOutbound": "Cloud use",
   "accessSettingLocalModel": "Local model required",
@@ -3423,41 +3496,137 @@
   "knowledgeReindexFolder": "Re-index",
   "knowledgeRemoveFolder": "Remove",
   "knowledgeFolderFiles": "{count, plural, =1{1 file indexed} other{{count} files indexed}}",
-  "@knowledgeFolderFiles": {"placeholders": {"count": {"type": "int"}}},
+  "@knowledgeFolderFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "knowledgeFolderChunks": "{count, plural, =1{1 passage} other{{count} passages}}",
-  "@knowledgeFolderChunks": {"placeholders": {"count": {"type": "int"}}},
+  "@knowledgeFolderChunks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "knowledgeLastIndexed": "Last file indexed: {when}",
-  "@knowledgeLastIndexed": {"placeholders": {"when": {"type": "String"}}},
+  "@knowledgeLastIndexed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "knowledgeNeverIndexed": "Nothing indexed yet",
   "knowledgeLastRun": "Last re-index: {indexed} new or changed, {unchanged} unchanged, {removed} removed, {skipped} skipped",
-  "@knowledgeLastRun": {"placeholders": {"indexed": {"type": "int"}, "unchanged": {"type": "int"}, "removed": {"type": "int"}, "skipped": {"type": "int"}}},
+  "@knowledgeLastRun": {
+    "placeholders": {
+      "indexed": {
+        "type": "int"
+      },
+      "unchanged": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "knowledgeSearchKeyword": "Search mode: keywords only. No embedding model was found on this computer (Ollama or LM Studio), so nothing is embedded.",
   "knowledgeSearchSemantic": "Search mode: local embeddings, {provider}, model {model}. Passages are embedded on this computer only.",
-  "@knowledgeSearchSemantic": {"placeholders": {"provider": {"type": "String"}, "model": {"type": "String"}}},
+  "@knowledgeSearchSemantic": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "knowledgeSearchPartial": "An embedding model was found on this computer ({provider}, model {model}), but only {embedded} of {total} passages are embedded with it. Search uses keywords until you re-index.",
-  "@knowledgeSearchPartial": {"placeholders": {"provider": {"type": "String"}, "model": {"type": "String"}, "embedded": {"type": "int"}, "total": {"type": "int"}}},
+  "@knowledgeSearchPartial": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "embedded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "knowledgeEmbeddingLocalServer": "a local server",
   "knowledgeEmbeddingNote": "Embeddings come from a model server on this computer (Ollama or LM Studio, loopback addresses only). Nothing is sent to the cloud. If none is found, or it stops answering, the app uses keyword search without an error.",
   "knowledgeEmbeddingRecheck": "Look for an embedding model again",
   "knowledgeLimits": "Plain text, Markdown and PDF files (.txt, .md, .pdf), up to 1 MiB each and 2000 files per folder. PDFs of more than 200 pages are skipped. Links that lead outside a folder are skipped.",
   "knowledgePdfNote": "PDFs are indexed from their text layer, read on this device. Scanned PDFs made of images have no text layer and are skipped: text inside images is not read.",
   "knowledgeFolderNoTextLayer": "{count, plural, =1{1 PDF has no text layer and is not searchable} other{{count} PDFs have no text layer and are not searchable}}",
-  "@knowledgeFolderNoTextLayer": {"placeholders": {"count": {"type": "int"}}},
+  "@knowledgeFolderNoTextLayer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "knowledgeFileNoTextLayer": "{name}: no text layer (scanned)",
-  "@knowledgeFileNoTextLayer": {"placeholders": {"name": {"type": "String"}}},
+  "@knowledgeFileNoTextLayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "knowledgeLastRunUnreadable": "{count, plural, =1{1 PDF could not be read (password protected or damaged)} other{{count} PDFs could not be read (password protected or damaged)}}",
-  "@knowledgeLastRunUnreadable": {"placeholders": {"count": {"type": "int"}}},
+  "@knowledgeLastRunUnreadable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "knowledgeUseDocumentsTitle": "Use my documents in chat",
   "knowledgeUseDocumentsSubtitle": "Off by default. When on, each chat message is looked up in the folders above on this device, and the best matching passages are sent to your agent with the message. The reply lists them.",
   "knowledgeUseDocumentsCloudNote": "While Cloud services are off, no document text is sent: the app cannot verify that your agent's model runs on this device.",
   "knowledgeUseDocumentsSaveFailed": "The setting could not be saved.",
   "knowledgeSourcesTitle": "Sources sent with this message",
   "knowledgeSourceLine": "[{n}] {file}, characters {start}-{end}",
-  "@knowledgeSourceLine": {"placeholders": {"n": {"type": "int"}, "file": {"type": "String"}, "start": {"type": "int"}, "end": {"type": "int"}}},
+  "@knowledgeSourceLine": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "file": {
+        "type": "String"
+      },
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
   "knowledgeSourceCited": "cited in the reply",
   "knowledgeSourceNotCited": "sent, not cited",
   "knowledgeUnknownMarkers": "The reply mentions {markers}, which were not among the passages sent.",
-  "@knowledgeUnknownMarkers": {"placeholders": {"markers": {"type": "String"}}},
+  "@knowledgeUnknownMarkers": {
+    "placeholders": {
+      "markers": {
+        "type": "String"
+      }
+    }
+  },
   "knowledgeNoticeCloudOff": "\"Use my documents\" is on, but Cloud services are off and the app cannot verify that your agent's model runs on this device, so no document text was sent.",
   "knowledgeNoticeNoPassages": "No passage in your allowed folders matched this message, so no document text was sent.",
   "knowledgeNoticeUnavailable": "Searching your documents failed, so no document text was sent.",
@@ -3468,7 +3637,13 @@
   "knowledgeAddNotAvailable": "Folders cannot be added on this platform.",
   "knowledgeRemoved": "Folder removed and its index deleted.",
   "knowledgeReindexFailed": "Re-index failed: {error}",
-  "@knowledgeReindexFailed": {"placeholders": {"error": {"type": "String"}}},
+  "@knowledgeReindexFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "knowledgeReindexing": "Indexing...",
   "knowledgeRemoveConfirmTitle": "Remove this folder?",
   "knowledgeRemoveConfirmBody": "Its index on this device is deleted. The files themselves are not touched.",
@@ -3561,7 +3736,7 @@
       }
     }
   },
-  "hermesInstallChecking": "Checking this computer for Hermes…",
+  "hermesInstallChecking": "Checking this computer for Hermes\u2026",
   "hermesInstallUnsupported": "Installing Hermes is available in the desktop app only.",
   "hermesInstallAbsent": "Hermes is not installed on this computer.",
   "hermesInstallMatch": "Hermes {version} is installed. This is the version {product} supports.",
@@ -3695,6 +3870,18 @@
   "@emailTriageDraftMailbox": {
     "placeholders": {
       "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "commonInitializationError": "Initialization Error",
+  "@commonInitializationError": {
+    "description": "Error message shown when the app fails to initialize."
+  },
+  "commonErrorMessage": "Error: {error}",
+  "@commonErrorMessage": {
+    "placeholders": {
+      "error": {
         "type": "String"
       }
     }

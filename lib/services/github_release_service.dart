@@ -1,7 +1,8 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pistisai/brand/brand.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import 'egress_guard.dart';
 
 /// Service for managing GitHub releases and downloads
 class GitHubReleaseService {
@@ -21,7 +22,7 @@ class GitHubReleaseService {
   Future<GitHubRelease?> getLatestRelease() async {
     try {
       final url = '$_baseApiUrl/$_repoOwner/$_repoName/releases/latest';
-      final dio = Dio();
+      final dio = EgressGuard.instance.guardedDio();
       final response = await dio.get(url);
 
       if (response.statusCode == 200) {
@@ -41,7 +42,7 @@ class GitHubReleaseService {
   Future<List<GitHubRelease>> getAllReleases() async {
     try {
       final url = '$_baseApiUrl/$_repoOwner/$_repoName/releases';
-      final dio = Dio();
+      final dio = EgressGuard.instance.guardedDio();
       final response = await dio.get(url);
 
       if (response.statusCode == 200) {

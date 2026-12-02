@@ -100,7 +100,7 @@ Unset variables render as empty strings. `IMAGE_TAG` renders as `latest`.
 
 ## GitHub Actions trigger
 
-Deploys run only through GitHub Actions. Pushing to `main` starts [Web Deploy](../operations/cicd/WEB_DEPLOY.md). [Backend Deploy](../../.github/workflows/deploy-backend.yml) follows on `workflow_run`.
+Deploys run only through GitHub Actions. Pushing a `v*` version tag starts [Web Deploy](../operations/cicd/WEB_DEPLOY.md) and [Backend Deploy](../../.github/workflows/deploy-backend.yml), each behind approval in the `production` environment. Pushing to `main` does not deploy. See [Deploy trigger chain](../operations/cicd/DEPLOY_TRIGGER_CHAIN.md).
 
 Each of those workflows has a `deploy_dokploy` job that calls `scripts/ci/trigger_dokploy_deploy.sh` ([#1056](https://github.com/pistisAI/pistisai-app/issues/1056)). The job runs after the image push and before the full-zone Cloudflare purge, so the purge waits until Dokploy has been asked to pull. This document describes that job.
 

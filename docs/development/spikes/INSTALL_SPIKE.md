@@ -61,6 +61,8 @@ Admin and antivirus, as far as the run shows:
 - Admin needed: not measured. The runner was an administrator, so the run cannot show whether any step needs admin. The failed Tesseract install also means the per-user install is not proven either way.
 - Defender and `uv.exe`: no detection on the runner (0 total, 0 mentioning `uv.exe`). The check does not show what a consumer PC would do.
 
+First run (issue #1350): the `tesseract-install` step failed on the GitHub Windows runner with "The SSL connection could not be established" while downloading the installer from the UB Mannheim host. The script now requests TLS 1.2 (and 1.3 where available), retries each download three times with a 5 s then 15 s pause, and, if the direct download still fails, installs Tesseract with `choco install tesseract` and then `winget install UB-Mannheim.TesseractOCR`. The source that worked (`ub-mannheim-direct`, `chocolatey` or `winget`) is recorded in the step note and as `context.tesseractSource` in `results.json`. These fallbacks have not been run yet and may fetch from the same UB Mannheim host; the workflow must be rerun after this change is merged. The sandbox proxy blocked the UB Mannheim host and `github.com` release listings for this repository's tooling, so no alternative download URL could be confirmed from here; the UB Mannheim `github.com` repository is not used as a source.
+
 Limits of that job:
 
 - The hosted runner is an administrator account, so it cannot show "works without admin".

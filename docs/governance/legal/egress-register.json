@@ -7,7 +7,9 @@
     "sealed_allowed": "policy: may the host be contacted under the sealed deployment profile",
     "sealed_enforced_in_code": "true only where code blocks the host under sealed today (provider adapters)",
     "privacy_terms": "strings that must appear in PRIVACY.md and web/privacy.html when privacy_documented is true",
-    "gap_note": "required when privacy_documented is false"
+    "gap_note": "required when privacy_documented is false",
+    "runtime_guard": "true: the app may call this host; third-party hosts are mirrored by EgressGuard.thirdPartyHosts in lib/services/egress_guard.dart",
+    "brand_owned": "true: the host belongs to the brand (website, app, API, streaming, Access team) and is read from the baked brand config at run time, so it is not hardcoded in the guard"
   },
   "ignore_hosts": [
     "example.com",
@@ -65,6 +67,21 @@
   ],
   "hosts": [
     {
+      "host": "openrouter.ai",
+      "kind": "runtime",
+      "purpose": "Model metadata lookup at startup by the Hermes runtime (observed with Hermes 0.19.0 even when another endpoint is configured); not contacted by app code",
+      "default": "on",
+      "consent": "None in the app: the Hermes runtime contacts it at startup; the user chose to run Hermes",
+      "component": "Hermes runtime (third-party package, not this repository)",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "openrouter.ai"
+      ]
+    },
+    {
       "host": "api.pistisai.app",
       "kind": "runtime",
       "purpose": "Hosted API: device registration, sync, billing, hosted connectors",
@@ -77,7 +94,9 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloud services"
-      ]
+      ],
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "pistisai.cloudflareaccess.com",
@@ -92,7 +111,9 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloudflare Access"
-      ]
+      ],
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "streaming.pistisai.app",
@@ -107,7 +128,9 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloud services"
-      ]
+      ],
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "pistisai.app",
@@ -122,7 +145,9 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloud services"
-      ]
+      ],
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "app.pistisai.app",
@@ -137,7 +162,9 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloud services"
-      ]
+      ],
+      "runtime_guard": true,
+      "brand_owned": true
     },
     {
       "host": "docs.pistisai.app",
@@ -196,7 +223,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "api.github.com"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "static.cloudflareinsights.com",
@@ -241,7 +269,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Zhipu"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "api.moonshot.cn",
@@ -256,7 +285,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Moonshot"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "generativelanguage.googleapis.com",
@@ -271,7 +301,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Gemini"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "www.googleapis.com",
