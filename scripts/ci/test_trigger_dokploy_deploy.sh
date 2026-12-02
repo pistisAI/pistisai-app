@@ -54,6 +54,9 @@ for _ in $(seq 1 50); do
   sleep 0.1
 done
 
+# Prints captured output indented under a failing case.
+indent() { printf '    %s\n' "${1//$'\n'/$'\n'    }"; }
+
 # check <name> <expected-exit> <expected-substring> <env assignments...>
 check() {
   local name="$1" want_exit="$2" want_text="$3"
@@ -63,13 +66,13 @@ check() {
   status=$?
   if [[ "$status" != "$want_exit" ]]; then
     echo "FAIL ${name}: exit ${status}, expected ${want_exit}"
-    echo "$out" | sed 's/^/    /'
+    indent "$out"
     failures=$((failures + 1))
     return
   fi
   if ! grep -qF -- "$want_text" <<<"$out"; then
     echo "FAIL ${name}: output does not contain: ${want_text}"
-    echo "$out" | sed 's/^/    /'
+    indent "$out"
     failures=$((failures + 1))
     return
   fi
