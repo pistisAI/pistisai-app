@@ -1,7 +1,11 @@
 name: "🔢 Auto Version Bump"
 
-# RELEASE-TIME version bump: runs on every push to main (and on release or
-# workflow_dispatch). It opens a version-bump PR, waits for CI to finish, then merges it.
+# RELEASE-TIME version bump. Manual only (workflow_dispatch from main): a merge
+# to main never bumps. It opens a version-bump PR, waits for CI to finish,
+# merges it, then pushes the release tag vX.Y.Z+BUILD on the merge commit. The
+# tag starts the desktop and mobile builds (build-desktop.yml, build-mobile.yml).
+# BUILD is max(build in assets/version.json, highest existing v* tag build) + 1,
+# so it never decreases (scripts/release/release_version.py).
 # It never pushes to main directly; the ruleset still requires PR + checks.
 # The watcher merges only after every check on the PR head has completed and
 # none failed, and GitHub reports CLEAN. CLEAN alone is not enough: main has no
@@ -9,25 +13,14 @@ name: "🔢 Auto Version Bump"
 # 7 s after it opened, while its checks ran for 9 more minutes). It does not
 # rely on repo auto-merge: GitHub rejects --auto while mergeStateStatus is
 # UNKNOWN or CLEAN, which stranded PR #918 when the watcher step never started.
-#
-# Every merged PR bumps. The bump SIZE comes from the merged PR's Conventional
-# Commit title (see scripts/version_bump_kind.py):
-#   type!: / BREAKING CHANGE  -> major
-#   feat                      -> patch (minor is a manual workflow_dispatch release)
-#   anything else             -> patch
-# A manual workflow_dispatch `bump` input overrides the title-derived size.
-# Release PRs (chore(release): bump version ...) are skipped to avoid a loop.
-# Web deploys first (fastest), then desktop/mobile/backend in parallel.
+# The tag is pushed with the bump App token: a tag pushed with GITHUB_TOKEN
+# does not start other workflows.
 
 concurrency:
   group: auto-version-bump
   cancel-in-progress: false
 
 on:
-  push:
-    branches: [main]
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       bump:
@@ -45,7 +38,8 @@ permissions:
 
 jobs:
   bump:
-    name: "Bump version"
+    name: "Bump version and tag"
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     # The watcher waits up to 25 min for CI, plus up to ~5 min for a rerun of
     # failed jobs (#1308), so the job outlives that window. A 5-minute job
@@ -57,65 +51,34 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
-          # Push: pin the commit that was pushed so a later merge cannot
-          # change the bump kind. Release and workflow_dispatch stay on main.
-          # github.ref on a release event is the tag; a bump branch cut from
-          # that tag can conflict with or overwrite the version on main.
-          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+          ref: main
           fetch-depth: 1
 
       - name: Determine bump type
         id: bump_type
         env:
           INPUT_BUMP: ${{ github.event.inputs.bump }}
-          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          # Manual dispatch: honour the explicit input.
-          if [ "$EVENT" = "workflow_dispatch" ] && [ -n "${INPUT_BUMP:-}" ]; then
-            TYPE="$INPUT_BUMP"
-          else
-            # push to main: the merge commit subject is the merged PR title.
-            TITLE="$(git log -1 --format=%s HEAD)"
-            BODY="$(git log -1 --format=%b HEAD)"
-            TYPE="$(python3 scripts/version_bump_kind.py "$TITLE" "$BODY")"
-            if [ "$TYPE" = "skip" ]; then
-              echo "Release PR merge, skipping bump: $TITLE"
-              echo "type=skip" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          fi
-          case "$TYPE" in major|minor|patch) ;; *) TYPE=patch ;; esac
-          echo "type=$TYPE" >> "$GITHUB_OUTPUT"
-          echo "Bump: $TYPE"
+          case "$INPUT_BUMP" in major|minor|patch) ;; *) echo "::error::bump must be patch, minor or major"; exit 1 ;; esac
+          echo "type=$INPUT_BUMP" >> "$GITHUB_OUTPUT"
+          echo "Bump: $INPUT_BUMP"
 
       - name: Compute new version
-        if: steps.bump_type.outputs.type != 'skip'
         id: compute
         env:
           BUMP: ${{ steps.bump_type.outputs.type }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          CURRENT=$(jq -r '.version' assets/version.json | cut -d+ -f1)
-          BUILD=$(jq -r '.build_number' assets/version.json)
-          # Base the bump on main only. Reading open bump PRs made each new bump
-          # wait on the previous unmerged one; main is the single source of truth.
-          echo "Base version: $CURRENT"
-          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
-          case "$BUMP" in
-            major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0 ;;
-            minor) MINOR=$((MINOR + 1)); PATCH=0 ;;
-            patch) PATCH=$((PATCH + 1)) ;;
-          esac
-          NEW_VERSION="${MAJOR}.${MINOR}.${PATCH}"
-          NEW_BUILD=$((BUILD + 1))
-          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
-          echo "build=$NEW_BUILD" >> "$GITHUB_OUTPUT"
-          echo "Current: $CURRENT+$BUILD -> New: $NEW_VERSION+$NEW_BUILD ($BUMP)"
+          # Base the bump on main only, and never let the build number fall
+          # below the highest release tag.
+          git ls-remote --tags --refs origin 'refs/tags/v*' \
+            | sed 's#.*refs/tags/##' \
+            | python3 scripts/release/release_version.py next --bump "$BUMP" \
+                --json assets/version.json --pubspec pubspec.yaml >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
 
       - name: Update version.json
-        if: steps.bump_type.outputs.type != 'skip'
         run: |
           set -euo pipefail
           VERSION="${{ steps.compute.outputs.version }}"
@@ -131,7 +94,6 @@ jobs:
           cat assets/version.json
 
       - name: Update pubspec.yaml version
-        if: steps.bump_type.outputs.type != 'skip'
         run: |
           set -euo pipefail
           VERSION="${{ steps.compute.outputs.version }}"
@@ -147,14 +109,13 @@ jobs:
           private-key: ${{ secrets.BUMP_APP_KEY }}
 
       - name: Commit bump to a branch and open an automerge PR
-        if: steps.bump_type.outputs.type != 'skip'
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
           VERSION: ${{ steps.compute.outputs.version }}
           BUILD: ${{ steps.compute.outputs.build }}
         run: |
           set -euo pipefail
-          # Two pushes a few seconds apart compute the same version from main.
+          # Two dispatches a few seconds apart compute the same version from main.
           # Never open a second PR for a bump that already has an open PR.
           EXISTING=$(gh pr list --state open --limit 100 --json number,title \
             | jq -r --arg t "chore(release): bump version to ${VERSION}+${BUILD}" \
@@ -177,14 +138,14 @@ jobs:
           git push origin "$BRANCH"
           PR_URL=$(gh pr create --base main --head "$BRANCH" \
             --title "chore(release): bump version to ${VERSION}+${BUILD}" \
-            --body "Automated version bump for ${VERSION}+${BUILD}. Auto-merges once required checks pass.")
+            --body "Release version bump for ${VERSION}+${BUILD}. Merges once checks pass; the workflow then tags v${VERSION}+${BUILD}.")
           # Register the PR with the watcher; the watcher alone merges. No
           # merge here: right after creation no check has finished, and
           # merging on CLEAN alone merged with pending CI (#1002).
           echo "BUMP_PR_URL=$PR_URL" >> "$GITHUB_ENV"
 
       - name: Watch bump PR; close and report if it fails
-        if: steps.bump_type.outputs.type != 'skip' && env.BUMP_PR_URL != ''
+        if: env.BUMP_PR_URL != ''
         env:
           GH_TOKEN: ${{ steps.app_token.outputs.token }}
           # Reruns use the workflow token, which carries actions: write above.
@@ -289,7 +250,7 @@ jobs:
             if [ "${FAILED:-0}" -gt 0 ] || [ "$MERGE" = "DIRTY" ]; then
               REASON="checks failed"; [ "$MERGE" = "DIRTY" ] && REASON="conflicts with main (stale)"
               echo "::error::Bump $REASON; closing $BUMP_PR_URL so the next run recomputes cleanly"
-              gh pr close "$BUMP_PR_URL" --delete-branch --comment "Auto-closed: $REASON. The next merge will recompute the version from main."
+              gh pr close "$BUMP_PR_URL" --delete-branch --comment "Auto-closed: $REASON. The next release run recomputes the version from main."
               exit 1
             fi
             if [ "$GATE" = "none" ] && [ "$i" -ge "$NO_CHECKS_GRACE_POLLS" ]; then
@@ -323,3 +284,29 @@ jobs:
           # Timeout: the PR stays open and is not merged.
           echo "::warning::Bump PR still open after 25 min (checks=$GATE): $BUMP_PR_URL"
           exit 1
+
+      - name: Tag the release
+        if: success() && env.BUMP_PR_URL != ''
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          TAG: v${{ steps.compute.outputs.version }}+${{ steps.compute.outputs.build }}
+        run: |
+          set -euo pipefail
+          MERGE_SHA=$(gh pr view "$BUMP_PR_URL" --json mergeCommit -q .mergeCommit.oid)
+          [ -n "$MERGE_SHA" ] || { echo "::error::No merge commit for $BUMP_PR_URL"; exit 1; }
+          # Re-check against the live tag list just before tagging, so a release
+          # cut meanwhile is never undercut (NEXT_BUILD is the lowest build
+          # allowed; the checkout is main before the bump).
+          git ls-remote --tags --refs origin 'refs/tags/v*' \
+            | sed 's#.*refs/tags/##' \
+            | python3 scripts/release/release_version.py next --bump patch \
+                --json assets/version.json --pubspec pubspec.yaml > /tmp/next.txt
+          NEXT_BUILD=$(sed -n 's/^build=//p' /tmp/next.txt)
+          WANT_BUILD="${TAG##*+}"
+          if [ "$WANT_BUILD" -lt "$NEXT_BUILD" ]; then
+            echo "::error::Build $WANT_BUILD is below the highest release tag; not tagging"
+            exit 1
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$TAG" -f "sha=$MERGE_SHA"
+          echo "Tagged $TAG at $MERGE_SHA; desktop and mobile builds start from the tag."
