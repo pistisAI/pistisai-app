@@ -6,6 +6,9 @@ name: zoid packages public
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/zoid-packages-public.yml
 
 permissions:
   packages: write
