@@ -3,139 +3,44 @@ name: "📋 Daily issue closure evidence check"
 # Runs daily to check for issues closed in the last 24 hours without an evidence comment.
 # Per WP-06, closing requires an evidence comment naming the command/test, commit, and result.
 # Reference: issue #1348.
+#
+# The logic lives in scripts/ci/check_issue_evidence.py so it can be run and
+# tested outside Actions: `python3 scripts/ci/check_issue_evidence.py --dry-run`.
 
 on:
   schedule:
     - cron: "0 6 * * *"  # Every day at 06:00 UTC
   workflow_dispatch:
+    inputs:
+      window_hours:
+        description: "How far back to look for closed issues"
+        required: false
+        default: "24"
 
 permissions:
+  contents: read
   issues: write
 
 jobs:
   check-evidence:
     name: "Check closed issues for evidence"
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - name: "Find issues closed in the last 24 hours"
-        id: closed-issues
+      - name: "Find closed issues without an evidence comment"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          WINDOW_HOURS: ${{ inputs.window_hours || '24' }}
         run: |
           set -euo pipefail
-          
-          # Calculate the date 24 hours ago
-          DATE_24H_AGO=$(date -d "24 hours ago" +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -v-24H +"%Y-%m-%dT%H:%M:%SZ")
-          
-          echo "Checking issues closed since: $DATE_24H_AGO"
-          
-          # Get issues closed in the last 24 hours
-          gh issue list \
-            --state closed \
-            --limit 100 \
-            --json number,title,closedAt,labels \
-            --jq "[.[] | select(.closedAt > \"$DATE_24H_AGO\")]" \
-            > "$RUNNER_TEMP/closed_issues.json"
-          
-          echo "Found $(cat "$RUNNER_TEMP/closed_issues.json" | jq 'length') closed issues in the last 24 hours."
-          cat "$RUNNER_TEMP/closed_issues.json" | jq 'length' >> "$GITHUB_OUTPUT"
-
-      - name: "Check each closed issue for evidence comment"
-        id: missing-evidence
-        if: steps.closed-issues.outputs.result != '0'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          
-          # Load closed issues
-          CLOSED_ISSUES=$(cat "$RUNNER_TEMP/closed_issues.json")
-          
-          # Find issues without evidence comments
-          MISSING=()
-          
-          for issue in $(echo "$CLOSED_ISSUES" | jq -r '.[].number'); do
-            # Get comments for this issue
-            echo "Checking issue #$issue..."
-            COMMENTS=$(gh issue view "$issue" --json body,comments --jq '.comments | .[].body')
-            
-            # Check for evidence pattern
-            # Evidence comment should contain either a command output or "CI run" reference
-            HAS_EVIDENCE=false
-            
-            # Look for patterns that indicate evidence:
-            # - Command output with exit code
-            # - Test output with pass/fail counts
-            # - "CI run" references
-            # - "Analysis passed" or "Tests passed" wording
-            if echo "$COMMENTS" | grep -qE "(exit[ _]code|passed|failed|CI[ _]run|flutter analyze|flutter test)" 2>/dev/null; then
-              HAS_EVIDENCE=true
-            fi
-            
-            if [ "$HAS_EVIDENCE" = false ]; then
-              MISSING+=("$issue")
-              echo "Issue #$issue missing evidence comment"
-            fi
-          done
-          
-          # Output the list of missing evidence issues
-          if [ ${#MISSING[@]} -gt 0 ]; then
-            echo "${MISSING[@]}" | tr ' ' '\n' > "$RUNNER_TEMP/missing_evidence.txt"
-            echo "count=${#MISSING[@]}" >> "$GITHUB_OUTPUT"
-            echo "issues=$(echo "${MISSING[@]}" | tr ' ' ',')" >> "$GITHUB_OUTPUT"
-          else
-            echo "count=0" >> "$GITHUB_OUTPUT"
-            echo "issues=" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: "Open issue for missing evidence"
-        if: steps.missing-evidence.outputs.count != '0'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MISSING_COUNT: ${{ steps.missing-evidence.outputs.count }}
-        run: |
-          set -euo pipefail
-          
-          MISSING_ISSUES=$(cat "$RUNNER_TEMP/missing_evidence.txt")
-          
-          BODY="## 🚨 Daily Issue Closure Evidence Check\n\nThe following issues were closed in the last 24 hours without an evidence comment:\n\n| Issue | Title |\n|-------|-------|\n"
-          
-          for issue in $MISSING_ISSUES; do
-            TITLE=$(gh issue view "$issue" --json title --jq '.title')
-            BODY+="| #$issue | $TITLE |\n"
-          done
-          
-          BODY+="\n## Requirements per WP-06\n\nPer the owner's decision of 1 December 2026, closing requires:\n\n1. **Required evidence type**: \`evidence:ci`\\n2. **Evidence comment** must name:\\n   - The command or test run\\n   - The commit hash\\n   - The result (passed/failed)\\n\\n## Action required\n\nPlease add an evidence comment to each of the above issues, then remove the \`status:needs-review\` label.\n\n🤖 Daily check — *do not close this issue*"
-          
-          echo "Opening issue for missing evidence..."
-          gh issue create \
-            --title "🚨 Daily check: ${MISSING_COUNT} issues missing evidence" \
-            --body "$BODY" \
-            --label "status:needs-review" \
-            --label "status:blocked"
-          
-          echo "Issue opened: $?"
-
-      - name: "Report summary"
-        if: always()
-        run: |
-          echo "### Daily Issue Closure Evidence Check"
-          echo ""
-          echo "Date: $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
-          echo ""
-          CLOSED_COUNT=$(cat "$RUNNER_TEMP/closed_issues.json" | jq 'length' 2>/dev/null || echo "0")
-          echo "- Issues closed in last 24h: $CLOSED_COUNT"
-          
-          MISSING_COUNT=$(steps.missing-evidence.outputs.count 2>/dev/null || echo "0")
-          echo "- Missing evidence: $MISSING_COUNT"
-          
-          if [ "$MISSING_COUNT" != "0" ]; then
+          python3 scripts/ci/check_issue_evidence.py --window-hours "$WINDOW_HOURS" | tee check.log
+          {
+            echo "### Issue closure evidence check"
             echo ""
-            echo "⚠️ An issue has been opened to track missing evidence."
-          fi
-          
-          echo ""
-          echo "✅ Daily check complete."
+            echo '```'
+            cat check.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
