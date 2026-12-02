@@ -8,6 +8,7 @@ This directory contains comprehensive testing documentation for Pistisai.
 
 - **[Testing Strategy](TESTING_STRATEGY.md)** - Overall testing approach and methodology
 - **[Testing Checklist](TESTING_CHECKLIST.md)** - Comprehensive testing checklist for releases
+- **[Known Test Failures](FLAKY_TESTS.md)** - The register, the nightly full run, and the owner/expiry rule
 - **[Requirements Verification Matrix](../../archive/historical-reports/development/testing/REQUIREMENTS_VERIFICATION_MATRIX.md)** - Traceability matrix for requirements testing
 
 ### Test Implementation
