@@ -15,8 +15,11 @@ RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit
 # Production container
 FROM node:26-alpine
 
-# Install curl for health checks
-RUN apk add --no-cache curl
+# Install curl for health checks, and the PostgreSQL client for backups.
+# The backup-recovery service spawns pg_dump and psql; without them
+# createFullBackup dies with `spawn pg_dump ENOENT` and BACKUP_DIR stays empty.
+# postgresql16-client matches the postgres:16-alpine server (PostgreSQL 16.16).
+RUN apk add --no-cache curl postgresql16-client
 
 # Create app user for security
 RUN addgroup -g 1001 -S nodejs && \
