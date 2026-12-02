@@ -28,8 +28,9 @@ $ModelRepo = 'ai/llama3.2'
 $ModelTag = '1B-Q4_0'
 $ModelSha = 'd09a21b91cf510e0a71724bf0d3427bf91189b0efa6372d182e8d42d40a7b9d8'
 $TessdataBase = 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0'
-# UB Mannheim is the Windows build the `tesseract` Chocolatey package installs.
-$TesseractSetupUrl = 'https://digi.bib.uni-mannheim.de/tesseract/tesseract-ocr-w64-setup-5.5.0.20241111.exe'
+# The pinned UB Mannheim direct installer URL (5.5.0.20241111) returned 404 on the
+# runner (run 46976316592), so there is no direct download. Chocolatey is the
+# primary source (its `tesseract` package is the UB Mannheim build), winget the fallback.
 
 # Download with retries and a growing pause (5 s, 15 s). Rethrows the last error.
 function Get-File([string]$Url, [string]$OutFile, [int]$Attempts = 3) {
@@ -49,12 +50,15 @@ function Get-MiB($path) {
   return [math]::Round(($sum / 1MB), 1)
 }
 
-# Run one step, time it, record ok/FAIL and the note it returns.
-function Step([string]$Name, [string]$DiskPath, [scriptblock]$Body) {
+# Run one step, time it, record ok/FAIL and the note it returns. $DiskPath is a
+# path, or a scriptblock returning the path, evaluated after the body ran (for
+# steps that change their install directory while running).
+function Step([string]$Name, $DiskPath, [scriptblock]$Body) {
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
   $status = 'ok'; $note = ''
   try { $note = & $Body } catch { $status = 'FAIL'; $note = $_.Exception.Message }
   $sw.Stop()
+  if ($DiskPath -is [scriptblock]) { $DiskPath = & $DiskPath }
   $row = [ordered]@{
     stage = $Name; seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
     MiB_on_disk = $(if ($DiskPath) { Get-MiB $DiskPath } else { $null })
@@ -124,24 +128,15 @@ Step 'hermes-health' $null {
 }
 
 # --- Tesseract with eng + fra ----------------------------------------------
-# Source 1: per-user silent install of the UB Mannheim build (NSIS: /S, /D= must
-# be last), downloaded with retries. If that download fails (the first run
-# failed with "The SSL connection could not be established"), fall back to the
-# Chocolatey package, then winget, both machine-wide installs. The source that
-# worked is written into the step note. The runner is an administrator, so this
-# proves silence, not non-admin.
+# Source 1: the Chocolatey `tesseract` package; source 2: winget. Both are
+# machine-wide installs under Program Files, not per-user. The source that worked
+# is written into the step note. The runner is an administrator, so this proves
+# silence, not non-admin.
 $tessDir = Join-Path $Work 'tesseract'
 $tessSource = 'none'
-Step 'tesseract-install' $tessDir {
+Step 'tesseract-install' { $script:tessDir } {
   $errors = @()
-  $exe = Join-Path $Work 'tesseract-setup.exe'
-  try {
-    Get-File $TesseractSetupUrl $exe
-    $p = Start-Process $exe -ArgumentList '/S', "/D=$tessDir" -Wait -PassThru
-    Fail-If (-not (Test-Path (Join-Path $tessDir 'tesseract.exe'))) "tesseract.exe missing, installer exit code $($p.ExitCode)"
-    $script:tessSource = 'ub-mannheim-direct'
-  } catch { $errors += "direct: $($_.Exception.Message)" }
-  if ($script:tessSource -eq 'none' -and (Get-Command choco -ErrorAction SilentlyContinue)) {
+  if (Get-Command choco -ErrorAction SilentlyContinue) {
     try {
       & choco install tesseract -y --no-progress --limit-output 2>&1 | Out-File (Join-Path $Work 'logs\tesseract-choco.log')
       $c = Join-Path $env:ProgramFiles 'Tesseract-OCR'

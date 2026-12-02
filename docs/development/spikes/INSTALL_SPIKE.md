@@ -37,42 +37,40 @@ Network and admin ledger (Linux):
 
 ## Windows
 
-Measured once on a GitHub `windows-latest` runner (Windows Server 2025, PowerShell 7.6.10) by the manual workflow `Install spike (Windows)`, run [46910534849](https://github.com/pistisAI/pistisai-app/actions/runs/46910534849) on commit `0011b626`, which is `origin/main` at the time of the run. The numbers come from the job log, where the workflow prints the same `results.json` table it uploads as the artifact `install-spike-windows`. The artifact file itself was not downloaded in this review, so its contents are not checked here.
-
-Runner context: the runner account was an administrator, Defender was available, and the runner reported real-time protection as off. None of this describes a consumer PC.
-
-The step names in the table match the script. Result: 6 of 8 steps passed. The Tesseract engine install failed, so the run does not show that all three parts install unattended on Windows. No OCR check ran on Windows.
+Measured on a GitHub `windows-latest` runner (Windows Server 2025, build 10.0.26100.0, PowerShell 7.6.10) by the manual workflow `Install spike (Windows)`. Run [46976316592](https://github.com/pistisAI/pistisai-app/actions/runs/46976316592) on `origin/main` commit `4b779ef0` succeeded: 8 of 8 steps passed, and the Tesseract engine came from Chocolatey. The numbers come from the job log, which prints the same `results.json` table the job uploads as the artifact `install-spike-windows`; the artifact file itself was not downloaded.
 
 | Windows step | Seconds | MiB on disk | Result | Note |
 |---|---|---|---|---|
-| Hermes 0.19.0 install (venv, pinned wheel) | 36.4 | 166.6 | ok | SHA-256 verified, Python 3.12.10 |
-| Hermes health check | 3.3 | not measured | ok | status=ok, version 0.19.0, healthy after about 2 s |
-| Tesseract engine install (silent, per-user) | 122.3 | not measured | FAIL | "The SSL connection could not be established". Cause not diagnosed. |
-| Tesseract language data (eng, fra) | 0.3 | 5.0 | FAIL | Did not run: `tesseract.exe` was missing after the engine failure. The 5.0 MiB is the value the script recorded. |
-| llama.cpp b6000 server (CPU) | 0.9 | 36.5 | ok | |
-| Model download, Llama 3.2 1B Q4_0 | 24.2 | 735.2 | ok | SHA-256 verified |
-| Model load and one chat | 2.5 | not measured | ok | healthy after about 2 s; reply "Bonjour ! Comment allez-vous aujourd'hui ?" |
-| `uv.exe` run and Defender query | 8.3 | not measured | ok | uv 0.8.17 runs; Defender detections total 0, detections mentioning uv.exe 0 |
+| `hermes-install` | 32.3 | 166.6 | ok | hermes-agent 0.19.0, SHA-256 verified, Python 3.12.10 |
+| `hermes-health` | 3.2 | not measured | ok | status=ok, version 0.19.0, healthy after about 2 s |
+| `tesseract-install` | 87.1 | empty in this run (see below) | ok | source=chocolatey, tesseract v5.5.3.20260724; the direct download failed first with 404 |
+| `tesseract-langdata` | 1.6 | 15.5 | ok | `eng fra osd` listed under `C:\Program Files\Tesseract-OCR\tessdata` |
+| `llama-server-install` | 1.0 | 36.5 | ok | llama.cpp b6000 |
+| `model-download` | 11.5 | 735.2 | ok | Llama 3.2 1B Q4_0, SHA-256 verified |
+| `model-load-and-chat` | 2.0 | not measured | ok | healthy after about 2 s; reply "Bonjour ! Comment allez-vous aujourd'hui ?" |
+| `uv-defender-check` | 7.9 | not measured | ok | uv 0.8.17 runs; Defender detections total 0, mentioning `uv.exe` 0 |
 
-Totals: the script's step times add up to 198.2 s. The job's install step took about 204 s wall clock. The four steps that recorded a size add up to 943.3 MiB. The Tesseract engine size is not measured.
+Sum of the step times: 146.6 s. Sizes recorded for four steps add up to 953.8 MiB, without the Tesseract engine. The language-data size is the tessdata folder only (it contains the files the Chocolatey package ships plus the downloaded `eng` and `fra`).
 
-Admin and antivirus, as far as the run shows:
+What the run shows and does not show:
 
-- Admin needed: not measured. The runner was an administrator, so the run cannot show whether any step needs admin. The failed Tesseract install also means the per-user install is not proven either way.
-- Defender and `uv.exe`: no detection on the runner (0 total, 0 mentioning `uv.exe`). The check does not show what a consumer PC would do.
-
-First run (issue #1350): the `tesseract-install` step failed on the GitHub Windows runner with "The SSL connection could not be established" while downloading the installer from the UB Mannheim host. The script now requests TLS 1.2 (and 1.3 where available), retries each download three times with a 5 s then 15 s pause, and, if the direct download still fails, installs Tesseract with `choco install tesseract` and then `winget install UB-Mannheim.TesseractOCR`. The source that worked (`ub-mannheim-direct`, `chocolatey` or `winget`) is recorded in the step note and as `context.tesseractSource` in `results.json`. These fallbacks have not been run yet and may fetch from the same UB Mannheim host; the workflow must be rerun after this change is merged. The sandbox proxy blocked the UB Mannheim host and `github.com` release listings for this repository's tooling, so no alternative download URL could be confirmed from here; the UB Mannheim `github.com` repository is not used as a source.
+- The earlier SSL failure (run 46910534849) did not recur. The pinned UB Mannheim direct installer URL (`tesseract-ocr-w64-setup-5.5.0.20241111.exe`) now answers 404 from the runner on all three attempts, so the cause of the first failure was not diagnosed and is not needed any more.
+- Verified in this review: nothing about a replacement official URL. The sandbox proxy blocks the UB Mannheim host and the Chocolatey site, so no new direct URL could be checked from here and none is pinned. The direct attempt is removed from the script; Chocolatey (`choco install tesseract`) is the primary path and `winget install UB-Mannheim.TesseractOCR` the fallback. The winget fallback has not run yet.
+- The Chocolatey install is machine-wide under `C:\Program Files\Tesseract-OCR`, not per-user, and it needs admin. The earlier per-user silent install is not shown to work.
+- The `tesseract-install` MiB cell is empty because the script measured the folder it had planned (`$tessDir`) before the fallback moved the install directory. The script now measures after the step, from the final directory; the next run should fill the cell. This is a measurement fix only; the install itself is unchanged.
+- No OCR check ran on Windows: only `tesseract --version` and `--list-langs`.
 
 Limits of that job:
 
-- The hosted runner is an administrator account, so it cannot show "works without admin".
-- Its Defender configuration may differ from a consumer PC. `uv.exe` has been reported by users as an antivirus false positive; the job only records what Defender logs on that runner. A clean Windows 11 VM check is still open and needs the owner's VM.
+- The hosted runner is an administrator account, so it cannot show "works without admin" (`runnerIsAdmin` is True).
+- Its Defender configuration differs from a consumer PC: Defender was available and real-time protection was off. `uv.exe` has been reported by users as an antivirus false positive; the job only records what Defender logs on that runner.
+- A clean Windows 11 VM and a non-admin account are still pending the owner (needs a Windows licence).
 - Whether the upstream Hermes installer (as opposed to our pinned pip install) runs per-user without admin is not tested.
 
 ## Not yet measured
 
 - Anything on macOS.
-- On Windows: a clean Windows 11 machine (the owner's VM), a Tesseract install that succeeds, and an OCR check.
+- On Windows: a clean Windows 11 machine and a non-admin account (the owner's VM), an OCR check on a real image, and the winget fallback.
 - Whether Hermes's own local-model system downloads and loads a model unattended, and which endpoints report it. A separate llama.cpp server was used; Hermes was not pointed at it.
 - Whether Hermes accepts a 1B model (context-window minimum) as its model.
 - `hermes gateway` as a background service on Windows.
@@ -87,7 +85,7 @@ Limits of that job:
 | Hermes pinned install, no admin | go | Headless, hash-checked, health check passes. Budget about 5 minutes and 230 MiB. |
 | Tesseract eng + fra, no admin | go with a change | Engine and OCR work without admin via private-prefix unpack, but a wizard should bundle or self-host language data (rate limit) and ship its own engine build per OS rather than rely on distribution packages. |
 | Local model server and small model | go for the mechanism | A user-space server plus a verified GGUF downloaded and answered in under a minute here. Model choice, and whether Hermes accepts it, are open. |
-| Windows | open | On the runner, Hermes, llama.cpp, the model and the `uv.exe` check passed. The Tesseract engine install failed with an SSL error, so OCR on Windows is not shown. A clean-VM check needs the owner. |
+| Windows | go on a hosted admin runner, open for consumer PCs | All 8 steps passed in run 46976316592; Tesseract came from Chocolatey (machine-wide, admin). Non-admin, clean-VM and OCR-on-image checks are pending the owner. |
 | macOS | open | Not measured. Needs an owner machine. Anything that cannot be automated goes to the owner before it becomes a manual user step. |
 
 Reproduce on Linux: `bash scripts/spikes/install/linux-install-spike.sh --work "$HOME/spike"` as a non-root user (stages `hermes`, `tesseract`, `model`; `--stage` selects one). It needs `python3` with Pillow for the OCR test image and `apt-get download` access for the Tesseract packages.
