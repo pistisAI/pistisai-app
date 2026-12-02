@@ -175,6 +175,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  String? connectedAccountId;
+
+  Future<void> connect({bool drafts = false}) async {
+    final result = await imap.connect(settings, allowDrafts: drafts);
+    expect(result.outcome, ImapConnectOutcome.connected);
+    connectedAccountId = result.accountId;
+  }
+
   testWidgets('no controller: disabled, with the desktop-only reason', (
     tester,
   ) async {
@@ -201,7 +209,7 @@ void main() {
   testWidgets('opening the card reads nothing; the button runs triage', (
     tester,
   ) async {
-    await imap.connect(settings);
+    await connect();
     final opensAfterConnect = world.opens;
     await pump(tester, EmailTriageCard(controller: controllerWith()));
     expect(runButton(tester).onPressed, isNotNull);
@@ -224,13 +232,13 @@ void main() {
     )) {
       expect(button.onPressed, isNull);
     }
-    expect(await client.drafts.list('imap-primary'), isEmpty);
+    expect(await client.drafts.list(connectedAccountId!), isEmpty);
   });
 
   testWidgets('create a draft reply: it stays in the app and is not sent', (
     tester,
   ) async {
-    await imap.connect(settings, allowDrafts: true);
+    await connect(drafts: true);
     await pump(tester, EmailTriageCard(controller: controllerWith()));
     await run(tester);
     expect(find.byKey(const Key('email-triage-drafts-off')), findsNothing);
@@ -264,13 +272,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Draft saved in the app (not sent).'), findsOneWidget);
-    final drafts = await client.drafts.list('imap-primary');
+    final drafts = await client.drafts.list(connectedAccountId!);
     expect(drafts.single.to, 'boss@example.com');
     expect(drafts.single.body, 'Signed and returned.');
   });
 
   testWidgets('cancelling the draft dialog saves nothing', (tester) async {
-    await imap.connect(settings, allowDrafts: true);
+    await connect(drafts: true);
     await pump(tester, EmailTriageCard(controller: controllerWith()));
     await run(tester);
     await tester
@@ -278,7 +286,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('email-triage-draft-cancel')));
     await tester.pumpAndSettle();
-    expect(await client.drafts.list('imap-primary'), isEmpty);
+    expect(await client.drafts.list(connectedAccountId!), isEmpty);
     expect(find.byKey(const Key('email-triage-draft-message')), findsNothing);
   });
 
@@ -293,7 +301,7 @@ void main() {
         subject: 'Hello',
         body: 'Hi',
       );
-    await imap.connect(settings, allowDrafts: true);
+    await connect(drafts: true);
     await pump(tester, EmailTriageCard(controller: controllerWith()));
     await run(tester);
     expect(
@@ -314,7 +322,7 @@ void main() {
   testWidgets('revoked during the run: stops, says so, clears the results', (
     tester,
   ) async {
-    await imap.connect(settings, allowDrafts: true);
+    await connect(drafts: true);
     final classifier = _HookClassifier(() => imap.revoke());
     await pump(tester, EmailTriageCard(controller: controllerWith(classifier)));
     await run(tester);
@@ -330,14 +338,14 @@ void main() {
 
   testWidgets('an empty mailbox is reported as such', (tester) async {
     world.messages.clear();
-    await imap.connect(settings);
+    await connect();
     await pump(tester, EmailTriageCard(controller: controllerWith()));
     await run(tester);
     expect(find.text('No messages were found in the mailbox.'), findsOneWidget);
   });
 
   testWidgets('renders in French', (tester) async {
-    await imap.connect(settings);
+    await connect();
     await pump(
       tester,
       EmailTriageCard(controller: controllerWith()),
