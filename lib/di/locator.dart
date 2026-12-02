@@ -7,6 +7,8 @@ import 'package:get_it/get_it.dart';
 import 'package:pistisai/config/app_config.dart';
 
 import 'package:pistisai/services/account_deletion_service.dart';
+import 'package:pistisai/services/egress_guard.dart';
+import 'package:pistisai/services/egress_ledger_service.dart';
 import 'package:pistisai/services/admin_data_flush_service.dart';
 import 'package:pistisai/services/admin_service.dart';
 import 'package:pistisai/services/agent_backup_reload.dart';
@@ -218,6 +220,8 @@ Future<void> setupCoreServices() async {
     serviceLocator.registerSingleton<AgentActionAuditService>(
       agentActionAuditService,
     );
+
+    _registerEgressLedger(localBrain);
 
     // App-owned desktop control (#1240): desktop only. The backend reports
     // every capability as unsupported until the OS backends land, so no
@@ -845,10 +849,27 @@ Future<void> setupCoreServices() async {
   }
 }
 
+/// Registers the on-device egress ledger once and makes the process-wide
+/// [EgressGuard] report to it (#1347). Refusals are still logged.
+void _registerEgressLedger(LocalBrain brain) {
+  if (serviceLocator.isRegistered<EgressLedgerService>()) return;
+  final ledger = EgressLedgerService(database: brain);
+  serviceLocator.registerSingleton<EgressLedgerService>(ledger);
+  EgressGuard.instance = EgressGuard(
+    onDecision: (decision) {
+      if (!decision.allowed) {
+        debugPrint('[EgressGuard] refused host ${decision.host}');
+      }
+      ledger.record(decision);
+    },
+  );
+}
+
 Future<void> _registerWebFallbackCoreServices() async {
   if (!serviceLocator.isRegistered<LocalBrain>()) {
     serviceLocator.registerSingleton<LocalBrain>(LocalBrain());
   }
+  _registerEgressLedger(serviceLocator.get<LocalBrain>());
 
   if (!serviceLocator.isRegistered<TokenStorageService>()) {
     final tokenStorageService = TokenStorageService();

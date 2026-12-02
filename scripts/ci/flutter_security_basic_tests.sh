@@ -9,6 +9,7 @@ flutter test \
   test/database/local_brain_encryption_test.dart \
   test/smoke/ \
   test/config/ \
+  test/l10n/ \
   test/services/onboarding/mobile_connection_service_test.dart \
   test/screens/onboarding/mobile_connection_screen_test.dart \
   test/screens/onboarding/local_model_capability_card_test.dart \
@@ -75,6 +76,8 @@ flutter test \
   test/widgets/settings/cloud_services_tile_test.dart \
   test/services/deployment_profile_test.dart \
   test/services/router_server_test.dart \
+  test/services/egress_guard_test.dart \
+  test/services/egress_ledger_service_test.dart \
   test/services/cloud_outbound_policy_test.dart \
   test/widgets/settings/deployment_profile_tile_test.dart \
   test/widgets/settings/self_improvement_tile_test.dart \

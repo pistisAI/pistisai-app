@@ -92,6 +92,19 @@ app sends:
 Turning the switch off stops new uploads but does not delete data already on our
 server.
 
+**Host allowlist (partial).** The cloud model providers (GLM, Kimi, Gemini) and
+the update check use a client that refuses any request to a host that is not on
+this device or local network and is not in our published list of hosts. Other
+parts of the app do not use this client yet.
+
+**Request ledger (on this device, guarded clients only).** For each request made
+through that client, allowed or refused, the app writes one row to the local
+database on this device: the time, the host name, the reason code and whether
+it was allowed. It does not store the path, query string, headers or body. The
+newest 5,000 rows are kept and older rows are deleted. The ledger is not sent
+to us. It covers only the clients listed above, not every request the app
+makes, and the app has no screen to view or export it yet.
+
 **Chat history on our server.** The app sends your conversations to our server
 only when you are signed in **and** the Cloud services switch is on. That
 includes the web app. The web app has no chat store in the browser: with the
@@ -159,7 +172,7 @@ select that
 provider, the prompt and conversation content you send are transmitted to that
 provider under their own terms. Local agent runtimes (for example Hermes) and
 local support model providers (Ollama, LM Studio) stay on your machine unless
-you point them elsewhere. Client-facing data flow:
+you point them elsewhere. The Hermes runtime may also contact `https://openrouter.ai` at startup to look up model metadata; Pistisai does not yet block this. Client-facing data flow:
 `docs/governance/legal/CLOUD_PROVIDER_DATA_FLOW.md`.
 
 ### 2.6 Camera, microphone, screen, and desktop control

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../egress_guard.dart';
 import 'base_provider.dart';
 
 /// Moonshot AI (Kimi) provider adapter
@@ -27,7 +28,7 @@ class MoonshotAdapter implements LlmProvider {
       if (request.maxTokens != null) 'max_tokens': request.maxTokens,
     };
 
-    final client = http.Client();
+    final client = EgressGuard.instance.wrapClient();
     try {
       final streamedResponse = await client.send(
         http.Request('POST', url)
