@@ -1,0 +1,33 @@
+name: "🔢 Version Check"
+
+# The build number never decreases. A pull request may not lower the build
+# number in assets/version.json / pubspec.yaml relative to its base branch, and
+# the two files must agree. Releases pick their build from the highest v* tag
+# (auto-version-bump.yml, scripts/release/release_version.py). Also runs the
+# unit tests of that script.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  build-number:
+    name: "Build number never decreases"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Release script tests
+        run: python3 -m unittest discover -s scripts/release -p 'test_release_version.py' -v
+      - name: Compare with the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin "$BASE_REF"
+          git show "FETCH_HEAD:assets/version.json" > "$RUNNER_TEMP/base-version.json"
+          python3 scripts/release/release_version.py check-pr \
+            --base-json "$RUNNER_TEMP/base-version.json" \
+            --head-json assets/version.json --pubspec pubspec.yaml

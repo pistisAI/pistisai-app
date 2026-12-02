@@ -1,0 +1,520 @@
+{
+  "version": 1,
+  "description": "Egress register: every outbound host the app, web build and services can name. Checked by test/policy/egress-register.test.js against lib/, services/ and web/. It records what the code does today; sealed_enforced_in_code=false means the sealed rule is policy intent that code does not yet enforce.",
+  "fields": {
+    "default": "off|on|n/a: whether the host is contacted without a user setting",
+    "consent": "the setting or action that permits the call",
+    "sealed_allowed": "policy: may the host be contacted under the sealed deployment profile",
+    "sealed_enforced_in_code": "true only where code blocks the host under sealed today (provider adapters)",
+    "privacy_terms": "strings that must appear in PRIVACY.md and web/privacy.html when privacy_documented is true",
+    "gap_note": "required when privacy_documented is false"
+  },
+  "ignore_hosts": [
+    "example.com",
+    "*.example.com",
+    "*.invalid",
+    "localhost",
+    "w3.org",
+    "*.w3.org"
+  ],
+  "indirect": [
+    {
+      "name": "Sentry",
+      "purpose": "Crash reports; host comes from a build-time or operator DSN, not from this repository",
+      "default": "off",
+      "consent": "Send crash reports plus Cloud services (app); server operator DSN (servers)",
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_terms": [
+        "Sentry"
+      ]
+    },
+    {
+      "name": "Microsoft online speech",
+      "purpose": "Online voice through the edge-tts tool; host belongs to that tool, not this repository",
+      "default": "off",
+      "consent": "Allow Microsoft online speech plus Cloud services",
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_terms": [
+        "Microsoft"
+      ]
+    },
+    {
+      "name": "User-entered mail server (IMAP)",
+      "purpose": "The user's own mailbox, host typed by the user",
+      "default": "off",
+      "consent": "User connects a mailbox",
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_terms": [
+        "IMAP"
+      ]
+    },
+    {
+      "name": "User-chosen runtimes and providers",
+      "purpose": "Hermes, OpenClaw Gateway, Ollama, LM Studio on loopback or the local network, or a host the user enters",
+      "default": "off",
+      "consent": "User configures the runtime",
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_terms": [
+        "Runtimes and providers you choose"
+      ]
+    }
+  ],
+  "hosts": [
+    {
+      "host": "api.pistisai.app",
+      "kind": "runtime",
+      "purpose": "Hosted API: device registration, sync, billing, hosted connectors",
+      "default": "off",
+      "consent": "Cloud services switch (Settings)",
+      "component": "lib, services/api-backend",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Cloud services"
+      ]
+    },
+    {
+      "host": "pistisai.cloudflareaccess.com",
+      "kind": "runtime",
+      "purpose": "Cloudflare Access sign-in (optional identity path)",
+      "default": "off",
+      "consent": "User chooses to sign in; Cloud services switch",
+      "component": "lib/auth",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Cloudflare Access"
+      ]
+    },
+    {
+      "host": "streaming.pistisai.app",
+      "kind": "runtime",
+      "purpose": "Hosted streaming endpoint named in the brand config",
+      "default": "off",
+      "consent": "Cloud services switch (Settings)",
+      "component": "lib/brand",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Cloud services"
+      ]
+    },
+    {
+      "host": "pistisai.app",
+      "kind": "own_domain_link",
+      "purpose": "Public website and support links shown to the user",
+      "default": "n/a",
+      "consent": "User opens the link; the page is the hosted site",
+      "component": "lib/brand, services/api-backend",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Cloud services"
+      ]
+    },
+    {
+      "host": "app.pistisai.app",
+      "kind": "own_domain_link",
+      "purpose": "Hosted web app and upgrade page link",
+      "default": "n/a",
+      "consent": "User opens the link; the page is the hosted site",
+      "component": "lib/brand, services/api-backend",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Cloud services"
+      ]
+    },
+    {
+      "host": "docs.pistisai.app",
+      "kind": "own_domain_link",
+      "purpose": "Documentation link",
+      "default": "n/a",
+      "consent": "User opens the link; the page is the hosted site",
+      "component": "lib/brand, services/api-backend",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Cloud services"
+      ]
+    },
+    {
+      "host": "admin.pistisai.app",
+      "kind": "own_domain_link",
+      "purpose": "Hosted admin center; CORS origin for the API",
+      "default": "n/a",
+      "consent": "User opens the link; the page is the hosted site",
+      "component": "lib/brand, services/api-backend",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Cloud services"
+      ]
+    },
+    {
+      "host": "grafana.pistisai.app",
+      "kind": "operator_configured",
+      "purpose": "Operator Grafana dashboards named in streaming-proxy setup notes",
+      "default": "off",
+      "consent": "Server operator deployment only; not in the desktop or mobile app",
+      "component": "services/streaming-proxy",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Operator-side monitoring host; not contacted by the app. Not described in PRIVACY.md."
+    },
+    {
+      "host": "api.github.com",
+      "kind": "runtime",
+      "purpose": "Latest-release lookup for updates and the download page",
+      "default": "off",
+      "consent": "User clicks Check Now or opens the download page",
+      "component": "lib/services/github_release_service.dart",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "api.github.com"
+      ]
+    },
+    {
+      "host": "static.cloudflareinsights.com",
+      "kind": "csp_allowlist",
+      "purpose": "Cloudflare Web Analytics script on the hosted website only",
+      "default": "n/a",
+      "consent": "Zone setting on the hosted website; not in the apps",
+      "component": "web/index.html",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "static.cloudflareinsights.com"
+      ]
+    },
+    {
+      "host": "accounts.google.com",
+      "kind": "csp_allowlist",
+      "purpose": "Allowed by the web CSP for Google sign-in frames; no app code calls it directly",
+      "default": "off",
+      "consent": "User chooses Google sign-in via Cloudflare Access",
+      "component": "web/index.html",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Google"
+      ]
+    },
+    {
+      "host": "open.bigmodel.cn",
+      "kind": "runtime",
+      "purpose": "Optional Zhipu/GLM cloud model provider",
+      "default": "off",
+      "consent": "Cloud services switch plus Allow cloud LLM providers plus build key GLM_API_KEY",
+      "component": "lib/services/providers/zhipu_adapter.dart",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": true,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Zhipu"
+      ]
+    },
+    {
+      "host": "api.moonshot.cn",
+      "kind": "runtime",
+      "purpose": "Optional Moonshot/Kimi cloud model provider",
+      "default": "off",
+      "consent": "Cloud services switch plus Allow cloud LLM providers plus build key KIMI_API_KEY",
+      "component": "lib/services/providers/moonshot_adapter.dart",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": true,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Moonshot"
+      ]
+    },
+    {
+      "host": "generativelanguage.googleapis.com",
+      "kind": "runtime",
+      "purpose": "Optional Google Gemini cloud model provider",
+      "default": "off",
+      "consent": "Cloud services switch plus Allow cloud LLM providers plus build key GEMINI_API_KEY",
+      "component": "lib/services/providers/google_adapter.dart",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": true,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Gemini"
+      ]
+    },
+    {
+      "host": "www.googleapis.com",
+      "kind": "operator_configured",
+      "purpose": "Gmail OAuth scope identifiers for the hosted Google Workspace connector",
+      "default": "off",
+      "consent": "Operator configures Google OAuth; user consents on Google's screen",
+      "component": "services/api-backend/services/google-workspace-service.js",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Google"
+      ]
+    },
+    {
+      "host": "api.cloudflare.com",
+      "kind": "operator_configured",
+      "purpose": "Operator DNS and tunnel management from the API backend",
+      "default": "off",
+      "consent": "Server operator credentials only; not in the apps",
+      "component": "services/api-backend",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Operator infrastructure call; not described in PRIVACY.md."
+    },
+    {
+      "host": "events.pagerduty.com",
+      "kind": "operator_configured",
+      "purpose": "Operator alert delivery",
+      "default": "off",
+      "consent": "Server operator configures alerting; not in the apps",
+      "component": "services/api-backend/services/alerting-service.js",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Operator alert destination; not described in PRIVACY.md."
+    },
+    {
+      "host": "hooks.slack.com",
+      "kind": "operator_configured",
+      "purpose": "Operator alert webhook (ALERT_SLACK_WEBHOOK_URL)",
+      "default": "off",
+      "consent": "Server operator configures alerting; not in the apps",
+      "component": "services/api-backend/services/alerting-service.js",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Operator alert destination; not described in PRIVACY.md."
+    },
+    {
+      "host": "api.dicebear.com",
+      "kind": "referenced_url",
+      "purpose": "Default avatar image URL stored for new agents by the API backend; any client that renders it contacts this host",
+      "default": "on",
+      "consent": "None: the URL is written without a consent check",
+      "component": "services/api-backend/routes/agent-events.js",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Fetched by whatever client renders agent avatars; not in PRIVACY.md and not behind a setting. Needs an owner decision (host the avatar locally or add a consent control)."
+    },
+    {
+      "host": "api.stripe.com",
+      "kind": "cors_origin",
+      "purpose": "CORS webhook origin allowlist (inbound); the code does not call this host",
+      "default": "n/a",
+      "consent": "Inbound only",
+      "component": "services/api-backend/middleware/cors-config.js",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Inbound origin allowlist only, no outbound call; billing is covered under Cloud services in PRIVACY.md."
+    },
+    {
+      "host": "hooks.stripe.com",
+      "kind": "cors_origin",
+      "purpose": "CORS webhook origin allowlist (inbound); the code does not call this host",
+      "default": "n/a",
+      "consent": "Inbound only",
+      "component": "services/api-backend/middleware/cors-config.js",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Inbound origin allowlist only, no outbound call; billing is covered under Cloud services in PRIVACY.md."
+    },
+    {
+      "host": "pistisai.com",
+      "kind": "claim_namespace",
+      "purpose": "Auth token claim namespace string; an identifier, never contacted",
+      "default": "n/a",
+      "consent": "n/a",
+      "component": "services/api-backend, services/streaming-proxy",
+      "personal_allowed": true,
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Cloud services"
+      ]
+    },
+    {
+      "host": "discord.gg",
+      "kind": "link",
+      "purpose": "Community link opened by the user",
+      "default": "n/a",
+      "consent": "User clicks the link",
+      "component": "lib/screens/construction_screen.dart",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Link opened in the browser by the user; not listed in PRIVACY.md."
+    },
+    {
+      "host": "aur.archlinux.org",
+      "kind": "link",
+      "purpose": "Package page link shown by platform detection",
+      "default": "n/a",
+      "consent": "User clicks the link",
+      "component": "lib/services/platform_detection_service.dart",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Link opened in the browser by the user; not listed in PRIVACY.md."
+    },
+    {
+      "host": "grafana.com",
+      "kind": "doc_link",
+      "purpose": "Documentation URL in a comment or setup note",
+      "default": "n/a",
+      "consent": "n/a",
+      "component": "services/streaming-proxy",
+      "personal_allowed": true,
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Documentation URL in a comment; never contacted."
+    },
+    {
+      "host": "prometheus.io",
+      "kind": "doc_link",
+      "purpose": "Documentation URL in a comment or setup note",
+      "default": "n/a",
+      "consent": "n/a",
+      "component": "services/streaming-proxy",
+      "personal_allowed": true,
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Documentation URL in a comment; never contacted."
+    },
+    {
+      "host": "pistisai-api-123456789-uc.a.run.app",
+      "kind": "dev_only",
+      "purpose": "Placeholder default in a developer auth-flow script",
+      "default": "n/a",
+      "consent": "Developer runs the script by hand",
+      "component": "services/api-backend/scripts/test-auth-flow.js",
+      "personal_allowed": true,
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Developer script placeholder; not shipped in the apps."
+    },
+    {
+      "host": "webhook.sandbox.local",
+      "kind": "dev_only",
+      "purpose": "Placeholder sandbox webhook URL; .local is never routed off the machine",
+      "default": "n/a",
+      "consent": "n/a",
+      "component": "services/api-backend/services/sandbox-service.js",
+      "personal_allowed": true,
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": false,
+      "privacy_terms": [],
+      "gap_note": "Placeholder; never leaves the machine."
+    },
+    {
+      "host": "github.com",
+      "kind": "doc_link",
+      "purpose": "Repository link in the privacy policy",
+      "default": "n/a",
+      "consent": "User clicks the link",
+      "component": "docs/governance/legal/PRIVACY.md",
+      "personal_allowed": true,
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "pistisAI"
+      ]
+    },
+    {
+      "host": "myaccount.google.com",
+      "kind": "doc_link",
+      "purpose": "Google permissions page linked in the privacy policy",
+      "default": "n/a",
+      "consent": "User clicks the link",
+      "component": "docs/governance/legal/PRIVACY.md",
+      "personal_allowed": true,
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Google"
+      ]
+    },
+    {
+      "host": "developers.google.com",
+      "kind": "doc_link",
+      "purpose": "Google API Services policy linked in the privacy policy",
+      "default": "n/a",
+      "consent": "User clicks the link",
+      "component": "docs/governance/legal/PRIVACY.md",
+      "personal_allowed": true,
+      "sealed_allowed": true,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "Google"
+      ]
+    }
+  ]
+}

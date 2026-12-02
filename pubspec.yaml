@@ -3,7 +3,7 @@ description: Local-first agent companion for Hermes and compatible agent runtime
 publish_to: none
 homepage: https://pistisai.app
 repository: https://github.com/pistisAI/pistisai-app
-version: 1.6.38+246
+version: 1.6.40+248
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -192,6 +192,7 @@ flutter:
     - assets/images/lobster_avatar_128.png
     - assets/version.json
     - brand/example/assets/
+    - assets/pistisai/hermes/supported-hermes.json
     - assets/pistisai/hermes/plugins/pistisai/
     - assets/pistisai/hermes/plugins/pistisai/desktop/
     - assets/pistisai/hermes/skills/pistisai-pillars/

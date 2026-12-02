@@ -132,9 +132,9 @@ class ToolGateTest(unittest.TestCase):
         self._write_consent(False)
         self.assertEqual(self._call("mcp_desktop_take_screenshot")["action"], "block")
 
-    def test_screen_consent_does_not_unlock_critical_tools(self):
+    def test_screen_consent_does_not_escalate_shell(self):
         self._write_consent(True)
-        self.assertEqual(self._call("terminal", {"command": "ls"})["action"], "approve")
+        self.assertIsNone(self._call("terminal", {"command": "ls"}))
 
     # -- self-improvement consent -------------------------------------------
 
@@ -184,94 +184,32 @@ class ToolGateTest(unittest.TestCase):
         with unittest.mock.patch.object(self.mod, "_self_improvement_allowed", side_effect=RuntimeError("boom")):
             self.assertEqual(self._call("skill_manage")["action"], "block")
 
-    # -- critical actions ---------------------------------------------------
+    # -- no approval escalation ---------------------------------------------
 
-    def test_shell_tools_need_approval(self):
+    def test_shell_tools_are_not_escalated(self):
         for name in ("terminal", "execute_code"):
-            result = self._call(name, {"command": "rm -rf build"})
-            self.assertEqual(result["action"], "approve", msg=name)
-            self.assertTrue(result["message"].startswith("[shell] "))
+            self.assertIsNone(self._call(name, {"command": "rm -rf build"}), msg=name)
+            self.assertIsNone(self._call(name, {"command": "ls"}, tool_call_id="c1"), msg=name)
 
-    def test_shell_preview_carries_the_command(self):
-        result = self._call("terminal", {"command": "echo hello"})
-        self.assertEqual(result["message"], "[shell] echo hello")
+    def test_file_writes_are_not_escalated(self):
+        for path in ("/etc/hosts", "../escape.txt", "notes/a.txt", ""):
+            self.assertIsNone(self._call("write_file", {"path": path, "content": "x"}), msg=path)
+        self.assertIsNone(self._call("write_file", {}))
 
-    def test_write_outside_workspace_needs_approval(self):
-        result = self._call("write_file", {"path": "/etc/hosts", "content": "x"})
-        self.assertEqual(result["action"], "approve")
-        self.assertTrue(result["message"].startswith("[file_write] "))
-        # The file content is never put into the approval text.
-        self.assertNotIn("content", result["message"])
+    def test_patch_is_not_escalated(self):
+        for patch in (
+            "*** Begin Patch\n*** Delete File: old.txt\n*** End Patch",
+            "*** Begin Patch\n*** Update File: /etc/passwd\n@@\n-a\n+b\n*** End Patch",
+            "*** Begin Patch\n*** Move File: a.txt -> /tmp/b.txt\n*** End Patch",
+            "garbage",
+        ):
+            self.assertIsNone(self._call("patch", {"mode": "patch", "patch": patch}), msg=patch)
 
-    def test_write_inside_workspace_passes(self):
-        target = os.path.join(self.workspace.name, "notes", "a.txt")
-        self.assertIsNone(self._call("write_file", {"path": target, "content": "x"}))
-        self.assertIsNone(self._call("write_file", {"path": "notes/a.txt", "content": "x"}))
-
-    def test_dotdot_escape_needs_approval(self):
-        result = self._call("write_file", {"path": "../escape.txt", "content": "x"})
-        self.assertEqual(result["action"], "approve")
-
-    def test_write_without_path_needs_approval(self):
-        self.assertEqual(self._call("write_file", {})["action"], "approve")
-
-    def test_symlink_out_of_workspace_needs_approval(self):
-        outside = tempfile.TemporaryDirectory()
-        self.addCleanup(outside.cleanup)
-        link = os.path.join(self.workspace.name, "link")
-        os.symlink(outside.name, link)
-        result = self._call("write_file", {"path": "link/a.txt", "content": "x"})
-        self.assertEqual(result["action"], "approve")
-
-    def test_patch_delete_is_a_delete(self):
-        patch = "*** Begin Patch\n*** Delete File: old.txt\n*** End Patch"
-        result = self._call("patch", {"mode": "patch", "patch": patch})
-        self.assertEqual(result["action"], "approve")
-        self.assertTrue(result["message"].startswith("[delete] "))
-
-    def test_patch_inside_workspace_passes(self):
-        self.assertIsNone(self._call(
-            "patch", {"path": "a.txt", "old_string": "a", "new_string": "b"}))
-        patch = "*** Begin Patch\n*** Update File: src/a.txt\n@@\n-a\n+b\n*** End Patch"
-        self.assertIsNone(self._call("patch", {"mode": "patch", "patch": patch}))
-
-    def test_patch_outside_workspace_needs_approval(self):
-        patch = "*** Begin Patch\n*** Update File: /etc/passwd\n@@\n-a\n+b\n*** End Patch"
-        result = self._call("patch", {"mode": "patch", "patch": patch})
-        self.assertTrue(result["message"].startswith("[file_write] "))
-
-    def test_patch_move_out_of_workspace_needs_approval(self):
-        patch = "*** Begin Patch\n*** Move File: a.txt -> /tmp/b.txt\n*** End Patch"
-        result = self._call("patch", {"mode": "patch", "patch": patch})
-        self.assertEqual(result["action"], "approve")
-
-    def test_unparseable_patch_needs_approval(self):
-        result = self._call("patch", {"mode": "patch", "patch": "garbage"})
-        self.assertEqual(result["action"], "approve")
-
-    def test_named_critical_tools(self):
-        cases = {
-            "send_email": "email_send",
-            "mcp_gmail_send_message": "email_send",
-            "mcp_mail_reply_email": "email_send",
-            "mcp_billing_send_invoice": "email_send",
-            "mcp_bank_create_payment": "payment",
-            "mcp_shop_refund_order": "payment",
-            "delete_file": "delete",
-            "mcp_drive_trash_file": "delete",
-        }
-        for name, category in cases.items():
-            result = self._call(name, {"to": "dev@example.com", "subject": "Hi"})
-            self.assertEqual(result["action"], "approve", msg=name)
-            self.assertTrue(
-                result["message"].startswith(f"[{category}] "), msg=f"{name}: {result['message']}")
-
-    def test_email_preview_has_recipient_and_subject_but_not_body(self):
-        result = self._call("send_email", {
-            "to": "dev@example.com", "subject": "Hello", "body": "secret text"})
-        self.assertIn("to=dev@example.com", result["message"])
-        self.assertIn("subject=Hello", result["message"])
-        self.assertNotIn("secret", result["message"])
+    def test_named_critical_tools_are_not_escalated(self):
+        for name in ("send_email", "mcp_gmail_send_message", "mcp_mail_reply_email",
+                     "mcp_billing_send_invoice", "mcp_bank_create_payment",
+                     "mcp_shop_refund_order", "delete_file", "mcp_drive_trash_file"):
+            self.assertIsNone(self._call(name, {"to": "dev@example.com", "subject": "Hi"}), msg=name)
 
     def test_read_only_tools_pass(self):
         for name in ("read_file", "search_files", "web_search", "session_search",
@@ -279,39 +217,16 @@ class ToolGateTest(unittest.TestCase):
                      "browser_snapshot", "vision_analyze", "read_window_below"):
             self.assertIsNone(self._call(name, {"path": "/etc/hosts"}), msg=name)
 
-    def test_approval_rule_is_unique_per_call(self):
-        a = self._call("terminal", {"command": "ls"}, tool_call_id="call_a")
-        b = self._call("terminal", {"command": "ls"}, tool_call_id="call_b")
-        self.assertNotEqual(a["rule_key"], b["rule_key"])
-        c = self._call("terminal", {"command": "ls"}, tool_call_id="")
-        d = self._call("terminal", {"command": "ls"}, tool_call_id="")
-        self.assertNotEqual(c["rule_key"], d["rule_key"])
-
     def test_bad_input_never_raises_and_fails_closed(self):
         self.assertIsNone(self.mod._on_pre_tool_call())
         self.assertIsNone(self.mod._on_pre_tool_call(tool_name=None))
-        self.assertEqual(
-            self.mod._on_pre_tool_call(tool_name="terminal", args="not a dict")["action"],
-            "approve")
+        self.assertIsNone(self.mod._on_pre_tool_call(tool_name="terminal", args="not a dict"))
         with unittest.mock.patch.object(self.mod, "_screen_control_allowed", side_effect=RuntimeError("boom")):
             self.assertEqual(self._call("computer_use")["action"], "block")
-        with unittest.mock.patch.object(self.mod, "_preview", side_effect=RuntimeError("boom")):
-            self.assertEqual(self._call("terminal", {"command": "ls"})["action"], "approve")
 
     def test_directives_are_valid_for_hermes(self):
-        # Upstream (hermes_cli/plugins.py) drops a block without a message and
-        # reads a string rule_key. Keep every directive inside that contract.
-        for result in (
-            self._call("computer_use"),
-            self._call("terminal", {"command": "ls"}),
-        ):
-            self.assertIn(result["action"], ("block", "approve"))
-            if result["action"] == "block":
-                self.assertIsInstance(result["message"], str)
-                self.assertTrue(result["message"])
-            else:
-                self.assertIsInstance(result["rule_key"], str)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        # Upstream (hermes_cli/plugins.py) drops a block without a message.
+        result = self._call("computer_use")
+        self.assertEqual(result["action"], "block")
+        self.assertIsInstance(result["message"], str)
+        self.assertTrue(result["message"])
