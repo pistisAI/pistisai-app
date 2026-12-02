@@ -1,0 +1,176 @@
+name: "🛂 Ops Approval"
+
+# Approval gate for development-agent actions (#1277, #1278, #1279).
+# Policy:  docs/governance/agent-ops-policy.json
+# Docs:    docs/governance/AGENT_OPS_APPROVALS.md
+#
+# Call it before a sensitive step and continue only when the `approved` output
+# is "true". Pre-approved actions pass at once. Anything else waits on the
+# `ops-approval` GitHub Environment (required reviewers set by the owner in
+# repo settings). Slack/Telegram messages are sent only when their secrets
+# exist; they notify, the decision itself is made in GitHub.
+on:
+  workflow_call:
+    inputs:
+      action:
+        description: "Action id, e.g. build-flutter-web, deploy-web, volume-prune"
+        type: string
+        required: true
+      reason:
+        description: "Why the action is needed (shown to the approver)"
+        type: string
+        required: false
+        default: ""
+      timeout_hours:
+        description: "Approval window in hours (default from the policy file, 24)"
+        type: string
+        required: false
+        default: ""
+    secrets:
+      OPS_APPROVAL_SLACK_WEBHOOK:
+        required: false
+      OPS_APPROVAL_TELEGRAM_BOT_TOKEN:
+        required: false
+      OPS_APPROVAL_TELEGRAM_CHAT_ID:
+        required: false
+    outputs:
+      approved:
+        description: "true when pre-approved or approved by a reviewer before the deadline"
+        value: ${{ jobs.decide.outputs.approved }}
+      decision:
+        description: "pre-approved, approved, rejected or expired"
+        value: ${{ jobs.decide.outputs.decision }}
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action id, e.g. build-flutter-web, deploy-web, volume-prune"
+        type: string
+        required: true
+      reason:
+        description: "Why the action is needed (shown to the approver)"
+        type: string
+        required: false
+        default: ""
+      timeout_hours:
+        description: "Approval window in hours (blank = policy default, 24)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    name: "Classify action"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      decision: ${{ steps.c.outputs.decision }}
+      deadline: ${{ steps.c.outputs.deadline }}
+      action: ${{ steps.c.outputs.action }}
+      request_id: ${{ steps.id.outputs.request_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - id: id
+        run: echo "request_id=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - id: c
+        env:
+          OPS_ACTION: ${{ inputs.action }}
+          OPS_TIMEOUT_HOURS: ${{ inputs.timeout_hours }}
+          OPS_REQUEST_ID: ${{ steps.id.outputs.request_id }}
+          OPS_REQUESTER: ${{ github.actor }}
+          OPS_AUDIT_FILE: ${{ runner.temp }}/ops-audit.jsonl
+        run: node scripts/ci/ops_approval.mjs classify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        if: steps.c.outputs.decision == 'pre-approved'
+        with:
+          name: ops-approval-audit-${{ github.run_id }}-classify
+          path: ${{ runner.temp }}/ops-audit.jsonl
+
+  request:
+    name: "Send approval request"
+    needs: classify
+    if: needs.classify.outputs.decision != 'pre-approved'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - env:
+          OPS_ACTION: ${{ needs.classify.outputs.action }}
+          OPS_REQUEST_ID: ${{ needs.classify.outputs.request_id }}
+          OPS_REQUESTER: ${{ github.actor }}
+          OPS_REASON: ${{ inputs.reason }}
+          OPS_DEADLINE: ${{ needs.classify.outputs.deadline }}
+          OPS_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OPS_APPROVAL_SLACK_WEBHOOK: ${{ secrets.OPS_APPROVAL_SLACK_WEBHOOK }}
+          OPS_APPROVAL_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_APPROVAL_TELEGRAM_BOT_TOKEN }}
+          OPS_APPROVAL_TELEGRAM_CHAT_ID: ${{ secrets.OPS_APPROVAL_TELEGRAM_CHAT_ID }}
+          OPS_AUDIT_FILE: ${{ runner.temp }}/ops-audit.jsonl
+        run: node scripts/ci/ops_approval.mjs notify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: ops-approval-audit-${{ github.run_id }}-request
+          path: ${{ runner.temp }}/ops-audit.jsonl
+
+  approve:
+    name: "Wait for owner approval"
+    needs: [classify, request]
+    runs-on: ubuntu-24.04
+    # The job only starts after a required reviewer approves the environment.
+    environment: ops-approval
+    timeout-minutes: 5
+    outputs:
+      expired: ${{ steps.d.outputs.expired }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      # Enforces the approval window: an approval given after the deadline fails here.
+      - id: d
+        env:
+          OPS_DEADLINE: ${{ needs.classify.outputs.deadline }}
+        run: node scripts/ci/ops_approval.mjs deadline
+
+  decide:
+    name: "Record decision"
+    needs: [classify, request, approve]
+    if: always() && needs.classify.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      approved: ${{ steps.r.outputs.approved }}
+      decision: ${{ steps.r.outputs.decision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - id: r
+        env:
+          CLASSIFIED: ${{ needs.classify.outputs.decision }}
+          APPROVE_RESULT: ${{ needs.approve.result }}
+          EXPIRED: ${{ needs.approve.outputs.expired }}
+        run: |
+          set -euo pipefail
+          if [ "$CLASSIFIED" = "pre-approved" ]; then d=pre-approved
+          elif [ "$APPROVE_RESULT" = "success" ]; then d=approved
+          elif [ "$EXPIRED" = "true" ]; then d=expired
+          else d=rejected  # reviewer rejected, run cancelled, or an earlier job failed: blocked either way
+          fi
+          echo "decision=$d" >> "$GITHUB_OUTPUT"
+          case "$d" in pre-approved|approved) echo "approved=true" >> "$GITHUB_OUTPUT";; *) echo "approved=false" >> "$GITHUB_OUTPUT";; esac
+      - if: steps.r.outputs.decision != 'pre-approved'
+        env:
+          OPS_REQUEST_ID: ${{ needs.classify.outputs.request_id }}
+          OPS_ACTION: ${{ needs.classify.outputs.action }}
+          OPS_REQUESTER: ${{ github.actor }}
+          OPS_DECISION: ${{ steps.r.outputs.decision }}
+          OPS_DEADLINE: ${{ needs.classify.outputs.deadline }}
+          OPS_AUDIT_FILE: ${{ runner.temp }}/ops-audit.jsonl
+        run: node scripts/ci/ops_approval.mjs audit
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        if: steps.r.outputs.decision != 'pre-approved'
+        with:
+          name: ops-approval-audit-${{ github.run_id }}-decision
+          path: ${{ runner.temp }}/ops-audit.jsonl
+      - name: Block when not approved
+        if: steps.r.outputs.approved != 'true'
+        run: |
+          echo "::error::Action not approved (${{ steps.r.outputs.decision }})."
+          exit 1
