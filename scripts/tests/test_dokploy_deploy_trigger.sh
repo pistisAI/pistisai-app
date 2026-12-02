@@ -54,6 +54,8 @@ class Handler(BaseHTTPRequestHandler):
         record = {
             "path": self.path.split("?", 1)[0],
             "api_key": self.headers.get("x-api-key"),
+            "cf_access_id": self.headers.get("CF-Access-Client-Id"),
+            "cf_access_secret": self.headers.get("CF-Access-Client-Secret"),
             "user_agent": self.headers.get("User-Agent"),
             "content_type": self.headers.get("Content-Type"),
             "body": raw.decode(),
@@ -215,6 +217,44 @@ assert row["api_key"] == sys.argv[2], row
 body = json.loads(row["body"])
 assert body["push_data"]["tag"] == "latest", body
 PY
+
+echo "5b. Cloudflare Access service token headers are sent and never printed"
+CF_ID="cf-client-id-secret"
+CF_SECRET="cf-client-secret-material"
+: >"$TMP/capture.jsonl"
+set +e
+out="$(run_trigger \
+  DOKPLOY_TARGET_LABEL=web \
+  DOKPLOY_IMAGE_TAG=latest \
+  DOKPLOY_WEBHOOK_URL="$WEBHOOK_URL" \
+  CF_ACCESS_CLIENT_ID="$CF_ID" \
+  CF_ACCESS_CLIENT_SECRET="$CF_SECRET" \
+  2>&1)"
+status=$?
+set -e
+[[ "$status" -eq 0 ]] || fail "webhook with access token exit $status: $out"
+assert_clean "$out" "$SECRET_PATH" "$CF_ID" "$CF_SECRET" "$WEBHOOK_URL"
+python3 - "$(requests | tail -n 1)" "$CF_ID" "$CF_SECRET" <<'PY'
+import json, sys
+row = json.loads(sys.argv[1])
+assert row["cf_access_id"] == sys.argv[2], row
+assert row["cf_access_secret"] == sys.argv[3], row
+PY
+
+echo "5c. half a Cloudflare Access token fails closed before any request"
+: >"$TMP/capture.jsonl"
+set +e
+out="$(run_trigger \
+  DOKPLOY_TARGET_LABEL=web \
+  DOKPLOY_WEBHOOK_URL="$WEBHOOK_URL" \
+  CF_ACCESS_CLIENT_ID="$CF_ID" \
+  2>&1)"
+status=$?
+set -e
+[[ "$status" -ne 0 ]] || fail "half an access token must fail: $out"
+[[ "$out" == *"must be set together"* ]] || fail "missing pairing message: $out"
+assert_clean "$out" "$CF_SECRET"
+[[ "$(requests | head -n 1)" == "0" ]] || fail "must not post with half a token"
 
 echo "6. non-2xx fails without printing the webhook URL"
 start_server 500
@@ -432,6 +472,9 @@ for label, block in ("web", web["deploy_dokploy"]), ("backend", backend["deploy_
         raise SystemExit(f"{label} deploy_dokploy must name its secrets for the error")
     if "DOKPLOY_REQUIRED" in block:
         raise SystemExit(f"{label} deploy_dokploy must not depend on DOKPLOY_REQUIRED")
+    for name in ("CF_ACCESS_CLIENT_ID", "CF_ACCESS_CLIENT_SECRET"):
+        if name not in block:
+            raise SystemExit(f"{label} deploy_dokploy does not pass {name}")
 if "DOKPLOY_IMAGE_TAG: latest" not in web["deploy_dokploy"]:
     raise SystemExit("web job must send the latest tag")
 if "DOKPLOY_TARGET_LABEL: web" not in web["deploy_dokploy"]:

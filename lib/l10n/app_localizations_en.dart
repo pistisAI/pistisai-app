@@ -4236,51 +4236,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailTriageTitle => 'Email triage';
 
   @override
-  String emailTriageUnavailable(String product) {
-    return 'Email triage does not run yet. Connecting a mailbox only lets $product read it when asked; no email is read or classified until triage is switched on in a later update.';
+  String emailTriageIntro(String product) {
+    return 'Sort the latest messages of your connected mailbox into urgent, routine or spam when you ask. $product only reads them: your mailbox is not changed and nothing is sent. Messages are classified on this computer, and the results stay here.';
   }
 
   @override
-  String get emailTriageSlackToggle => 'Post triage results to Slack';
+  String get emailTriageRunButton => 'Triage inbox now';
 
   @override
-  String get emailTriageSlackOffHint =>
-      'Off by default. While off, nothing is sent to Slack.';
+  String get emailTriageRunning => 'Triaging...';
 
   @override
-  String get emailTriageSlackNeedsWebhook =>
-      'Save a Slack webhook URL below to turn this on.';
+  String get emailTriageReasonDesktopOnly =>
+      'Triage is available in the desktop app only.';
 
   @override
-  String get emailTriageSlackExplain =>
-      'When on, each triage decision is posted to your Slack channel through the incoming webhook you save below, at hooks.slack.com. The post has the category, how it was decided and a short reference. It never has the subject, sender or body.';
+  String get emailTriageReasonNotConnected =>
+      'Connect an IMAP mailbox above to triage it.';
 
   @override
-  String get emailTriageWebhookLabel => 'Slack incoming webhook URL';
+  String get emailTriageReasonNoReadAccess =>
+      'This mailbox is not allowed to be read right now. Disconnect it and connect it again.';
 
   @override
-  String get emailTriageWebhookSave => 'Save webhook';
+  String emailTriageDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Triaged $count messages.',
+      one: 'Triaged 1 message.',
+      zero: 'No messages were found in the mailbox.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get emailTriageWebhookRemove => 'Remove webhook';
+  String emailTriageStopped(int count) {
+    return 'Triage stopped because the mailbox was disconnected or can no longer be read. Messages triaged before that: $count.';
+  }
 
   @override
-  String get emailTriageWebhookSaved => 'Webhook saved on this device.';
+  String get emailTriageAuditFailed =>
+      'Triage stopped because a decision could not be recorded in the audit journal on this device.';
 
   @override
-  String get emailTriageWebhookRemoved =>
-      'Webhook removed. Posting to Slack is off.';
-
-  @override
-  String get emailTriageWebhookInvalid =>
-      'Only https://hooks.slack.com/services/... addresses are accepted.';
-
-  @override
-  String get emailTriageSaveFailed =>
-      'Could not save to secure storage on this device. The change was not saved.';
-
-  @override
-  String get emailTriagePreviewTitle => 'Preview of a Slack post';
+  String get emailTriageListFailed =>
+      'Triage could not read the mailbox. Check the connection and try again.';
 
   @override
   String get emailTriageCategoryUrgent => 'Urgent';
@@ -4298,9 +4299,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailTriageSourceModel => 'local model';
 
   @override
-  String emailTriageSlackText(String category, String source, String ref) {
-    return 'Email triage: $category (decided by $source). Ref $ref.';
+  String emailTriageDecidedBy(String source) {
+    return 'Decided by $source';
   }
+
+  @override
+  String get emailTriageNoSubject => '(no subject)';
+
+  @override
+  String get emailTriageLocalNote =>
+      'These results and any drafts stay on this device and are lost when the app closes. The audit journal keeps only the category, how it was decided and a reference, never the subject, sender or text.';
+
+  @override
+  String get emailTriageDraftButton => 'Create draft reply';
+
+  @override
+  String get emailTriageDraftsOff =>
+      'Drafts are off for this mailbox, so no draft reply can be created. Turn on drafts in the mailbox settings above.';
+
+  @override
+  String get emailTriageNoReplyAddress =>
+      'This message has no reply address, so no draft can be created.';
+
+  @override
+  String get emailTriageDraftTitle => 'Draft reply';
+
+  @override
+  String emailTriageDraftTo(String to) {
+    return 'To: $to';
+  }
+
+  @override
+  String emailTriageDraftSubject(String subject) {
+    return 'Subject: $subject';
+  }
+
+  @override
+  String get emailTriageDraftBodyLabel => 'Your reply';
+
+  @override
+  String emailTriageDraftNotSent(String product) {
+    return 'The draft stays inside $product. It is not sent and not saved in your mailbox. You send it yourself.';
+  }
+
+  @override
+  String get emailTriageDraftSave => 'Save draft';
+
+  @override
+  String get emailTriageDraftCancel => 'Cancel';
+
+  @override
+  String get emailTriageDraftSaved =>
+      'Draft saved in the app. Nothing was sent.';
+
+  @override
+  String get emailTriageDraftInApp => 'Draft saved in the app (not sent).';
+
+  @override
+  String get emailTriageDraftFailed => 'The draft could not be saved.';
 
   @override
   String get accountDeletionTitle => 'Delete my account';
@@ -5464,6 +5520,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imapErrGeneric => 'The mail server gave an unexpected answer.';
 
   @override
-  String get imapAlreadyConnected =>
-      'A mailbox is already connected. Disconnect it first.';
+  String get imapAlreadyConnected => 'This mailbox is already connected.';
+
+  @override
+  String imapLimitReached(int limit) {
+    return 'You can connect up to $limit mailboxes. Disconnect one to add another.';
+  }
+
+  @override
+  String get imapAddAnother => 'Add another mailbox';
 }

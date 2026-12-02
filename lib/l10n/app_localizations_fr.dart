@@ -4297,52 +4297,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emailTriageTitle => 'Tri des courriels';
 
   @override
-  String emailTriageUnavailable(String product) {
-    return 'Le tri des courriels ne s\'exécute pas encore. Connecter une boîte courriel permet seulement à $product de la lire sur demande : aucun courriel n\'est lu ni classé tant que le tri n\'est pas activé dans une prochaine mise à jour.';
+  String emailTriageIntro(String product) {
+    return 'Classez, sur demande, les derniers messages de votre boîte courriel connectée en urgent, courant ou pourriel. $product ne fait que les lire : votre boîte n\'est pas modifiée et rien n\'est envoyé. Les messages sont classés sur cet ordinateur et les résultats y restent.';
   }
 
   @override
-  String get emailTriageSlackToggle =>
-      'Publier les résultats du tri dans Slack';
+  String get emailTriageRunButton => 'Trier la boîte maintenant';
 
   @override
-  String get emailTriageSlackOffHint =>
-      'Désactivé par défaut. Tant que c\'est désactivé, rien n\'est envoyé à Slack.';
+  String get emailTriageRunning => 'Tri en cours...';
 
   @override
-  String get emailTriageSlackNeedsWebhook =>
-      'Enregistrez une adresse de webhook Slack ci-dessous pour l\'activer.';
+  String get emailTriageReasonDesktopOnly =>
+      'Le tri n\'est offert que dans l\'application de bureau.';
 
   @override
-  String get emailTriageSlackExplain =>
-      'Lorsque c\'est activé, chaque décision de tri est publiée dans votre canal Slack par le webhook entrant enregistré ci-dessous, à hooks.slack.com. La publication contient la catégorie, la méthode de décision et une courte référence. Elle ne contient jamais l\'objet, l\'expéditeur ni le corps du message.';
+  String get emailTriageReasonNotConnected =>
+      'Connectez une boîte courriel IMAP ci-dessus pour la trier.';
 
   @override
-  String get emailTriageWebhookLabel => 'Adresse du webhook entrant Slack';
+  String get emailTriageReasonNoReadAccess =>
+      'Cette boîte courriel n\'est pas autorisée à être lue pour le moment. Déconnectez-la, puis connectez-la de nouveau.';
 
   @override
-  String get emailTriageWebhookSave => 'Enregistrer le webhook';
+  String emailTriageDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages triés.',
+      one: '1 message trié.',
+      zero: 'Aucun message trouvé dans la boîte courriel.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get emailTriageWebhookRemove => 'Retirer le webhook';
+  String emailTriageStopped(int count) {
+    return 'Le tri s\'est arrêté parce que la boîte courriel a été déconnectée ou ne peut plus être lue. Messages triés avant l\'arrêt : $count.';
+  }
 
   @override
-  String get emailTriageWebhookSaved => 'Webhook enregistré sur cet appareil.';
+  String get emailTriageAuditFailed =>
+      'Le tri s\'est arrêté parce qu\'une décision n\'a pas pu être consignée dans le journal d\'audit de cet appareil.';
 
   @override
-  String get emailTriageWebhookRemoved =>
-      'Webhook retiré. La publication dans Slack est désactivée.';
-
-  @override
-  String get emailTriageWebhookInvalid =>
-      'Seules les adresses https://hooks.slack.com/services/... sont acceptées.';
-
-  @override
-  String get emailTriageSaveFailed =>
-      'Impossible d\'enregistrer dans le stockage sécurisé de cet appareil. Le changement n\'a pas été enregistré.';
-
-  @override
-  String get emailTriagePreviewTitle => 'Aperçu d\'une publication Slack';
+  String get emailTriageListFailed =>
+      'Le tri n\'a pas pu lire la boîte courriel. Vérifiez la connexion et réessayez.';
 
   @override
   String get emailTriageCategoryUrgent => 'Urgent';
@@ -4360,9 +4360,66 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emailTriageSourceModel => 'modèle local';
 
   @override
-  String emailTriageSlackText(String category, String source, String ref) {
-    return 'Tri des courriels : $category (décidé par $source). Réf. $ref.';
+  String emailTriageDecidedBy(String source) {
+    return 'Décidé par : $source';
   }
+
+  @override
+  String get emailTriageNoSubject => '(sans objet)';
+
+  @override
+  String get emailTriageLocalNote =>
+      'Ces résultats et les brouillons restent sur cet appareil et sont perdus à la fermeture de l\'application. Le journal d\'audit ne garde que la catégorie, la méthode de décision et une référence, jamais l\'objet, l\'expéditeur ni le texte.';
+
+  @override
+  String get emailTriageDraftButton => 'Créer un brouillon de réponse';
+
+  @override
+  String get emailTriageDraftsOff =>
+      'Les brouillons sont désactivés pour cette boîte courriel : aucun brouillon de réponse ne peut être créé. Activez les brouillons dans les réglages de la boîte courriel ci-dessus.';
+
+  @override
+  String get emailTriageNoReplyAddress =>
+      'Ce message n\'a pas d\'adresse de réponse : aucun brouillon ne peut être créé.';
+
+  @override
+  String get emailTriageDraftTitle => 'Brouillon de réponse';
+
+  @override
+  String emailTriageDraftTo(String to) {
+    return 'À : $to';
+  }
+
+  @override
+  String emailTriageDraftSubject(String subject) {
+    return 'Objet : $subject';
+  }
+
+  @override
+  String get emailTriageDraftBodyLabel => 'Votre réponse';
+
+  @override
+  String emailTriageDraftNotSent(String product) {
+    return 'Le brouillon reste dans $product. Il n\'est pas envoyé ni enregistré dans votre boîte courriel. C\'est vous qui l\'envoyez.';
+  }
+
+  @override
+  String get emailTriageDraftSave => 'Enregistrer le brouillon';
+
+  @override
+  String get emailTriageDraftCancel => 'Annuler';
+
+  @override
+  String get emailTriageDraftSaved =>
+      'Brouillon enregistré dans l\'application. Rien n\'a été envoyé.';
+
+  @override
+  String get emailTriageDraftInApp =>
+      'Brouillon enregistré dans l\'application (non envoyé).';
+
+  @override
+  String get emailTriageDraftFailed =>
+      'Le brouillon n\'a pas pu être enregistré.';
 
   @override
   String get accountDeletionTitle => 'Supprimer mon compte';
@@ -5540,6 +5597,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le serveur de courriel a donné une réponse inattendue.';
 
   @override
-  String get imapAlreadyConnected =>
-      'Une boîte courriel est déjà connectée. Déconnectez-la d\'abord.';
+  String get imapAlreadyConnected => 'Cette boîte courriel est déjà connectée.';
+
+  @override
+  String imapLimitReached(int limit) {
+    return 'Vous pouvez connecter jusqu\'à $limit boîtes courriel. Déconnectez-en une pour en ajouter une autre.';
+  }
+
+  @override
+  String get imapAddAnother => 'Ajouter une autre boîte courriel';
 }
