@@ -165,3 +165,17 @@ describe("egress register: consistent with privacy text", () => {
     expect(open).toEqual(["api.dicebear.com"]);
   });
 });
+
+describe("egress register: runtime guard mirror", () => {
+  it("EgressGuard.defaultRegisteredHosts equals the runtime_guard entries", () => {
+    const dart = read("lib/services/egress_guard.dart");
+    const block = dart.match(/defaultRegisteredHosts\s*=\s*<String>\{([^}]*)\}/);
+    expect(block).not.toBeNull();
+    const inCode = [...block[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
+    const inRegister = register.hosts
+      .filter((h) => h.runtime_guard === true)
+      .map((h) => h.host)
+      .sort();
+    expect(inCode).toEqual(inRegister);
+  });
+});

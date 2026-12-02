@@ -7,7 +7,8 @@
     "sealed_allowed": "policy: may the host be contacted under the sealed deployment profile",
     "sealed_enforced_in_code": "true only where code blocks the host under sealed today (provider adapters)",
     "privacy_terms": "strings that must appear in PRIVACY.md and web/privacy.html when privacy_documented is true",
-    "gap_note": "required when privacy_documented is false"
+    "gap_note": "required when privacy_documented is false",
+    "runtime_guard": "true: the app may call this host; mirrored by EgressGuard.defaultRegisteredHosts in lib/services/egress_guard.dart"
   },
   "ignore_hosts": [
     "example.com",
@@ -77,7 +78,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloud services"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "pistisai.cloudflareaccess.com",
@@ -92,7 +94,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloudflare Access"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "streaming.pistisai.app",
@@ -107,7 +110,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloud services"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "pistisai.app",
@@ -122,7 +126,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloud services"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "app.pistisai.app",
@@ -137,7 +142,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Cloud services"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "docs.pistisai.app",
@@ -196,7 +202,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "api.github.com"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "static.cloudflareinsights.com",
@@ -241,7 +248,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Zhipu"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "api.moonshot.cn",
@@ -256,7 +264,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Moonshot"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "generativelanguage.googleapis.com",
@@ -271,7 +280,8 @@
       "privacy_documented": true,
       "privacy_terms": [
         "Gemini"
-      ]
+      ],
+      "runtime_guard": true
     },
     {
       "host": "www.googleapis.com",
