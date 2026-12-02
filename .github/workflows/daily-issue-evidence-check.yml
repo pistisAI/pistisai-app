@@ -1,0 +1,46 @@
+name: "📋 Daily issue closure evidence check"
+
+# Runs daily to check for issues closed in the last 24 hours without an evidence comment.
+# Per WP-06, closing requires an evidence comment naming the command/test, commit, and result.
+# Reference: issue #1348.
+#
+# The logic lives in scripts/ci/check_issue_evidence.py so it can be run and
+# tested outside Actions: `python3 scripts/ci/check_issue_evidence.py --dry-run`.
+
+on:
+  schedule:
+    - cron: "0 6 * * *"  # Every day at 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      window_hours:
+        description: "How far back to look for closed issues"
+        required: false
+        default: "24"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-evidence:
+    name: "Check closed issues for evidence"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: "Find closed issues without an evidence comment"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          WINDOW_HOURS: ${{ inputs.window_hours || '24' }}
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_issue_evidence.py --window-hours "$WINDOW_HOURS" | tee check.log
+          {
+            echo "### Issue closure evidence check"
+            echo ""
+            echo '```'
+            cat check.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

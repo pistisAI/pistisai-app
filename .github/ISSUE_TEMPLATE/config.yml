@@ -1,0 +1,11 @@
+# Issue template configuration
+# Reference: https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests
+
+blank_issues_enabled: false
+contact_links:
+  - name: 📚 Documentation
+    url: https://github.com/pistisAI/pistisai-app/blob/main/README.md
+    about: Check the README and docs before opening an issue.
+  - name: 🛡️ Security policy
+    url: https://github.com/pistisAI/pistisai-app/security/policy
+    about: Report security vulnerabilities here.
