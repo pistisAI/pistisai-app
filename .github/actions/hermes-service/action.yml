@@ -1,0 +1,58 @@
+name: "Hermes service"
+description: >
+  Install the pinned Hermes (assets/pistisai/hermes/supported-hermes.json) in a
+  venv, enable the pistisai plugin, optionally route it to a hosted model, start
+  it on loopback and wait for /health. Fails the job by name if Hermes is not
+  installed, not healthy in time, or not the pinned version. It never skips.
+  Stop it with scripts/hermes/stop-hermes.sh --state-dir "$RUNNER_TEMP/hermes-state".
+
+inputs:
+  model-api-key:
+    description: >
+      Key for the hosted model route. Empty means no model route: Hermes still
+      starts and the model route output is "none".
+    required: false
+    default: ""
+  model-id:
+    description: Pinned model id. Required when model-api-key is set.
+    required: false
+    default: ""
+  model-base-url:
+    description: OpenAI-compatible base URL of the hosted model. Required when model-api-key is set.
+    required: false
+    default: ""
+
+outputs:
+  url:
+    description: Loopback URL of the Hermes API.
+    value: ${{ steps.start.outputs.url }}
+  model-route:
+    description: '"configured" when a hosted model route is set up, otherwise "none".'
+    value: ${{ steps.start.outputs.model-route }}
+  state-dir:
+    description: Directory with the connection details (env file) and the gateway log.
+    value: ${{ steps.start.outputs.state-dir }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install the supported Hermes version
+      shell: bash
+      run: bash scripts/hermes/install-hermes.sh --venv "$RUNNER_TEMP/hermes-venv"
+
+    - name: Start Hermes on loopback and wait for health
+      id: start
+      shell: bash
+      env:
+        ACCEPTANCE_MODEL_API_KEY: ${{ inputs.model-api-key }}
+        ACCEPTANCE_MODEL_ID: ${{ inputs.model-id }}
+        ACCEPTANCE_MODEL_BASE_URL: ${{ inputs.model-base-url }}
+      run: |
+        if [ -n "$ACCEPTANCE_MODEL_API_KEY" ]; then
+          echo "::add-mask::$ACCEPTANCE_MODEL_API_KEY"
+        fi
+        state="$RUNNER_TEMP/hermes-state"
+        bash scripts/hermes/start-hermes.sh --venv "$RUNNER_TEMP/hermes-venv" --state-dir "$state"
+        echo "url=$(sed -n 's/^HERMES_URL=//p' "$state/env")" >> "$GITHUB_OUTPUT"
+        echo "model-route=$(sed -n 's/^HERMES_MODEL_ROUTE=//p' "$state/env")" >> "$GITHUB_OUTPUT"
+        echo "state-dir=$state" >> "$GITHUB_OUTPUT"

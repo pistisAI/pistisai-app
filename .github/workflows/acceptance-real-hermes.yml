@@ -1,0 +1,114 @@
+name: "Acceptance (real Hermes)"
+
+# Installs the pinned Hermes (assets/pistisai/hermes/supported-hermes.json),
+# starts it on loopback and runs the Flutter acceptance tests in
+# integration_test/acceptance/ against it, through the app's real Hermes
+# client. Not a required check yet (plan WP-03); branch protection is the
+# owner's to change.
+#
+# Model key: the hosted-model chat turn needs the repository secret
+# ACCEPTANCE_MODEL_API_KEY plus the repository variables ACCEPTANCE_MODEL_ID
+# (the pinned model) and ACCEPTANCE_MODEL_BASE_URL (OpenAI-compatible
+# endpoint). Without the secret (for example on pull requests from forks) the
+# job still tests runtime health and says "skipped: no model key" in its
+# annotations and summary. A missing or unhealthy runtime always fails.
+#
+# The only outbound traffic beyond package downloads is Hermes calling the
+# configured model endpoint, in CI only. The app itself gains no outbound
+# host. Nothing is deployed.
+
+on:
+  pull_request:
+    paths:
+      - "lib/**"
+      - "assets/pistisai/**"
+      - "integration_test/**"
+      - "scripts/hermes/**"
+      - "scripts/run_acceptance_real_hermes.sh"
+      - ".github/actions/hermes-service/**"
+      - ".github/workflows/acceptance-real-hermes.yml"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: acceptance-real-hermes-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: "Acceptance (real Hermes, Linux, xvfb)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+
+      - name: Pinned Hermes on loopback
+        id: hermes
+        uses: ./.github/actions/hermes-service
+        with:
+          model-api-key: ${{ secrets.ACCEPTANCE_MODEL_API_KEY }}
+          model-id: ${{ vars.ACCEPTANCE_MODEL_ID }}
+          model-base-url: ${{ vars.ACCEPTANCE_MODEL_BASE_URL }}
+
+      - name: Ensure cnativeapi native sources
+        shell: bash
+        run: bash scripts/ci/ensure_cnativeapi_sources.sh
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            clang cmake ninja-build pkg-config xvfb \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libayatana-appindicator3-dev libsecret-1-dev \
+            libcurl4-openssl-dev libnotify-dev libjsoncpp-dev \
+            libsqlite3-dev libgstreamer1.0-dev \
+            libgstreamer-plugins-base1.0-dev
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: Prepare
+        run: |
+          flutter pub get
+          bash tool/brand.sh pistisai
+
+      - name: Helper tests (they must fail when they should)
+        run: flutter test test/acceptance
+
+      - name: Run the acceptance tests against real Hermes
+        env:
+          ACCEPTANCE_MODEL_ID: ${{ vars.ACCEPTANCE_MODEL_ID }}
+        run: bash scripts/run_acceptance_real_hermes.sh --state-dir "${{ steps.hermes.outputs.state-dir }}"
+
+      - name: A missing runtime fails the runner, it does not skip
+        run: |
+          if bash scripts/run_acceptance_real_hermes.sh --state-dir "$RUNNER_TEMP/no-such-state"; then
+            echo "The acceptance runner passed without a Hermes runtime" >&2
+            exit 1
+          fi
+
+      - name: Stop Hermes
+        if: always()
+        run: bash scripts/hermes/stop-hermes.sh --state-dir "$RUNNER_TEMP/hermes-state"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: acceptance-real-hermes-logs
+          path: |
+            build/acceptance/
+            ${{ runner.temp }}/hermes-state/gateway.log
+          if-no-files-found: ignore
