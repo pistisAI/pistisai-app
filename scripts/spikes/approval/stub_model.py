@@ -25,7 +25,6 @@ roles, and the last messages) so the experiment can show what Hermes sent.
 import argparse
 import json
 import os
-import sys
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -177,4 +176,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

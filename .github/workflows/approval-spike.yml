@@ -10,10 +10,28 @@ name: "Approval spike (park and resume)"
 # leaves the runner beyond the package downloads. Nothing is deployed and
 # nothing in the product changes. See
 # docs/development/spikes/APPROVAL_PARK_RESUME_SPIKE.md.
+#
+# The `fidelity` job (mode fidelity or both) swaps the stub for one small LOCAL
+# model served by llama.cpp on the runner and measures whether that model
+# re-issues the exact blocked call after a resume turn. CI-only downloads, all
+# pinned and recorded in scripts/spikes/approval/fetch_local_model.sh: the
+# llama.cpp release asset from its GitHub release page, and one GGUF file from
+# the Docker Hub model registry, SHA-256 verified. The model server listens on
+# loopback and nothing else leaves the runner.
 
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "spike = stub model, fidelity = one local model, both"
+        required: false
+        type: choice
+        options: [spike, fidelity, both]
+        default: spike
+      fidelity_trials:
+        description: "Trials in the fidelity mode (each is one park turn and one resume turn)"
+        required: false
+        default: "10"
       idle_seconds:
         description: "Seconds Hermes and the app stay dead between kill and restart (330 outlives Hermes' own timeouts)"
         required: false
@@ -38,6 +56,7 @@ permissions:
 jobs:
   spike:
     name: "Park and resume against the pinned Hermes"
+    if: ${{ inputs.mode != 'fidelity' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -84,4 +103,70 @@ jobs:
             ${{ runner.temp }}/approval-spike-out/evidence.json
             ${{ runner.temp }}/approval-spike-out/*.log
             ${{ runner.temp }}/approval-spike-out/stub-requests.jsonl
+          if-no-files-found: warn
+
+  fidelity:
+    name: "Model fidelity: one local model behind the pinned Hermes"
+    if: ${{ inputs.mode == 'fidelity' || inputs.mode == 'both' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Pinned Hermes (install and health check only)
+        uses: ./.github/actions/hermes-service
+
+      - name: Stop the shared instance, the experiment runs its own
+        shell: bash
+        run: bash scripts/hermes/stop-hermes.sh --state-dir "$RUNNER_TEMP/hermes-state"
+
+      - name: Local model (pinned llama.cpp and GGUF, SHA-256 verified)
+        shell: bash
+        run: bash scripts/spikes/approval/fetch_local_model.sh --work "$RUNNER_TEMP/local-model" --port 18080
+
+      - name: Run the fidelity experiment
+        shell: bash
+        env:
+          TRIALS: ${{ inputs.fidelity_trials }}
+        run: |
+          python3 scripts/spikes/approval/fidelity.py \
+            --venv "$RUNNER_TEMP/hermes-venv" --out "$RUNNER_TEMP/approval-fidelity-out" \
+            --llm-url http://127.0.0.1:18080/v1 --model qwen2.5-3b-instruct-q4_k_m \
+            --trials "$TRIALS"
+
+      - name: Evidence summary
+        if: always()
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/approval-fidelity-out"
+          {
+            if [ -f "$out/fidelity-summary.md" ]; then
+              cat "$out/fidelity-summary.md"
+              echo
+              echo '```'
+              cat "$RUNNER_TEMP/local-model/pins.txt" 2>/dev/null || true
+              echo '```'
+            else
+              echo "No fidelity summary was written."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop the model server
+        if: always()
+        shell: bash
+        run: |
+          pid="$(cat "$RUNNER_TEMP/local-model/llama-server.pid" 2>/dev/null || true)"
+          [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: approval-fidelity-evidence
+          path: |
+            ${{ runner.temp }}/approval-fidelity-out/fidelity.json
+            ${{ runner.temp }}/approval-fidelity-out/fidelity-summary.md
+            ${{ runner.temp }}/approval-fidelity-out/*.log
+            ${{ runner.temp }}/local-model/pins.txt
+            ${{ runner.temp }}/local-model/llama-server.log
           if-no-files-found: warn

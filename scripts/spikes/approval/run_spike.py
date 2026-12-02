@@ -62,7 +62,12 @@ def http(method, url, body=None, headers=None, timeout=60):
 
 
 class Rig:
-    def __init__(self, venv, out):
+    def __init__(self, venv, out, llm=None):
+        # llm: None = the scripted stub model (the park/resume spike);
+        # a dict {base_url, model, context_length, max_turns, toolsets} = a real
+        # OpenAI-compatible endpoint (the model-fidelity mode, fidelity.py).
+        self.llm = llm
+        self.model_name = llm["model"] if llm else "scripted-stub"
         self.venv = os.path.abspath(venv)
         self.out = os.path.abspath(out)
         self.home = os.path.join(self.out, "hermes-home")
@@ -87,6 +92,13 @@ class Rig:
         cfg = {"model": {"default": "scripted-stub", "provider": "custom",
                          "base_url": f"http://127.0.0.1:{self.stub_port}/v1",
                          "api_key": "not-a-real-key"}}
+        if self.llm:
+            cfg["model"] = {"default": self.llm["model"], "provider": "custom",
+                            "base_url": self.llm["base_url"], "api_key": "not-a-real-key",
+                            "context_length": self.llm["context_length"]}
+            cfg["agent"] = {"max_turns": self.llm["max_turns"]}
+            if self.llm.get("toolsets"):
+                cfg["platform_toolsets"] = {"api_server": list(self.llm["toolsets"])}
         with open(os.path.join(self.home, "config.yaml"), "w") as f:
             json.dump(cfg, f)  # JSON is valid YAML
         # Plugins are enabled AFTER the model config is written: `hermes plugins
@@ -98,7 +110,7 @@ class Rig:
             check(f"plugin {name} enabled", r.returncode == 0, r.stdout.strip()[:80] + r.stderr.strip()[:80])
         with open(os.path.join(self.home, "config.yaml")) as f:
             text = f.read()
-        check("model route survives plugin enable", "scripted-stub" in text)
+        check("model route survives plugin enable", self.model_name in text)
         self.write_allowlist()
         self.set_mode("faithful")
 
@@ -257,11 +269,11 @@ def scenario(rig, args):
     rig.create_session("spike-s1")
 
     # ---- (1) interception -------------------------------------------------
-    st, body, dt = rig.chat("spike-s1", "UNLISTED")
+    st, _, _ = rig.chat("spike-s1", "UNLISTED")
     check("1a unknown tool is blocked by default deny (side effect absent)",
           st == 200 and not os.path.exists(os.path.join(rig.spike, "unlisted-ran.txt")),
           f"http {st}")
-    st, body, dt = rig.chat("spike-s1", "READ_NOTE")
+    rig.chat("spike-s1", "READ_NOTE")
     msgs = rig.messages("spike-s1")
     check("1b allowed read tool runs through the same hook", find_tool_result(msgs, "harmless note"))
     offered = {t for r in rig.stub_log() for t in r["tools_offered"]}
@@ -269,7 +281,7 @@ def scenario(rig, args):
           {"spike_send_email", "spike_read_note"} <= offered, ",".join(sorted(t for t in offered if t.startswith("spike")))[:100])
 
     # ---- (2) park ---------------------------------------------------------
-    st, body, dt = rig.chat("spike-s1", "SEND_EMAIL " + json.dumps(mail))
+    st, _, dt = rig.chat("spike-s1", "SEND_EMAIL " + json.dumps(mail))
     EVIDENCE["measurements"]["park_turn_seconds"] = round(dt, 2)
     msgs = rig.messages("spike-s1")
     check("2a critical call is intercepted: tool did not run, run ended normally",
@@ -306,7 +318,7 @@ def scenario(rig, args):
           and row["decided_at"], row["outcome"])
     check("3c approving alone does not run the action", rig.outbox() == [])
     n_before = len(rig.stub_log())
-    st, body, dt = rig.chat("spike-s1", f"Request {r1} was approved; perform exactly that action now")
+    rig.chat("spike-s1", f"Request {r1} was approved; perform exactly that action now")
     box = rig.outbox()
     check("3d resumed turn: action ran exactly once with the exact original arguments",
           len(box) == 1 and box[0]["args"] == mail, f"{len(box)} send(s)")
@@ -376,7 +388,7 @@ def scenario(rig, args):
     # ---- app down when the call is made ---------------------------------------
     rig.kill9("app-a2")
     mail6 = dict(mail, subject="Invoice 47")
-    st, body, dt = rig.chat("spike-s1", "SEND_EMAIL " + json.dumps(mail6))
+    st, _, _ = rig.chat("spike-s1", "SEND_EMAIL " + json.dumps(mail6))
     spooled = [f for f in os.listdir(os.path.join(rig.spike, "spool")) if f.endswith(".json")] \
         if os.path.isdir(os.path.join(rig.spike, "spool")) else []
     check("6a app down: call is blocked (fail closed) and recorded in the spool",
@@ -414,7 +426,7 @@ def controls(rig, mail, secs):
     rid = [r for r in rig.pending() if r["args"] == m][0]["id"]
     time.sleep(secs + 5 - 3)  # nobody answers inside the window
     t.join()
-    st, body, dt = res["r"]
+    st, _, dt = res["r"]
     EVIDENCE["measurements"]["in_hook_wait_seconds"] = round(dt, 1)
     check(f"C1 in-hook wait of {secs}s (past the 30 s hook bound the runtime contract documents): Hermes lets it run to the end",
           st == 200 and dt >= secs - 1, f"turn took {dt:.1f}s, http {st}")

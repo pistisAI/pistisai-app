@@ -3,7 +3,8 @@
 import json
 import sys
 
-e = json.load(open(sys.argv[1], encoding="utf-8"))
+with open(sys.argv[1], encoding="utf-8") as f:
+    e = json.load(f)
 ok = sum(1 for c in e["checks"] if c["ok"])
 print(f"{ok}/{len(e['checks'])} checks passed\n")
 for c in e["checks"]:
