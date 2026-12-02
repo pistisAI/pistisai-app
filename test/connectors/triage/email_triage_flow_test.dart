@@ -76,6 +76,7 @@ void main() {
   late LocalBrain db;
   late AgentActionAuditService audit;
   var ops = 0;
+  late String accountId;
 
   setUp(() async {
     server = await FakeImapServer.start(
@@ -142,6 +143,7 @@ void main() {
   Future<void> connect({bool drafts = false}) async {
     final result = await imap.connect(settings(), allowDrafts: drafts);
     expect(result.outcome, ImapConnectOutcome.connected);
+    accountId = result.accountId!;
   }
 
   int logins() => server.commands.where((c) => c == 'LOGIN').length;
@@ -222,8 +224,8 @@ void main() {
 
       // Read only: read tools exclusively, no write of any kind on the wire.
       expectNoMailboxWrites();
-      expect(await store.writesEnabled('imap-primary'), isFalse);
-      expect(await client.drafts.list('imap-primary'), isEmpty);
+      expect(await store.writesEnabled(accountId), isFalse);
+      expect(await client.drafts.list(accountId), isEmpty);
 
       // Audit: one decision row per message, allowlisted details only.
       final rows = await auditDetails(EmailTriageService.decisionAction);
@@ -273,7 +275,7 @@ void main() {
         await controller.createDraft(item, body: 'Thanks, noted.'),
         DraftOutcome.draftsOff,
       );
-      expect(await client.drafts.list('imap-primary'), isEmpty);
+      expect(await client.drafts.list(accountId), isEmpty);
       expect(await auditDetails(EmailTriageService.draftAction), isEmpty);
     },
   );
@@ -300,7 +302,7 @@ void main() {
         reason: 'a draft does not touch the server',
       );
 
-      final drafts = await client.drafts.list('imap-primary');
+      final drafts = await client.drafts.list(accountId);
       expect(drafts, hasLength(1));
       expect(drafts.single.to, 'boss@example.com');
       expect(drafts.single.subject, 'Re: URGENT: contract deadline today');
@@ -321,7 +323,7 @@ void main() {
         isNot(contains(ConnectorAccess.send)),
       );
       final sent = await imap.service.send(
-        'imap-primary',
+        accountId,
         'mail.send',
         summary: 'Send reply to boss@example.com',
       );
@@ -363,7 +365,7 @@ void main() {
     expect(stopped, hasLength(1));
     expect(stopped.single['reason'], 'CONNECTION_REQUIRED');
     expect(vault.data, isEmpty, reason: 'the credential is deleted');
-    expect(await client.drafts.list('imap-primary'), isEmpty);
+    expect(await client.drafts.list(accountId), isEmpty);
 
     final controller = triage();
     expect(await controller.availability(), TriageAvailability.notConnected);
