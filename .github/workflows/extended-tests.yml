@@ -136,3 +136,17 @@ jobs:
       - name: "🧪 openclaw personality skill"
         working-directory: services/openclaw-skills/pistisai
         run: npm test
+
+  known-failures:
+    name: "📋 Known-failure register"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      # Every entry needs an owner and an expiry that has not passed. The
+      # nightly full run (nightly-full.yml) compares the whole Jest run to the
+      # same file; this job only keeps a PR from adding an expired row.
+      - name: "📋 Validate owner, dates and expiry"
+        run: python3 scripts/ci/check_known_failures.py --register test/known-failures.json

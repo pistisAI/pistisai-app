@@ -1,0 +1,102 @@
+name: "🌙 Nightly full run"
+
+# Runs the whole backend Jest suite on main every night, with no retries, and
+# compares the result to test/known-failures.json. A failure the register does
+# not name turns this red and is named in the annotations; an expired register
+# entry turns it red too. Nothing here is retried or skipped to make it green.
+#
+# Why a separate workflow: test.yml runs the security gate, extended-tests.yml
+# runs the suites the gate leaves out, and neither runs the whole root Jest
+# config. This is the only place where "everything the root config matches"
+# runs on a schedule rather than only when a PR touches the code.
+#
+# It never deploys and needs no secret: the suites run with the same
+# BYPASS_AUTH the package.json script already sets.
+
+on:
+  schedule:
+    - cron: "35 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-full
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  register:
+    name: "📋 Known-failure register"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: "📋 Validate owner, dates and expiry"
+        run: python3 scripts/ci/check_known_failures.py --register test/known-failures.json
+
+  backend-full:
+    name: "🧪 Backend — full Jest run"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: "📦 npm ci"
+        run: npm ci --no-audit --no-fund
+
+      # continue-on-error: the run is expected to fail while registered known
+      # failures exist. The comparison step below decides the job result, so a
+      # new failure cannot hide behind the register and an expired entry
+      # cannot pass.
+      - name: "🧪 npm run test:full (no retries)"
+        id: jest
+        continue-on-error: true
+        run: >-
+          npm run test:full --
+          --ci
+          --json
+          --outputFile="$RUNNER_TEMP/jest-full.json"
+
+      - name: "🔎 Compare the run to the register"
+        if: always()
+        run: >-
+          python3 scripts/ci/check_known_failures.py
+          --register test/known-failures.json
+          --report "$RUNNER_TEMP/jest-full.json"
+          --root .
+
+      - name: "📊 Summary"
+        if: always()
+        run: |
+          {
+            echo "### Nightly full Jest run"
+            echo ""
+            if [ -f "$RUNNER_TEMP/jest-full.json" ]; then
+              python3 - "$RUNNER_TEMP/jest-full.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          print(f"- suites: {d.get('numFailedTestSuites')} failed of {d.get('numTotalTestSuites')}")
+          print(f"- tests: {d.get('numFailedTests')} failed of {d.get('numTotalTests')}")
+          for r in d.get("testResults", []):
+              if r.get("status") == "failed":
+                  print(f"- `{r['name'].split('/test/')[-1]}`")
+          PY
+            else
+              echo "No Jest report was written; the run did not start."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: "📤 Upload the report"
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: nightly-jest-report
+          path: ${{ runner.temp }}/jest-full.json
+          if-no-files-found: warn
+          retention-days: 14

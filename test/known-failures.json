@@ -1,0 +1,60 @@
+{
+  "$comment": "Known failures in the full test run on main. Every entry needs an owner and an expiry; scripts/ci/check_known_failures.py fails the nightly when an entry expires, when a failure is not registered, or when the register names a test that now passes. See docs/development/testing/FLAKY_TESTS.md.",
+  "entries": [
+    {
+      "id": "api-backend-ssrf-protection-mock",
+      "suite": "test/api-backend/utils/ssrf-protection.test.js",
+      "owner": "maintainers",
+      "first_seen": "2026-12-02",
+      "expires": "2026-12-16",
+      "reason": "jest.unstable_mockModule cannot resolve ../../services/api-backend/utils/ssrf-protection.js: createNoMappedModuleFoundError, the suite never runs",
+      "tracking": 1344
+    },
+    {
+      "id": "api-backend-admin-auth-db-pool",
+      "suite": "test/api-backend/middleware/admin-auth.test.js",
+      "owner": "maintainers",
+      "first_seen": "2026-12-02",
+      "expires": "2026-12-16",
+      "reason": "Configuration error: could not locate module ../../services/api-backend/database/db-pool.js mapped as $1, the suite never runs",
+      "tracking": 1344
+    },
+    {
+      "id": "tailscale-relay-relay-checks-empty",
+      "suite": "services/tailscale-relay/test/relay-checks.test.js",
+      "owner": "maintainers",
+      "first_seen": "2026-12-02",
+      "expires": "2026-12-16",
+      "reason": "Your test suite must contain at least one test",
+      "tracking": 1344
+    },
+    {
+      "id": "tailscale-relay-relay-server-empty",
+      "suite": "services/tailscale-relay/test/relay-server.test.js",
+      "owner": "maintainers",
+      "first_seen": "2026-12-02",
+      "expires": "2026-12-16",
+      "reason": "Your test suite must contain at least one test",
+      "tracking": 1344
+    },
+    {
+      "id": "tailscale-relay-device-ownership-empty",
+      "suite": "services/tailscale-relay/test/device-ownership.test.js",
+      "owner": "maintainers",
+      "first_seen": "2026-12-02",
+      "expires": "2026-12-16",
+      "reason": "Your test suite must contain at least one test",
+      "tracking": 1344
+    },
+    {
+      "id": "api-backend-backup-recovery-empty-listing",
+      "suite": "test/api-backend/backup-recovery.test.js",
+      "test": "BackupRecoveryService Backup Listing should return empty list when no backups exist",
+      "owner": "maintainers",
+      "first_seen": "2026-12-02",
+      "expires": "2026-12-16",
+      "reason": "expect(received).toBe(expected) on the empty backup listing; the other 14 tests in the file pass",
+      "tracking": 1344
+    }
+  ]
+}
