@@ -1,0 +1,96 @@
+name: "🎨 Visual Regression"
+
+# Pixel goldens of the first-launch wizard (#1225). A cheap widget golden runs
+# headless and a device-level golden runs the real desktop embedder under xvfb.
+# Any failure uploads the goldens, the actual renders, and flutter's `failures/`
+# diff images so a visual regression is diagnosable from the artifact alone.
+
+on:
+  pull_request:
+    paths:
+      - "lib/**"
+      - "integration_test/**"
+      - "test/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "linux/**"
+      - "scripts/**"
+      - ".github/workflows/visual-regression.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: visual-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual-regression:
+    name: "Visual regression (Linux, xvfb)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+
+      - name: Ensure cnativeapi native sources
+        shell: bash
+        run: bash scripts/ci/ensure_cnativeapi_sources.sh
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            clang cmake ninja-build pkg-config xvfb \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libayatana-appindicator3-dev libsecret-1-dev \
+            libcurl4-openssl-dev libnotify-dev libjsoncpp-dev \
+            libsqlite3-dev libgstreamer1.0-dev \
+            libgstreamer-plugins-base1.0-dev \
+            fonts-dejavu-core fonts-liberation fonts-noto-core
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: Prepare
+        run: |
+          flutter pub get
+          bash tool/brand.sh pistisai
+
+      # The sqlite3 build hook downloads its prebuilt SQLite library; restore
+      # the verified download instead of fetching it again (#1303).
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
+      # Cheap, headless, deterministic (FlutterTest font): runs on every PR via
+      # the regular `flutter test` too. Caught directly here first so the
+      # device-level run does not mask the more expensive failure.
+      - name: Widget golden guard (1280x692)
+        run: flutter test test/screens/onboarding/wizard_overflow_golden_test.dart
+
+      # Device-level: real desktop embedder under a virtual display, committed
+      # goldens compared via the LocalFileComparator the runner injects.
+      - name: Device-level visual test under xvfb
+        run: |
+          xvfb-run -a flutter test integration_test/visual/wizard_visual_test.dart \
+            -d linux \
+            --dart-define=BRAND=pistisai
+
+      # Always archive the visual evidence: committed goldens, the actual
+      # renders (flutter drive path), and flutter's failures/ diff images.
+      - name: Upload goldens and diffs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: visual-regression-artifacts
+          if-no-files-found: ignore
+          path: |
+            test/screens/onboarding/goldens/
+            test/screens/onboarding/failures/
+            integration_test/visual/goldens/
+            integration_test/visual/failures/
+            integration_test/goldens/actual/
