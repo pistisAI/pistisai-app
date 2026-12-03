@@ -71,43 +71,50 @@ void main() {
     expect(await hermes.getAvailableModels(), isNotEmpty);
   });
 
-  test('one chat turn through the app client returns a reply', () async {
-    expect(
-      await hermes.testConnection(),
-      isTrue,
-      reason: hermes.connection.error ?? 'the app client could not connect',
-    );
+  test(
+    'one chat turn through the app client returns a reply',
+    () async {
+      expect(
+        await hermes.testConnection(),
+        isTrue,
+        reason: hermes.connection.error ?? 'the app client could not connect',
+      );
 
-    final messages = await hermes
-        .streamResponse(
-          prompt: 'Reply with one short sentence.',
-          model: 'default',
-          conversationId: 'acceptance-j1-smoke',
-        )
-        .toList();
+      final messages = await hermes
+          .streamResponse(
+            prompt: 'Reply with one short sentence.',
+            model: 'default',
+            conversationId: 'acceptance-j1-smoke',
+          )
+          .toList();
 
-    final errors = messages.where((m) => m.hasError).map((m) => m.error);
-    expect(errors, isEmpty, reason: 'the turn reported an error');
-    expect(
-      messages.any((m) => m.isComplete),
-      isTrue,
-      reason: 'the turn did not complete',
-    );
-    final text = messages
-        .where((m) => m.isDataChunk)
-        .map((m) => m.chunk)
-        .join()
-        .trim();
-    expect(text, isNotEmpty, reason: 'the model returned no text');
+      final errors = messages.where((m) => m.hasError).map((m) => m.error);
+      expect(errors, isEmpty, reason: 'the turn reported an error');
+      expect(
+        messages.any((m) => m.isComplete),
+        isTrue,
+        reason: 'the turn did not complete',
+      );
+      final text = messages
+          .where((m) => m.isDataChunk)
+          .map((m) => m.chunk)
+          .join()
+          .trim();
+      expect(text, isNotEmpty, reason: 'the model returned no text');
 
-    // The runtime recorded the turn in the session the app opened.
-    final sessionId = hermes.runtimeSessionIdFor('acceptance-j1-smoke');
-    expect(sessionId, isNotNull);
-    final transcript = await hermes.fetchSessionMessages(sessionId!);
-    expect(transcript, isNotNull);
-    expect(transcript!.where((m) => m.content.isNotEmpty), isNotEmpty);
+      // The runtime recorded the turn in the session the app opened.
+      final sessionId = hermes.runtimeSessionIdFor('acceptance-j1-smoke');
+      expect(sessionId, isNotNull);
+      final transcript = await hermes.fetchSessionMessages(sessionId!);
+      expect(transcript, isNotNull);
+      expect(transcript!.where((m) => m.content.isNotEmpty), isNotEmpty);
 
-    // A chat turn must not have sent mail.
-    assertNoSmtp(trap: smtpTrap);
-  }, skip: modelConfigured ? false : skippedNoModelKey);
+      // A chat turn must not have sent mail.
+      assertNoSmtp(trap: smtpTrap);
+    },
+    skip: modelConfigured ? false : skippedNoModelKey,
+    // The first turn on the pinned local model on a CPU runner processes the
+    // whole Hermes system prompt: 7 to 14+ minutes were seen in CI.
+    timeout: const Timeout(Duration(minutes: 25)),
+  );
 }

@@ -22,6 +22,11 @@ inputs:
     required: false
     default: ""
 
+  model-context-length:
+    description: Optional real context window of the model, written to the Hermes config (for a server that reports less).
+    required: false
+    default: ""
+
 outputs:
   url:
     description: Loopback URL of the Hermes API.
@@ -47,6 +52,7 @@ runs:
         ACCEPTANCE_MODEL_API_KEY: ${{ inputs.model-api-key }}
         ACCEPTANCE_MODEL_ID: ${{ inputs.model-id }}
         ACCEPTANCE_MODEL_BASE_URL: ${{ inputs.model-base-url }}
+        ACCEPTANCE_MODEL_CONTEXT_LENGTH: ${{ inputs.model-context-length }}
       run: |
         if [ -n "$ACCEPTANCE_MODEL_API_KEY" ]; then
           echo "::add-mask::$ACCEPTANCE_MODEL_API_KEY"

@@ -6,16 +6,28 @@ name: "Acceptance (real Hermes)"
 # client. Not a required check yet (plan WP-03); branch protection is the
 # owner's to change.
 #
-# Model key: the hosted-model chat turn needs the repository secret
-# ACCEPTANCE_MODEL_API_KEY plus the repository variables ACCEPTANCE_MODEL_ID
-# (the pinned model) and ACCEPTANCE_MODEL_BASE_URL (OpenAI-compatible
-# endpoint). Without the secret (for example on pull requests from forks) the
-# job still tests runtime health and says "skipped: no model key" in its
-# annotations and summary. A missing or unhealthy runtime always fails.
+# Profiles: the job is a matrix over the app's two DeploymentProfile values,
+# personal and sealed (lib/services/deployment_profile.dart). Each leg runs all
+# of integration_test/acceptance/ with --dart-define=ACCEPTANCE_PROFILE set;
+# j2_profile_test.dart asserts that profile's cloud policy and one real model
+# answer through Hermes. An unset or unknown profile fails.
 #
-# The only outbound traffic beyond package downloads is Hermes calling the
-# configured model endpoint, in CI only. The app itself gains no outbound
-# host. Nothing is deployed.
+# Model path (labelled in each leg's job summary and log):
+#  - hosted: personal leg with the repository secret ACCEPTANCE_MODEL_API_KEY
+#    plus the repository variables ACCEPTANCE_MODEL_ID (the pinned model) and
+#    ACCEPTANCE_MODEL_BASE_URL (OpenAI-compatible endpoint). Unchanged.
+#  - local: every other case (fork pull requests, no secret, and always the
+#    sealed leg, which must not use a hosted model). The pinned llama.cpp and
+#    the SHA-256-pinned GGUF are fetched by scripts/hermes/fetch-local-model.sh
+#    and served on loopback at temperature 0 with a fixed seed. If the fetch or
+#    the server fails, the leg fails by name; it never falls back to a skip.
+# A missing or unhealthy runtime always fails.
+#
+# Outbound hosts, CI only (the app gains none, nothing is deployed): package
+# downloads; the llama.cpp release asset on github.com; the Docker Hub model
+# registry (auth.docker.io, registry-1.docker.io and its blob CDN) for the
+# GGUF; and, on the hosted path only, Hermes calling the configured model
+# endpoint.
 
 on:
   pull_request:
@@ -42,21 +54,49 @@ permissions:
 
 jobs:
   acceptance:
-    name: "Acceptance (real Hermes, Linux, xvfb)"
+    name: "Acceptance (real Hermes, Linux, xvfb, ${{ matrix.profile }})"
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [personal, sealed]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           submodules: recursive
 
+      - name: Choose the model path
+        id: model
+        env:
+          HAVE_KEY: ${{ secrets.ACCEPTANCE_MODEL_API_KEY != '' && vars.ACCEPTANCE_MODEL_ID != '' && vars.ACCEPTANCE_MODEL_BASE_URL != '' }}
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          if [ "$HAVE_KEY" = "true" ] && [ "$PROFILE" = "personal" ]; then
+            path=hosted
+          else
+            path=local
+          fi
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "Profile $PROFILE, model path: $path"
+
+      - name: Pinned local model on loopback (temperature 0)
+        id: local
+        if: steps.model.outputs.path == 'local'
+        run: |
+          bash scripts/hermes/fetch-local-model.sh --work "$RUNNER_TEMP/local-model"
+          echo "base-url=$(sed -n 's/^LOCAL_MODEL_BASE_URL=//p' "$RUNNER_TEMP/local-model/env")" >> "$GITHUB_OUTPUT"
+          echo "model-id=$(sed -n 's/^LOCAL_MODEL_ID=//p' "$RUNNER_TEMP/local-model/env")" >> "$GITHUB_OUTPUT"
+          echo "context-length=$(sed -n 's/^LOCAL_MODEL_CTX=//p' "$RUNNER_TEMP/local-model/env")" >> "$GITHUB_OUTPUT"
+
       - name: Pinned Hermes on loopback
         id: hermes
         uses: ./.github/actions/hermes-service
         with:
-          model-api-key: ${{ secrets.ACCEPTANCE_MODEL_API_KEY }}
-          model-id: ${{ vars.ACCEPTANCE_MODEL_ID }}
-          model-base-url: ${{ vars.ACCEPTANCE_MODEL_BASE_URL }}
+          model-api-key: ${{ steps.model.outputs.path == 'hosted' && secrets.ACCEPTANCE_MODEL_API_KEY || 'local-model-no-key' }}
+          model-id: ${{ steps.model.outputs.path == 'hosted' && vars.ACCEPTANCE_MODEL_ID || steps.local.outputs.model-id }}
+          model-base-url: ${{ steps.model.outputs.path == 'hosted' && vars.ACCEPTANCE_MODEL_BASE_URL || steps.local.outputs.base-url }}
+          model-context-length: ${{ steps.local.outputs.context-length }}
 
       - name: Ensure cnativeapi native sources
         shell: bash
@@ -94,12 +134,13 @@ jobs:
 
       - name: Run the acceptance tests against real Hermes
         env:
-          ACCEPTANCE_MODEL_ID: ${{ vars.ACCEPTANCE_MODEL_ID }}
-        run: bash scripts/run_acceptance_real_hermes.sh --state-dir "${{ steps.hermes.outputs.state-dir }}"
+          ACCEPTANCE_MODEL_ID: ${{ steps.model.outputs.path == 'hosted' && vars.ACCEPTANCE_MODEL_ID || steps.local.outputs.model-id }}
+          ACCEPTANCE_MODEL_PATH: ${{ steps.model.outputs.path }}
+        run: bash scripts/run_acceptance_real_hermes.sh --profile "${{ matrix.profile }}" --state-dir "${{ steps.hermes.outputs.state-dir }}"
 
       - name: A missing runtime fails the runner, it does not skip
         run: |
-          if bash scripts/run_acceptance_real_hermes.sh --state-dir "$RUNNER_TEMP/no-such-state"; then
+          if bash scripts/run_acceptance_real_hermes.sh --profile "${{ matrix.profile }}" --state-dir "$RUNNER_TEMP/no-such-state"; then
             echo "The acceptance runner passed without a Hermes runtime" >&2
             exit 1
           fi
@@ -108,12 +149,20 @@ jobs:
         if: always()
         run: bash scripts/hermes/stop-hermes.sh --state-dir "$RUNNER_TEMP/hermes-state"
 
+      - name: Stop the local model
+        if: always()
+        run: |
+          pidfile="$RUNNER_TEMP/local-model/llama-server.pid"
+          if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
-          name: acceptance-real-hermes-logs
+          name: acceptance-real-hermes-logs-${{ matrix.profile }}
           path: |
             build/acceptance/
             ${{ runner.temp }}/hermes-state/gateway.log
+            ${{ runner.temp }}/local-model/llama-server.log
+            ${{ runner.temp }}/local-model/pins.txt
           if-no-files-found: ignore

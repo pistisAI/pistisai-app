@@ -2,8 +2,14 @@
 # Run the acceptance tests (integration_test/acceptance/) against a REAL Hermes
 # that scripts/hermes/start-hermes.sh started, through the app's own client.
 #
-# Usage: scripts/run_acceptance_real_hermes.sh --state-dir DIR
+# Usage: scripts/run_acceptance_real_hermes.sh --state-dir DIR --profile personal|sealed
 # Env:   LOG_DIR  where the test log goes (default build/acceptance)
+#        ACCEPTANCE_MODEL_PATH  "hosted" or "local": which model route the job
+#        set up (only used for labels; default "unspecified")
+#
+# The profile is the app's DeploymentProfile (lib/services/deployment_profile.dart).
+# The job runs this once per profile; each run asserts the profile's cloud
+# policy and one real model answer through Hermes.
 #
 # A missing or unhealthy runtime fails here by name; it is never skipped.
 # When Hermes has no hosted model route, the chat-turn test is reported as
@@ -14,13 +20,20 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 state=""
+profile=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --state-dir) state="${2:?--state-dir needs a directory}"; shift 2 ;;
+    --profile) profile="${2:?--profile needs personal or sealed}"; shift 2 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 [ -n "$state" ] || { echo "--state-dir DIR is required" >&2; exit 2; }
+case "$profile" in
+  personal|sealed) ;;
+  *) echo "--profile personal|sealed is required (got '$profile')" >&2; exit 2 ;;
+esac
+model_path="${ACCEPTANCE_MODEL_PATH:-unspecified}"
 
 if [ ! -f "$state/env" ]; then
   echo "FAIL: runtime not started: $state/env is missing (run scripts/hermes/start-hermes.sh)" >&2
@@ -49,29 +62,31 @@ defines=(
   --dart-define=ACCEPTANCE_HERMES_VERSION="$HERMES_VERSION"
   --dart-define=ACCEPTANCE_MODEL_ROUTE="$HERMES_MODEL_ROUTE"
   --dart-define=ACCEPTANCE_MODEL_ID="${ACCEPTANCE_MODEL_ID:-}"
+  --dart-define=ACCEPTANCE_PROFILE="$profile"
+  --dart-define=ACCEPTANCE_MODEL_PATH="$model_path"
 )
 
 run_flutter() {
   if [[ -n "${DISPLAY:-}" ]]; then
-    flutter test integration_test/acceptance -d linux "${defines[@]}"
+    flutter test integration_test/acceptance/all_test.dart -d linux "${defines[@]}"
   else
-    xvfb-run -a flutter test integration_test/acceptance -d linux "${defines[@]}"
+    xvfb-run -a flutter test integration_test/acceptance/all_test.dart -d linux "${defines[@]}"
   fi
 }
 
-summary "### Acceptance against real Hermes $HERMES_VERSION"
+summary "### Acceptance against real Hermes $HERMES_VERSION, profile: $profile, model path: $model_path"
 if [ "$HERMES_MODEL_ROUTE" != "configured" ]; then
   echo "::warning title=Acceptance::skipped: no model key. The chat turn did not run; only runtime health was tested."
   summary "- **skipped: no model key** — the chat turn did NOT run; only runtime health was tested. This is not a full pass."
 else
-  summary "- hosted model route configured: the chat turn runs."
+  summary "- model route configured ($model_path): the model-answer tests run."
 fi
 
 # Pass or fail is flutter test's exit code; pipefail carries it through tee.
 if ! run_flutter 2>&1 | tee "$log"; then
-  echo "== acceptance FAILED"
+  echo "== acceptance FAILED (profile $profile, model path $model_path)"
   summary "- **FAILED**: see the acceptance log artifact."
   exit 1
 fi
-echo "== acceptance PASSED"
+echo "== acceptance PASSED (profile $profile, model path $model_path)"
 summary "- result: passed (runtime health$([ "$HERMES_MODEL_ROUTE" = configured ] && echo ' and chat turn'))"
