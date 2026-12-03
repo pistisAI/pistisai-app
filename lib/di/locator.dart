@@ -738,6 +738,9 @@ Future<void> setupCoreServices() async {
       settings: settingsPreferenceService,
       localAgentApi: HermesLocalAgentApi(),
       hermesInstaller: await _createHermesInstaller(),
+      liveHermes: serviceLocator.isRegistered<HermesStreamingService>()
+          ? serviceLocator.get<HermesStreamingService>()
+          : null,
     );
     serviceLocator.registerSingleton<SetupWizardService>(setupWizardService);
 

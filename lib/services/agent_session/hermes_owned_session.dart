@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 
 import 'harness_event.dart';
@@ -216,6 +217,7 @@ class HermesOwnedSessionApi {
         )
         .timeout(timeout);
     if (response.statusCode != 200 && response.statusCode != 201) {
+      debugPrint('[Hermes] session create refused: HTTP ${response.statusCode}');
       return null;
     }
     return ownedSessionIdFromBody(jsonDecode(response.body));

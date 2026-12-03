@@ -9,6 +9,7 @@ import 'package:pistisai/services/hermes/hermes_bot_install_service.dart';
 import 'package:pistisai/services/hermes/hermes_endpoint_resolver.dart';
 import 'package:pistisai/services/hermes/hermes_installer.dart';
 import 'package:pistisai/services/hermes/hermes_local_agent_api.dart';
+import 'package:pistisai/services/hermes/hermes_streaming_service.dart';
 import 'package:pistisai/services/provider_discovery_service.dart';
 import 'package:pistisai/services/setup_status_service.dart';
 import 'package:pistisai/services/provider_configuration_manager.dart';
@@ -170,6 +171,10 @@ class SetupWizardService extends ChangeNotifier {
   /// wizard screens use it to show success for a test that really passed.
   bool get connectionVerified => _hermesAgentApiConnected;
 
+  /// The running Hermes client, so a URL and key chosen in the wizard apply
+  /// now and not only after the next start.
+  final HermesStreamingService? _liveHermes;
+
   SetupWizardService(
     this._discovery,
     this._setupStatus,
@@ -179,6 +184,7 @@ class SetupWizardService extends ChangeNotifier {
     this._localAgentApi,
     this._botInstaller,
     this.hermesInstaller,
+    this._liveHermes,
   })  : _hermesResolver = hermesResolver ?? HermesEndpointResolver();
 
   WizardState get state => _state;
@@ -1072,7 +1078,9 @@ class SetupWizardService extends ChangeNotifier {
             : await settings.getHermesApiKey();
         if (key != null && key.isNotEmpty) {
           await settings.setHermesApiKey(key);
+          _liveHermes?.updateApiKey(key);
         }
+        _liveHermes?.updateBaseUrl(AppConfig.normalizeHermesUrl(runtimeUrl));
         break;
       case ProviderType.custom:
         await settings.setActiveBackend(null);
