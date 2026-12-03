@@ -220,10 +220,17 @@ jobs:
             exit 1
           fi
 
+      - name: Flutter pub get
+        run: flutter pub get
+
+      # A transient egress error while the sqlite3 build hook downloads its
+      # prebuilt SQLite library fails the job, and the hook does not retry
+      # (#1303). Restore the verified download instead of fetching it again.
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
       - name: Flutter Build APK
         run: |
           set -euo pipefail
-          flutter pub get
           bash tool/brand.sh pistisai
           # Maven Central answers 429 under parallel release jobs. Retry the
           # build; the last failure still fails this step.
@@ -284,9 +291,16 @@ jobs:
           channel: "stable"
           cache: true
 
+      - name: Flutter pub get
+        run: flutter pub get
+
+      # A transient egress error while the sqlite3 build hook downloads its
+      # prebuilt SQLite library fails the job, and the hook does not retry
+      # (#1303). Restore the verified download instead of fetching it again.
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
       - name: Flutter Build iOS
         run: |
-          flutter pub get
           bash tool/brand.sh pistisai
           flutter build ios --release --no-codesign --dart-define=BRAND=pistisai --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }}
 
