@@ -5739,4 +5739,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String commonErrorMessage(String error) {
     return 'Error: $error';
   }
+
+  @override
+  String get egressLedgerTileTitle => 'Network activity log';
+
+  @override
+  String get egressLedgerTileSubtitle =>
+      'See which hosts this app contacted or refused to contact.';
+
+  @override
+  String get egressLedgerTitle => 'Network activity log';
+
+  @override
+  String get egressLedgerLocalNote =>
+      'This list is stored only on this device and is never sent anywhere or exported. Each entry holds the host name, the reason and the time, nothing else. Only the most recent entries are kept.';
+
+  @override
+  String get egressLedgerRefresh => 'Refresh';
+
+  @override
+  String get egressLedgerFilterAll => 'All';
+
+  @override
+  String get egressLedgerFilterAllowed => 'Allowed';
+
+  @override
+  String get egressLedgerFilterBlocked => 'Blocked';
+
+  @override
+  String get egressLedgerAllowed => 'Allowed';
+
+  @override
+  String get egressLedgerBlocked => 'Blocked';
+
+  @override
+  String get egressLedgerEmpty => 'No network activity has been recorded yet.';
+
+  @override
+  String get egressLedgerEmptyFiltered => 'No entries match this filter.';
+
+  @override
+  String get egressLedgerLoadFailed =>
+      'Could not read the log from this device.';
+
+  @override
+  String get egressLedgerReasonLocal => 'This computer or local network';
+
+  @override
+  String get egressLedgerReasonRegistered => 'Registered host';
+
+  @override
+  String get egressLedgerReasonUserConfigured => 'Endpoint you configured';
+
+  @override
+  String get egressLedgerReasonUnregistered => 'Not registered, so refused';
 }

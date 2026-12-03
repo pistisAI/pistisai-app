@@ -111,7 +111,9 @@ database on this device: the time, the host name, the reason code and whether
 it was allowed. It does not store the path, query string, headers or body. The
 newest 5,000 rows are kept and older rows are deleted. The ledger is not sent
 to us. It covers only the guarded clients described above, not every request the app
-makes, and the app has no screen to view or export it yet.
+makes. You can read it, newest first and filtered by allowed or blocked, in
+Settings > General > Network activity log. The screen is read-only and the app
+has no way to export it.
 
 **Chat history on our server.** The app sends your conversations to our server
 only when you are signed in **and** the Cloud services switch is on. That

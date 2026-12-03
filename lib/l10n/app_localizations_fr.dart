@@ -5818,4 +5818,61 @@ class AppLocalizationsFr extends AppLocalizations {
   String commonErrorMessage(String error) {
     return 'Erreur : $error';
   }
+
+  @override
+  String get egressLedgerTileTitle => 'Journal de l\'activité réseau';
+
+  @override
+  String get egressLedgerTileSubtitle =>
+      'Voir quels hôtes cette application a contactés ou refusé de contacter.';
+
+  @override
+  String get egressLedgerTitle => 'Journal de l\'activité réseau';
+
+  @override
+  String get egressLedgerLocalNote =>
+      'Cette liste est conservée uniquement sur cet appareil et n\'est jamais envoyée ni exportée. Chaque entrée contient le nom de l\'hôte, la raison et l\'heure, rien d\'autre. Seules les entrées les plus récentes sont conservées.';
+
+  @override
+  String get egressLedgerRefresh => 'Actualiser';
+
+  @override
+  String get egressLedgerFilterAll => 'Tout';
+
+  @override
+  String get egressLedgerFilterAllowed => 'Autorisés';
+
+  @override
+  String get egressLedgerFilterBlocked => 'Bloqués';
+
+  @override
+  String get egressLedgerAllowed => 'Autorisé';
+
+  @override
+  String get egressLedgerBlocked => 'Bloqué';
+
+  @override
+  String get egressLedgerEmpty =>
+      'Aucune activité réseau n\'a encore été enregistrée.';
+
+  @override
+  String get egressLedgerEmptyFiltered =>
+      'Aucune entrée ne correspond à ce filtre.';
+
+  @override
+  String get egressLedgerLoadFailed =>
+      'Impossible de lire le journal sur cet appareil.';
+
+  @override
+  String get egressLedgerReasonLocal => 'Cet ordinateur ou le réseau local';
+
+  @override
+  String get egressLedgerReasonRegistered => 'Hôte enregistré';
+
+  @override
+  String get egressLedgerReasonUserConfigured =>
+      'Point d\'accès que vous avez configuré';
+
+  @override
+  String get egressLedgerReasonUnregistered => 'Non enregistré, donc refusé';
 }

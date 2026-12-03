@@ -9804,6 +9804,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error: {error}'**
   String commonErrorMessage(String error);
+
+  /// No description provided for @egressLedgerTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network activity log'**
+  String get egressLedgerTileTitle;
+
+  /// No description provided for @egressLedgerTileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See which hosts this app contacted or refused to contact.'**
+  String get egressLedgerTileSubtitle;
+
+  /// No description provided for @egressLedgerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network activity log'**
+  String get egressLedgerTitle;
+
+  /// No description provided for @egressLedgerLocalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This list is stored only on this device and is never sent anywhere or exported. Each entry holds the host name, the reason and the time, nothing else. Only the most recent entries are kept.'**
+  String get egressLedgerLocalNote;
+
+  /// No description provided for @egressLedgerRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get egressLedgerRefresh;
+
+  /// No description provided for @egressLedgerFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get egressLedgerFilterAll;
+
+  /// No description provided for @egressLedgerFilterAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get egressLedgerFilterAllowed;
+
+  /// No description provided for @egressLedgerFilterBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get egressLedgerFilterBlocked;
+
+  /// No description provided for @egressLedgerAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get egressLedgerAllowed;
+
+  /// No description provided for @egressLedgerBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get egressLedgerBlocked;
+
+  /// No description provided for @egressLedgerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No network activity has been recorded yet.'**
+  String get egressLedgerEmpty;
+
+  /// No description provided for @egressLedgerEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries match this filter.'**
+  String get egressLedgerEmptyFiltered;
+
+  /// No description provided for @egressLedgerLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the log from this device.'**
+  String get egressLedgerLoadFailed;
+
+  /// No description provided for @egressLedgerReasonLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer or local network'**
+  String get egressLedgerReasonLocal;
+
+  /// No description provided for @egressLedgerReasonRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered host'**
+  String get egressLedgerReasonRegistered;
+
+  /// No description provided for @egressLedgerReasonUserConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint you configured'**
+  String get egressLedgerReasonUserConfigured;
+
+  /// No description provided for @egressLedgerReasonUnregistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not registered, so refused'**
+  String get egressLedgerReasonUnregistered;
 }
 
 class _AppLocalizationsDelegate
