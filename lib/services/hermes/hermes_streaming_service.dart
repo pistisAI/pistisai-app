@@ -81,6 +81,13 @@ class HermesStreamingService extends StreamingService {
   String? runtimeSessionIdFor(String conversationId) =>
       _runtimeSessionsByConversation[conversationId];
 
+  /// Why the last session create failed, as a user-facing sentence, or null
+  /// when the last create succeeded or failed for an unknown reason. Set by
+  /// [ensureOwnedSession] so the caller can surface the real cause (for
+  /// example a title collision) instead of "check Settings" (#1415).
+  String? get lastSessionCreateError => _lastSessionCreateError;
+  String? _lastSessionCreateError;
+
   /// Restores a mapping saved in the local conversation store, so a restart
   /// does not have to resolve it again. Ignored when one is already bound.
   void restoreRuntimeSession(String conversationId, String? sessionId) {
@@ -265,18 +272,44 @@ class HermesStreamingService extends StreamingService {
   /// Creates an API-server-owned Hermes session when this channel has none.
   ///
   /// The id is an adapter mapping. It is not the channel's identity.
+  ///
+  /// [title] is optional: when omitted (and by default) the app sends no
+  /// title and lets Hermes generate one. Reusing a single fixed title once
+  /// made every later send collide with the existing session (#1415). If a
+  /// title *is* supplied and collides (`invalid_title`), the existing session
+  /// is adopted instead of failing the turn, so a reset local DB reconnects
+  /// to the same session rather than creating a duplicate.
   Future<String?> ensureOwnedSession(String channelId, {String? title}) async {
     final mapped = _runtimeSessionsByConversation[channelId];
     if (mapped != null && mapped.isNotEmpty) return mapped;
     try {
-      final created = await _ownedApi().create(
-        title: title ?? channelId,
+      final result = await _ownedApi().create(
+        title: title,
         timeout: _transcriptFetchTimeout,
       );
-      if (created == null) return null;
-      _bindRuntimeSession(channelId, created);
-      return created;
+      switch (result) {
+        case HermesSessionCreated(:final sessionId):
+          _lastSessionCreateError = null;
+          _bindRuntimeSession(channelId, sessionId);
+          return sessionId;
+        case HermesSessionTitleTaken(:final sessionId):
+          final existing = sessionId;
+          if (existing != null && existing.isNotEmpty) {
+            // Adopt the session already holding this title.
+            _lastSessionCreateError = null;
+            _bindRuntimeSession(channelId, existing);
+            return existing;
+          }
+          _lastSessionCreateError = "This chat's runtime session already "
+              'exists, but the app could not reconnect to it. Try restarting '
+              'Hermes and send again.';
+          return null;
+        case HermesSessionCreateFailed(:final message):
+          _lastSessionCreateError = message;
+          return null;
+      }
     } catch (e) {
+      _lastSessionCreateError = null;
       appLogger.error('[Hermes] Could not create an API session', error: e);
       return null;
     }

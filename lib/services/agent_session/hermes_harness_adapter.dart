@@ -68,6 +68,7 @@ class HermesHarnessAdapter implements HarnessAdapter {
       _emit(HarnessError(
         channelId: channelId,
         code: HarnessErrorCode.sessionNotOpened,
+        message: service.lastSessionCreateError,
         retryable: true,
       ));
       return;

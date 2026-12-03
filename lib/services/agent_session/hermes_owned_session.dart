@@ -190,6 +190,76 @@ HarnessEvent? harnessEventForSse({
   }
 }
 
+/// The `message` and `code` of a `{"error": {...}}` JSON error body, when it
+/// decodes. Returns null when the body is not JSON or has no error object.
+({String? code, String? message})? hermesErrorFromBody(String body) {
+  Object? decoded;
+  try {
+    decoded = jsonDecode(body);
+  } catch (_) {
+    return null;
+  }
+  if (decoded is! Map) return null;
+  final error = decoded['error'];
+  if (error is Map) {
+    final code = error['code'];
+    final message = error['message'];
+    return (
+      code: code is String ? code : null,
+      message: message is String && message.isNotEmpty ? message : null,
+    );
+  }
+  final message = decoded['message'];
+  return (
+    code: null,
+    message: message is String && message.isNotEmpty ? message : null,
+  );
+}
+
+/// The session id named by an `invalid_title` error message
+/// (`Title 'x' is already in use by session <id>`), or null when the runtime
+/// phrased it differently and the id must be resolved by listing sessions.
+String? sessionIdFromInvalidTitle(String message) {
+  final match =
+      RegExp(r'by\s+session:?\s+([A-Za-z0-9_-]+)').firstMatch(message);
+  if (match == null) return null;
+  final id = match.group(1)!.replaceFirst(RegExp(r'[.,;:]+$'), '');
+  return id.isEmpty ? null : id;
+}
+
+/// Outcome of `POST /api/sessions` in [HermesOwnedSessionApi.create].
+sealed class HermesSessionCreateResult {
+  const HermesSessionCreateResult();
+}
+
+/// 200/201: a session was created with the returned [sessionId].
+final class HermesSessionCreated extends HermesSessionCreateResult {
+  const HermesSessionCreated(this.sessionId);
+
+  final String sessionId;
+}
+
+/// 400 `invalid_title`: the requested title already belongs to an existing
+/// session. [sessionId] is that session's id when it could be read from the
+/// runtime's error message (so the caller can adopt it instead of creating a
+/// duplicate), or null when the message did not name one.
+final class HermesSessionTitleTaken extends HermesSessionCreateResult {
+  const HermesSessionTitleTaken({required this.message, this.sessionId});
+
+  final String message;
+  final String? sessionId;
+}
+
+/// Any other non-2xx response. [message] is the runtime's own explanation when
+/// one should be surfaced (a 4xx body), and null for server errors and empty
+/// bodies.
+final class HermesSessionCreateFailed extends HermesSessionCreateResult {
+  const HermesSessionCreateFailed({required this.statusCode, this.message});
+
+  final int statusCode;
+  final String? message;
+}
+
 /// HTTP calls for an API-server-owned Hermes session (#1066, #1068).
 class HermesOwnedSessionApi {
   HermesOwnedSessionApi({
@@ -202,7 +272,13 @@ class HermesOwnedSessionApi {
   final Map<String, String> Function() headers;
   final http.Client client;
 
-  Future<String?> create({
+  /// Creates an API-server-owned session (`POST /api/sessions`).
+  ///
+  /// [title] is optional: when null or empty, no title is sent and Hermes
+  /// generates one. Sending a single hard-coded title for every turn's
+  /// session collides on the second create (#1415), so callers pass a
+  /// per-conversation title or none at all.
+  Future<HermesSessionCreateResult> create({
     String? title,
     Duration timeout = const Duration(seconds: 15),
   }) async {
@@ -216,11 +292,38 @@ class HermesOwnedSessionApi {
           }),
         )
         .timeout(timeout);
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      debugPrint('[Hermes] session create refused: HTTP ${response.statusCode}');
-      return null;
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final id = ownedSessionIdFromBody(jsonDecode(response.body));
+      if (id != null && id.isNotEmpty) return HermesSessionCreated(id);
+      debugPrint('[Hermes] session create 201 without a session id');
+      return HermesSessionCreateFailed(
+        statusCode: response.statusCode,
+        message: 'Hermes created a session but did not return its id.',
+      );
     }
-    return ownedSessionIdFromBody(jsonDecode(response.body));
+
+    final error = hermesErrorFromBody(response.body);
+    if (response.statusCode == 400 &&
+        error != null &&
+        error.code == 'invalid_title') {
+      final message = error.message ?? response.body;
+      return HermesSessionTitleTaken(
+        message: message,
+        sessionId: message.isEmpty ? null : sessionIdFromInvalidTitle(message),
+      );
+    }
+
+    debugPrint('[Hermes] session create refused: HTTP ${response.statusCode}'
+        '${error?.message != null ? ' - ${error!.message}' : ''}');
+    // A 4xx explanation is worth surfacing; a server error is not (#1415).
+    final surfaced = response.statusCode >= 400 && response.statusCode < 500
+        ? (error?.message ??
+            (response.body.trim().isEmpty ? null : response.body))
+        : null;
+    return HermesSessionCreateFailed(
+      statusCode: response.statusCode,
+      message: surfaced,
+    );
   }
 
   Future<String?> chat({
