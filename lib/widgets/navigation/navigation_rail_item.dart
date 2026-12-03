@@ -28,6 +28,7 @@ class AppNavItem extends StatelessWidget {
         selected: selected,
         button: true,
         child: InkWell(
+          key: Key('nav-item-$branchIndex'),
           onTap: () => navigationShell.goBranch(branchIndex),
           child: Container(
             padding: collapsed

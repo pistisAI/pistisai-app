@@ -32,6 +32,14 @@ name: "Acceptance (real Hermes)"
 # the failure path (an unregistered host fails by name) without any network.
 # The Hermes runtime and the model server are other processes and not covered.
 #
+# UI journey (#1347): all_test.dart also starts the real app and drives its
+# screens (integration_test/acceptance/ui_journey_test.dart): setup wizard,
+# connection to the loopback Hermes, chat with the model's reply on screen,
+# Settings and the privacy switches. The log must hold its "UI JOURNEY step"
+# lines or the leg fails. The app needs an OS keyring to finish setup, so the
+# script runs it in a private D-Bus session with a throwaway gnome-keyring
+# (dbus and gnome-keyring below) and a clean XDG_DATA_HOME.
+#
 # Outbound hosts, CI only (the app gains none, nothing is deployed): package
 # downloads; the llama.cpp release asset on github.com; the Docker Hub model
 # registry (auth.docker.io, registry-1.docker.io and its blob CDN) for the
@@ -122,7 +130,8 @@ jobs:
             libayatana-appindicator3-dev libsecret-1-dev \
             libcurl4-openssl-dev libnotify-dev libjsoncpp-dev \
             libsqlite3-dev libgstreamer1.0-dev \
-            libgstreamer-plugins-base1.0-dev
+            libgstreamer-plugins-base1.0-dev \
+            dbus gnome-keyring
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
         with:

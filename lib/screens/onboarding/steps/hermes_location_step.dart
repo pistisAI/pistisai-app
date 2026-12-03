@@ -44,6 +44,7 @@ class HermesLocationStep extends StatelessWidget {
               ),
               const SizedBox(height: 32),
               ConnectionMethodCard(
+                key: const Key('wizard-location-local'),
                 icon: Icons.computer,
                 title: AppLocalizations.of(context).locationThisDevice,
                 description:
@@ -55,6 +56,7 @@ class HermesLocationStep extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               ConnectionMethodCard(
+                key: const Key('wizard-location-tailscale'),
                 icon: Icons.lan,
                 title: AppLocalizations.of(context).locationTailscale,
                 description:

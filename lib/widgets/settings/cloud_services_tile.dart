@@ -139,6 +139,7 @@ class _CloudServicesTileState extends State<CloudServicesTile> {
     final enabled = _enabled;
     return Card(
       child: SwitchListTile(
+        key: const Key('cloud-services-switch'),
         secondary: const Icon(Icons.cloud_sync_outlined),
         title: Text(l10n.cloudServicesTitle),
         subtitle: Text(_subtitle(l10n)),

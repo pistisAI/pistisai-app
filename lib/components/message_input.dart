@@ -134,6 +134,7 @@ class _MessageInputState extends State<MessageInput> {
                       ),
                     ),
                     child: TextField(
+                      key: const Key('message-input-field'),
                       controller: _controller,
                       focusNode: _focusNode,
                       maxLines: null,
@@ -209,6 +210,7 @@ class _MessageInputState extends State<MessageInput> {
     final canSend = !_isEmpty && !widget.isLoading;
 
     return AnimatedContainer(
+      key: const Key('message-input-send'),
       duration: const Duration(milliseconds: 200),
       width: 48,
       height: 48,

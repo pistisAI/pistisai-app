@@ -83,6 +83,7 @@ class _CloudLlmProvidersTileState extends State<CloudLlmProvidersTile> {
     final enabled = _enabled;
     return Card(
       child: SwitchListTile(
+        key: const Key('cloud-llm-providers-switch'),
         secondary: const Icon(Icons.cloud_outlined),
         title: Text(AppLocalizations.of(context).cloudLlmProvidersTitle),
         subtitle: Text(_subtitle),
