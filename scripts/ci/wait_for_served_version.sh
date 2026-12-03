@@ -39,6 +39,20 @@ case "$url" in
     ;;
 esac
 
+# A host behind Cloudflare Access answers 302 (or 401/403) to anyone without a
+# service token, so the poll below could never see a 2xx. Send the token when it
+# is configured, and refuse to wait at all when it is not: a check that cannot
+# pass must fail in the first second with the reason, not after ten minutes.
+access_id="${CF_ACCESS_CLIENT_ID:-}"
+access_secret="${CF_ACCESS_CLIENT_SECRET:-}"
+access_headers=()
+if [[ -n "$access_id" && -n "$access_secret" ]]; then
+  access_headers=(-H "CF-Access-Client-Id: $access_id" -H "CF-Access-Client-Secret: $access_secret")
+elif [[ -n "$access_id" || -n "$access_secret" ]]; then
+  echo "Set both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, or neither." >&2
+  exit 1
+fi
+
 if ! [[ "$timeout" =~ ^[0-9]+$ && "$interval" =~ ^[0-9]+$ ]]; then
   echo "SERVED_VERSION_TIMEOUT_SECONDS and SERVED_VERSION_INTERVAL_SECONDS must be whole seconds." >&2
   exit 1
@@ -57,10 +71,26 @@ while true; do
       --write-out '%{http_code}' \
       -H 'Cache-Control: no-cache' \
       -H 'Pragma: no-cache' \
+      "${access_headers[@]+"${access_headers[@]}"}" \
       -G --data-urlencode "cb=${SECONDS}" \
       --url "$url" 2>"$err_file" || true
   )"
   rm -f "$err_file"
+
+  # An access wall is not a slow deploy. Say which wall it is and stop.
+  case "$code" in
+    301|302|401|403)
+      if [[ ${#access_headers[@]} -eq 0 ]]; then
+        rm -f "$body_file"
+        echo "The URL answered $code: it is behind Cloudflare Access and no service token was sent." >&2
+        echo "Set CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET (repository secrets) so this check can see the host." >&2
+        exit 1
+      fi
+      rm -f "$body_file"
+      echo "The URL answered $code with a service token: the token is not authorised for this Access application, or its policy is missing." >&2
+      exit 1
+      ;;
+  esac
 
   matched=0
   if [[ "$code" =~ ^2[0-9][0-9]$ ]]; then

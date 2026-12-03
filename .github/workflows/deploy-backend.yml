@@ -224,6 +224,12 @@ jobs:
           SERVED_VERSION: ${{ needs.build_images.outputs.release_version }}
           SERVED_VERSION_MODE: json
           SERVED_VERSION_JSON_FIELD: release_version
+          # api.pistisai.app sits behind Cloudflare Access (owner decision
+          # 2026-12-03: prove the deploy with a service token, keep the host
+          # private). Without the token the script fails immediately and says
+          # so, instead of polling a wall it can never pass.
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: bash scripts/ci/wait_for_served_version.sh
       # Every deploy purges the whole zone, and the deploy fails if it cannot.
       - name: Purge Cloudflare cache (full zone)

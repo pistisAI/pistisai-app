@@ -126,7 +126,7 @@ status=$?
 set -e
 [[ "$status" -eq 0 ]] || fail "json poll exit $status: $out"
 
-echo "3. a non-2xx body that contains the marker is not a match"
+echo "3. an access wall without a token fails fast and never counts as served"
 python3 - "$TMP/responses.json" <<'PY'
 import json, sys
 json.dump([
@@ -139,13 +139,45 @@ out="$(run_wait \
   SERVED_VERSION_URL="http://127.0.0.1:${PORT}/" \
   SERVED_VERSION='flutter_bootstrap.js?v=1.5.84.206' \
   SERVED_VERSION_MODE=text \
-  SERVED_VERSION_TIMEOUT_SECONDS=1 \
+  SERVED_VERSION_TIMEOUT_SECONDS=30 \
   SERVED_VERSION_INTERVAL_SECONDS=0 \
   2>&1)"
 status=$?
 set -e
 [[ "$status" -ne 0 ]] || fail "redirect must not count as served: $out"
-[[ "$out" == *"Timed out"* ]] || fail "missing timeout: $out"
+[[ "$out" == *"Cloudflare Access"* ]] || fail "missing access-wall diagnosis: $out"
+[[ "$out" != *"Timed out"* ]] || fail "an access wall must fail fast, not time out: $out"
+
+echo "3b. an access wall with a service token that is not authorised says so"
+set +e
+out="$(run_wait \
+  SERVED_VERSION_URL="http://127.0.0.1:${PORT}/" \
+  SERVED_VERSION='flutter_bootstrap.js?v=1.5.84.206' \
+  SERVED_VERSION_MODE=text \
+  SERVED_VERSION_TIMEOUT_SECONDS=30 \
+  SERVED_VERSION_INTERVAL_SECONDS=0 \
+  CF_ACCESS_CLIENT_ID='abc.access' \
+  CF_ACCESS_CLIENT_SECRET='wrong' \
+  2>&1)"
+status=$?
+set -e
+[[ "$status" -ne 0 ]] || fail "unauthorised token must fail: $out"
+[[ "$out" == *"not authorised"* ]] || fail "missing unauthorised-token diagnosis: $out"
+
+echo "3c. only one half of the service token fails before any request"
+set +e
+out="$(run_wait \
+  SERVED_VERSION_URL="http://127.0.0.1:${PORT}/" \
+  SERVED_VERSION='build-1.5.84-abc1234' \
+  SERVED_VERSION_MODE=json \
+  SERVED_VERSION_TIMEOUT_SECONDS=30 \
+  SERVED_VERSION_INTERVAL_SECONDS=0 \
+  CF_ACCESS_CLIENT_ID='abc.access' \
+  2>&1)"
+status=$?
+set -e
+[[ "$status" -ne 0 ]] || fail "half a token must fail: $out"
+[[ "$out" == *"both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET"* ]] || fail "missing half-token error: $out"
 
 echo "4. an empty expected version fails immediately"
 set +e
