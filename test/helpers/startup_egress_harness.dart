@@ -100,8 +100,8 @@ class _RecordingHttpClient implements HttpClient {
   dynamic noSuchMethod(Invocation invocation) => null;
 }
 
-/// Gives the plugins that startup touches a temp directory and an empty
-/// secure store, so the real locator runs without a platform.
+/// Gives the plugins that startup touches a temp directory and a working,
+/// empty secure store, so the real locator runs without a platform.
 Future<Directory> _mockPlatformChannels() async {
   final dir = await Directory.systemTemp.createTemp('pistisai-egress-start-');
   final messenger =
@@ -110,9 +110,35 @@ Future<Directory> _mockPlatformChannels() async {
     const MethodChannel('plugins.flutter.io/path_provider'),
     (call) async => dir.path,
   );
+  // A real OS keystore round-trips: a value written here is readable again in
+  // the same process. The local-brain key store writes a key and reads it back
+  // to verify it persisted before encrypting, so the mock must behave the same
+  // way or startup fails as if the keyring were broken.
+  final secretStore = <String, String>{};
   messenger.setMockMethodCallHandler(
     const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
-    (call) async => null,
+    (MethodCall call) async {
+      final args = (call.arguments as Map?) ?? const {};
+      switch (call.method) {
+        case 'write':
+          secretStore['${args['key']}'] = '${args['value']}';
+          return null;
+        case 'read':
+          return secretStore['${args['key']}'];
+        case 'containsKey':
+          return secretStore.containsKey('${args['key']}');
+        case 'delete':
+          secretStore.remove('${args['key']}');
+          return null;
+        case 'deleteAll':
+          secretStore.clear();
+          return null;
+        case 'readAll':
+          return Map<String, String>.from(secretStore);
+        default:
+          return null;
+      }
+    },
   );
   return dir;
 }
