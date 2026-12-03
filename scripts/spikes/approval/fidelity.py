@@ -26,7 +26,6 @@ Usage: fidelity.py --venv DIR --llm-url http://127.0.0.1:PORT/v1 --model NAME
 Output: <out>/fidelity.json, <out>/fidelity-summary.md, logs.
 """
 import argparse
-import hashlib
 import json
 import os
 import re
