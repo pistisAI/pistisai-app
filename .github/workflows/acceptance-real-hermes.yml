@@ -23,6 +23,15 @@ name: "Acceptance (real Hermes)"
 #    the server fails, the leg fails by name; it never falls back to a skip.
 # A missing or unhealthy runtime always fails.
 #
+# Egress audit (#1347): all_test.dart puts a recording proxy on loopback in
+# front of every dart:io client of the app process for the whole run
+# (test/helpers/egress_audit.dart). Loopback is allowed; any other host must be
+# in docs/governance/legal/egress-register.json for the leg's profile (sealed:
+# none), or the leg fails and names the host. The leg prints and summarises one
+# "EGRESS AUDIT" line; a log without it fails. The "Helper tests" step proves
+# the failure path (an unregistered host fails by name) without any network.
+# The Hermes runtime and the model server are other processes and not covered.
+#
 # Outbound hosts, CI only (the app gains none, nothing is deployed): package
 # downloads; the llama.cpp release asset on github.com; the Docker Hub model
 # registry (auth.docker.io, registry-1.docker.io and its blob CDN) for the
@@ -35,6 +44,8 @@ on:
       - "lib/**"
       - "assets/pistisai/**"
       - "integration_test/**"
+      - "test/acceptance/**"
+      - "test/helpers/egress_audit.dart"
       - "scripts/hermes/**"
       - "scripts/run_acceptance_real_hermes.sh"
       - ".github/actions/hermes-service/**"

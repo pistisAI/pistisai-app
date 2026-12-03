@@ -10,9 +10,8 @@
 // the register appears in the recording and fails this test by name.
 //
 // This is a service-level run of the real dart:io transport, the real guard and
-// the real register. It is not the end-to-end UI acceptance run; that one still
-// needs the app driven through its screens under xvfb.
-import 'dart:async';
+// the real register. The same proxy sits in front of the acceptance run
+// (integration_test/acceptance/all_test.dart, test/helpers/egress_audit.dart).
 import 'dart:convert';
 import 'dart:io';
 
@@ -21,69 +20,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:pistisai/services/egress_guard.dart';
 
-/// A proxy on loopback that records the host of each connection and then
-/// refuses it. Raw sockets: a CONNECT line and an absolute-URI request line are
-/// both plain text, and `dart:io` uses the first for https and the second for
-/// http.
-class RecordingProxy {
-  RecordingProxy._(this._server, this.port);
-
-  final ServerSocket _server;
-  final int port;
-  final List<String> hosts = <String>[];
-
-  static Future<RecordingProxy> start() async {
-    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    final proxy = RecordingProxy._(server, server.port);
-    server.listen(proxy._handle);
-    return proxy;
-  }
-
-  Future<void> _handle(Socket socket) async {
-    final buffer = <int>[];
-    late StreamSubscription<List<int>> sub;
-    sub = socket.listen((chunk) async {
-      buffer.addAll(chunk);
-      final text = latin1.decode(buffer);
-      final lineEnd = text.indexOf('\r\n');
-      if (lineEnd < 0) return;
-      final requestLine = text.substring(0, lineEnd);
-      await sub.cancel();
-      final host = _hostOf(requestLine);
-      if (host != null) hosts.add(host);
-      socket.write(
-        'HTTP/1.1 502 Bad Gateway\r\n'
-        'Content-Length: 0\r\n'
-        'Connection: close\r\n\r\n',
-      );
-      await socket.flush();
-      await socket.close();
-    }, onError: (Object _) => socket.destroy());
-  }
-
-  static String? _hostOf(String requestLine) {
-    final parts = requestLine.split(' ');
-    if (parts.length < 2) return null;
-    final target = parts[1];
-    if (parts[0].toUpperCase() == 'CONNECT') {
-      final host = target.split(':').first.trim().toLowerCase();
-      return host.isEmpty ? null : host;
-    }
-    final uri = Uri.tryParse(target);
-    final host = uri?.host.toLowerCase() ?? '';
-    return host.isEmpty ? null : host;
-  }
-
-  /// Waits until [count] connections have been recorded, or [timeout] passes.
-  Future<void> waitFor(int count, {Duration timeout = const Duration(seconds: 5)}) async {
-    final deadline = DateTime.now().add(timeout);
-    while (hosts.length < count && DateTime.now().isBefore(deadline)) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    }
-  }
-
-  Future<void> stop() => _server.close();
-}
+import '../helpers/egress_audit.dart';
 
 /// Routes every `dart:io` client in this test through [port].
 class _ProxyOverrides extends HttpOverrides {
