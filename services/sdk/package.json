@@ -63,6 +63,6 @@
   },
   "homepage": "https://pistisai.app",
   "overrides": {
-    "minimatch@>=7": "11.0.1"
+    "minimatch@>=7": "11.0.10"
   }
 }
