@@ -260,6 +260,7 @@ class SealedProfileConfirmDialog extends StatelessWidget {
           child: Text(l10n.deploymentProfileConfirmCancel),
         ),
         FilledButton(
+          key: const Key('deployment-profile-confirm'),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(l10n.deploymentProfileConfirmAction),
         ),

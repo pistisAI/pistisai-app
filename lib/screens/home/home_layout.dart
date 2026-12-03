@@ -189,6 +189,7 @@ class _ChatPaneState extends State<_ChatPane> {
                   ),
                 ),
                 IconButton(
+                  key: const Key('chat-open-settings'),
                   icon: const Icon(Icons.settings_outlined),
                   onPressed: () => context.go('/config'),
                   tooltip: AppLocalizations.of(context).homeSettings,

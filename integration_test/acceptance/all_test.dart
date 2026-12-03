@@ -10,7 +10,8 @@
 // host must be in the egress register for the job's profile, or the last test
 // below fails and names it. The journeys make no cloud call, so the expected
 // result is zero non-local hosts and zero ledger rows; the audit line is
-// printed either way.
+// printed either way. The UI journey boots the real app, so what the app does
+// by itself at startup is audited too.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
@@ -18,6 +19,7 @@ import '../../test/helpers/egress_audit.dart';
 import 'j1_runtime_smoke_test.dart' as j1;
 import 'j2_profile_test.dart' as j2;
 import 'support/acceptance_env.dart';
+import 'ui_journey_test.dart' as ui;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +35,9 @@ void main() {
 
   group('j1 runtime smoke', j1.main);
   group('j2 profile', j2.main);
+  // Starts the real app and drives its screens: onboarding, Hermes, chat,
+  // settings. Its requests are audited like everything else in this launch.
+  group('ui journey', ui.main);
 
   // Last on purpose: tests in a file run in order.
   test('egress audit: the app process reached only what the register allows', () {

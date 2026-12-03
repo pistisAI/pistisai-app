@@ -66,11 +66,42 @@ defines=(
   --dart-define=ACCEPTANCE_MODEL_PATH="$model_path"
 )
 
-run_flutter() {
-  if [[ -n "${DISPLAY:-}" ]]; then
-    flutter test integration_test/acceptance/all_test.dart -d linux "${defines[@]}"
+# The UI journey (ui_journey_test.dart) needs a first start: the setup wizard
+# only opens on clean app data. The app keeps its data under XDG_DATA_HOME, so a
+# new temporary folder gives every run a clean install, also on a dev machine.
+app_data="$(mktemp -d)"
+trap 'rm -rf "$app_data"' EXIT
+export XDG_DATA_HOME="$app_data"
+# A CI runner has no OS keyring, and the app refuses to open its encrypted
+# database without a key. Give this run a throwaway key (never stored, never
+# printed); the app reads it from this variable (local_brain_key_store.dart).
+PISTISAI_LOCAL_BRAIN_KEY="$(od -An -tx1 -N32 /dev/urandom | tr -d ' \n')"
+export PISTISAI_LOCAL_BRAIN_KEY
+
+# The app keeps its secrets (setup status, API keys) in the OS keyring, and
+# the setup wizard cannot finish without one. A CI runner has none, so the run
+# gets a throwaway session keyring: a private D-Bus session with an unlocked
+# gnome-keyring whose data lives in the temporary XDG_DATA_HOME above.
+keyring_wrap() {
+  if command -v dbus-run-session >/dev/null 2>&1 &&
+    command -v gnome-keyring-daemon >/dev/null 2>&1; then
+    dbus-run-session -- bash -c '
+      printf "%s" "$KEYRING_UNLOCK" | gnome-keyring-daemon --unlock --components=secrets >/dev/null
+      exec "$@"' keyring "$@"
   else
-    xvfb-run -a flutter test integration_test/acceptance/all_test.dart -d linux "${defines[@]}"
+    echo "::warning title=Acceptance::no dbus-run-session or gnome-keyring-daemon: the UI journey cannot finish setup without an OS keyring" >&2
+    "$@"
+  fi
+}
+KEYRING_UNLOCK="$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')"
+export KEYRING_UNLOCK
+
+run_flutter() {
+  local cmd=(flutter test integration_test/acceptance/all_test.dart -d linux "${defines[@]}")
+  if [[ -n "${DISPLAY:-}" ]]; then
+    keyring_wrap "${cmd[@]}"
+  else
+    xvfb-run -a bash -c "$(declare -f keyring_wrap); keyring_wrap \"\$@\"" keyring_wrap "${cmd[@]}"
   fi
 }
 
@@ -90,6 +121,15 @@ if ! run_flutter 2>&1 | tee "$log"; then
 fi
 # The audit line is printed by the last test in all_test.dart (#1347). A log
 # without it means the audit did not run, which is a failure, not a pass.
+# The UI journey prints one line per screen step; a log without them means the
+# journey did not run (all_test.dart includes it).
+ui_steps="$(grep -c 'UI JOURNEY step [0-9]* passed' "$log" || true)"
+if [ "${ui_steps:-0}" -lt 1 ]; then
+  echo "== acceptance FAILED: the UI journey printed no passed step in $log"
+  summary "- **FAILED**: the UI journey did not run."
+  exit 1
+fi
+summary "- UI journey (real app, screens): $ui_steps steps passed"
 audit_line="$(grep -m1 'EGRESS AUDIT profile=' "$log" || true)"
 if [ -z "$audit_line" ]; then
   echo "== acceptance FAILED: the egress audit line is missing from $log"

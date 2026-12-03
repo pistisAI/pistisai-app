@@ -142,6 +142,7 @@ class _ConnectionTestStepState extends State<ConnectionTestStep> {
         AppLocalizations.of(context).connUnknown;
 
     return Column(
+      key: const Key('wizard-connection-failed'),
       children: [
         Container(
           width: 80,
@@ -226,6 +227,7 @@ class _ConnectionTestStepState extends State<ConnectionTestStep> {
     final provider = wizard.state.selectedProvider;
 
     return Column(
+      key: const Key('wizard-connection-verified'),
       children: [
         Container(
           width: 80,

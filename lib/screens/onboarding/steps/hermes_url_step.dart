@@ -150,6 +150,7 @@ class _HermesUrlStepState extends State<HermesUrlStep> {
               ),
               const SizedBox(height: 24),
               TextField(
+                key: const Key('wizard-hermes-url'),
                 controller: _urlController,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context).urlLabel,
@@ -181,6 +182,7 @@ class _HermesUrlStepState extends State<HermesUrlStep> {
                 )
               else
                 TextField(
+                  key: const Key('wizard-hermes-api-key'),
                   controller: _apiKeyController,
                   decoration: InputDecoration(
                     labelText: isRemote
@@ -244,6 +246,7 @@ class _HermesUrlStepState extends State<HermesUrlStep> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
+                  key: const Key('wizard-hermes-url-continue'),
                   onPressed: _urlController.text.isNotEmpty &&
                           (!isRemote || _apiKeyController.text.isNotEmpty)
                       ? () async {

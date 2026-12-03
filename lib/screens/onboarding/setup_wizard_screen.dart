@@ -215,6 +215,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
         children: [
           if (isFirstStep)
             TextButton(
+              key: const Key('wizard-set-up-later'),
               onPressed: wizard.state.isLoading
                   ? null
                   : () async {
@@ -228,6 +229,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
           else
             Expanded(
               child: OutlinedButton(
+                key: const Key('wizard-back'),
                 onPressed: () {
                   wizard.previousStep();
                 },
@@ -237,6 +239,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
           if (!isFirstStep) const SizedBox(width: 16),
           Expanded(
             child: FilledButton(
+              key: const Key('wizard-next'),
               onPressed: wizard.state.isLoading
                   ? null
                   : () async {

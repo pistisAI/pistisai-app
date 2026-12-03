@@ -468,7 +468,11 @@ class _ConfigScreenState extends State<ConfigScreen>
             Tab(text: l10n.configTabRuntime, icon: const Icon(Icons.hub)),
             Tab(text: l10n.configTabApp, icon: const Icon(Icons.smartphone)),
             Tab(text: l10n.configTabStorage, icon: const Icon(Icons.storage)),
-            Tab(text: l10n.configTabSystem, icon: const Icon(Icons.info)),
+            Tab(
+              key: const Key('config-tab-system'),
+              text: l10n.configTabSystem,
+              icon: const Icon(Icons.info),
+            ),
           ],
         ),
       ),
@@ -732,6 +736,7 @@ class _ConfigScreenState extends State<ConfigScreen>
           children: [
             for (final page in _settingsPages(l10n))
               ListTile(
+                key: Key('config-page-${page.route}'),
                 leading: Icon(page.icon),
                 title: Text(page.label),
                 subtitle: Text(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/semantics.dart';
 
 /// Outcome of checking whether `type_text` actually landed (#680).
@@ -115,6 +116,18 @@ class ComputerUseLinuxWayland {
   /// tree available for computer-use-linux even when no screen reader is
   /// registered with the AT-SPI bus (common on KDE Wayland).
   static SemanticsHandle ensureAtSpiSemantics() {
-    return SemanticsBinding.instance.ensureSemantics();
+    return _atSpiHandle ??= SemanticsBinding.instance.ensureSemantics();
+  }
+
+  static SemanticsHandle? _atSpiHandle;
+
+  /// Releases the handle [ensureAtSpiSemantics] keeps. The app never does: the
+  /// tree stays published for its whole run. An integration test that starts
+  /// the app calls this at its end, because the test framework fails a test
+  /// that leaves a semantics handle open.
+  @visibleForTesting
+  static void releaseAtSpiSemanticsForTest() {
+    _atSpiHandle?.dispose();
+    _atSpiHandle = null;
   }
 }

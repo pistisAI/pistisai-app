@@ -83,6 +83,9 @@ class _MessageBubbleState extends State<MessageBubble>
                         : CrossAxisAlignment.start,
                     children: [
                       AnimatedContainer(
+                        key: ValueKey(
+                          isUser ? 'message-user' : 'message-assistant',
+                        ),
                         duration: const Duration(milliseconds: 200),
                         constraints: BoxConstraints(
                           maxWidth: MediaQuery.of(context).size.width * 0.7,
