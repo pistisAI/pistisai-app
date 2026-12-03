@@ -32,6 +32,10 @@ Operational documentation covers running, monitoring, recovering, and securing P
 - [Rate Limiting](security/RATE_LIMITING.md)
 - [RBAC Guide](security/RBAC_GUIDE.md)
 
+## Notifications
+
+- [Notification Templates](notifications/NOTIFICATION_TEMPLATES.md) — what a deploy, build and backup notification must say (#1272); defined, not yet implemented.
+
 ## Current Baseline
 
 The desktop app is the hub. Hosted web and API run on Dokploy (GitHub Actions publishes the images). Kubernetes and k3s manifests under `config/kubernetes/` and `services/*/k8s/` are legacy and unmaintained. Local Docker Compose (`docker-compose.yml`) is for development. `docker-compose.prod.yml` and `config/docker/docker-compose.web.yml` are not the Dokploy files.
