@@ -65,9 +65,25 @@ void main() {
 
   test('migration from schema 13 creates the ledger table', () async {
     final old = LocalBrain.withExecutor(NativeDatabase.memory(setup: (raw) {
+      // A real v13 database already carries knowledge_chunks (created in the
+      // <13 step) without the page_number column added in v15. Reproduce that
+      // shape, or the 14 -> 15 addColumn step runs against a missing table.
+      raw.execute('''
+        CREATE TABLE "knowledge_chunks" (
+          "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+          "folder_path" TEXT NOT NULL,
+          "file_path" TEXT NOT NULL,
+          "chunk_index" INTEGER NOT NULL,
+          "start_offset" INTEGER NOT NULL,
+          "end_offset" INTEGER NOT NULL,
+          "chunk_text" TEXT NOT NULL,
+          "embedding" TEXT NULL,
+          "embedding_model" TEXT NULL
+        )
+      ''');
       raw.execute('PRAGMA user_version = 13');
     }));
-    // Drift sees user_version 13 < 14 and runs onUpgrade(13, 14).
+    // Drift sees user_version 13 < 14 and runs onUpgrade(13, 15).
     expect(await old.select(old.egressLedger).get(), isEmpty);
     await old.into(old.egressLedger).insert(EgressLedgerCompanion.insert(
         host: 'h.example', reason: 'local', allowed: true));
