@@ -3,8 +3,10 @@ name: "🌐 Web Deploy"
 # Production web deploy (#1340). It runs only for a version tag
 # (vMAJOR.MINOR.PATCH+BUILD, see scripts/release/release_version.py), or for a
 # manual dispatch whose ref is a tag. A push to main never deploys. The job
-# that publishes the production image waits for approval in the GitHub
-# Environment "production"; everything after it needs that job.
+# that publishes the production image uses the GitHub Environment "production",
+# whose only protection is a tag policy that admits `v*` and nothing else, so a
+# release tag deploys web and backend together with the app build instead of
+# waiting for a manual approval. Everything after that job needs it.
 on:
   push:
     tags:

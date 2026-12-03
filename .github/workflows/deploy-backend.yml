@@ -3,8 +3,10 @@ name: "🖥️ Backend Deploy"
 # Production backend deploy (#1340). It runs only for a version tag
 # (vMAJOR.MINOR.PATCH+BUILD, see scripts/release/release_version.py), or for a
 # manual dispatch whose ref is a tag. A push to main never deploys, and this
-# workflow no longer follows Web Deploy. The job that publishes the images
-# waits for approval in the GitHub Environment "production".
+# workflow no longer follows Web Deploy. The job that publishes the images uses
+# the GitHub Environment "production", whose only protection is a tag policy
+# that admits `v*` and nothing else, so one release tag deploys backend and web
+# together with the app build instead of waiting for a manual approval.
 on:
   push:
     tags:

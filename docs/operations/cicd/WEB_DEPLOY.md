@@ -37,7 +37,7 @@ The exact `flutter_bootstrap.js` location exists because the long-cache regex wo
 
 ## Pipeline
 
-`deploy-web.yml` runs on a push of a `v*` version tag, or on `workflow_dispatch` whose ref is a tag. A push to `main` does not deploy. The job that publishes the image uses the GitHub Environment `production` and waits for approval. See [Deploy trigger chain](DEPLOY_TRIGGER_CHAIN.md).
+`deploy-web.yml` runs on a push of a `v*` version tag, or on `workflow_dispatch` whose ref is a tag. A push to `main` does not deploy. The job that publishes the image uses the GitHub Environment `production`, which carries only a `v*` tag policy and no reviewer, so a release tag deploys without a manual approval. See [Deploy trigger chain](DEPLOY_TRIGGER_CHAIN.md).
 
 1. **analyze** — Check the tag against the version files, then Flutter pin from `pubspec.yaml` on `ubuntu-24.04`, `flutter pub get`, `flutter analyze lib/`.
 2. **build_and_push** — Build `Dockerfile.web` and push `ghcr.io/pistisai/pistisai-app-web:{version}` and `:latest`. `{version}` is the `version` field in `assets/version.json`. The job fails if the build action returns no digest.
