@@ -302,16 +302,20 @@ jobs:
           MERGE_SHA=$(gh pr view "$BUMP_PR_URL" --json mergeCommit -q .mergeCommit.oid)
           [ -n "$MERGE_SHA" ] || { echo "::error::No merge commit for $BUMP_PR_URL"; exit 1; }
           # Re-check against the live tag list just before tagging, so a release
-          # cut meanwhile is never undercut (NEXT_BUILD is the lowest build
-          # allowed; the checkout is main before the bump).
-          git ls-remote --tags --refs origin 'refs/tags/v*' \
+          # cut meanwhile is never undercut. Compare against the highest tag
+          # build that actually exists, never against the workspace: an earlier
+          # step in this job already wrote the bumped version into pubspec.yaml
+          # and assets/version.json, so `next --bump patch` in the workspace
+          # returns this build + 1 and the job refuses the tag it just made
+          # (run 47135757929: "Build 762 is below the highest release tag").
+          HIGHEST_BUILD=$(git ls-remote --tags --refs origin 'refs/tags/v*' \
             | sed 's#.*refs/tags/##' \
-            | python3 scripts/release/release_version.py next --bump patch \
-                --json assets/version.json --pubspec pubspec.yaml > /tmp/next.txt
-          NEXT_BUILD=$(sed -n 's/^build=//p' /tmp/next.txt)
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$' \
+            | sed 's/.*+//' | sort -n | tail -1)
+          HIGHEST_BUILD=${HIGHEST_BUILD:-0}
           WANT_BUILD="${TAG##*+}"
-          if [ "$WANT_BUILD" -lt "$NEXT_BUILD" ]; then
-            echo "::error::Build $WANT_BUILD is below the highest release tag; not tagging"
+          if [ "$WANT_BUILD" -le "$HIGHEST_BUILD" ]; then
+            echo "::error::Build $WANT_BUILD is not above the highest release tag build $HIGHEST_BUILD; not tagging"
             exit 1
           fi
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
