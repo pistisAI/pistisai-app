@@ -11,6 +11,25 @@ const hermesVersion = String.fromEnvironment('ACCEPTANCE_HERMES_VERSION');
 const modelRoute = String.fromEnvironment('ACCEPTANCE_MODEL_ROUTE');
 const modelId = String.fromEnvironment('ACCEPTANCE_MODEL_ID');
 
+/// The deployment profile this run is for ("personal" or "sealed"), and which
+/// model route the job set up ("hosted" or "local"). Both come from
+/// scripts/run_acceptance_real_hermes.sh.
+const acceptanceProfile = String.fromEnvironment('ACCEPTANCE_PROFILE');
+const modelPath = String.fromEnvironment('ACCEPTANCE_MODEL_PATH');
+
+/// An unset or unknown profile is a failure, never a silent default (the app
+/// itself reads an unknown profile as personal, which would hide a typo).
+void requireProfile() {
+  expect(
+    const ['personal', 'sealed'],
+    contains(acceptanceProfile),
+    reason:
+        'ACCEPTANCE_PROFILE must be personal or sealed (got '
+        '"$acceptanceProfile"). Run scripts/run_acceptance_real_hermes.sh '
+        '--profile personal|sealed.',
+  );
+}
+
 /// True when the job configured a hosted model for Hermes.
 bool get modelConfigured => modelRoute == 'configured';
 
