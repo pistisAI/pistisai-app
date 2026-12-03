@@ -1229,7 +1229,13 @@ class StreamingChatService extends ChangeNotifier {
           _finishStopped();
           if (!done.isCompleted) done.complete();
         case HarnessError(:final code, :final message):
-          _handleStreamingError(message ?? code.name);
+          // A committed runtime detail (for example a title collision) is
+          // shown verbatim; otherwise the stable code maps to generic text.
+          if (message != null && message.isNotEmpty) {
+            _handleRuntimeError(message);
+          } else {
+            _handleStreamingError(code.name);
+          }
           if (!done.isCompleted) done.complete();
         case HarnessToolStarted(:final toolName):
           _handleAgentEvent(AgentToolStarted(
@@ -1297,8 +1303,22 @@ class StreamingChatService extends ChangeNotifier {
     }
   }
 
-  /// Handle streaming error
+  /// Handle streaming error.
   void _handleStreamingError(dynamic error) {
+    _showError(
+      content: userFacingChatError(error,
+          isConnected: _connectionManager.isConnected),
+      error: error,
+    );
+  }
+
+  /// Shows a committed runtime sentence verbatim (for example a session-title
+  /// collision), instead of the generic "check Settings" line (#1415).
+  void _handleRuntimeError(String message) {
+    _showError(content: message, error: message);
+  }
+
+  void _showError({required String content, required Object error}) {
     appLogger.error('[StreamingChat] Streaming error: $error');
 
     _setStreaming(false);
@@ -1310,8 +1330,7 @@ class StreamingChatService extends ChangeNotifier {
 
     final errorModel = _selectedModel ?? 'default';
     final errorMessage = Message.assistant(
-      content: userFacingChatError(error,
-          isConnected: _connectionManager.isConnected),
+      content: content,
       model: errorModel,
       status: MessageStatus.error,
       error: error.toString(),
