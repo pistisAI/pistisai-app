@@ -146,6 +146,18 @@ class AboutSettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
+                _buildSection(
+                  context: context,
+                  theme: theme,
+                  icon: Icons.exit_to_app,
+                  title: 'Egress Ledger',
+                  subtitle: 'On-device record of outbound connections',
+                  child: ElevatedButton(
+                    onPressed: () => context.go('/config/egress-ledger'),
+                    child: const Text('View Egress Ledger'),
+                  ),
+                ),
+                const SizedBox(height: 24),
                 if (Brand.current.id == 'pistisai')
                   _buildSection(
                     context: context,
