@@ -43,12 +43,15 @@ version="$(field version)"
 host="$(field apiHost)"
 port="${port:-$(field apiPort)}"
 
-home="$(mktemp -d)"
-log="$home/gateway.log"
+# The dependency environment lives under HERMES_HOME/installs, so the gateway
+# must run with the install home (not a fresh throwaway), or its imports
+# (ruamel, etc.) are not on the path.
+home="$venv/home"
+log="$(mktemp)"
 pid=""
 cleanup() {
   if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
-  rm -rf "$home"
+  rm -f "$log"
 }
 trap cleanup EXIT
 

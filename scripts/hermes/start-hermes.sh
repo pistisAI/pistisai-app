@@ -61,7 +61,9 @@ host="$(field apiHost)"
 port="${port:-$(field apiPort)}"
 
 mkdir -p "$state"
-home="$state/hermes-home"
+# The dependency environment lives under HERMES_HOME/installs, so Hermes must
+# run against the install home (not a separate throwaway).
+home="$venv/home"
 mkdir -p "$home/plugins"
 log="$state/gateway.log"
 
