@@ -1,0 +1,79 @@
+name: "Acceptance J1 (cold start)"
+
+# Journey J1 (#1332): install to model ready in 30 minutes. Times each phase of
+# the install on a fresh GitHub-hosted runner (runtime install, OCR install,
+# local model fetch, model server up, Hermes healthy, first real model answer
+# through Hermes) with scripts/acceptance/j1_cold_start.sh, prints a per-phase
+# table and "J1 TOTAL <s>s budget 1800s result=PASS|FAIL", and fails the job
+# when a phase fails or the total is over 1800 s.
+#
+# Cold start: a hosted runner is a new VM per job, and this workflow restores
+# no cache of any kind (no actions/cache, no cache option on a setup action),
+# so pip, the llama.cpp release and the model are all downloaded for real. Do
+# not add a cache here: it would make the number meaningless.
+#
+# The script only calls scripts/hermes/install-hermes.sh, fetch-local-model.sh
+# and start-hermes.sh, so it keeps working when their internals change.
+#
+# Not a required check (branch protection is the owner's call), and it does not
+# close #1332: the journey still needs a witnessed run.
+#
+# Outbound hosts, CI only (the app gains none, nothing is deployed): the ones
+# the install scripts already use. Package downloads (PyPI, or github.com for
+# the Hermes release), the distribution's apt mirror (Tesseract), the llama.cpp
+# release asset on github.com, and the Docker Hub model registry (auth.docker.io,
+# registry-1.docker.io and its blob CDN) for the GGUF.
+#
+# Cost: one job of about 30 to 45 minutes. It runs nightly, on demand, and on a
+# pull request only when the install scripts, the Hermes pin or this job change.
+
+on:
+  pull_request:
+    paths:
+      - "assets/pistisai/hermes/supported-hermes.json"
+      - "scripts/hermes/**"
+      - "scripts/acceptance/j1_cold_start.sh"
+      - "scripts/spikes/install/fixtures/ocr-sample.png"
+      - ".github/workflows/acceptance-j1-cold-start.yml"
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: acceptance-j1-cold-start-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  j1-cold-start:
+    name: "J1 install to model ready (cold runner, 1800 s budget)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Timed cold start
+        run: bash scripts/acceptance/j1_cold_start.sh --work "$RUNNER_TEMP/j1" --budget 1800
+
+      - name: Stop the servers
+        if: always()
+        run: |
+          bash scripts/hermes/stop-hermes.sh --state-dir "$RUNNER_TEMP/j1/state" || true
+          pidfile="$RUNNER_TEMP/j1/model/llama-server.pid"
+          if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: acceptance-j1-cold-start-logs
+          path: |
+            ${{ runner.temp }}/j1/results.tsv
+            ${{ runner.temp }}/j1/logs/
+            ${{ runner.temp }}/j1/model/llama-server.log
+            ${{ runner.temp }}/j1/model/pins.txt
+            ${{ runner.temp }}/j1/state/gateway.log
+          if-no-files-found: ignore
