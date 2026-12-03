@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../utils/logger.dart';
 import 'local_brain_encryption.dart';
 
 /// Minimal vault used by [LocalBrainKeyStore] (OS keystore or test double).
@@ -38,12 +39,14 @@ class FlutterSecureLocalBrainKeyVault implements LocalBrainKeyVault {
 ///
 /// Plaintext keys are never read from the repo or config files. If neither
 /// source can supply a key and no encrypted database file is present, a new
-/// random 32-byte key is generated and stored in the OS keystore. If an
-/// encrypted (non-plaintext-header) database already exists, resolution fails
-/// instead of minting a replacement key that would make the file unreadable
-/// and overwrite the vault entry. If the keystore is unavailable and no env
-/// key is set, resolution fails — encrypting without a persisted key would
-/// lose the DB on the next launch.
+/// random 32-byte key is generated, written to the OS keystore, and read back
+/// to verify it round-tripped; a write that silently fails to persist throws
+/// instead of returning a key that would encrypt a database nobody can later
+/// open. If an encrypted (non-plaintext-header) database already exists,
+/// resolution fails instead of minting a replacement key that would make the
+/// file unreadable and overwrite the vault entry. If the keystore is
+/// unavailable and no env key is set, resolution fails — encrypting without a
+/// persisted key would lose the DB on the next launch.
 class LocalBrainKeyStore {
   static const String envVarName = 'PISTISAI_LOCAL_BRAIN_KEY';
   static const String secureStorageKey = 'local_brain_encryption_key';
@@ -98,12 +101,51 @@ class LocalBrainKeyStore {
     try {
       await _vault.write(secureStorageKey, generated);
     } catch (e) {
+      appLogger.error(
+        '[LocalBrainKeyStore] Could not persist $secureStorageKey to the OS '
+        'keystore: $e',
+      );
       throw StateError(
         'Cannot persist the local brain encryption key in the OS keystore ($e). '
         'Set $envVarName to a secret passphrase, or enable the platform '
         'keyring, then restart. Keys must not be written to config files.',
       );
     }
+
+    // The keystore write can report success without durably persisting (the
+    // platform adapter writes every key into one shared blob and its write
+    // method ignores the store's result). Verify the round-trip before
+    // returning the key, so we never encrypt a database with a passphrase
+    // that has already vanished.
+    final String? persisted;
+    try {
+      persisted = await _vault.read(secureStorageKey);
+    } catch (e) {
+      appLogger.error(
+        '[LocalBrainKeyStore] Could not read $secureStorageKey back after '
+        'writing it: $e',
+      );
+      throw StateError(
+        'Cannot persist the local brain encryption key in the OS keystore ($e). '
+        'Set $envVarName to a secret passphrase, or enable the platform '
+        'keyring, then restart. Keys must not be written to config files.',
+      );
+    }
+
+    if (persisted == null || persisted.trim() != generated) {
+      final detail = persisted == null ? 'nothing was returned' : 'the value differed';
+      appLogger.error(
+        '[LocalBrainKeyStore] $secureStorageKey did not round-trip through the '
+        'OS keystore ($detail); refusing to encrypt with it.',
+      );
+      throw StateError(
+        'Cannot persist the local brain encryption key in the OS keystore '
+        '(the write did not round-trip: $detail). '
+        'Set $envVarName to a secret passphrase, or enable the platform '
+        'keyring, then restart. Keys must not be written to config files.',
+      );
+    }
+
     return generated;
   }
 }

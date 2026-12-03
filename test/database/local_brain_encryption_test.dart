@@ -24,6 +24,22 @@ class _MemoryVault implements LocalBrainKeyVault {
   }
 }
 
+/// A vault whose write reports success but never actually stores the value.
+/// Mirrors the OS-keystore failure mode where the platform write returns
+/// without persisting the secret.
+class _NoStoreVault implements LocalBrainKeyVault {
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> write(String key, String value) async {
+    // Deliberately does nothing: the write "succeeds" without storing.
+  }
+
+  @override
+  Future<void> delete(String key) async {}
+}
+
 void main() {
   group('escapeSqlString', () {
     test('escapes single quotes', () {
@@ -79,6 +95,57 @@ void main() {
       expect(vault.store[LocalBrainKeyStore.secureStorageKey], key);
       expect(await store.resolveKey(), key);
     });
+
+    test(
+      'throws and leaves no database when the vault write does not store',
+      () async {
+        final tmpDir =
+            await Directory.systemTemp.createTemp('local_brain_nostore_');
+        addTearDown(() async {
+          if (await tmpDir.exists()) {
+            await tmpDir.delete(recursive: true);
+          }
+        });
+
+        final file = File('${tmpDir.path}/local_brain.sqlite');
+        final store = LocalBrainKeyStore(
+          vault: _NoStoreVault(),
+          environment: const {},
+        );
+
+        await expectLater(
+          () => store.resolveKey(databaseFile: file),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('Cannot persist the local brain encryption key'),
+            ),
+          ),
+        );
+
+        // resolveKey throws before the caller (openConnection) can migrate or
+        // encrypt anything, so no database file must have been created.
+        expect(await file.exists(), isFalse);
+      },
+    );
+
+    test(
+      'returns the same key across two resolver instances when the vault '
+      'round-trips',
+      () async {
+        final vault = _MemoryVault();
+        final first = LocalBrainKeyStore(vault: vault, environment: const {});
+        final second = LocalBrainKeyStore(vault: vault, environment: const {});
+
+        final keyFromFirst = await first.resolveKey();
+        final keyFromSecond = await second.resolveKey();
+
+        expect(keyFromFirst, isNotEmpty);
+        expect(keyFromSecond, keyFromFirst);
+        expect(vault.store[LocalBrainKeyStore.secureStorageKey], keyFromFirst);
+      },
+    );
 
     test(
       'refuses to generate a key when an encrypted database exists and no key is found',
