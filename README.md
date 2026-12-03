@@ -25,7 +25,7 @@ Desktop and mobile chat history stays on your device unless you sign in and enab
 | Layer | What it gives you | State |
 |-------|-------------------|-------|
 | **Agent channel** | Direct line to your Hermes agent, with session and tool visibility | Core |
-| **Desktop control** | Permissioned access to apps, windows, keyboard and files — one action at a time | Core |
+| **Desktop control** | Permissioned access to apps, windows, keyboard and files — one action at a time | In development (backends not implemented yet) |
 | **Vision** | Screen awareness and OCR with explicit consent per action | Core |
 | **Voice** | Natural conversation alongside text | In development |
 | **Avatar** | Sidecar presence with personality and memory | Experimental — parked until core features work 100% |
