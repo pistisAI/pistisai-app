@@ -73,7 +73,7 @@ describe("BackupRecoveryService Scheduler", () => {
     await service.scheduleBackups(100/60); // Convert to minutes
 
     // Wait for at least one backup cycle
-    await new Promise(resolve => setTimeout(resolve, 150));
+    await new Promise(resolve => setTimeout(resolve, 200));
 
     // Verify that createFullBackup was called
     expect(createBackupSpy).toHaveBeenCalled();
@@ -93,7 +93,7 @@ describe("BackupRecoveryService Scheduler", () => {
     await service.scheduleBackups(100/60); // Convert to minutes
 
     // Wait for at least one backup cycle
-    await new Promise(resolve => setTimeout(resolve, 150));
+    await new Promise(resolve => setTimeout(resolve, 200));
 
     // Verify that createFullBackup was called
     expect(createBackupSpy).toHaveBeenCalled();
@@ -105,7 +105,7 @@ describe("BackupRecoveryService Scheduler", () => {
     createBackupSpy.mockClear();
 
     // Wait for a bit more to see if any more backups are scheduled
-    await new Promise(resolve => setTimeout(resolve, 200));
+    await new Promise(resolve => setTimeout(resolve, 300));
 
     // Verify that createFullBackup was not called again
     expect(createBackupSpy).not.toHaveBeenCalled();

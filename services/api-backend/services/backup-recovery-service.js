@@ -290,7 +290,7 @@ export class BackupRecoveryService {
           error: error.message,
         });
       }
-    }, intervalMinutes * 60 * 1000);
+    }, Math.max(intervalMinutes, 0.1) * 60 * 1000); // Minimum 6 seconds
 
     logger.info('📅 [BackupRecovery] Backup scheduler started', {
       intervalMinutes,
