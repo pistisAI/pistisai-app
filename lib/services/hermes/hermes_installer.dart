@@ -289,7 +289,7 @@ class HermesInstaller {
 
     final installDir = await _installDir();
     final hermesExe = platform.installHermes(installDir);
-    final setupScript = platform.setupScript(installDir);
+    final setupCommand = platform.setupCommand(installDir);
 
     /// The failure for a command that did not finish, or null when it did.
     HermesReadinessReport? interrupted(
@@ -404,8 +404,8 @@ class HermesInstaller {
     stop = budgetOrCancel(HermesStepId.setup);
     if (stop != null) return stop;
     final made = await platform.run(
-      'bash',
-      <String>[setupScript, '--runtime-only'],
+      setupCommand.$1,
+      setupCommand.$2,
       environment: await _runtimeEnv(),
       timeout: stepTimeout(_setupCap)!,
       cancel: cancel,

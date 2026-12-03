@@ -20,7 +20,8 @@ class _UnsupportedPlatform implements HermesInstallPlatform {
   String installHermes(String installDir) => '';
 
   @override
-  String setupScript(String installDir) => '';
+  (String, List<String>) setupCommand(String installDir) =>
+      ('', const <String>[]);
 
   @override
   Future<bool> fileExists(String path) async => false;

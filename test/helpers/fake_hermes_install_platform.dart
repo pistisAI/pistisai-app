@@ -29,7 +29,8 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   @override
   String installHermes(String installDir) => '$installDir/.hermes/bin/hermes';
   @override
-  String setupScript(String installDir) => '$installDir/setup-hermes.sh';
+  (String, List<String>) setupCommand(String installDir) =>
+      ('bash', <String>['$installDir/setup-hermes.sh', '--runtime-only']);
   @override
   Future<bool> fileExists(String path) async => files.contains(path);
   @override

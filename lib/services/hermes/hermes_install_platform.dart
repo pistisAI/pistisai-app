@@ -55,11 +55,13 @@ abstract class HermesInstallPlatform {
   Future<String> resolveSupportDirectory();
 
   /// The `hermes` launcher inside a clone the app installed
-  /// (`<installDir>/.hermes/bin/hermes`).
+  /// (`<installDir>/.hermes/bin/hermes`, `hermes.cmd` on Windows).
   String installHermes(String installDir);
 
-  /// The clone's own `setup-hermes.sh`, run as-is (never patched).
-  String setupScript(String installDir);
+  /// How to run the clone's own setup script in runtime-only mode, as
+  /// `(program, arguments)`. POSIX: `bash setup-hermes.sh --runtime-only`;
+  /// Windows: `powershell … setup-hermes.ps1 -RuntimeOnly`.
+  (String, List<String>) setupCommand(String installDir);
 
   Future<bool> fileExists(String path);
   Future<void> createDirectory(String path);

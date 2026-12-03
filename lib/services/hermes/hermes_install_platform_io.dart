@@ -13,7 +13,8 @@ HermesInstallPlatform createHermesInstallPlatform() =>
 /// Windows path (setup-hermes.ps1, a `.cmd` launcher) is not exercised yet.
 class _IoHermesInstallPlatform implements HermesInstallPlatform {
   @override
-  bool get isSupported => Platform.isLinux || Platform.isMacOS;
+  bool get isSupported =>
+      Platform.isLinux || Platform.isMacOS || Platform.isWindows;
 
   @override
   String join(String a, String b) => '$a${Platform.pathSeparator}$b';
@@ -25,11 +26,24 @@ class _IoHermesInstallPlatform implements HermesInstallPlatform {
   }
 
   @override
-  String installHermes(String installDir) =>
-      join(join(join(installDir, '.hermes'), 'bin'), 'hermes');
+  String installHermes(String installDir) => Platform.isWindows
+      ? join(join(join(installDir, '.hermes'), 'bin'), 'hermes.cmd')
+      : join(join(join(installDir, '.hermes'), 'bin'), 'hermes');
 
   @override
-  String setupScript(String installDir) => join(installDir, 'setup-hermes.sh');
+  (String, List<String>) setupCommand(String installDir) => Platform.isWindows
+      ? (
+          'powershell',
+          <String>[
+            '-NoProfile',
+            '-ExecutionPolicy',
+            'Bypass',
+            '-File',
+            join(installDir, 'setup-hermes.ps1'),
+            '-RuntimeOnly',
+          ],
+        )
+      : ('bash', <String>[join(installDir, 'setup-hermes.sh'), '--runtime-only']);
 
   @override
   Future<bool> fileExists(String path) => File(path).exists();
