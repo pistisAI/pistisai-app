@@ -88,5 +88,18 @@ if ! run_flutter 2>&1 | tee "$log"; then
   summary "- **FAILED**: see the acceptance log artifact."
   exit 1
 fi
+# The audit line is printed by the last test in all_test.dart (#1347). A log
+# without it means the audit did not run, which is a failure, not a pass.
+audit_line="$(grep -m1 'EGRESS AUDIT profile=' "$log" || true)"
+if [ -z "$audit_line" ]; then
+  echo "== acceptance FAILED: the egress audit line is missing from $log"
+  summary "- **FAILED**: the egress audit did not run."
+  exit 1
+fi
+audit_line="${audit_line#*EGRESS AUDIT }"
+echo "== egress audit: $audit_line"
+summary "- egress audit (app process, recording proxy on loopback): \`$audit_line\`"
+summary "- not covered by the audit: the Hermes runtime and the model server (separate processes)"
+
 echo "== acceptance PASSED (profile $profile, model path $model_path)"
 summary "- result: passed (runtime health$([ "$HERMES_MODEL_ROUTE" = configured ] && echo ' and chat turn'))"
