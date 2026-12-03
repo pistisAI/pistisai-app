@@ -1066,7 +1066,9 @@ reasons.push('file_missing');
       const retentionMs = this.retentionDays * MS_PER_DAY;
       const toKeep = new Set();
       for (const backup of backups) {
-        if (toKeep.size >= this.maxBackups) break;
+        if (toKeep.size >= this.maxBackups) {
+          break;
+        }
         if (now - new Date(backup.startTime).getTime() <= retentionMs) {
           toKeep.add(backup.backupId);
         }
