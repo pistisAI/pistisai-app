@@ -35,7 +35,7 @@ jobs:
             -Dgreenmail.setup.test.smtp
             -Dgreenmail.setup.test.imap
             -Dgreenmail.hostname=0.0.0.0
-            -Dgreenmail.users=triage:throwaway-test-pw@example.com
+            -Dgreenmail.users=triage:throwaway-test-pw@example.com,boxa:throwaway-test-pw@example.com,boxb:throwaway-test-pw@example.com,boss:throwaway-test-pw@example.com,team:throwaway-test-pw@example.com,promo:throwaway-test-pw@example.com
         ports:
           - 127.0.0.1:3025:3025
           - 127.0.0.1:3143:3143
@@ -74,4 +74,6 @@ jobs:
           flutter test --reporter expanded test/connectors/triage/email_triage_real_imap_test.dart | tee test-output.txt
           # A skipped test would also exit 0; require that it really ran.
           grep -q "All tests passed" test-output.txt
+          # Both tests must have run, the J3 one (#1334) by name.
+          grep -q "J3: two mailboxes are triaged, drafts stay in the app, nothing is sent" test-output.txt
           if grep -qE "~[0-9]" test-output.txt; then echo "test was skipped"; exit 1; fi

@@ -51,14 +51,15 @@ class _Vault implements ConnectorCredentialVault {
 
 class _Store implements ConnectorAccountStore {
   final Map<String, ConnectorAccount> accounts = {};
+  final Map<String, bool> writes = {};
   @override
   Future<ConnectorAccount?> load(String id) async => accounts[id];
   @override
   Future<void> save(ConnectorAccount a) async => accounts[a.id] = a;
   @override
-  Future<bool> writesEnabled(String id) async => false;
+  Future<bool> writesEnabled(String id) async => writes[id] ?? false;
   @override
-  Future<void> setWritesEnabled(String id, bool v) async {}
+  Future<void> setWritesEnabled(String id, bool v) async => writes[id] = v;
 }
 
 /// Minimal SMTP delivery into the container (no auth; GreenMail accepts it).
@@ -68,6 +69,7 @@ Future<void> _deliver(
   required String from,
   required String subject,
   required String body,
+  String to = _address,
 }) async {
   final socket = await Socket.connect(host, port);
   final lines = StreamIterator(
@@ -93,10 +95,10 @@ Future<void> _deliver(
   await expectCode('220');
   await send('HELO localhost', '250');
   await send('MAIL FROM:<$from>', '250');
-  await send('RCPT TO:<$_address>', '250');
+  await send('RCPT TO:<$to>', '250');
   await send('DATA', '354');
   socket.write(
-    'From: $from\r\nTo: $_address\r\nSubject: $subject\r\n'
+    'From: $from\r\nTo: $to\r\nSubject: $subject\r\n'
     'Date: Tue, 01 Dec 2026 12:00:00 +0000\r\n'
     'Content-Type: text/plain; charset=utf-8\r\n\r\n$body\r\n.\r\n',
   );
@@ -104,6 +106,71 @@ Future<void> _deliver(
   await send('QUIT', '221');
   await lines.cancel();
   await socket.close();
+}
+
+/// A raw IMAP probe, independent of the app: logs in as [user] and returns the
+/// message count of every folder on the server. This is how the test sees what
+/// the disposable server actually holds (delivered mail, Sent, Drafts).
+Future<Map<String, int>> _serverFolders(
+  String host,
+  int port,
+  String user,
+) async {
+  final socket = await Socket.connect(host, port);
+  final lines = StreamIterator(
+    utf8.decoder.bind(socket).transform(const LineSplitter()),
+  );
+  var tag = 0;
+  Future<List<String>> command(String text) async {
+    final id = 'p${++tag}';
+    socket.write('$id $text\r\n');
+    final out = <String>[];
+    while (await lines.moveNext().timeout(const Duration(seconds: 10))) {
+      final line = lines.current;
+      if (line.startsWith('$id ')) {
+        if (!line.startsWith('$id OK')) {
+          throw StateError('IMAP "$text" failed: $line');
+        }
+        return out;
+      }
+      out.add(line);
+    }
+    throw StateError('IMAP closed during "$text"');
+  }
+
+  try {
+    await lines.moveNext().timeout(const Duration(seconds: 10));
+    await command('LOGIN $user $_password');
+    final names = <String>[];
+    for (final line in await command('LIST "" "*"')) {
+      final match = RegExp(r'^\* LIST \(.*?\) \S+ "?([^"]+)"?$')
+          .firstMatch(line);
+      if (match != null) names.add(match.group(1)!.trim());
+    }
+    final counts = <String, int>{};
+    for (final name in names) {
+      final status = await command('STATUS "$name" (MESSAGES)');
+      final count = RegExp(r'MESSAGES (\d+)').firstMatch(status.join(' '));
+      counts[name] = int.parse(count!.group(1)!);
+    }
+    await command('LOGOUT');
+    return counts;
+  } finally {
+    await lines.cancel();
+    socket.destroy();
+  }
+}
+
+/// Source lines of every Dart file under [path], comments removed.
+List<String> _codeLines(String path) {
+  final out = <String>[];
+  for (final file in Directory(path).listSync(recursive: true)) {
+    if (file is! File || !file.path.endsWith('.dart')) continue;
+    for (final line in file.readAsLinesSync()) {
+      if (!line.trimLeft().startsWith('//')) out.add('${file.path}: $line');
+    }
+  }
+  return out;
 }
 
 Future<void> _waitForPort(String host, int port) async {
@@ -114,8 +181,7 @@ Future<void> _waitForPort(String host, int port) async {
         host,
         port,
         timeout: const Duration(seconds: 2),
-      ))
-          .destroy();
+      )).destroy();
       return;
     } catch (_) {
       if (DateTime.now().isAfter(deadline)) rethrow;
@@ -153,13 +219,7 @@ void main() {
         ),
       ];
       for (final m in mails) {
-        await _deliver(
-          server,
-          smtpPort,
-          from: m.$1,
-          subject: m.$2,
-          body: m.$3,
-        );
+        await _deliver(server, smtpPort, from: m.$1, subject: m.$2, body: m.$3);
       }
 
       final vault = _Vault();
@@ -187,10 +247,10 @@ void main() {
         newAccountId: () => 'imap-1',
       );
       EmailTriageController triage() => EmailTriageController(
-            imap: imap,
-            audit: audit,
-            classifierFactory: () => const KeywordRuleClassifier(),
-          );
+        imap: imap,
+        audit: audit,
+        classifierFactory: () => const KeywordRuleClassifier(),
+      );
 
       final connected = await imap.connect(
         ImapConnectionSettings(
@@ -214,14 +274,11 @@ void main() {
         },
       );
 
-      List<Map<String, dynamic>> decisions(
-        List<dynamic> all,
-      ) =>
-          [
-            for (final r in all)
-              if (r.action == EmailTriageService.decisionAction)
-                jsonDecode(r.detailsJson! as String) as Map<String, dynamic>,
-          ];
+      List<Map<String, dynamic>> decisions(List<dynamic> all) => [
+        for (final r in all)
+          if (r.action == EmailTriageService.decisionAction)
+            jsonDecode(r.detailsJson! as String) as Map<String, dynamic>,
+      ];
       final rows = decisions(await audit.list());
       expect(rows, hasLength(3));
       expect(
@@ -247,6 +304,212 @@ void main() {
         decisions(await audit.list()),
         hasLength(3),
         reason: 'no new decisions after revoke',
+      );
+    },
+    skip: skip,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  // Journey J3 (#1334): two mailboxes, triage, drafts, and nothing is sent.
+  // Uses its own GreenMail users so it cannot disturb the test above.
+  test(
+    'J3: two mailboxes are triaged, drafts stay in the app, nothing is sent',
+    () async {
+      final server = host!;
+      await _waitForPort(server, imapPort);
+      await _waitForPort(server, smtpPort);
+
+      // Seed two mailboxes over SMTP.
+      const seeded = {
+        'boxa': [
+          (
+            'boss@example.com',
+            'URGENT: contract deadline today',
+            'Please sign immediately.',
+          ),
+          ('team@example.com', 'Weekly notes', 'Notes from the meeting.'),
+        ],
+        'boxb': [
+          (
+            'promo@example.com',
+            'You have won a free gift',
+            'Click here to claim. Unsubscribe any time.',
+          ),
+          (
+            'boss@example.com',
+            'URGENT: invoice overdue',
+            'Final notice, pay immediately.',
+          ),
+        ],
+      };
+      for (final entry in seeded.entries) {
+        for (final m in entry.value) {
+          await _deliver(
+            server,
+            smtpPort,
+            from: m.$1,
+            subject: m.$2,
+            body: m.$3,
+            to: '${entry.key}@example.com',
+          );
+        }
+      }
+      // Positive control for the "nothing was sent" probe: one mail the test
+      // itself puts in each reply recipient's inbox. If the app sent a reply
+      // over SMTP, these counts would rise; if the probe were blind, the
+      // control mail would not show.
+      const repliedTo = ['boss', 'team', 'promo'];
+      for (final user in repliedTo) {
+        await _deliver(
+          server,
+          smtpPort,
+          from: 'control@example.com',
+          subject: 'control',
+          body: 'control',
+          to: '$user@example.com',
+        );
+      }
+      Future<Map<String, Map<String, int>>> serverState() async => {
+        for (final user in [...seeded.keys, ...repliedTo])
+          user: await _serverFolders(server, imapPort, user),
+      };
+      final before = await serverState();
+      for (final user in repliedTo) {
+        expect(before[user], {'INBOX': 1}, reason: 'control mail for $user');
+      }
+      expect(before['boxa'], {'INBOX': 2});
+      expect(before['boxb'], {'INBOX': 2});
+
+      final vault = _Vault();
+      final gate = ApprovalGateService();
+      final db = LocalBrain.withExecutor(NativeDatabase.memory());
+      addTearDown(() async {
+        gate.dispose();
+        await db.close();
+      });
+      final audit = AgentActionAuditService(database: db);
+      final client = ImapConnectorClient(sessionFactory: EnoughMailSession.new);
+      var ops = 0;
+      var ids = 0;
+      final imap = ImapConnectorController(
+        service: ConnectorService(
+          adapter: const ImapConnectorAdapter(),
+          client: client,
+          vault: vault,
+          store: _Store(),
+          gate: gate,
+          clock: () => DateTime.utc(2026, 12, 1, 12),
+        ),
+        client: client,
+        vault: vault,
+        operationId: () => 'op-${++ops}',
+        newAccountId: () => 'imap-j3-${++ids}',
+      );
+      final triage = EmailTriageController(
+        imap: imap,
+        audit: audit,
+        classifierFactory: () => const KeywordRuleClassifier(),
+      );
+
+      // J3 step 1: two mailboxes connected, drafts switched on for both.
+      final accountIds = <String, String>{};
+      for (final user in seeded.keys) {
+        final connected = await imap.connect(
+          ImapConnectionSettings(
+            host: server,
+            port: imapPort,
+            username: user,
+            password: _password,
+            security: ImapSecurity.none,
+          ),
+          allowDrafts: true,
+        );
+        expect(
+          connected.outcome,
+          ImapConnectOutcome.connected,
+          reason: '$user ${connected.failure}',
+        );
+        accountIds[user] = connected.accountId!;
+      }
+      expect((await imap.accounts()).map((a) => a.alias), ['boxa', 'boxb']);
+
+      // J3 step 2: triage reads both mailboxes and classifies the real mails.
+      final runs = await triage.runAll();
+      expect(runs.map((r) => r.alias), ['boxa', 'boxb']);
+      for (final run in runs) {
+        expect(run.result.status, TriageRunStatus.completed, reason: run.alias);
+      }
+      Map<String, TriageCategory> bySubject(String user) => {
+        for (final i in runs.firstWhere((r) => r.alias == user).result.items)
+          i.subject: i.decision.category,
+      };
+      expect(bySubject('boxa'), {
+        'URGENT: contract deadline today': TriageCategory.urgent,
+        'Weekly notes': TriageCategory.routine,
+      });
+      expect(bySubject('boxb'), {
+        'You have won a free gift': TriageCategory.spam,
+        'URGENT: invoice overdue': TriageCategory.urgent,
+      });
+
+      // J3 step 3: a draft reply per message, under its own mailbox.
+      for (final run in runs) {
+        for (final item in run.result.items) {
+          expect(item.accountId, run.accountId);
+          expect(
+            await triage.createDraft(item, body: 'Draft reply, not sent.'),
+            DraftOutcome.saved,
+            reason: item.subject,
+          );
+        }
+      }
+      for (final user in seeded.keys) {
+        final drafts = await client.drafts.list(accountIds[user]!);
+        expect(drafts.map((d) => d.subject).toSet(), {
+          for (final m in seeded[user]!) 'Re: ${m.$2}',
+        }, reason: 'drafts of $user');
+        expect(drafts, hasLength(2));
+      }
+
+      // J3 step 4: nothing was sent. The server holds exactly what it held
+      // before: no delivered reply at any recipient, no Sent or Drafts folder
+      // or any other mailbox write on the two triaged accounts.
+      expect(await serverState(), before);
+
+      // ... and the app side agrees: no approval was requested (every send
+      // goes through the approval gate), the adapter has no send scope, and
+      // the app has no SMTP client.
+      expect(gate.pendingRequests, isEmpty);
+      expect(gate.auditTrail, isEmpty);
+      expect(const ImapConnectorAdapter().canSend, isFalse);
+      expect(
+        ImapConnectorAdapter.scopes.map((s) => s.access),
+        isNot(contains(ConnectorAccess.send)),
+      );
+      final code = _codeLines('lib');
+      final smtp = RegExp(
+        r'SmtpClient|enough_mail/smtp|enough_mail_smtp|\bSMTP\b|smtp://',
+        caseSensitive: false,
+      );
+      expect(
+        code.where((l) => smtp.hasMatch(l) && l.contains('connectors')),
+        isEmpty,
+        reason: 'the connectors have no SMTP path',
+      );
+      expect(
+        code.where(
+          (l) =>
+              l.contains('SmtpClient') ||
+              l.contains('package:enough_mail/smtp'),
+        ),
+        isEmpty,
+        reason: 'no SMTP client anywhere in the app',
+      );
+      expect(
+        _codeLines('lib/connectors/triage')
+            .where((l) => RegExp(r'\.send\(').hasMatch(l)),
+        isEmpty,
+        reason: 'triage never calls the connector send path',
       );
     },
     skip: skip,
