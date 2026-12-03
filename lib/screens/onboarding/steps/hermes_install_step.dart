@@ -266,7 +266,6 @@ class _HermesInstallStepState extends State<HermesInstallStep> {
     HermesReadinessReport report,
     HermesInstallFailure failure,
   ) {
-    final product = Brand.current.productName;
     switch (failure.kind) {
       case HermesInstallFailureKind.notConfirmed:
       case HermesInstallFailureKind.unsupportedPlatform:
@@ -278,10 +277,6 @@ class _HermesInstallStepState extends State<HermesInstallStep> {
         );
       case HermesInstallFailureKind.venvFailed:
         return l10n.hermesFailVenv;
-      case HermesInstallFailureKind.downloadFailed:
-        return l10n.hermesFailDownload;
-      case HermesInstallFailureKind.hashMismatch:
-        return l10n.hermesFailHash(product);
       case HermesInstallFailureKind.installFailed:
         return l10n.hermesFailInstall;
       case HermesInstallFailureKind.versionMismatch:
@@ -303,10 +298,6 @@ class _HermesInstallStepState extends State<HermesInstallStep> {
         return l10n.hermesStepPython;
       case HermesStepId.venv:
         return l10n.hermesStepVenv;
-      case HermesStepId.download:
-        return l10n.hermesStepDownload;
-      case HermesStepId.verifyHash:
-        return l10n.hermesStepVerifyHash;
       case HermesStepId.install:
         return l10n.hermesStepInstall;
       case HermesStepId.verifyVersion:

@@ -7,21 +7,39 @@ import 'package:flutter/services.dart';
 const String kSupportedHermesAsset =
     'assets/pistisai/hermes/supported-hermes.json';
 
-/// The one Hermes release this build of the app supports.
+/// The one Hermes release this build of the app was tested with.
+///
+/// The pin follows the GitHub release channel
+/// (github.com/NousResearch/hermes-agent/releases): [version] is the release
+/// number, [commit] is the exact commit that tag resolves to, and [source] is
+/// the release page. Because Hermes no longer publishes a PyPI wheel its
+/// `setup.py` refuses non-Nix wheel/sdist builds), the installer points pip at
+/// `git+https://github.com/NousResearch/hermes-agent@<commit>` and the commit
+/// hash is the integrity anchor that the wheel signature used to be.
 class HermesPin {
   const HermesPin({
     required this.package,
     required this.version,
+    required this.commit,
     required this.pythonMin,
     required this.pythonMaxExclusive,
-    required this.wheelSha256,
+    this.source = '',
     this.extraRequirements = const <String>[],
     this.apiHost = '127.0.0.1',
     this.apiPort = 8642,
   });
 
   final String package;
+
+  /// Release number, e.g. `0.23.6`, without the `v` prefix.
   final String version;
+
+  /// Exact commit the pinned release resolves to (40 hex chars, lowercase).
+  final String commit;
+
+  /// Human-readable release page, e.g.
+  /// `https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6`.
+  final String source;
 
   /// Lowest supported Python as `major.minor`.
   final String pythonMin;
@@ -29,10 +47,8 @@ class HermesPin {
   /// First Python that is not supported, as `major.minor`.
   final String pythonMaxExclusive;
 
-  /// SHA-256 of the pinned wheel, checked before anything is installed.
-  final String wheelSha256;
-
-  /// Extra pip requirements the gateway API server needs.
+  /// Extra pip requirements the gateway API server needs, beyond what Hermes
+  /// itself declares.
   final List<String> extraRequirements;
 
   final String apiHost;
@@ -56,18 +72,19 @@ class HermesPin {
     if (HermesVersion.tryParse(version) == null) {
       throw FormatException('Hermes manifest: bad version "$version"');
     }
-    final sha = text(json['wheelSha256'], 'wheelSha256').toLowerCase();
-    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) {
-      throw const FormatException('Hermes manifest: bad wheelSha256');
+    final commit = text(json['commit'], 'commit').toLowerCase();
+    if (!RegExp(r'^[0-9a-f]{40}$').hasMatch(commit)) {
+      throw const FormatException('Hermes manifest: bad commit hash');
     }
     final extras = json['extraRequirements'];
     final port = json['apiPort'];
     return HermesPin(
       package: text(json['package'], 'package'),
       version: version,
+      commit: commit,
+      source: (json['source'] as String? ?? '').trim(),
       pythonMin: text(python['min'], 'python.min'),
       pythonMaxExclusive: text(python['maxExclusive'], 'python.maxExclusive'),
-      wheelSha256: sha,
       extraRequirements: extras is List
           ? extras.whereType<String>().toList()
           : const [],
@@ -94,8 +111,13 @@ class HermesPin {
     return HermesPin.fromJsonString(source);
   }
 
-  /// `pip install` requirement for the pinned package.
-  String get requirement => '$package==$version';
+  /// The `git+https` source pip installs from: the pinned commit, which is
+  /// immutable and is the integrity anchor for what gets installed.
+  String get gitUrl =>
+      'git+https://github.com/NousResearch/hermes-agent@$commit';
+
+  /// `pip install` requirement for the pinned commit.
+  String get requirement => '$package @ $gitUrl';
 
   /// How an installed version relates to this pin.
   HermesVersionRelation compare(String? installed) {
@@ -130,7 +152,8 @@ enum HermesVersionRelation {
   /// Older than the supported version: offer an update.
   olderThanPin,
 
-  /// Newer than the supported version: not tested with this app.
+  /// Newer than the supported version: supported. A newer Hermes is the normal,
+  /// desired state, never a warning and never a downgrade.
   newerThanPin,
 }
 

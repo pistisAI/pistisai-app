@@ -1,7 +1,7 @@
 import 'package:pistisai/services/hermes/hermes_install_platform.dart';
 
-const String kFakeHermesWheelSha =
-    'bd0bac012aee38a60894781f4597dc29ee7bedb3448540249921f10d3bef327f';
+const String kFakeHermesCommit =
+    'a6d60eda2aa6d0bf59189a79647ca8e35600a141';
 
 /// Runs nothing on the machine: every command is answered by [script].
 class FakeHermesInstallPlatform implements HermesInstallPlatform {
@@ -16,7 +16,7 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   /// Answers by substring of the full command line, first match wins.
   final List<(String, HermesProcessResult)> script =
       <(String, HermesProcessResult)>[];
-  String wheelHash = kFakeHermesWheelSha;
+  String wheelHash = kFakeHermesCommit;
   String? existingHermes;
   bool startOk = true;
   void Function(String commandLine)? onRun;
@@ -43,7 +43,7 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   Future<String> sha256OfFile(String path) async => wheelHash;
   @override
   Future<List<String>> listFiles(String directory, String suffix) async =>
-      <String>['$directory/hermes_agent-0.19.0-py3-none-any.whl'];
+      <String>['$directory/hermes_agent-0.23.6-py3-none-any.whl'];
   @override
   List<List<String>> pythonCandidates() => const <List<String>>[
     <String>['python3.12'],

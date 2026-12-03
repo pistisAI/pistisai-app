@@ -13,10 +13,6 @@ enum HermesInstallFailureKind {
   /// No Python in the supported range was found.
   pythonMissing,
   venvFailed,
-  downloadFailed,
-
-  /// The downloaded wheel is not the one the manifest pins.
-  hashMismatch,
   installFailed,
 
   /// pip finished but the installed version is not the pinned one.
@@ -39,8 +35,6 @@ class HermesInstallFailure {
 enum HermesStepId {
   python,
   venv,
-  download,
-  verifyHash,
   install,
   verifyVersion,
   start,
@@ -125,7 +119,13 @@ class HermesInspection {
   final bool running;
   final String? runningVersion;
 
-  bool get needsInstall => supported && relation != HermesVersionRelation.match;
+  /// Whether the wizard should offer the install button. A newer Hermes than
+  /// the pin is supported, so only nothing, an older version, or an unreadable
+  /// version are installable — never an ahead-of-pin install (no downgrade).
+  bool get needsInstall =>
+      supported &&
+      relation != HermesVersionRelation.match &&
+      relation != HermesVersionRelation.newerThanPin;
 }
 
 /// Detects, installs and checks the one supported Hermes version.
@@ -211,18 +211,19 @@ class HermesInstaller {
     );
   }
 
-  /// Version of the pinned package inside [venvDir], read without network.
+  /// Version of the installed Hermes inside [venvDir], read without network.
+  ///
+  /// Reads `hermes --version` rather than importlib.metadata: a source install
+  /// does not set a real package version in metadata (Hermes stamps its version
+  /// from git), so the CLI output is the source of truth.
   Future<String?> _packageVersion(String venvDir) async {
-    final result = await platform.run(platform.venvPython(venvDir), <String>[
-      '-I',
-      '-c',
-      "import importlib.metadata as m; print(m.version('${pin.package}'))",
+    final result = await platform.run(platform.venvHermes(venvDir), <String>[
+      '--version',
     ], timeout: _quickCap);
     if (!result.succeeded) {
       return null;
     }
-    final text = result.stdout.trim();
-    return text.isEmpty ? null : text;
+    return HermesVersion.findIn('${result.stdout}\n${result.stderr}');
   }
 
   /// Install the pinned version, start it on loopback and check it.
@@ -383,75 +384,16 @@ class HermesInstaller {
       );
     }
 
-    // 3. Download the pinned wheel only. This is the one network step.
-    final downloadDir = platform.join(venvDir, 'download');
-    await platform.deletePath(downloadDir);
-    await platform.createDirectory(downloadDir);
-    onStep?.call(HermesStepId.download);
-    stop = budgetOrCancel(HermesStepId.download);
-    if (stop != null) return stop;
+    // 3. Install the pinned release from its GitHub tag. There is no PyPI
+    //    wheel anymore (Hermes refuses non-Nix wheel/sdist builds), so pip
+    //    installs straight from the pinned commit. The commit hash is the
+    //    integrity anchor; pip then installs the package and its dependencies.
     final pipBase = <String>[
       '-m',
       'pip',
       '--disable-pip-version-check',
       '--no-input',
     ];
-    final downloaded = await platform.run(
-      venvPython,
-      <String>[
-        ...pipBase,
-        'download',
-        pin.requirement,
-        '--no-deps',
-        '--only-binary=:all:',
-        '--dest',
-        downloadDir,
-        '--quiet',
-      ],
-      timeout: stepTimeout(_pipCap)!,
-      cancel: cancel,
-    );
-    stop = interrupted(downloaded, HermesStepId.download);
-    if (stop != null) return stop;
-    if (!downloaded.succeeded) {
-      return fail(
-        HermesInstallFailureKind.downloadFailed,
-        tail(downloaded),
-        step: HermesStepId.download,
-      );
-    }
-    final wheels = await platform.listFiles(downloadDir, '.whl');
-    if (wheels.length != 1) {
-      return fail(
-        HermesInstallFailureKind.downloadFailed,
-        'Expected one wheel, found ${wheels.length}.',
-        step: HermesStepId.download,
-      );
-    }
-    steps.add(
-      HermesStepResult(
-        HermesStepId.download,
-        HermesStepStatus.done,
-        pin.requirement,
-      ),
-    );
-
-    // 4. The wheel must be the one the manifest pins.
-    onStep?.call(HermesStepId.verifyHash);
-    final actual = (await platform.sha256OfFile(wheels.single)).toLowerCase();
-    if (actual != pin.wheelSha256) {
-      await platform.deletePath(downloadDir);
-      return fail(
-        HermesInstallFailureKind.hashMismatch,
-        'SHA-256 is $actual, expected ${pin.wheelSha256}. Nothing was installed.',
-        step: HermesStepId.verifyHash,
-      );
-    }
-    steps.add(
-      HermesStepResult(HermesStepId.verifyHash, HermesStepStatus.done, actual),
-    );
-
-    // 5. Install the verified wheel and its dependencies.
     onStep?.call(HermesStepId.install);
     stop = budgetOrCancel(HermesStepId.install);
     if (stop != null) return stop;
@@ -461,7 +403,7 @@ class HermesInstaller {
         ...pipBase,
         'install',
         '--quiet',
-        wheels.single,
+        pin.requirement,
         ...pin.extraRequirements,
       ],
       timeout: stepTimeout(_pipCap)!,
@@ -469,7 +411,6 @@ class HermesInstaller {
     );
     stop = interrupted(installed, HermesStepId.install);
     if (stop != null) return stop;
-    await platform.deletePath(downloadDir);
     if (!installed.succeeded) {
       return fail(
         HermesInstallFailureKind.installFailed,

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Install exactly the Hermes version the product supports into a venv.
+# Install exactly the Hermes release the product supports into a venv.
 #
-# The version, the wheel hash, the Python range and the extra requirement all
+# The version, the pinned commit, the Python range and the extra requirement all
 # come from assets/pistisai/hermes/supported-hermes.json, the one place the app
 # installer (lib/services/hermes/hermes_installer.dart) and CI both read.
-# Same steps as the app: venv, pip download of the pinned wheel only, SHA-256
-# check, pip install of that wheel, version check. Headless, no prompts.
+# Same steps as the app: venv, pip install of the pinned release from its GitHub
+# commit, version check. Headless, no prompts.
 #
 # Usage: scripts/hermes/install-hermes.sh --venv DIR [--verify-only]
 # Env:   HERMES_MANIFEST  alternative manifest path (used by CI to prove the
@@ -40,14 +40,19 @@ PY
 
 package="$(field package)"
 version="$(field version)"
+commit="$(field commit)"
 py_min="$(field python.min)"
 py_max="$(field python.maxExclusive)"
-wheel_sha="$(field wheelSha256)"
 mapfile -t extras < <(field extraRequirements)
 
+# The pinned commit is the integrity anchor; the tag number only matters for the
+# version check below. Hermes no longer publishes a PyPI wheel, so pip installs
+# straight from the release commit.
+spec="$package @ git+https://github.com/NousResearch/hermes-agent@$commit"
+
 installed_version() {
-  "$venv/bin/python" -I -c \
-    "import importlib.metadata as m; print(m.version('$package'))" 2>/dev/null || true
+  "$venv/bin/hermes" --version 2>/dev/null \
+    | sed -nE 's/.*v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' | head -n 1 || true
 }
 
 verify_version() {
@@ -93,40 +98,7 @@ echo "Using $python_bin ($("$python_bin" --version 2>&1))"
 "$python_bin" -m venv "$venv"
 pip=("$venv/bin/python" -m pip --disable-pip-version-check --no-input)
 
-download_dir="$(mktemp -d)"
-trap 'rm -rf "$download_dir"' EXIT
-
-echo "Downloading $package==$version (wheel only, no dependencies)"
-"${pip[@]}" download "$package==$version" --no-deps --only-binary=:all: \
-  --dest "$download_dir" --quiet
-
-shopt -s nullglob
-wheels=("$download_dir"/*.whl)
-if [ "${#wheels[@]}" -ne 1 ]; then
-  echo "FAIL: expected exactly one wheel, got ${#wheels[@]}" >&2
-  exit 1
-fi
-actual_sha="$("$venv/bin/python" -I -c \
-  "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" "${wheels[0]}")"
-if [ "$actual_sha" != "$wheel_sha" ]; then
-  echo "FAIL: wheel SHA-256 mismatch: got $actual_sha, expected $wheel_sha" >&2
-  exit 1
-fi
-echo "Wheel SHA-256 verified"
-
-echo "Installing the verified wheel and its dependencies"
-"${pip[@]}" install --quiet "${wheels[0]}" "${extras[@]}"
-
-# The extra requirement must still be what Hermes itself pins, so a version
-# bump cannot leave a stale pin behind.
-for extra in "${extras[@]}"; do
-  "$venv/bin/python" -I - "$package" "$extra" <<'PY'
-import importlib.metadata as m, sys
-package, extra = sys.argv[1], sys.argv[2].replace(" ", "")
-declared = [r.split(";")[0].replace(" ", "") for r in (m.requires(package) or [])]
-if extra not in declared:
-    sys.exit(f"FAIL: {extra} is not a requirement declared by {package}")
-PY
-done
+echo "Installing $package from GitHub commit $commit"
+"${pip[@]}" install --quiet "$spec" "${extras[@]}"
 
 verify_version

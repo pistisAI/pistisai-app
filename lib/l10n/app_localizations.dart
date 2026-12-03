@@ -9574,7 +9574,7 @@ abstract class AppLocalizations {
   /// No description provided for @hermesInstallIntro.
   ///
   /// In en, this message translates to:
-  /// **'{product} works with Hermes, the agent that runs on this computer. {product} supports Hermes {version}. The only download is the Hermes package and the Python packages it needs, from PyPI, and only after you click Install.'**
+  /// **'{product} works with Hermes, the agent that runs on this computer. {product} was tested with Hermes {version}. A newer Hermes works too. Installing downloads Hermes from its GitHub release, and only after you click Install.'**
   String hermesInstallIntro(String product, String version);
 
   /// No description provided for @hermesInstallChecking.
@@ -9598,19 +9598,19 @@ abstract class AppLocalizations {
   /// No description provided for @hermesInstallMatch.
   ///
   /// In en, this message translates to:
-  /// **'Hermes {version} is installed. This is the version {product} supports.'**
+  /// **'Hermes {version} is installed. This is the version {product} was tested with.'**
   String hermesInstallMatch(String version, String product);
 
   /// No description provided for @hermesInstallOlder.
   ///
   /// In en, this message translates to:
-  /// **'Hermes {installed} is installed. {product} supports {version}. You can install that version.'**
+  /// **'Hermes {installed} is installed. {product} was tested with {version}. You can update to that version.'**
   String hermesInstallOlder(String installed, String product, String version);
 
   /// No description provided for @hermesInstallNewer.
   ///
   /// In en, this message translates to:
-  /// **'Hermes {installed} is installed. {product} was tested with {version}, so some features may not work. You can install the supported version.'**
+  /// **'Hermes {installed} is installed. {product} was tested with {version}, and newer versions work too. Nothing to install.'**
   String hermesInstallNewer(String installed, String product, String version);
 
   /// No description provided for @hermesInstallUnknown.
@@ -9642,18 +9642,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Private environment ready'**
   String get hermesStepVenv;
-
-  /// No description provided for @hermesStepDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'Package downloaded'**
-  String get hermesStepDownload;
-
-  /// No description provided for @hermesStepVerifyHash.
-  ///
-  /// In en, this message translates to:
-  /// **'Package fingerprint checked'**
-  String get hermesStepVerifyHash;
 
   /// No description provided for @hermesStepInstall.
   ///
@@ -9726,18 +9714,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The private environment for Hermes could not be created.'**
   String get hermesFailVenv;
-
-  /// No description provided for @hermesFailDownload.
-  ///
-  /// In en, this message translates to:
-  /// **'The Hermes package could not be downloaded. Check your internet connection, then try again.'**
-  String get hermesFailDownload;
-
-  /// No description provided for @hermesFailHash.
-  ///
-  /// In en, this message translates to:
-  /// **'The downloaded package is not the one {product} expects. Nothing was installed.'**
-  String hermesFailHash(String product);
 
   /// No description provided for @hermesFailInstall.
   ///

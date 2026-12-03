@@ -5588,7 +5588,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hermesInstallIntro(String product, String version) {
-    return '$product works with Hermes, the agent that runs on this computer. $product supports Hermes $version. The only download is the Hermes package and the Python packages it needs, from PyPI, and only after you click Install.';
+    return '$product works with Hermes, the agent that runs on this computer. $product was tested with Hermes $version. A newer Hermes works too. Installing downloads Hermes from its GitHub release, and only after you click Install.';
   }
 
   @override
@@ -5603,17 +5603,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hermesInstallMatch(String version, String product) {
-    return 'Hermes $version is installed. This is the version $product supports.';
+    return 'Hermes $version is installed. This is the version $product was tested with.';
   }
 
   @override
   String hermesInstallOlder(String installed, String product, String version) {
-    return 'Hermes $installed is installed. $product supports $version. You can install that version.';
+    return 'Hermes $installed is installed. $product was tested with $version. You can update to that version.';
   }
 
   @override
   String hermesInstallNewer(String installed, String product, String version) {
-    return 'Hermes $installed is installed. $product was tested with $version, so some features may not work. You can install the supported version.';
+    return 'Hermes $installed is installed. $product was tested with $version, and newer versions work too. Nothing to install.';
   }
 
   @override
@@ -5635,12 +5635,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hermesStepVenv => 'Private environment ready';
-
-  @override
-  String get hermesStepDownload => 'Package downloaded';
-
-  @override
-  String get hermesStepVerifyHash => 'Package fingerprint checked';
 
   @override
   String get hermesStepInstall => 'Packages installed';
@@ -5688,15 +5682,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hermesFailVenv =>
       'The private environment for Hermes could not be created.';
-
-  @override
-  String get hermesFailDownload =>
-      'The Hermes package could not be downloaded. Check your internet connection, then try again.';
-
-  @override
-  String hermesFailHash(String product) {
-    return 'The downloaded package is not the one $product expects. Nothing was installed.';
-  }
 
   @override
   String get hermesFailInstall => 'The Hermes packages could not be installed.';

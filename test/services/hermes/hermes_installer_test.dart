@@ -5,14 +5,12 @@ import 'package:pistisai/services/hermes/hermes_pin.dart';
 
 import '../../helpers/fake_hermes_install_platform.dart';
 
-const String _sha = kFakeHermesWheelSha;
-
 final HermesPin _pin = HermesPin.fromJson(<String, Object?>{
   'package': 'hermes-agent',
-  'version': '0.19.0',
+  'version': '0.23.6',
+  'commit': kFakeHermesCommit,
   'python': <String, Object?>{'min': '3.11', 'maxExclusive': '3.14'},
-  'wheelSha256': _sha,
-  'extraRequirements': <String>['aiohttp==3.14.1'],
+  'extraRequirements': <String>[],
 });
 
 HermesProcessResult _ok(String out) =>
@@ -26,7 +24,7 @@ FakeHermesInstallPlatform _happy() {
   final platform = FakeHermesInstallPlatform();
   platform.script
     ..add(('import sys', _ok('3.12\n')))
-    ..add(('importlib.metadata', _ok('0.19.0\n')));
+    ..add(('--version', _ok('Hermes Agent v0.23.6\n')));
   return platform;
 }
 
@@ -46,7 +44,7 @@ HermesInstaller _installer(
           if (platform.started.isEmpty) return null;
           return HermesHealth(
             ok: true,
-            version: '0.19.0',
+            version: '0.23.6',
             modelIds: apiKey == null
                 ? const <String>[]
                 : const <String>['hermes-agent'],
@@ -82,21 +80,18 @@ void main() {
     test('installed and matching the pin', () async {
       final platform = FakeHermesInstallPlatform()
         ..existingHermes = '/usr/bin/hermes';
-      platform.script.add((
-        '--version',
-        _ok('Hermes Agent v0.19.0 (2026.7.20)\n'),
-      ));
+      platform.script.add(('--version', _ok('Hermes Agent v0.23.6\n')));
       final inspection = await _installer(
         platform,
         probe: _nothingListening,
       ).inspect();
       expect(inspection.relation, HermesVersionRelation.match);
-      expect(inspection.installedVersion, '0.19.0');
+      expect(inspection.installedVersion, '0.23.6');
       expect(inspection.needsInstall, isFalse);
       expect(inspection.appManaged, isFalse);
     });
 
-    test('installed but older than the pin: offer the install', () async {
+    test('installed but older than the pin: offer the update', () async {
       final platform = FakeHermesInstallPlatform()
         ..existingHermes = '/usr/bin/hermes';
       platform.script.add(('--version', _ok('Hermes Agent v0.18.2\n')));
@@ -108,16 +103,16 @@ void main() {
       expect(inspection.needsInstall, isTrue);
     });
 
-    test('installed but newer than the pin is a mismatch too', () async {
+    test('installed but newer than the pin is supported: no install', () async {
       final platform = FakeHermesInstallPlatform()
         ..existingHermes = '/usr/bin/hermes';
-      platform.script.add(('--version', _ok('Hermes Agent v0.20.0\n')));
+      platform.script.add(('--version', _ok('Hermes Agent v0.24.0\n')));
       final inspection = await _installer(
         platform,
         probe: _nothingListening,
       ).inspect();
       expect(inspection.relation, HermesVersionRelation.newerThanPin);
-      expect(inspection.needsInstall, isTrue);
+      expect(inspection.needsInstall, isFalse);
     });
 
     test('an unreadable version is not reported as a match', () async {
@@ -132,7 +127,7 @@ void main() {
       expect(inspection.needsInstall, isTrue);
     });
 
-    test('the app-owned venv is read through the package metadata', () async {
+    test('the app-owned venv is read through `hermes --version`', () async {
       final platform = _happy()..files.add('/app/hermes/venv/bin/hermes');
       final inspection = await _installer(
         platform,
@@ -140,7 +135,7 @@ void main() {
       ).inspect();
       expect(inspection.appManaged, isTrue);
       expect(inspection.relation, HermesVersionRelation.match);
-      expect(platform.commands.single, contains('importlib.metadata'));
+      expect(platform.commands.single, contains('--version'));
     });
 
     test('reports a gateway already answering on loopback', () async {
@@ -148,10 +143,10 @@ void main() {
       final inspection = await _installer(
         platform,
         probe: (host, port, {apiKey}) async =>
-            const HermesHealth(ok: true, version: '0.19.0'),
+            const HermesHealth(ok: true, version: '0.23.6'),
       ).inspect();
       expect(inspection.running, isTrue);
-      expect(inspection.runningVersion, '0.19.0');
+      expect(inspection.runningVersion, '0.23.6');
     });
 
     test('unsupported platform: nothing is probed or run', () async {
@@ -182,25 +177,25 @@ void main() {
     });
 
     test(
-      'success: installs the pin, checks it, starts on loopback, ready',
+      'success: installs the pinned release, checks it, starts on loopback',
       () async {
         final platform = _happy();
         final steps = <HermesStepId>[];
-        final report = await _installer(platform)
-            .install(userConfirmed: true, onStep: steps.add);
+        final report = await _installer(platform).install(
+          userConfirmed: true,
+          onStep: steps.add,
+        );
 
         expect(report.ready, isTrue);
         expect(report.failure, isNull);
-        expect(report.installedVersion, '0.19.0');
-        expect(report.runningVersion, '0.19.0');
+        expect(report.installedVersion, '0.23.6');
+        expect(report.runningVersion, '0.23.6');
         expect(report.healthy, isTrue);
         expect(report.executable, '/app/hermes/venv/bin/hermes');
         expect(report.modelIds, <String>['hermes-agent']);
         expect(report.steps.map((s) => s.id), <HermesStepId>[
           HermesStepId.python,
           HermesStepId.venv,
-          HermesStepId.download,
-          HermesStepId.verifyHash,
           HermesStepId.install,
           HermesStepId.verifyVersion,
           HermesStepId.start,
@@ -208,16 +203,14 @@ void main() {
         ]);
         expect(steps, isNotEmpty);
 
-        final download = platform.commands.firstWhere(
-          (c) => c.contains(' download '),
-        );
-        expect(download, contains('hermes-agent==0.19.0'));
-        expect(download, contains('--no-deps'));
         final install = platform.commands.firstWhere(
           (c) => c.contains(' install '),
         );
-        expect(install, contains('.whl'));
-        expect(install, contains('aiohttp==3.14.1'));
+        expect(
+          install,
+          contains('hermes-agent @ git+https://github.com/NousResearch/'
+              'hermes-agent@$kFakeHermesCommit'),
+        );
         expect(install, contains('--no-input'));
         expect(platform.started.single, contains('gateway run'));
         expect(platform.started.single, contains('HOST=127.0.0.1'));
@@ -231,7 +224,7 @@ void main() {
         platform,
         probe: (host, port, {apiKey}) async => apiKey == null
             ? null
-            : const HermesHealth(ok: true, version: '0.19.0'),
+            : const HermesHealth(ok: true, version: '0.23.6'),
       ).install(userConfirmed: true);
       expect(report.ready, isTrue);
       expect(report.modelIds, isEmpty);
@@ -249,50 +242,40 @@ void main() {
     );
 
     test(
-      'pip download failure is reported with its output, not hidden',
+      'pip install failure is reported with its output, not hidden',
       () async {
         final platform = _happy();
         platform.script.insert(0, (
-          ' download ',
+          ' install ',
           _fail('No matching distribution'),
         ));
         final report = await _installer(platform).install(userConfirmed: true);
         expect(report.ready, isFalse);
-        expect(report.failure!.kind, HermesInstallFailureKind.downloadFailed);
+        expect(report.failure!.kind, HermesInstallFailureKind.installFailed);
         expect(report.failure!.detail, contains('No matching distribution'));
         expect(report.steps.last.status, HermesStepStatus.failed);
         expect(platform.started, isEmpty);
       },
     );
 
-    test('pip install failure stops before starting anything', () async {
+    test('a different Hermes already on the port is not taken for ours',
+        () async {
       final platform = _happy();
-      platform.script.insert(0, (' install ', _fail('Could not build wheels')));
-      final report = await _installer(platform).install(userConfirmed: true);
-      expect(report.failure!.kind, HermesInstallFailureKind.installFailed);
-      expect(report.failure!.detail, contains('Could not build wheels'));
+      final report = await _installer(
+        platform,
+        probe: (host, port, {apiKey}) async =>
+            const HermesHealth(ok: true, version: '0.17.0'),
+      ).install(userConfirmed: true);
+      expect(report.failure!.kind, HermesInstallFailureKind.startFailed);
+      expect(report.failure!.detail, contains('0.17.0'));
       expect(platform.started, isEmpty);
     });
-
-    test(
-      'a wheel that is not the pinned one is rejected and removed',
-      () async {
-        final platform = _happy()..wheelHash = 'f' * 64;
-        final report = await _installer(platform).install(userConfirmed: true);
-        expect(report.failure!.kind, HermesInstallFailureKind.hashMismatch);
-        expect(
-          platform.commands.where((c) => c.contains(' install ')),
-          isEmpty,
-        );
-        expect(platform.deleted, isNotEmpty);
-      },
-    );
 
     test('pip succeeding with the wrong version is a failure', () async {
       final platform = FakeHermesInstallPlatform();
       platform.script
         ..add(('import sys', _ok('3.12\n')))
-        ..add(('importlib.metadata', _ok('0.18.0\n')));
+        ..add(('--version', _ok('Hermes Agent v0.18.0\n')));
       final report = await _installer(platform).install(userConfirmed: true);
       expect(report.failure!.kind, HermesInstallFailureKind.versionMismatch);
       expect(report.installedVersion, '0.18.0');
@@ -317,21 +300,6 @@ void main() {
       expect(probes, greaterThan(3));
       expect(platform.started, hasLength(1));
     });
-
-    test(
-      'a different Hermes already on the port is not taken for ours',
-      () async {
-        final platform = _happy();
-        final report = await _installer(
-          platform,
-          probe: (host, port, {apiKey}) async =>
-              const HermesHealth(ok: true, version: '0.17.0'),
-        ).install(userConfirmed: true);
-        expect(report.failure!.kind, HermesInstallFailureKind.startFailed);
-        expect(report.failure!.detail, contains('0.17.0'));
-        expect(platform.started, isEmpty);
-      },
-    );
 
     test('a gateway that cannot be started is reported', () async {
       final platform = _happy()..startOk = false;
@@ -360,7 +328,7 @@ void main() {
       () async {
         final platform = _happy();
         platform.script.insert(0, (
-          ' download ',
+          ' install ',
           const HermesProcessResult(exitCode: -1, timedOut: true),
         ));
         final report = await _installer(platform).install(userConfirmed: true);

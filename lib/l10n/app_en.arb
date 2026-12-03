@@ -3725,7 +3725,7 @@
   "adminMachineNotAvailable": "Not available in this version",
   "adminMachineNote": "The label stays on this device. Network addresses are never shown.",
   "hermesInstallTitle": "Install Hermes",
-  "hermesInstallIntro": "{product} works with Hermes, the agent that runs on this computer. {product} supports Hermes {version}. The only download is the Hermes package and the Python packages it needs, from PyPI, and only after you click Install.",
+  "hermesInstallIntro": "{product} works with Hermes, the agent that runs on this computer. {product} was tested with Hermes {version}. A newer Hermes works too. Installing downloads Hermes from its GitHub release, and only after you click Install.",
   "@hermesInstallIntro": {
     "placeholders": {
       "product": {
@@ -3739,7 +3739,7 @@
   "hermesInstallChecking": "Checking this computer for Hermes\u2026",
   "hermesInstallUnsupported": "Installing Hermes is available in the desktop app only.",
   "hermesInstallAbsent": "Hermes is not installed on this computer.",
-  "hermesInstallMatch": "Hermes {version} is installed. This is the version {product} supports.",
+  "hermesInstallMatch": "Hermes {version} is installed. This is the version {product} was tested with.",
   "@hermesInstallMatch": {
     "placeholders": {
       "version": {
@@ -3750,7 +3750,7 @@
       }
     }
   },
-  "hermesInstallOlder": "Hermes {installed} is installed. {product} supports {version}. You can install that version.",
+  "hermesInstallOlder": "Hermes {installed} is installed. {product} was tested with {version}. You can update to that version.",
   "@hermesInstallOlder": {
     "placeholders": {
       "installed": {
@@ -3764,7 +3764,7 @@
       }
     }
   },
-  "hermesInstallNewer": "Hermes {installed} is installed. {product} was tested with {version}, so some features may not work. You can install the supported version.",
+  "hermesInstallNewer": "Hermes {installed} is installed. {product} was tested with {version}, and newer versions work too. Nothing to install.",
   "@hermesInstallNewer": {
     "placeholders": {
       "installed": {
@@ -3797,8 +3797,6 @@
   "hermesInstallProgress": "Installing Hermes. This can take several minutes. You can cancel at any time.",
   "hermesStepPython": "Python found",
   "hermesStepVenv": "Private environment ready",
-  "hermesStepDownload": "Package downloaded",
-  "hermesStepVerifyHash": "Package fingerprint checked",
   "hermesStepInstall": "Packages installed",
   "hermesStepVerifyVersion": "Installed version checked",
   "hermesStepStart": "Hermes started",
@@ -3842,15 +3840,6 @@
     }
   },
   "hermesFailVenv": "The private environment for Hermes could not be created.",
-  "hermesFailDownload": "The Hermes package could not be downloaded. Check your internet connection, then try again.",
-  "hermesFailHash": "The downloaded package is not the one {product} expects. Nothing was installed.",
-  "@hermesFailHash": {
-    "placeholders": {
-      "product": {
-        "type": "String"
-      }
-    }
-  },
   "hermesFailInstall": "The Hermes packages could not be installed.",
   "hermesFailVersion": "Hermes is not the supported version {version}.",
   "@hermesFailVersion": {

@@ -4,16 +4,18 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/services/hermes/hermes_pin.dart';
 
-const String _sha =
-    'bd0bac012aee38a60894781f4597dc29ee7bedb3448540249921f10d3bef327f';
+const String _commit =
+    'a6d60eda2aa6d0bf59189a79647ca8e35600a141';
 
-Map<String, Object?> _manifest({String version = '0.19.0'}) =>
+Map<String, Object?> _manifest({String version = '0.23.6'}) =>
     <String, Object?>{
       'package': 'hermes-agent',
       'version': version,
+      'commit': _commit,
+      'source':
+          'https://github.com/NousResearch/hermes-agent/releases/tag/v$version',
       'python': <String, Object?>{'min': '3.11', 'maxExclusive': '3.14'},
-      'wheelSha256': _sha,
-      'extraRequirements': <String>['aiohttp==3.14.1'],
+      'extraRequirements': <String>['aiohttp==3.14.5'],
       'apiHost': '127.0.0.1',
       'apiPort': 8642,
     };
@@ -30,9 +32,18 @@ void main() {
           File(kSupportedHermesAsset).readAsStringSync(),
         );
         expect(pin.version, onDisk.version);
-        expect(pin.requirement, 'hermes-agent==${pin.version}');
+        expect(pin.package, 'hermes-agent');
+        expect(pin.commit, hasLength(40));
+        expect(
+          pin.source,
+          contains('github.com/NousResearch/hermes-agent/releases'),
+        );
+        expect(
+          pin.requirement,
+          'hermes-agent @ git+https://github.com/NousResearch/hermes-agent@'
+          '${pin.commit}',
+        );
         expect(HermesVersion.tryParse(pin.version), isNotNull);
-        expect(pin.wheelSha256, hasLength(64));
         expect(pin.apiHost, '127.0.0.1', reason: 'loopback only');
       },
     );
@@ -40,10 +51,12 @@ void main() {
     test('parses every field', () {
       final pin = HermesPin.fromJson(_manifest());
       expect(pin.package, 'hermes-agent');
-      expect(pin.version, '0.19.0');
+      expect(pin.version, '0.23.6');
+      expect(pin.commit, _commit);
+      expect(pin.source, contains('releases/tag/v0.23.6'));
       expect(pin.pythonMin, '3.11');
       expect(pin.pythonMaxExclusive, '3.14');
-      expect(pin.extraRequirements, <String>['aiohttp==3.14.1']);
+      expect(pin.extraRequirements, <String>['aiohttp==3.14.5']);
       expect(pin.apiPort, 8642);
     });
 
@@ -56,8 +69,10 @@ void main() {
         () => HermesPin.fromJson(_manifest(version: 'latest')),
         throwsFormatException,
       );
-      final badHash = _manifest()..['wheelSha256'] = 'abc';
-      expect(() => HermesPin.fromJson(badHash), throwsFormatException);
+      final badCommit = _manifest()..['commit'] = 'abc';
+      expect(() => HermesPin.fromJson(badCommit), throwsFormatException);
+      final noCommit = _manifest()..remove('commit');
+      expect(() => HermesPin.fromJson(noCommit), throwsFormatException);
       expect(
         () => HermesPin.fromJsonString(jsonEncode(<int>[1])),
         throwsFormatException,
@@ -70,11 +85,11 @@ void main() {
 
     test('absent, match, older, newer, unreadable', () {
       expect(pin.compare(null), HermesVersionRelation.absent);
-      expect(pin.compare('0.19.0'), HermesVersionRelation.match);
-      expect(pin.compare('v0.19.0'), HermesVersionRelation.match);
-      expect(pin.compare('0.18.9'), HermesVersionRelation.olderThanPin);
+      expect(pin.compare('0.23.6'), HermesVersionRelation.match);
+      expect(pin.compare('v0.23.6'), HermesVersionRelation.match);
+      expect(pin.compare('0.19.0'), HermesVersionRelation.olderThanPin);
       expect(pin.compare('0.9.0'), HermesVersionRelation.olderThanPin);
-      expect(pin.compare('0.20.0'), HermesVersionRelation.newerThanPin);
+      expect(pin.compare('0.24.0'), HermesVersionRelation.newerThanPin);
       expect(pin.compare('1.0'), HermesVersionRelation.newerThanPin);
       expect(pin.compare('nightly'), HermesVersionRelation.unknown);
     });
@@ -89,8 +104,8 @@ void main() {
 
     test('reads the version out of `hermes --version` output', () {
       expect(
-        HermesVersion.findIn('Hermes Agent v0.19.0 (2026.7.20)\nUp to date'),
-        '0.19.0',
+        HermesVersion.findIn('Hermes Agent v0.23.6 (2026.12.1)\nUp to date'),
+        '0.23.6',
       );
       expect(HermesVersion.findIn('no version here'), isNull);
     });
