@@ -577,6 +577,7 @@ void main() {
       expect(mailbox.reads, 0);
       final stopped = await auditDetails(EmailTriageService.stoppedAction);
       expect(stopped.single['reason'], 'CONNECTION_REQUIRED');
+      expect(stopped.single['issue'], EmailTriageService.issueReference);
     });
 
     test(

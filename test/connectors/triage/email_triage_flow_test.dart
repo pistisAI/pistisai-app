@@ -348,6 +348,7 @@ void main() {
       final rows = await auditDetails(EmailTriageService.draftAction);
       expect(rows, hasLength(1));
       expect(rows.single['messageIdHash'], urgent.decision.messageIdHash);
+      expect(rows.single['issue'], EmailTriageService.issueReference);
       final journal = (await audit.list()).map((r) => r.detailsJson).join();
       expect(journal, isNot(contains('Signed and returned')));
 
@@ -399,6 +400,7 @@ void main() {
     final stopped = await auditDetails(EmailTriageService.stoppedAction);
     expect(stopped, hasLength(1));
     expect(stopped.single['reason'], 'CONNECTION_REQUIRED');
+    expect(stopped.single['issue'], EmailTriageService.issueReference);
     expect(vault.data, isEmpty, reason: 'the credential is deleted');
     expect(await client.drafts.list(accountId), isEmpty);
 
