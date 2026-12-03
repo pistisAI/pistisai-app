@@ -115,6 +115,7 @@ class KnowledgeSearchResult {
     required this.startOffset,
     required this.endOffset,
     required this.score,
+    this.pageNumber,
   });
 
   /// Chunk text.
@@ -128,6 +129,9 @@ class KnowledgeSearchResult {
   final int startOffset;
   final int endOffset;
   final double score;
+
+  /// Page number in the source document (PDF), if applicable.
+  final int? pageNumber;
 }
 
 class KnowledgeSearchResponse {
@@ -490,6 +494,7 @@ class KnowledgeBaseService {
       }
       final isPdf = _extension(real) == 'pdf';
       var text = '';
+      List<PdfTextPage> pageTexts = [];
       if (isPdf) {
         final extraction = await _pdf.extract(
           Uint8List.fromList(bytes),
@@ -498,6 +503,7 @@ class KnowledgeBaseService {
         switch (extraction.status) {
           case PdfExtractionStatus.text:
             text = extraction.text.replaceAll('\u0000', '');
+            pageTexts = extraction.pageTexts;
           case PdfExtractionStatus.noTextLayer:
             // Remembered with no chunks so the next run skips it as
             // unchanged and the settings screen can list it.
@@ -543,6 +549,7 @@ class KnowledgeBaseService {
           chunkText: piece,
           embedding: Value(vector == null ? null : jsonEncode(vector)),
           embeddingModel: Value(vector == null ? null : client?.model),
+          pageNumber: Value(pageTexts.isEmpty ? null : pageTexts[i].pageNumber),
         ));
       }
       await _brain.transaction(() async {
@@ -697,6 +704,7 @@ class KnowledgeBaseService {
         startOffset: c.startOffset,
         endOffset: c.endOffset,
         score: score,
+        pageNumber: c.pageNumber,
       );
 
   List<KnowledgeSearchResult> _top(

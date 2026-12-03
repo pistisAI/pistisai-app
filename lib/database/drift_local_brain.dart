@@ -226,6 +226,7 @@ class KnowledgeChunks extends Table {
   TextColumn get chunkText => text()();
   TextColumn get embedding => text().nullable()();
   TextColumn get embeddingModel => text().nullable()();
+  IntColumn get pageNumber => integer().nullable()();
 }
 
 // ============================================================================
@@ -621,7 +622,7 @@ class LocalBrain extends _$LocalBrain {
   LocalBrain.withExecutor(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   /// Creates the hub channel tables (#1065). Safe to call more than once.
   Future<void> ensureHubChannelTables() async {
@@ -710,6 +711,10 @@ class LocalBrain extends _$LocalBrain {
           if (from < 14) {
             // On-device egress ledger (#1347).
             await m.createTable(egressLedger);
+          }
+          if (from < 15) {
+            // PDF page citation for KnowledgeChunks (#1427).
+            await m.addColumn(knowledgeChunks, knowledgeChunks.pageNumber);
           }
         },
       );

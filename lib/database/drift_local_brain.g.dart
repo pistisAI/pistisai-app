@@ -172,8 +172,9 @@ class User extends DataClass implements Insertable<User> {
   UsersCompanion toCompanion(bool nullToAbsent) {
     return UsersCompanion(
       id: Value(id),
-      email:
-          email == null && nullToAbsent ? const Value.absent() : Value(email),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
       name: name == null && nullToAbsent ? const Value.absent() : Value(name),
       nickname: nickname == null && nullToAbsent
           ? const Value.absent()
@@ -213,14 +214,13 @@ class User extends DataClass implements Insertable<User> {
     Value<String?> name = const Value.absent(),
     Value<String?> nickname = const Value.absent(),
     DateTime? createdAt,
-  }) =>
-      User(
-        id: id ?? this.id,
-        email: email.present ? email.value : this.email,
-        name: name.present ? name.value : this.name,
-        nickname: nickname.present ? nickname.value : this.nickname,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  }) => User(
+    id: id ?? this.id,
+    email: email.present ? email.value : this.email,
+    name: name.present ? name.value : this.name,
+    nickname: nickname.present ? nickname.value : this.nickname,
+    createdAt: createdAt ?? this.createdAt,
+  );
   User copyWithCompanion(UsersCompanion data) {
     return User(
       id: data.id.present ? data.id.value : this.id,
@@ -428,13 +428,13 @@ class $ConversationsTable extends Conversations
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        userId,
-        title,
-        model,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    userId,
+    title,
+    model,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -602,15 +602,14 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     String? model,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) =>
-      Conversation(
-        id: id ?? this.id,
-        userId: userId ?? this.userId,
-        title: title ?? this.title,
-        model: model ?? this.model,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => Conversation(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    title: title ?? this.title,
+    model: model ?? this.model,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   Conversation copyWithCompanion(ConversationsCompanion data) {
     return Conversation(
       id: data.id.present ? data.id.value : this.id,
@@ -675,10 +674,10 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        userId = Value(userId),
-        title = Value(title),
-        model = Value(model);
+  }) : id = Value(id),
+       userId = Value(userId),
+       title = Value(title),
+       model = Value(model);
   static Insertable<Conversation> custom({
     Expression<String>? id,
     Expression<String>? userId,
@@ -836,13 +835,13 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        conversationId,
-        role,
-        content,
-        model,
-        timestamp,
-      ];
+    id,
+    conversationId,
+    role,
+    content,
+    model,
+    timestamp,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -974,8 +973,9 @@ class Message extends DataClass implements Insertable<Message> {
       conversationId: Value(conversationId),
       role: Value(role),
       content: Value(content),
-      model:
-          model == null && nullToAbsent ? const Value.absent() : Value(model),
+      model: model == null && nullToAbsent
+          ? const Value.absent()
+          : Value(model),
       timestamp: Value(timestamp),
     );
   }
@@ -1014,15 +1014,14 @@ class Message extends DataClass implements Insertable<Message> {
     String? content,
     Value<String?> model = const Value.absent(),
     DateTime? timestamp,
-  }) =>
-      Message(
-        id: id ?? this.id,
-        conversationId: conversationId ?? this.conversationId,
-        role: role ?? this.role,
-        content: content ?? this.content,
-        model: model.present ? model.value : this.model,
-        timestamp: timestamp ?? this.timestamp,
-      );
+  }) => Message(
+    id: id ?? this.id,
+    conversationId: conversationId ?? this.conversationId,
+    role: role ?? this.role,
+    content: content ?? this.content,
+    model: model.present ? model.value : this.model,
+    timestamp: timestamp ?? this.timestamp,
+  );
   Message copyWithCompanion(MessagesCompanion data) {
     return Message(
       id: data.id.present ? data.id.value : this.id,
@@ -1086,9 +1085,9 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     required String content,
     this.model = const Value.absent(),
     this.timestamp = const Value.absent(),
-  })  : conversationId = Value(conversationId),
-        role = Value(role),
-        content = Value(content);
+  }) : conversationId = Value(conversationId),
+       role = Value(role),
+       content = Value(content);
   static Insertable<Message> custom({
     Expression<int>? id,
     Expression<String>? conversationId,
@@ -1294,12 +1293,12 @@ class $MainChatTimelineRecordsTable extends MainChatTimelineRecords
   @override
   late final GeneratedColumn<DateTime> observedAtUtc =
       GeneratedColumn<DateTime>(
-    'observed_at_utc',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
+        'observed_at_utc',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
@@ -1348,12 +1347,12 @@ class $MainChatTimelineRecordsTable extends MainChatTimelineRecords
   @override
   late final GeneratedColumn<String> localArtifactPath =
       GeneratedColumn<String>(
-    'local_artifact_path',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+        'local_artifact_path',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _safeMetadataJsonMeta = const VerificationMeta(
     'safeMetadataJson',
   );
@@ -1370,12 +1369,12 @@ class $MainChatTimelineRecordsTable extends MainChatTimelineRecords
   @override
   late final GeneratedColumn<String> localOnlyMetadataJson =
       GeneratedColumn<String>(
-    'local_only_metadata_json',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
+        'local_only_metadata_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
   static const VerificationMeta _syncPolicyMeta = const VerificationMeta(
     'syncPolicy',
   );
@@ -1422,30 +1421,30 @@ class $MainChatTimelineRecordsTable extends MainChatTimelineRecords
   );
   @override
   List<GeneratedColumn> get $columns => [
-        recordId,
-        eventId,
-        revision,
-        sourceDeviceId,
-        sourceSequence,
-        scope,
-        conversationId,
-        eventType,
-        sourceKind,
-        sourceId,
-        timestampUtc,
-        observedAtUtc,
-        title,
-        summary,
-        bodyRedacted,
-        artifactName,
-        localArtifactPath,
-        safeMetadataJson,
-        localOnlyMetadataJson,
-        syncPolicy,
-        sensitivity,
-        redactionVersion,
-        payloadVersion,
-      ];
+    recordId,
+    eventId,
+    revision,
+    sourceDeviceId,
+    sourceSequence,
+    scope,
+    conversationId,
+    eventType,
+    sourceKind,
+    sourceId,
+    timestampUtc,
+    observedAtUtc,
+    title,
+    summary,
+    bodyRedacted,
+    artifactName,
+    localArtifactPath,
+    safeMetadataJson,
+    localOnlyMetadataJson,
+    syncPolicy,
+    sensitivity,
+    redactionVersion,
+    payloadVersion,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2002,38 +2001,35 @@ class MainChatTimelineDbRecord extends DataClass
     String? sensitivity,
     int? redactionVersion,
     int? payloadVersion,
-  }) =>
-      MainChatTimelineDbRecord(
-        recordId: recordId ?? this.recordId,
-        eventId: eventId ?? this.eventId,
-        revision: revision ?? this.revision,
-        sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
-        sourceSequence: sourceSequence ?? this.sourceSequence,
-        scope: scope ?? this.scope,
-        conversationId:
-            conversationId.present ? conversationId.value : this.conversationId,
-        eventType: eventType ?? this.eventType,
-        sourceKind: sourceKind ?? this.sourceKind,
-        sourceId: sourceId.present ? sourceId.value : this.sourceId,
-        timestampUtc: timestampUtc ?? this.timestampUtc,
-        observedAtUtc: observedAtUtc ?? this.observedAtUtc,
-        title: title ?? this.title,
-        summary: summary.present ? summary.value : this.summary,
-        bodyRedacted:
-            bodyRedacted.present ? bodyRedacted.value : this.bodyRedacted,
-        artifactName:
-            artifactName.present ? artifactName.value : this.artifactName,
-        localArtifactPath: localArtifactPath.present
-            ? localArtifactPath.value
-            : this.localArtifactPath,
-        safeMetadataJson: safeMetadataJson ?? this.safeMetadataJson,
-        localOnlyMetadataJson:
-            localOnlyMetadataJson ?? this.localOnlyMetadataJson,
-        syncPolicy: syncPolicy ?? this.syncPolicy,
-        sensitivity: sensitivity ?? this.sensitivity,
-        redactionVersion: redactionVersion ?? this.redactionVersion,
-        payloadVersion: payloadVersion ?? this.payloadVersion,
-      );
+  }) => MainChatTimelineDbRecord(
+    recordId: recordId ?? this.recordId,
+    eventId: eventId ?? this.eventId,
+    revision: revision ?? this.revision,
+    sourceDeviceId: sourceDeviceId ?? this.sourceDeviceId,
+    sourceSequence: sourceSequence ?? this.sourceSequence,
+    scope: scope ?? this.scope,
+    conversationId: conversationId.present
+        ? conversationId.value
+        : this.conversationId,
+    eventType: eventType ?? this.eventType,
+    sourceKind: sourceKind ?? this.sourceKind,
+    sourceId: sourceId.present ? sourceId.value : this.sourceId,
+    timestampUtc: timestampUtc ?? this.timestampUtc,
+    observedAtUtc: observedAtUtc ?? this.observedAtUtc,
+    title: title ?? this.title,
+    summary: summary.present ? summary.value : this.summary,
+    bodyRedacted: bodyRedacted.present ? bodyRedacted.value : this.bodyRedacted,
+    artifactName: artifactName.present ? artifactName.value : this.artifactName,
+    localArtifactPath: localArtifactPath.present
+        ? localArtifactPath.value
+        : this.localArtifactPath,
+    safeMetadataJson: safeMetadataJson ?? this.safeMetadataJson,
+    localOnlyMetadataJson: localOnlyMetadataJson ?? this.localOnlyMetadataJson,
+    syncPolicy: syncPolicy ?? this.syncPolicy,
+    sensitivity: sensitivity ?? this.sensitivity,
+    redactionVersion: redactionVersion ?? this.redactionVersion,
+    payloadVersion: payloadVersion ?? this.payloadVersion,
+  );
   MainChatTimelineDbRecord copyWithCompanion(
     MainChatTimelineRecordsCompanion data,
   ) {
@@ -2052,8 +2048,9 @@ class MainChatTimelineDbRecord extends DataClass
           ? data.conversationId.value
           : this.conversationId,
       eventType: data.eventType.present ? data.eventType.value : this.eventType,
-      sourceKind:
-          data.sourceKind.present ? data.sourceKind.value : this.sourceKind,
+      sourceKind: data.sourceKind.present
+          ? data.sourceKind.value
+          : this.sourceKind,
       sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
       timestampUtc: data.timestampUtc.present
           ? data.timestampUtc.value
@@ -2078,10 +2075,12 @@ class MainChatTimelineDbRecord extends DataClass
       localOnlyMetadataJson: data.localOnlyMetadataJson.present
           ? data.localOnlyMetadataJson.value
           : this.localOnlyMetadataJson,
-      syncPolicy:
-          data.syncPolicy.present ? data.syncPolicy.value : this.syncPolicy,
-      sensitivity:
-          data.sensitivity.present ? data.sensitivity.value : this.sensitivity,
+      syncPolicy: data.syncPolicy.present
+          ? data.syncPolicy.value
+          : this.syncPolicy,
+      sensitivity: data.sensitivity.present
+          ? data.sensitivity.value
+          : this.sensitivity,
       redactionVersion: data.redactionVersion.present
           ? data.redactionVersion.value
           : this.redactionVersion,
@@ -2123,30 +2122,30 @@ class MainChatTimelineDbRecord extends DataClass
 
   @override
   int get hashCode => Object.hashAll([
-        recordId,
-        eventId,
-        revision,
-        sourceDeviceId,
-        sourceSequence,
-        scope,
-        conversationId,
-        eventType,
-        sourceKind,
-        sourceId,
-        timestampUtc,
-        observedAtUtc,
-        title,
-        summary,
-        bodyRedacted,
-        artifactName,
-        localArtifactPath,
-        safeMetadataJson,
-        localOnlyMetadataJson,
-        syncPolicy,
-        sensitivity,
-        redactionVersion,
-        payloadVersion,
-      ]);
+    recordId,
+    eventId,
+    revision,
+    sourceDeviceId,
+    sourceSequence,
+    scope,
+    conversationId,
+    eventType,
+    sourceKind,
+    sourceId,
+    timestampUtc,
+    observedAtUtc,
+    title,
+    summary,
+    bodyRedacted,
+    artifactName,
+    localArtifactPath,
+    safeMetadataJson,
+    localOnlyMetadataJson,
+    syncPolicy,
+    sensitivity,
+    redactionVersion,
+    payloadVersion,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2253,23 +2252,23 @@ class MainChatTimelineRecordsCompanion
     required int redactionVersion,
     required int payloadVersion,
     this.rowid = const Value.absent(),
-  })  : recordId = Value(recordId),
-        eventId = Value(eventId),
-        revision = Value(revision),
-        sourceDeviceId = Value(sourceDeviceId),
-        sourceSequence = Value(sourceSequence),
-        scope = Value(scope),
-        eventType = Value(eventType),
-        sourceKind = Value(sourceKind),
-        timestampUtc = Value(timestampUtc),
-        observedAtUtc = Value(observedAtUtc),
-        title = Value(title),
-        safeMetadataJson = Value(safeMetadataJson),
-        localOnlyMetadataJson = Value(localOnlyMetadataJson),
-        syncPolicy = Value(syncPolicy),
-        sensitivity = Value(sensitivity),
-        redactionVersion = Value(redactionVersion),
-        payloadVersion = Value(payloadVersion);
+  }) : recordId = Value(recordId),
+       eventId = Value(eventId),
+       revision = Value(revision),
+       sourceDeviceId = Value(sourceDeviceId),
+       sourceSequence = Value(sourceSequence),
+       scope = Value(scope),
+       eventType = Value(eventType),
+       sourceKind = Value(sourceKind),
+       timestampUtc = Value(timestampUtc),
+       observedAtUtc = Value(observedAtUtc),
+       title = Value(title),
+       safeMetadataJson = Value(safeMetadataJson),
+       localOnlyMetadataJson = Value(localOnlyMetadataJson),
+       syncPolicy = Value(syncPolicy),
+       sensitivity = Value(sensitivity),
+       redactionVersion = Value(redactionVersion),
+       payloadVersion = Value(payloadVersion);
   static Insertable<MainChatTimelineDbRecord> custom({
     Expression<String>? recordId,
     Expression<String>? eventId,
@@ -2556,12 +2555,12 @@ class $AgentLogsTable extends AgentLogs
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        level,
-        message,
-        context,
-        timestamp,
-      ];
+    id,
+    level,
+    message,
+    context,
+    timestamp,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2712,14 +2711,13 @@ class AgentLog extends DataClass implements Insertable<AgentLog> {
     String? message,
     Value<String?> context = const Value.absent(),
     DateTime? timestamp,
-  }) =>
-      AgentLog(
-        id: id ?? this.id,
-        level: level ?? this.level,
-        message: message ?? this.message,
-        context: context.present ? context.value : this.context,
-        timestamp: timestamp ?? this.timestamp,
-      );
+  }) => AgentLog(
+    id: id ?? this.id,
+    level: level ?? this.level,
+    message: message ?? this.message,
+    context: context.present ? context.value : this.context,
+    timestamp: timestamp ?? this.timestamp,
+  );
   AgentLog copyWithCompanion(AgentLogsCompanion data) {
     return AgentLog(
       id: data.id.present ? data.id.value : this.id,
@@ -2774,8 +2772,8 @@ class AgentLogsCompanion extends UpdateCompanion<AgentLog> {
     required String message,
     this.context = const Value.absent(),
     this.timestamp = const Value.absent(),
-  })  : level = Value(level),
-        message = Value(message);
+  }) : level = Value(level),
+       message = Value(message);
   static Insertable<AgentLog> custom({
     Expression<int>? id,
     Expression<String>? level,
@@ -2898,12 +2896,12 @@ class $AgentActionAuditEntriesTable extends AgentActionAuditEntries
   @override
   late final GeneratedColumn<String> authorizationStatus =
       GeneratedColumn<String>(
-    'authorization_status',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
+        'authorization_status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
   static const VerificationMeta _outcomeMeta = const VerificationMeta(
     'outcome',
   );
@@ -2950,16 +2948,16 @@ class $AgentActionAuditEntriesTable extends AgentActionAuditEntries
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        timestamp,
-        action,
-        dataTouched,
-        authorizationStatus,
-        outcome,
-        agentId,
-        authorizedBy,
-        detailsJson,
-      ];
+    id,
+    timestamp,
+    action,
+    dataTouched,
+    authorizationStatus,
+    outcome,
+    agentId,
+    authorizedBy,
+    detailsJson,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3205,19 +3203,17 @@ class AgentActionAuditEntry extends DataClass
     Value<String?> agentId = const Value.absent(),
     Value<String?> authorizedBy = const Value.absent(),
     Value<String?> detailsJson = const Value.absent(),
-  }) =>
-      AgentActionAuditEntry(
-        id: id ?? this.id,
-        timestamp: timestamp ?? this.timestamp,
-        action: action ?? this.action,
-        dataTouched: dataTouched ?? this.dataTouched,
-        authorizationStatus: authorizationStatus ?? this.authorizationStatus,
-        outcome: outcome ?? this.outcome,
-        agentId: agentId.present ? agentId.value : this.agentId,
-        authorizedBy:
-            authorizedBy.present ? authorizedBy.value : this.authorizedBy,
-        detailsJson: detailsJson.present ? detailsJson.value : this.detailsJson,
-      );
+  }) => AgentActionAuditEntry(
+    id: id ?? this.id,
+    timestamp: timestamp ?? this.timestamp,
+    action: action ?? this.action,
+    dataTouched: dataTouched ?? this.dataTouched,
+    authorizationStatus: authorizationStatus ?? this.authorizationStatus,
+    outcome: outcome ?? this.outcome,
+    agentId: agentId.present ? agentId.value : this.agentId,
+    authorizedBy: authorizedBy.present ? authorizedBy.value : this.authorizedBy,
+    detailsJson: detailsJson.present ? detailsJson.value : this.detailsJson,
+  );
   AgentActionAuditEntry copyWithCompanion(
     AgentActionAuditEntriesCompanion data,
   ) {
@@ -3225,8 +3221,9 @@ class AgentActionAuditEntry extends DataClass
       id: data.id.present ? data.id.value : this.id,
       timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
       action: data.action.present ? data.action.value : this.action,
-      dataTouched:
-          data.dataTouched.present ? data.dataTouched.value : this.dataTouched,
+      dataTouched: data.dataTouched.present
+          ? data.dataTouched.value
+          : this.dataTouched,
       authorizationStatus: data.authorizationStatus.present
           ? data.authorizationStatus.value
           : this.authorizationStatus,
@@ -3235,8 +3232,9 @@ class AgentActionAuditEntry extends DataClass
       authorizedBy: data.authorizedBy.present
           ? data.authorizedBy.value
           : this.authorizedBy,
-      detailsJson:
-          data.detailsJson.present ? data.detailsJson.value : this.detailsJson,
+      detailsJson: data.detailsJson.present
+          ? data.detailsJson.value
+          : this.detailsJson,
     );
   }
 
@@ -3258,16 +3256,16 @@ class AgentActionAuditEntry extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        id,
-        timestamp,
-        action,
-        dataTouched,
-        authorizationStatus,
-        outcome,
-        agentId,
-        authorizedBy,
-        detailsJson,
-      );
+    id,
+    timestamp,
+    action,
+    dataTouched,
+    authorizationStatus,
+    outcome,
+    agentId,
+    authorizedBy,
+    detailsJson,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3315,10 +3313,10 @@ class AgentActionAuditEntriesCompanion
     this.agentId = const Value.absent(),
     this.authorizedBy = const Value.absent(),
     this.detailsJson = const Value.absent(),
-  })  : action = Value(action),
-        dataTouched = Value(dataTouched),
-        authorizationStatus = Value(authorizationStatus),
-        outcome = Value(outcome);
+  }) : action = Value(action),
+       dataTouched = Value(dataTouched),
+       authorizationStatus = Value(authorizationStatus),
+       outcome = Value(outcome);
   static Insertable<AgentActionAuditEntry> custom({
     Expression<int>? id,
     Expression<DateTime>? timestamp,
@@ -3508,15 +3506,15 @@ class $AgentsTable extends Agents with TableInfo<$AgentsTable, Agent> {
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        name,
-        agentId,
-        type,
-        status,
-        activity,
-        lastUpdate,
-        updatedAt,
-      ];
+    id,
+    name,
+    agentId,
+    type,
+    status,
+    activity,
+    lastUpdate,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3724,17 +3722,16 @@ class Agent extends DataClass implements Insertable<Agent> {
     Value<String?> activity = const Value.absent(),
     Value<DateTime?> lastUpdate = const Value.absent(),
     DateTime? updatedAt,
-  }) =>
-      Agent(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        agentId: agentId ?? this.agentId,
-        type: type ?? this.type,
-        status: status ?? this.status,
-        activity: activity.present ? activity.value : this.activity,
-        lastUpdate: lastUpdate.present ? lastUpdate.value : this.lastUpdate,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => Agent(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    agentId: agentId ?? this.agentId,
+    type: type ?? this.type,
+    status: status ?? this.status,
+    activity: activity.present ? activity.value : this.activity,
+    lastUpdate: lastUpdate.present ? lastUpdate.value : this.lastUpdate,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   Agent copyWithCompanion(AgentsCompanion data) {
     return Agent(
       id: data.id.present ? data.id.value : this.id,
@@ -3743,8 +3740,9 @@ class Agent extends DataClass implements Insertable<Agent> {
       type: data.type.present ? data.type.value : this.type,
       status: data.status.present ? data.status.value : this.status,
       activity: data.activity.present ? data.activity.value : this.activity,
-      lastUpdate:
-          data.lastUpdate.present ? data.lastUpdate.value : this.lastUpdate,
+      lastUpdate: data.lastUpdate.present
+          ? data.lastUpdate.value
+          : this.lastUpdate,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -3766,15 +3764,15 @@ class Agent extends DataClass implements Insertable<Agent> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        name,
-        agentId,
-        type,
-        status,
-        activity,
-        lastUpdate,
-        updatedAt,
-      );
+    id,
+    name,
+    agentId,
+    type,
+    status,
+    activity,
+    lastUpdate,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3820,9 +3818,9 @@ class AgentsCompanion extends UpdateCompanion<Agent> {
     this.lastUpdate = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        name = Value(name),
-        agentId = Value(agentId);
+  }) : id = Value(id),
+       name = Value(name),
+       agentId = Value(agentId);
   static Insertable<Agent> custom({
     Expression<String>? id,
     Expression<String>? name,
@@ -4018,15 +4016,15 @@ class $AgentEventsTable extends AgentEvents
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        agentId,
-        eventType,
-        eventData,
-        correlationId,
-        timestamp,
-        synced,
-        syncedAt,
-      ];
+    id,
+    agentId,
+    eventType,
+    eventData,
+    correlationId,
+    timestamp,
+    synced,
+    syncedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4239,18 +4237,18 @@ class AgentEvent extends DataClass implements Insertable<AgentEvent> {
     DateTime? timestamp,
     bool? synced,
     Value<DateTime?> syncedAt = const Value.absent(),
-  }) =>
-      AgentEvent(
-        id: id ?? this.id,
-        agentId: agentId ?? this.agentId,
-        eventType: eventType ?? this.eventType,
-        eventData: eventData ?? this.eventData,
-        correlationId:
-            correlationId.present ? correlationId.value : this.correlationId,
-        timestamp: timestamp ?? this.timestamp,
-        synced: synced ?? this.synced,
-        syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
-      );
+  }) => AgentEvent(
+    id: id ?? this.id,
+    agentId: agentId ?? this.agentId,
+    eventType: eventType ?? this.eventType,
+    eventData: eventData ?? this.eventData,
+    correlationId: correlationId.present
+        ? correlationId.value
+        : this.correlationId,
+    timestamp: timestamp ?? this.timestamp,
+    synced: synced ?? this.synced,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
+  );
   AgentEvent copyWithCompanion(AgentEventsCompanion data) {
     return AgentEvent(
       id: data.id.present ? data.id.value : this.id,
@@ -4283,15 +4281,15 @@ class AgentEvent extends DataClass implements Insertable<AgentEvent> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        agentId,
-        eventType,
-        eventData,
-        correlationId,
-        timestamp,
-        synced,
-        syncedAt,
-      );
+    id,
+    agentId,
+    eventType,
+    eventData,
+    correlationId,
+    timestamp,
+    synced,
+    syncedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4337,10 +4335,10 @@ class AgentEventsCompanion extends UpdateCompanion<AgentEvent> {
     this.synced = const Value.absent(),
     this.syncedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        agentId = Value(agentId),
-        eventType = Value(eventType),
-        eventData = Value(eventData);
+  }) : id = Value(id),
+       agentId = Value(agentId),
+       eventType = Value(eventType),
+       eventData = Value(eventData);
   static Insertable<AgentEvent> custom({
     Expression<String>? id,
     Expression<String>? agentId,
@@ -4528,14 +4526,14 @@ class $SyncQueueTable extends SyncQueue
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        targetTable,
-        operation,
-        recordId,
-        payload,
-        createdAt,
-        retryCount,
-      ];
+    id,
+    targetTable,
+    operation,
+    recordId,
+    payload,
+    createdAt,
+    retryCount,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4723,27 +4721,28 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
     String? payload,
     DateTime? createdAt,
     int? retryCount,
-  }) =>
-      SyncQueueData(
-        id: id ?? this.id,
-        targetTable: targetTable ?? this.targetTable,
-        operation: operation ?? this.operation,
-        recordId: recordId ?? this.recordId,
-        payload: payload ?? this.payload,
-        createdAt: createdAt ?? this.createdAt,
-        retryCount: retryCount ?? this.retryCount,
-      );
+  }) => SyncQueueData(
+    id: id ?? this.id,
+    targetTable: targetTable ?? this.targetTable,
+    operation: operation ?? this.operation,
+    recordId: recordId ?? this.recordId,
+    payload: payload ?? this.payload,
+    createdAt: createdAt ?? this.createdAt,
+    retryCount: retryCount ?? this.retryCount,
+  );
   SyncQueueData copyWithCompanion(SyncQueueCompanion data) {
     return SyncQueueData(
       id: data.id.present ? data.id.value : this.id,
-      targetTable:
-          data.targetTable.present ? data.targetTable.value : this.targetTable,
+      targetTable: data.targetTable.present
+          ? data.targetTable.value
+          : this.targetTable,
       operation: data.operation.present ? data.operation.value : this.operation,
       recordId: data.recordId.present ? data.recordId.value : this.recordId,
       payload: data.payload.present ? data.payload.value : this.payload,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      retryCount:
-          data.retryCount.present ? data.retryCount.value : this.retryCount,
+      retryCount: data.retryCount.present
+          ? data.retryCount.value
+          : this.retryCount,
     );
   }
 
@@ -4763,14 +4762,14 @@ class SyncQueueData extends DataClass implements Insertable<SyncQueueData> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        targetTable,
-        operation,
-        recordId,
-        payload,
-        createdAt,
-        retryCount,
-      );
+    id,
+    targetTable,
+    operation,
+    recordId,
+    payload,
+    createdAt,
+    retryCount,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4809,10 +4808,10 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueData> {
     required String payload,
     this.createdAt = const Value.absent(),
     this.retryCount = const Value.absent(),
-  })  : targetTable = Value(targetTable),
-        operation = Value(operation),
-        recordId = Value(recordId),
-        payload = Value(payload);
+  }) : targetTable = Value(targetTable),
+       operation = Value(operation),
+       recordId = Value(recordId),
+       payload = Value(payload);
   static Insertable<SyncQueueData> custom({
     Expression<int>? id,
     Expression<String>? targetTable,
@@ -5027,18 +5026,18 @@ class $FileIndexTable extends FileIndex
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        path,
-        filename,
-        extension,
-        size,
-        modifiedAt,
-        contentHash,
-        mimeType,
-        isDirectory,
-        parentPath,
-        indexedAt,
-      ];
+    id,
+    path,
+    filename,
+    extension,
+    size,
+    modifiedAt,
+    contentHash,
+    mimeType,
+    isDirectory,
+    parentPath,
+    indexedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -5315,20 +5314,19 @@ class FileIndexData extends DataClass implements Insertable<FileIndexData> {
     bool? isDirectory,
     Value<String?> parentPath = const Value.absent(),
     DateTime? indexedAt,
-  }) =>
-      FileIndexData(
-        id: id ?? this.id,
-        path: path ?? this.path,
-        filename: filename ?? this.filename,
-        extension: extension.present ? extension.value : this.extension,
-        size: size.present ? size.value : this.size,
-        modifiedAt: modifiedAt.present ? modifiedAt.value : this.modifiedAt,
-        contentHash: contentHash.present ? contentHash.value : this.contentHash,
-        mimeType: mimeType.present ? mimeType.value : this.mimeType,
-        isDirectory: isDirectory ?? this.isDirectory,
-        parentPath: parentPath.present ? parentPath.value : this.parentPath,
-        indexedAt: indexedAt ?? this.indexedAt,
-      );
+  }) => FileIndexData(
+    id: id ?? this.id,
+    path: path ?? this.path,
+    filename: filename ?? this.filename,
+    extension: extension.present ? extension.value : this.extension,
+    size: size.present ? size.value : this.size,
+    modifiedAt: modifiedAt.present ? modifiedAt.value : this.modifiedAt,
+    contentHash: contentHash.present ? contentHash.value : this.contentHash,
+    mimeType: mimeType.present ? mimeType.value : this.mimeType,
+    isDirectory: isDirectory ?? this.isDirectory,
+    parentPath: parentPath.present ? parentPath.value : this.parentPath,
+    indexedAt: indexedAt ?? this.indexedAt,
+  );
   FileIndexData copyWithCompanion(FileIndexCompanion data) {
     return FileIndexData(
       id: data.id.present ? data.id.value : this.id,
@@ -5336,15 +5334,19 @@ class FileIndexData extends DataClass implements Insertable<FileIndexData> {
       filename: data.filename.present ? data.filename.value : this.filename,
       extension: data.extension.present ? data.extension.value : this.extension,
       size: data.size.present ? data.size.value : this.size,
-      modifiedAt:
-          data.modifiedAt.present ? data.modifiedAt.value : this.modifiedAt,
-      contentHash:
-          data.contentHash.present ? data.contentHash.value : this.contentHash,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+      contentHash: data.contentHash.present
+          ? data.contentHash.value
+          : this.contentHash,
       mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
-      isDirectory:
-          data.isDirectory.present ? data.isDirectory.value : this.isDirectory,
-      parentPath:
-          data.parentPath.present ? data.parentPath.value : this.parentPath,
+      isDirectory: data.isDirectory.present
+          ? data.isDirectory.value
+          : this.isDirectory,
+      parentPath: data.parentPath.present
+          ? data.parentPath.value
+          : this.parentPath,
       indexedAt: data.indexedAt.present ? data.indexedAt.value : this.indexedAt,
     );
   }
@@ -5369,18 +5371,18 @@ class FileIndexData extends DataClass implements Insertable<FileIndexData> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        path,
-        filename,
-        extension,
-        size,
-        modifiedAt,
-        contentHash,
-        mimeType,
-        isDirectory,
-        parentPath,
-        indexedAt,
-      );
+    id,
+    path,
+    filename,
+    extension,
+    size,
+    modifiedAt,
+    contentHash,
+    mimeType,
+    isDirectory,
+    parentPath,
+    indexedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5435,8 +5437,8 @@ class FileIndexCompanion extends UpdateCompanion<FileIndexData> {
     this.isDirectory = const Value.absent(),
     this.parentPath = const Value.absent(),
     this.indexedAt = const Value.absent(),
-  })  : path = Value(path),
-        filename = Value(filename);
+  }) : path = Value(path),
+       filename = Value(filename);
   static Insertable<FileIndexData> custom({
     Expression<int>? id,
     Expression<String>? path,
@@ -5739,13 +5741,12 @@ class FileContentCacheData extends DataClass
     String? filePath,
     String? content,
     DateTime? cachedAt,
-  }) =>
-      FileContentCacheData(
-        id: id ?? this.id,
-        filePath: filePath ?? this.filePath,
-        content: content ?? this.content,
-        cachedAt: cachedAt ?? this.cachedAt,
-      );
+  }) => FileContentCacheData(
+    id: id ?? this.id,
+    filePath: filePath ?? this.filePath,
+    content: content ?? this.content,
+    cachedAt: cachedAt ?? this.cachedAt,
+  );
   FileContentCacheData copyWithCompanion(FileContentCacheCompanion data) {
     return FileContentCacheData(
       id: data.id.present ? data.id.value : this.id,
@@ -5794,8 +5795,8 @@ class FileContentCacheCompanion extends UpdateCompanion<FileContentCacheData> {
     required String filePath,
     required String content,
     this.cachedAt = const Value.absent(),
-  })  : filePath = Value(filePath),
-        content = Value(content);
+  }) : filePath = Value(filePath),
+       content = Value(content);
   static Insertable<FileContentCacheData> custom({
     Expression<int>? id,
     Expression<String>? filePath,
@@ -6208,18 +6209,30 @@ class $KnowledgeChunksTable extends KnowledgeChunks
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pageNumberMeta = const VerificationMeta(
+    'pageNumber',
+  );
+  @override
+  late final GeneratedColumn<int> pageNumber = GeneratedColumn<int>(
+    'page_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        folderPath,
-        filePath,
-        chunkIndex,
-        startOffset,
-        endOffset,
-        chunkText,
-        embedding,
-        embeddingModel,
-      ];
+    id,
+    folderPath,
+    filePath,
+    chunkIndex,
+    startOffset,
+    endOffset,
+    chunkText,
+    embedding,
+    embeddingModel,
+    pageNumber,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6301,6 +6314,12 @@ class $KnowledgeChunksTable extends KnowledgeChunks
         ),
       );
     }
+    if (data.containsKey('page_number')) {
+      context.handle(
+        _pageNumberMeta,
+        pageNumber.isAcceptableOrUnknown(data['page_number']!, _pageNumberMeta),
+      );
+    }
     return context;
   }
 
@@ -6346,6 +6365,10 @@ class $KnowledgeChunksTable extends KnowledgeChunks
         DriftSqlType.string,
         data['${effectivePrefix}embedding_model'],
       ),
+      pageNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page_number'],
+      ),
     );
   }
 
@@ -6365,6 +6388,7 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
   final String chunkText;
   final String? embedding;
   final String? embeddingModel;
+  final int? pageNumber;
   const KnowledgeChunk({
     required this.id,
     required this.folderPath,
@@ -6375,6 +6399,7 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
     required this.chunkText,
     this.embedding,
     this.embeddingModel,
+    this.pageNumber,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6391,6 +6416,9 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
     }
     if (!nullToAbsent || embeddingModel != null) {
       map['embedding_model'] = Variable<String>(embeddingModel);
+    }
+    if (!nullToAbsent || pageNumber != null) {
+      map['page_number'] = Variable<int>(pageNumber);
     }
     return map;
   }
@@ -6410,6 +6438,9 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
       embeddingModel: embeddingModel == null && nullToAbsent
           ? const Value.absent()
           : Value(embeddingModel),
+      pageNumber: pageNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pageNumber),
     );
   }
 
@@ -6428,6 +6459,7 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
       chunkText: serializer.fromJson<String>(json['chunkText']),
       embedding: serializer.fromJson<String?>(json['embedding']),
       embeddingModel: serializer.fromJson<String?>(json['embeddingModel']),
+      pageNumber: serializer.fromJson<int?>(json['pageNumber']),
     );
   }
   @override
@@ -6443,6 +6475,7 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
       'chunkText': serializer.toJson<String>(chunkText),
       'embedding': serializer.toJson<String?>(embedding),
       'embeddingModel': serializer.toJson<String?>(embeddingModel),
+      'pageNumber': serializer.toJson<int?>(pageNumber),
     };
   }
 
@@ -6456,35 +6489,43 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
     String? chunkText,
     Value<String?> embedding = const Value.absent(),
     Value<String?> embeddingModel = const Value.absent(),
-  }) =>
-      KnowledgeChunk(
-        id: id ?? this.id,
-        folderPath: folderPath ?? this.folderPath,
-        filePath: filePath ?? this.filePath,
-        chunkIndex: chunkIndex ?? this.chunkIndex,
-        startOffset: startOffset ?? this.startOffset,
-        endOffset: endOffset ?? this.endOffset,
-        chunkText: chunkText ?? this.chunkText,
-        embedding: embedding.present ? embedding.value : this.embedding,
-        embeddingModel:
-            embeddingModel.present ? embeddingModel.value : this.embeddingModel,
-      );
+    Value<int?> pageNumber = const Value.absent(),
+  }) => KnowledgeChunk(
+    id: id ?? this.id,
+    folderPath: folderPath ?? this.folderPath,
+    filePath: filePath ?? this.filePath,
+    chunkIndex: chunkIndex ?? this.chunkIndex,
+    startOffset: startOffset ?? this.startOffset,
+    endOffset: endOffset ?? this.endOffset,
+    chunkText: chunkText ?? this.chunkText,
+    embedding: embedding.present ? embedding.value : this.embedding,
+    embeddingModel: embeddingModel.present
+        ? embeddingModel.value
+        : this.embeddingModel,
+    pageNumber: pageNumber.present ? pageNumber.value : this.pageNumber,
+  );
   KnowledgeChunk copyWithCompanion(KnowledgeChunksCompanion data) {
     return KnowledgeChunk(
       id: data.id.present ? data.id.value : this.id,
-      folderPath:
-          data.folderPath.present ? data.folderPath.value : this.folderPath,
+      folderPath: data.folderPath.present
+          ? data.folderPath.value
+          : this.folderPath,
       filePath: data.filePath.present ? data.filePath.value : this.filePath,
-      chunkIndex:
-          data.chunkIndex.present ? data.chunkIndex.value : this.chunkIndex,
-      startOffset:
-          data.startOffset.present ? data.startOffset.value : this.startOffset,
+      chunkIndex: data.chunkIndex.present
+          ? data.chunkIndex.value
+          : this.chunkIndex,
+      startOffset: data.startOffset.present
+          ? data.startOffset.value
+          : this.startOffset,
       endOffset: data.endOffset.present ? data.endOffset.value : this.endOffset,
       chunkText: data.chunkText.present ? data.chunkText.value : this.chunkText,
       embedding: data.embedding.present ? data.embedding.value : this.embedding,
       embeddingModel: data.embeddingModel.present
           ? data.embeddingModel.value
           : this.embeddingModel,
+      pageNumber: data.pageNumber.present
+          ? data.pageNumber.value
+          : this.pageNumber,
     );
   }
 
@@ -6499,23 +6540,25 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
           ..write('endOffset: $endOffset, ')
           ..write('chunkText: $chunkText, ')
           ..write('embedding: $embedding, ')
-          ..write('embeddingModel: $embeddingModel')
+          ..write('embeddingModel: $embeddingModel, ')
+          ..write('pageNumber: $pageNumber')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
-        id,
-        folderPath,
-        filePath,
-        chunkIndex,
-        startOffset,
-        endOffset,
-        chunkText,
-        embedding,
-        embeddingModel,
-      );
+    id,
+    folderPath,
+    filePath,
+    chunkIndex,
+    startOffset,
+    endOffset,
+    chunkText,
+    embedding,
+    embeddingModel,
+    pageNumber,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6528,7 +6571,8 @@ class KnowledgeChunk extends DataClass implements Insertable<KnowledgeChunk> {
           other.endOffset == this.endOffset &&
           other.chunkText == this.chunkText &&
           other.embedding == this.embedding &&
-          other.embeddingModel == this.embeddingModel);
+          other.embeddingModel == this.embeddingModel &&
+          other.pageNumber == this.pageNumber);
 }
 
 class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
@@ -6541,6 +6585,7 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
   final Value<String> chunkText;
   final Value<String?> embedding;
   final Value<String?> embeddingModel;
+  final Value<int?> pageNumber;
   const KnowledgeChunksCompanion({
     this.id = const Value.absent(),
     this.folderPath = const Value.absent(),
@@ -6551,6 +6596,7 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
     this.chunkText = const Value.absent(),
     this.embedding = const Value.absent(),
     this.embeddingModel = const Value.absent(),
+    this.pageNumber = const Value.absent(),
   });
   KnowledgeChunksCompanion.insert({
     this.id = const Value.absent(),
@@ -6562,12 +6608,13 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
     required String chunkText,
     this.embedding = const Value.absent(),
     this.embeddingModel = const Value.absent(),
-  })  : folderPath = Value(folderPath),
-        filePath = Value(filePath),
-        chunkIndex = Value(chunkIndex),
-        startOffset = Value(startOffset),
-        endOffset = Value(endOffset),
-        chunkText = Value(chunkText);
+    this.pageNumber = const Value.absent(),
+  }) : folderPath = Value(folderPath),
+       filePath = Value(filePath),
+       chunkIndex = Value(chunkIndex),
+       startOffset = Value(startOffset),
+       endOffset = Value(endOffset),
+       chunkText = Value(chunkText);
   static Insertable<KnowledgeChunk> custom({
     Expression<int>? id,
     Expression<String>? folderPath,
@@ -6578,6 +6625,7 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
     Expression<String>? chunkText,
     Expression<String>? embedding,
     Expression<String>? embeddingModel,
+    Expression<int>? pageNumber,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6589,6 +6637,7 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
       if (chunkText != null) 'chunk_text': chunkText,
       if (embedding != null) 'embedding': embedding,
       if (embeddingModel != null) 'embedding_model': embeddingModel,
+      if (pageNumber != null) 'page_number': pageNumber,
     });
   }
 
@@ -6602,6 +6651,7 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
     Value<String>? chunkText,
     Value<String?>? embedding,
     Value<String?>? embeddingModel,
+    Value<int?>? pageNumber,
   }) {
     return KnowledgeChunksCompanion(
       id: id ?? this.id,
@@ -6613,6 +6663,7 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
       chunkText: chunkText ?? this.chunkText,
       embedding: embedding ?? this.embedding,
       embeddingModel: embeddingModel ?? this.embeddingModel,
+      pageNumber: pageNumber ?? this.pageNumber,
     );
   }
 
@@ -6646,6 +6697,9 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
     if (embeddingModel.present) {
       map['embedding_model'] = Variable<String>(embeddingModel.value);
     }
+    if (pageNumber.present) {
+      map['page_number'] = Variable<int>(pageNumber.value);
+    }
     return map;
   }
 
@@ -6660,7 +6714,8 @@ class KnowledgeChunksCompanion extends UpdateCompanion<KnowledgeChunk> {
           ..write('endOffset: $endOffset, ')
           ..write('chunkText: $chunkText, ')
           ..write('embedding: $embedding, ')
-          ..write('embeddingModel: $embeddingModel')
+          ..write('embeddingModel: $embeddingModel, ')
+          ..write('pageNumber: $pageNumber')
           ..write(')'))
         .toString();
   }
@@ -6882,14 +6937,13 @@ class EgressLedgerData extends DataClass
     String? host,
     String? reason,
     bool? allowed,
-  }) =>
-      EgressLedgerData(
-        id: id ?? this.id,
-        timestamp: timestamp ?? this.timestamp,
-        host: host ?? this.host,
-        reason: reason ?? this.reason,
-        allowed: allowed ?? this.allowed,
-      );
+  }) => EgressLedgerData(
+    id: id ?? this.id,
+    timestamp: timestamp ?? this.timestamp,
+    host: host ?? this.host,
+    reason: reason ?? this.reason,
+    allowed: allowed ?? this.allowed,
+  );
   EgressLedgerData copyWithCompanion(EgressLedgerCompanion data) {
     return EgressLedgerData(
       id: data.id.present ? data.id.value : this.id,
@@ -6944,9 +6998,9 @@ class EgressLedgerCompanion extends UpdateCompanion<EgressLedgerData> {
     required String host,
     required String reason,
     required bool allowed,
-  })  : host = Value(host),
-        reason = Value(reason),
-        allowed = Value(allowed);
+  }) : host = Value(host),
+       reason = Value(reason),
+       allowed = Value(allowed);
   static Insertable<EgressLedgerData> custom({
     Expression<int>? id,
     Expression<DateTime>? timestamp,
@@ -7131,17 +7185,17 @@ class $LlmProvidersTable extends LlmProviders
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        name,
-        type,
-        url,
-        isLocal,
-        isDefault,
-        version,
-        config,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    name,
+    type,
+    url,
+    isLocal,
+    isDefault,
+    version,
+    config,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -7331,8 +7385,9 @@ class LlmProvider extends DataClass implements Insertable<LlmProvider> {
       version: version == null && nullToAbsent
           ? const Value.absent()
           : Value(version),
-      config:
-          config == null && nullToAbsent ? const Value.absent() : Value(config),
+      config: config == null && nullToAbsent
+          ? const Value.absent()
+          : Value(config),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -7384,19 +7439,18 @@ class LlmProvider extends DataClass implements Insertable<LlmProvider> {
     Value<String?> config = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) =>
-      LlmProvider(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        type: type ?? this.type,
-        url: url ?? this.url,
-        isLocal: isLocal ?? this.isLocal,
-        isDefault: isDefault ?? this.isDefault,
-        version: version.present ? version.value : this.version,
-        config: config.present ? config.value : this.config,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => LlmProvider(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    url: url ?? this.url,
+    isLocal: isLocal ?? this.isLocal,
+    isDefault: isDefault ?? this.isDefault,
+    version: version.present ? version.value : this.version,
+    config: config.present ? config.value : this.config,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   LlmProvider copyWithCompanion(LlmProvidersCompanion data) {
     return LlmProvider(
       id: data.id.present ? data.id.value : this.id,
@@ -7431,17 +7485,17 @@ class LlmProvider extends DataClass implements Insertable<LlmProvider> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        name,
-        type,
-        url,
-        isLocal,
-        isDefault,
-        version,
-        config,
-        createdAt,
-        updatedAt,
-      );
+    id,
+    name,
+    type,
+    url,
+    isLocal,
+    isDefault,
+    version,
+    config,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7495,10 +7549,10 @@ class LlmProvidersCompanion extends UpdateCompanion<LlmProvider> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        name = Value(name),
-        type = Value(type),
-        url = Value(url);
+  }) : id = Value(id),
+       name = Value(name),
+       type = Value(type),
+       url = Value(url);
   static Insertable<LlmProvider> custom({
     Expression<String>? id,
     Expression<String>? name,
@@ -7745,18 +7799,18 @@ class $ModelCapacityTable extends ModelCapacity
   );
   @override
   List<GeneratedColumn> get $columns => [
-        modelId,
-        provider,
-        displayName,
-        concurrentUsed,
-        concurrentLimit,
-        tpmUsed,
-        tpmLimit,
-        rpmUsed,
-        rpmLimit,
-        lastUpdated,
-        status,
-      ];
+    modelId,
+    provider,
+    displayName,
+    concurrentUsed,
+    concurrentLimit,
+    tpmUsed,
+    tpmLimit,
+    rpmUsed,
+    rpmLimit,
+    lastUpdated,
+    status,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8035,26 +8089,26 @@ class ModelCapacityData extends DataClass
     Value<int?> rpmLimit = const Value.absent(),
     DateTime? lastUpdated,
     String? status,
-  }) =>
-      ModelCapacityData(
-        modelId: modelId ?? this.modelId,
-        provider: provider ?? this.provider,
-        displayName: displayName.present ? displayName.value : this.displayName,
-        concurrentUsed: concurrentUsed ?? this.concurrentUsed,
-        concurrentLimit: concurrentLimit ?? this.concurrentLimit,
-        tpmUsed: tpmUsed ?? this.tpmUsed,
-        tpmLimit: tpmLimit.present ? tpmLimit.value : this.tpmLimit,
-        rpmUsed: rpmUsed ?? this.rpmUsed,
-        rpmLimit: rpmLimit.present ? rpmLimit.value : this.rpmLimit,
-        lastUpdated: lastUpdated ?? this.lastUpdated,
-        status: status ?? this.status,
-      );
+  }) => ModelCapacityData(
+    modelId: modelId ?? this.modelId,
+    provider: provider ?? this.provider,
+    displayName: displayName.present ? displayName.value : this.displayName,
+    concurrentUsed: concurrentUsed ?? this.concurrentUsed,
+    concurrentLimit: concurrentLimit ?? this.concurrentLimit,
+    tpmUsed: tpmUsed ?? this.tpmUsed,
+    tpmLimit: tpmLimit.present ? tpmLimit.value : this.tpmLimit,
+    rpmUsed: rpmUsed ?? this.rpmUsed,
+    rpmLimit: rpmLimit.present ? rpmLimit.value : this.rpmLimit,
+    lastUpdated: lastUpdated ?? this.lastUpdated,
+    status: status ?? this.status,
+  );
   ModelCapacityData copyWithCompanion(ModelCapacityCompanion data) {
     return ModelCapacityData(
       modelId: data.modelId.present ? data.modelId.value : this.modelId,
       provider: data.provider.present ? data.provider.value : this.provider,
-      displayName:
-          data.displayName.present ? data.displayName.value : this.displayName,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
       concurrentUsed: data.concurrentUsed.present
           ? data.concurrentUsed.value
           : this.concurrentUsed,
@@ -8065,8 +8119,9 @@ class ModelCapacityData extends DataClass
       tpmLimit: data.tpmLimit.present ? data.tpmLimit.value : this.tpmLimit,
       rpmUsed: data.rpmUsed.present ? data.rpmUsed.value : this.rpmUsed,
       rpmLimit: data.rpmLimit.present ? data.rpmLimit.value : this.rpmLimit,
-      lastUpdated:
-          data.lastUpdated.present ? data.lastUpdated.value : this.lastUpdated,
+      lastUpdated: data.lastUpdated.present
+          ? data.lastUpdated.value
+          : this.lastUpdated,
       status: data.status.present ? data.status.value : this.status,
     );
   }
@@ -8091,18 +8146,18 @@ class ModelCapacityData extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        modelId,
-        provider,
-        displayName,
-        concurrentUsed,
-        concurrentLimit,
-        tpmUsed,
-        tpmLimit,
-        rpmUsed,
-        rpmLimit,
-        lastUpdated,
-        status,
-      );
+    modelId,
+    provider,
+    displayName,
+    concurrentUsed,
+    concurrentLimit,
+    tpmUsed,
+    tpmLimit,
+    rpmUsed,
+    rpmLimit,
+    lastUpdated,
+    status,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8160,9 +8215,9 @@ class ModelCapacityCompanion extends UpdateCompanion<ModelCapacityData> {
     this.lastUpdated = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : modelId = Value(modelId),
-        provider = Value(provider),
-        concurrentLimit = Value(concurrentLimit);
+  }) : modelId = Value(modelId),
+       provider = Value(provider),
+       concurrentLimit = Value(concurrentLimit);
   static Insertable<ModelCapacityData> custom({
     Expression<String>? modelId,
     Expression<String>? provider,
@@ -8397,16 +8452,16 @@ class $LlmRequestsTable extends LlmRequests
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        requestId,
-        modelId,
-        status,
-        promptTokens,
-        completionTokens,
-        startedAt,
-        completedAt,
-        errorMessage,
-      ];
+    id,
+    requestId,
+    modelId,
+    status,
+    promptTokens,
+    completionTokens,
+    startedAt,
+    completedAt,
+    errorMessage,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8649,22 +8704,19 @@ class LlmRequest extends DataClass implements Insertable<LlmRequest> {
     DateTime? startedAt,
     Value<DateTime?> completedAt = const Value.absent(),
     Value<String?> errorMessage = const Value.absent(),
-  }) =>
-      LlmRequest(
-        id: id ?? this.id,
-        requestId: requestId ?? this.requestId,
-        modelId: modelId ?? this.modelId,
-        status: status ?? this.status,
-        promptTokens:
-            promptTokens.present ? promptTokens.value : this.promptTokens,
-        completionTokens: completionTokens.present
-            ? completionTokens.value
-            : this.completionTokens,
-        startedAt: startedAt ?? this.startedAt,
-        completedAt: completedAt.present ? completedAt.value : this.completedAt,
-        errorMessage:
-            errorMessage.present ? errorMessage.value : this.errorMessage,
-      );
+  }) => LlmRequest(
+    id: id ?? this.id,
+    requestId: requestId ?? this.requestId,
+    modelId: modelId ?? this.modelId,
+    status: status ?? this.status,
+    promptTokens: promptTokens.present ? promptTokens.value : this.promptTokens,
+    completionTokens: completionTokens.present
+        ? completionTokens.value
+        : this.completionTokens,
+    startedAt: startedAt ?? this.startedAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    errorMessage: errorMessage.present ? errorMessage.value : this.errorMessage,
+  );
   LlmRequest copyWithCompanion(LlmRequestsCompanion data) {
     return LlmRequest(
       id: data.id.present ? data.id.value : this.id,
@@ -8678,8 +8730,9 @@ class LlmRequest extends DataClass implements Insertable<LlmRequest> {
           ? data.completionTokens.value
           : this.completionTokens,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
-      completedAt:
-          data.completedAt.present ? data.completedAt.value : this.completedAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       errorMessage: data.errorMessage.present
           ? data.errorMessage.value
           : this.errorMessage,
@@ -8704,16 +8757,16 @@ class LlmRequest extends DataClass implements Insertable<LlmRequest> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        requestId,
-        modelId,
-        status,
-        promptTokens,
-        completionTokens,
-        startedAt,
-        completedAt,
-        errorMessage,
-      );
+    id,
+    requestId,
+    modelId,
+    status,
+    promptTokens,
+    completionTokens,
+    startedAt,
+    completedAt,
+    errorMessage,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8760,8 +8813,8 @@ class LlmRequestsCompanion extends UpdateCompanion<LlmRequest> {
     this.startedAt = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.errorMessage = const Value.absent(),
-  })  : requestId = Value(requestId),
-        modelId = Value(modelId);
+  }) : requestId = Value(requestId),
+       modelId = Value(modelId);
   static Insertable<LlmRequest> custom({
     Expression<int>? id,
     Expression<String>? requestId,
@@ -8953,12 +9006,12 @@ class $AvatarProfilesTable extends AvatarProfiles
   @override
   late final GeneratedColumn<DateTime> lastInteraction =
       GeneratedColumn<DateTime>(
-    'last_interaction',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
+        'last_interaction',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -8985,18 +9038,18 @@ class $AvatarProfilesTable extends AvatarProfiles
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        name,
-        personalityType,
-        level,
-        xp,
-        xpToNextLevel,
-        traits,
-        avatarConfig,
-        lastInteraction,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    name,
+    personalityType,
+    level,
+    xp,
+    xpToNextLevel,
+    traits,
+    avatarConfig,
+    lastInteraction,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -9207,8 +9260,9 @@ class AvatarProfile extends DataClass implements Insertable<AvatarProfile> {
       level: Value(level),
       xp: Value(xp),
       xpToNextLevel: Value(xpToNextLevel),
-      traits:
-          traits == null && nullToAbsent ? const Value.absent() : Value(traits),
+      traits: traits == null && nullToAbsent
+          ? const Value.absent()
+          : Value(traits),
       avatarConfig: avatarConfig == null && nullToAbsent
           ? const Value.absent()
           : Value(avatarConfig),
@@ -9269,25 +9323,23 @@ class AvatarProfile extends DataClass implements Insertable<AvatarProfile> {
     Value<DateTime?> lastInteraction = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) =>
-      AvatarProfile(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        personalityType: personalityType.present
-            ? personalityType.value
-            : this.personalityType,
-        level: level ?? this.level,
-        xp: xp ?? this.xp,
-        xpToNextLevel: xpToNextLevel ?? this.xpToNextLevel,
-        traits: traits.present ? traits.value : this.traits,
-        avatarConfig:
-            avatarConfig.present ? avatarConfig.value : this.avatarConfig,
-        lastInteraction: lastInteraction.present
-            ? lastInteraction.value
-            : this.lastInteraction,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => AvatarProfile(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    personalityType: personalityType.present
+        ? personalityType.value
+        : this.personalityType,
+    level: level ?? this.level,
+    xp: xp ?? this.xp,
+    xpToNextLevel: xpToNextLevel ?? this.xpToNextLevel,
+    traits: traits.present ? traits.value : this.traits,
+    avatarConfig: avatarConfig.present ? avatarConfig.value : this.avatarConfig,
+    lastInteraction: lastInteraction.present
+        ? lastInteraction.value
+        : this.lastInteraction,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   AvatarProfile copyWithCompanion(AvatarProfilesCompanion data) {
     return AvatarProfile(
       id: data.id.present ? data.id.value : this.id,
@@ -9332,18 +9384,18 @@ class AvatarProfile extends DataClass implements Insertable<AvatarProfile> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        name,
-        personalityType,
-        level,
-        xp,
-        xpToNextLevel,
-        traits,
-        avatarConfig,
-        lastInteraction,
-        createdAt,
-        updatedAt,
-      );
+    id,
+    name,
+    personalityType,
+    level,
+    xp,
+    xpToNextLevel,
+    traits,
+    avatarConfig,
+    lastInteraction,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9401,8 +9453,8 @@ class AvatarProfilesCompanion extends UpdateCompanion<AvatarProfile> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        name = Value(name);
+  }) : id = Value(id),
+       name = Value(name);
   static Insertable<AvatarProfile> custom({
     Expression<String>? id,
     Expression<String>? name,
@@ -9625,15 +9677,15 @@ class $AchievementsTable extends Achievements
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        avatarId,
-        achievementId,
-        achievementType,
-        title,
-        description,
-        unlockedAt,
-        earnedAt,
-      ];
+    id,
+    avatarId,
+    achievementId,
+    achievementType,
+    title,
+    description,
+    unlockedAt,
+    earnedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -9852,17 +9904,16 @@ class Achievement extends DataClass implements Insertable<Achievement> {
     Value<String?> description = const Value.absent(),
     Value<DateTime?> unlockedAt = const Value.absent(),
     DateTime? earnedAt,
-  }) =>
-      Achievement(
-        id: id ?? this.id,
-        avatarId: avatarId ?? this.avatarId,
-        achievementId: achievementId ?? this.achievementId,
-        achievementType: achievementType ?? this.achievementType,
-        title: title ?? this.title,
-        description: description.present ? description.value : this.description,
-        unlockedAt: unlockedAt.present ? unlockedAt.value : this.unlockedAt,
-        earnedAt: earnedAt ?? this.earnedAt,
-      );
+  }) => Achievement(
+    id: id ?? this.id,
+    avatarId: avatarId ?? this.avatarId,
+    achievementId: achievementId ?? this.achievementId,
+    achievementType: achievementType ?? this.achievementType,
+    title: title ?? this.title,
+    description: description.present ? description.value : this.description,
+    unlockedAt: unlockedAt.present ? unlockedAt.value : this.unlockedAt,
+    earnedAt: earnedAt ?? this.earnedAt,
+  );
   Achievement copyWithCompanion(AchievementsCompanion data) {
     return Achievement(
       id: data.id.present ? data.id.value : this.id,
@@ -9874,10 +9925,12 @@ class Achievement extends DataClass implements Insertable<Achievement> {
           ? data.achievementType.value
           : this.achievementType,
       title: data.title.present ? data.title.value : this.title,
-      description:
-          data.description.present ? data.description.value : this.description,
-      unlockedAt:
-          data.unlockedAt.present ? data.unlockedAt.value : this.unlockedAt,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      unlockedAt: data.unlockedAt.present
+          ? data.unlockedAt.value
+          : this.unlockedAt,
       earnedAt: data.earnedAt.present ? data.earnedAt.value : this.earnedAt,
     );
   }
@@ -9899,15 +9952,15 @@ class Achievement extends DataClass implements Insertable<Achievement> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        avatarId,
-        achievementId,
-        achievementType,
-        title,
-        description,
-        unlockedAt,
-        earnedAt,
-      );
+    id,
+    avatarId,
+    achievementId,
+    achievementType,
+    title,
+    description,
+    unlockedAt,
+    earnedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9950,10 +10003,10 @@ class AchievementsCompanion extends UpdateCompanion<Achievement> {
     this.description = const Value.absent(),
     this.unlockedAt = const Value.absent(),
     this.earnedAt = const Value.absent(),
-  })  : avatarId = Value(avatarId),
-        achievementId = Value(achievementId),
-        achievementType = Value(achievementType),
-        title = Value(title);
+  }) : avatarId = Value(avatarId),
+       achievementId = Value(achievementId),
+       achievementType = Value(achievementType),
+       title = Value(title);
   static Insertable<Achievement> custom({
     Expression<int>? id,
     Expression<String>? avatarId,
@@ -10169,17 +10222,17 @@ class $AvatarMemoryEntriesTable extends AvatarMemoryEntries
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        avatarId,
-        memoryType,
-        memoryKey,
-        memoryValue,
-        tags,
-        importance,
-        timestamp,
-        createdAt,
-        lastAccessed,
-      ];
+    id,
+    avatarId,
+    memoryType,
+    memoryKey,
+    memoryValue,
+    tags,
+    importance,
+    timestamp,
+    createdAt,
+    lastAccessed,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -10424,31 +10477,33 @@ class AvatarMemoryEntry extends DataClass
     DateTime? timestamp,
     DateTime? createdAt,
     DateTime? lastAccessed,
-  }) =>
-      AvatarMemoryEntry(
-        id: id ?? this.id,
-        avatarId: avatarId ?? this.avatarId,
-        memoryType: memoryType ?? this.memoryType,
-        memoryKey: memoryKey ?? this.memoryKey,
-        memoryValue: memoryValue ?? this.memoryValue,
-        tags: tags.present ? tags.value : this.tags,
-        importance: importance ?? this.importance,
-        timestamp: timestamp ?? this.timestamp,
-        createdAt: createdAt ?? this.createdAt,
-        lastAccessed: lastAccessed ?? this.lastAccessed,
-      );
+  }) => AvatarMemoryEntry(
+    id: id ?? this.id,
+    avatarId: avatarId ?? this.avatarId,
+    memoryType: memoryType ?? this.memoryType,
+    memoryKey: memoryKey ?? this.memoryKey,
+    memoryValue: memoryValue ?? this.memoryValue,
+    tags: tags.present ? tags.value : this.tags,
+    importance: importance ?? this.importance,
+    timestamp: timestamp ?? this.timestamp,
+    createdAt: createdAt ?? this.createdAt,
+    lastAccessed: lastAccessed ?? this.lastAccessed,
+  );
   AvatarMemoryEntry copyWithCompanion(AvatarMemoryEntriesCompanion data) {
     return AvatarMemoryEntry(
       id: data.id.present ? data.id.value : this.id,
       avatarId: data.avatarId.present ? data.avatarId.value : this.avatarId,
-      memoryType:
-          data.memoryType.present ? data.memoryType.value : this.memoryType,
+      memoryType: data.memoryType.present
+          ? data.memoryType.value
+          : this.memoryType,
       memoryKey: data.memoryKey.present ? data.memoryKey.value : this.memoryKey,
-      memoryValue:
-          data.memoryValue.present ? data.memoryValue.value : this.memoryValue,
+      memoryValue: data.memoryValue.present
+          ? data.memoryValue.value
+          : this.memoryValue,
       tags: data.tags.present ? data.tags.value : this.tags,
-      importance:
-          data.importance.present ? data.importance.value : this.importance,
+      importance: data.importance.present
+          ? data.importance.value
+          : this.importance,
       timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       lastAccessed: data.lastAccessed.present
@@ -10476,17 +10531,17 @@ class AvatarMemoryEntry extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        id,
-        avatarId,
-        memoryType,
-        memoryKey,
-        memoryValue,
-        tags,
-        importance,
-        timestamp,
-        createdAt,
-        lastAccessed,
-      );
+    id,
+    avatarId,
+    memoryType,
+    memoryKey,
+    memoryValue,
+    tags,
+    importance,
+    timestamp,
+    createdAt,
+    lastAccessed,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10537,10 +10592,10 @@ class AvatarMemoryEntriesCompanion extends UpdateCompanion<AvatarMemoryEntry> {
     this.timestamp = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.lastAccessed = const Value.absent(),
-  })  : avatarId = Value(avatarId),
-        memoryType = Value(memoryType),
-        memoryKey = Value(memoryKey),
-        memoryValue = Value(memoryValue);
+  }) : avatarId = Value(avatarId),
+       memoryType = Value(memoryType),
+       memoryKey = Value(memoryKey),
+       memoryValue = Value(memoryValue);
   static Insertable<AvatarMemoryEntry> custom({
     Expression<int>? id,
     Expression<String>? avatarId,
@@ -10740,14 +10795,14 @@ class $ClipboardHistoryTable extends ClipboardHistory
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        content,
-        contentType,
-        sourceApp,
-        timestamp,
-        copiedAt,
-        isPinned,
-      ];
+    id,
+    content,
+    contentType,
+    sourceApp,
+    timestamp,
+    copiedAt,
+    isPinned,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -10936,22 +10991,22 @@ class ClipboardHistoryData extends DataClass
     DateTime? timestamp,
     DateTime? copiedAt,
     bool? isPinned,
-  }) =>
-      ClipboardHistoryData(
-        id: id ?? this.id,
-        content: content ?? this.content,
-        contentType: contentType ?? this.contentType,
-        sourceApp: sourceApp.present ? sourceApp.value : this.sourceApp,
-        timestamp: timestamp ?? this.timestamp,
-        copiedAt: copiedAt ?? this.copiedAt,
-        isPinned: isPinned ?? this.isPinned,
-      );
+  }) => ClipboardHistoryData(
+    id: id ?? this.id,
+    content: content ?? this.content,
+    contentType: contentType ?? this.contentType,
+    sourceApp: sourceApp.present ? sourceApp.value : this.sourceApp,
+    timestamp: timestamp ?? this.timestamp,
+    copiedAt: copiedAt ?? this.copiedAt,
+    isPinned: isPinned ?? this.isPinned,
+  );
   ClipboardHistoryData copyWithCompanion(ClipboardHistoryCompanion data) {
     return ClipboardHistoryData(
       id: data.id.present ? data.id.value : this.id,
       content: data.content.present ? data.content.value : this.content,
-      contentType:
-          data.contentType.present ? data.contentType.value : this.contentType,
+      contentType: data.contentType.present
+          ? data.contentType.value
+          : this.contentType,
       sourceApp: data.sourceApp.present ? data.sourceApp.value : this.sourceApp,
       timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
       copiedAt: data.copiedAt.present ? data.copiedAt.value : this.copiedAt,
@@ -10975,14 +11030,14 @@ class ClipboardHistoryData extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        id,
-        content,
-        contentType,
-        sourceApp,
-        timestamp,
-        copiedAt,
-        isPinned,
-      );
+    id,
+    content,
+    contentType,
+    sourceApp,
+    timestamp,
+    copiedAt,
+    isPinned,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -11021,8 +11076,8 @@ class ClipboardHistoryCompanion extends UpdateCompanion<ClipboardHistoryData> {
     this.timestamp = const Value.absent(),
     this.copiedAt = const Value.absent(),
     this.isPinned = const Value.absent(),
-  })  : content = Value(content),
-        contentType = Value(contentType);
+  }) : content = Value(content),
+       contentType = Value(contentType);
   static Insertable<ClipboardHistoryData> custom({
     Expression<int>? id,
     Expression<String>? content,
@@ -11180,13 +11235,13 @@ class $ActionHistoryEntriesTable extends ActionHistoryEntries
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        actionType,
-        targetElement,
-        parameters,
-        timestamp,
-        result,
-      ];
+    id,
+    actionType,
+    targetElement,
+    parameters,
+    timestamp,
+    result,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -11324,8 +11379,9 @@ class ActionHistoryEntry extends DataClass
           ? const Value.absent()
           : Value(parameters),
       timestamp: Value(timestamp),
-      result:
-          result == null && nullToAbsent ? const Value.absent() : Value(result),
+      result: result == null && nullToAbsent
+          ? const Value.absent()
+          : Value(result),
     );
   }
 
@@ -11363,26 +11419,28 @@ class ActionHistoryEntry extends DataClass
     Value<String?> parameters = const Value.absent(),
     DateTime? timestamp,
     Value<String?> result = const Value.absent(),
-  }) =>
-      ActionHistoryEntry(
-        id: id ?? this.id,
-        actionType: actionType ?? this.actionType,
-        targetElement:
-            targetElement.present ? targetElement.value : this.targetElement,
-        parameters: parameters.present ? parameters.value : this.parameters,
-        timestamp: timestamp ?? this.timestamp,
-        result: result.present ? result.value : this.result,
-      );
+  }) => ActionHistoryEntry(
+    id: id ?? this.id,
+    actionType: actionType ?? this.actionType,
+    targetElement: targetElement.present
+        ? targetElement.value
+        : this.targetElement,
+    parameters: parameters.present ? parameters.value : this.parameters,
+    timestamp: timestamp ?? this.timestamp,
+    result: result.present ? result.value : this.result,
+  );
   ActionHistoryEntry copyWithCompanion(ActionHistoryEntriesCompanion data) {
     return ActionHistoryEntry(
       id: data.id.present ? data.id.value : this.id,
-      actionType:
-          data.actionType.present ? data.actionType.value : this.actionType,
+      actionType: data.actionType.present
+          ? data.actionType.value
+          : this.actionType,
       targetElement: data.targetElement.present
           ? data.targetElement.value
           : this.targetElement,
-      parameters:
-          data.parameters.present ? data.parameters.value : this.parameters,
+      parameters: data.parameters.present
+          ? data.parameters.value
+          : this.parameters,
       timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
       result: data.result.present ? data.result.value : this.result,
     );
@@ -11606,15 +11664,15 @@ class $MacrosTable extends Macros with TableInfo<$MacrosTable, Macro> {
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        name,
-        description,
-        sequence,
-        triggerType,
-        triggerData,
-        createdAt,
-        lastUsed,
-      ];
+    id,
+    name,
+    description,
+    sequence,
+    triggerType,
+    triggerData,
+    createdAt,
+    lastUsed,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -11837,28 +11895,30 @@ class Macro extends DataClass implements Insertable<Macro> {
     Value<String?> triggerData = const Value.absent(),
     DateTime? createdAt,
     Value<DateTime?> lastUsed = const Value.absent(),
-  }) =>
-      Macro(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        description: description.present ? description.value : this.description,
-        sequence: sequence ?? this.sequence,
-        triggerType: triggerType ?? this.triggerType,
-        triggerData: triggerData.present ? triggerData.value : this.triggerData,
-        createdAt: createdAt ?? this.createdAt,
-        lastUsed: lastUsed.present ? lastUsed.value : this.lastUsed,
-      );
+  }) => Macro(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    description: description.present ? description.value : this.description,
+    sequence: sequence ?? this.sequence,
+    triggerType: triggerType ?? this.triggerType,
+    triggerData: triggerData.present ? triggerData.value : this.triggerData,
+    createdAt: createdAt ?? this.createdAt,
+    lastUsed: lastUsed.present ? lastUsed.value : this.lastUsed,
+  );
   Macro copyWithCompanion(MacrosCompanion data) {
     return Macro(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      description:
-          data.description.present ? data.description.value : this.description,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       sequence: data.sequence.present ? data.sequence.value : this.sequence,
-      triggerType:
-          data.triggerType.present ? data.triggerType.value : this.triggerType,
-      triggerData:
-          data.triggerData.present ? data.triggerData.value : this.triggerData,
+      triggerType: data.triggerType.present
+          ? data.triggerType.value
+          : this.triggerType,
+      triggerData: data.triggerData.present
+          ? data.triggerData.value
+          : this.triggerData,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       lastUsed: data.lastUsed.present ? data.lastUsed.value : this.lastUsed,
     );
@@ -11881,15 +11941,15 @@ class Macro extends DataClass implements Insertable<Macro> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        name,
-        description,
-        sequence,
-        triggerType,
-        triggerData,
-        createdAt,
-        lastUsed,
-      );
+    id,
+    name,
+    description,
+    sequence,
+    triggerType,
+    triggerData,
+    createdAt,
+    lastUsed,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -11935,10 +11995,10 @@ class MacrosCompanion extends UpdateCompanion<Macro> {
     this.createdAt = const Value.absent(),
     this.lastUsed = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        name = Value(name),
-        sequence = Value(sequence),
-        triggerType = Value(triggerType);
+  }) : id = Value(id),
+       name = Value(name),
+       sequence = Value(sequence),
+       triggerType = Value(triggerType);
   static Insertable<Macro> custom({
     Expression<String>? id,
     Expression<String>? name,
@@ -12071,12 +12131,12 @@ class $AvatarPersonalityProfilesTable extends AvatarPersonalityProfiles
   @override
   late final GeneratedColumn<String> personalityTraits =
       GeneratedColumn<String>(
-    'personality_traits',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
+        'personality_traits',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
   static const VerificationMeta _evolutionStageMeta = const VerificationMeta(
     'evolutionStage',
   );
@@ -12137,15 +12197,15 @@ class $AvatarPersonalityProfilesTable extends AvatarPersonalityProfiles
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        agentName,
-        personalityTraits,
-        evolutionStage,
-        conversationCount,
-        depthScore,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    agentName,
+    personalityTraits,
+    evolutionStage,
+    conversationCount,
+    depthScore,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -12362,17 +12422,16 @@ class AvatarPersonalityProfile extends DataClass
     double? depthScore,
     Value<int?> createdAt = const Value.absent(),
     Value<int?> updatedAt = const Value.absent(),
-  }) =>
-      AvatarPersonalityProfile(
-        id: id ?? this.id,
-        agentName: agentName ?? this.agentName,
-        personalityTraits: personalityTraits ?? this.personalityTraits,
-        evolutionStage: evolutionStage ?? this.evolutionStage,
-        conversationCount: conversationCount ?? this.conversationCount,
-        depthScore: depthScore ?? this.depthScore,
-        createdAt: createdAt.present ? createdAt.value : this.createdAt,
-        updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
-      );
+  }) => AvatarPersonalityProfile(
+    id: id ?? this.id,
+    agentName: agentName ?? this.agentName,
+    personalityTraits: personalityTraits ?? this.personalityTraits,
+    evolutionStage: evolutionStage ?? this.evolutionStage,
+    conversationCount: conversationCount ?? this.conversationCount,
+    depthScore: depthScore ?? this.depthScore,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
   AvatarPersonalityProfile copyWithCompanion(
     AvatarPersonalityProfilesCompanion data,
   ) {
@@ -12388,8 +12447,9 @@ class AvatarPersonalityProfile extends DataClass
       conversationCount: data.conversationCount.present
           ? data.conversationCount.value
           : this.conversationCount,
-      depthScore:
-          data.depthScore.present ? data.depthScore.value : this.depthScore,
+      depthScore: data.depthScore.present
+          ? data.depthScore.value
+          : this.depthScore,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -12412,15 +12472,15 @@ class AvatarPersonalityProfile extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        id,
-        agentName,
-        personalityTraits,
-        evolutionStage,
-        conversationCount,
-        depthScore,
-        createdAt,
-        updatedAt,
-      );
+    id,
+    agentName,
+    personalityTraits,
+    evolutionStage,
+    conversationCount,
+    depthScore,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -12663,15 +12723,15 @@ class $EvolutionHistoryTableTable extends EvolutionHistoryTable
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        avatarId,
-        fromStage,
-        toStage,
-        triggerReason,
-        context,
-        confirmedBy,
-        triggeredAt,
-      ];
+    id,
+    avatarId,
+    fromStage,
+    toStage,
+    triggerReason,
+    context,
+    confirmedBy,
+    triggeredAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -12893,17 +12953,16 @@ class EvolutionHistory extends DataClass
     Value<String?> context = const Value.absent(),
     String? confirmedBy,
     int? triggeredAt,
-  }) =>
-      EvolutionHistory(
-        id: id ?? this.id,
-        avatarId: avatarId ?? this.avatarId,
-        fromStage: fromStage ?? this.fromStage,
-        toStage: toStage ?? this.toStage,
-        triggerReason: triggerReason ?? this.triggerReason,
-        context: context.present ? context.value : this.context,
-        confirmedBy: confirmedBy ?? this.confirmedBy,
-        triggeredAt: triggeredAt ?? this.triggeredAt,
-      );
+  }) => EvolutionHistory(
+    id: id ?? this.id,
+    avatarId: avatarId ?? this.avatarId,
+    fromStage: fromStage ?? this.fromStage,
+    toStage: toStage ?? this.toStage,
+    triggerReason: triggerReason ?? this.triggerReason,
+    context: context.present ? context.value : this.context,
+    confirmedBy: confirmedBy ?? this.confirmedBy,
+    triggeredAt: triggeredAt ?? this.triggeredAt,
+  );
   EvolutionHistory copyWithCompanion(EvolutionHistoryTableCompanion data) {
     return EvolutionHistory(
       id: data.id.present ? data.id.value : this.id,
@@ -12914,10 +12973,12 @@ class EvolutionHistory extends DataClass
           ? data.triggerReason.value
           : this.triggerReason,
       context: data.context.present ? data.context.value : this.context,
-      confirmedBy:
-          data.confirmedBy.present ? data.confirmedBy.value : this.confirmedBy,
-      triggeredAt:
-          data.triggeredAt.present ? data.triggeredAt.value : this.triggeredAt,
+      confirmedBy: data.confirmedBy.present
+          ? data.confirmedBy.value
+          : this.confirmedBy,
+      triggeredAt: data.triggeredAt.present
+          ? data.triggeredAt.value
+          : this.triggeredAt,
     );
   }
 
@@ -12938,15 +12999,15 @@ class EvolutionHistory extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        id,
-        avatarId,
-        fromStage,
-        toStage,
-        triggerReason,
-        context,
-        confirmedBy,
-        triggeredAt,
-      );
+    id,
+    avatarId,
+    fromStage,
+    toStage,
+    triggerReason,
+    context,
+    confirmedBy,
+    triggeredAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -12992,13 +13053,13 @@ class EvolutionHistoryTableCompanion extends UpdateCompanion<EvolutionHistory> {
     required String confirmedBy,
     required int triggeredAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        avatarId = Value(avatarId),
-        fromStage = Value(fromStage),
-        toStage = Value(toStage),
-        triggerReason = Value(triggerReason),
-        confirmedBy = Value(confirmedBy),
-        triggeredAt = Value(triggeredAt);
+  }) : id = Value(id),
+       avatarId = Value(avatarId),
+       fromStage = Value(fromStage),
+       toStage = Value(toStage),
+       triggerReason = Value(triggerReason),
+       confirmedBy = Value(confirmedBy),
+       triggeredAt = Value(triggeredAt);
   static Insertable<EvolutionHistory> custom({
     Expression<String>? id,
     Expression<String>? avatarId,
@@ -13172,13 +13233,13 @@ class $ConversationDepthMetricsTable extends ConversationDepthMetrics
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        conversationId,
-        complexityScore,
-        emotionalDepth,
-        noveltyScore,
-        timestamp,
-      ];
+    id,
+    conversationId,
+    complexityScore,
+    emotionalDepth,
+    noveltyScore,
+    timestamp,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -13366,15 +13427,14 @@ class ConversationDepthMetric extends DataClass
     double? emotionalDepth,
     double? noveltyScore,
     int? timestamp,
-  }) =>
-      ConversationDepthMetric(
-        id: id ?? this.id,
-        conversationId: conversationId ?? this.conversationId,
-        complexityScore: complexityScore ?? this.complexityScore,
-        emotionalDepth: emotionalDepth ?? this.emotionalDepth,
-        noveltyScore: noveltyScore ?? this.noveltyScore,
-        timestamp: timestamp ?? this.timestamp,
-      );
+  }) => ConversationDepthMetric(
+    id: id ?? this.id,
+    conversationId: conversationId ?? this.conversationId,
+    complexityScore: complexityScore ?? this.complexityScore,
+    emotionalDepth: emotionalDepth ?? this.emotionalDepth,
+    noveltyScore: noveltyScore ?? this.noveltyScore,
+    timestamp: timestamp ?? this.timestamp,
+  );
   ConversationDepthMetric copyWithCompanion(
     ConversationDepthMetricsCompanion data,
   ) {
@@ -13411,13 +13471,13 @@ class ConversationDepthMetric extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        id,
-        conversationId,
-        complexityScore,
-        emotionalDepth,
-        noveltyScore,
-        timestamp,
-      );
+    id,
+    conversationId,
+    complexityScore,
+    emotionalDepth,
+    noveltyScore,
+    timestamp,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -13456,12 +13516,12 @@ class ConversationDepthMetricsCompanion
     required double noveltyScore,
     required int timestamp,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        conversationId = Value(conversationId),
-        complexityScore = Value(complexityScore),
-        emotionalDepth = Value(emotionalDepth),
-        noveltyScore = Value(noveltyScore),
-        timestamp = Value(timestamp);
+  }) : id = Value(id),
+       conversationId = Value(conversationId),
+       complexityScore = Value(complexityScore),
+       emotionalDepth = Value(emotionalDepth),
+       noveltyScore = Value(noveltyScore),
+       timestamp = Value(timestamp);
   static Insertable<ConversationDepthMetric> custom({
     Expression<String>? id,
     Expression<String>? conversationId,
@@ -13620,13 +13680,13 @@ class $ConversationMemoriesTable extends ConversationMemories
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        conversationId,
-        content,
-        embedding,
-        timestamp,
-        summary,
-      ];
+    id,
+    conversationId,
+    content,
+    embedding,
+    timestamp,
+    summary,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -13802,15 +13862,14 @@ class ConversationMemory extends DataClass
     String? embedding,
     DateTime? timestamp,
     Value<String?> summary = const Value.absent(),
-  }) =>
-      ConversationMemory(
-        id: id ?? this.id,
-        conversationId: conversationId ?? this.conversationId,
-        content: content ?? this.content,
-        embedding: embedding ?? this.embedding,
-        timestamp: timestamp ?? this.timestamp,
-        summary: summary.present ? summary.value : this.summary,
-      );
+  }) => ConversationMemory(
+    id: id ?? this.id,
+    conversationId: conversationId ?? this.conversationId,
+    content: content ?? this.content,
+    embedding: embedding ?? this.embedding,
+    timestamp: timestamp ?? this.timestamp,
+    summary: summary.present ? summary.value : this.summary,
+  );
   ConversationMemory copyWithCompanion(ConversationMemoriesCompanion data) {
     return ConversationMemory(
       id: data.id.present ? data.id.value : this.id,
@@ -13878,10 +13937,10 @@ class ConversationMemoriesCompanion
     this.timestamp = const Value.absent(),
     this.summary = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        conversationId = Value(conversationId),
-        content = Value(content),
-        embedding = Value(embedding);
+  }) : id = Value(id),
+       conversationId = Value(conversationId),
+       content = Value(content),
+       embedding = Value(embedding);
   static Insertable<ConversationMemory> custom({
     Expression<String>? id,
     Expression<String>? conversationId,
@@ -14047,14 +14106,14 @@ class $AgentThoughtsTable extends AgentThoughts
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        timestamp,
-        channel,
-        agent,
-        thoughtType,
-        content,
-        metadata,
-      ];
+    id,
+    timestamp,
+    channel,
+    agent,
+    thoughtType,
+    content,
+    metadata,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -14246,24 +14305,24 @@ class AgentThought extends DataClass implements Insertable<AgentThought> {
     String? thoughtType,
     String? content,
     Value<String?> metadata = const Value.absent(),
-  }) =>
-      AgentThought(
-        id: id ?? this.id,
-        timestamp: timestamp ?? this.timestamp,
-        channel: channel ?? this.channel,
-        agent: agent ?? this.agent,
-        thoughtType: thoughtType ?? this.thoughtType,
-        content: content ?? this.content,
-        metadata: metadata.present ? metadata.value : this.metadata,
-      );
+  }) => AgentThought(
+    id: id ?? this.id,
+    timestamp: timestamp ?? this.timestamp,
+    channel: channel ?? this.channel,
+    agent: agent ?? this.agent,
+    thoughtType: thoughtType ?? this.thoughtType,
+    content: content ?? this.content,
+    metadata: metadata.present ? metadata.value : this.metadata,
+  );
   AgentThought copyWithCompanion(AgentThoughtsCompanion data) {
     return AgentThought(
       id: data.id.present ? data.id.value : this.id,
       timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
       channel: data.channel.present ? data.channel.value : this.channel,
       agent: data.agent.present ? data.agent.value : this.agent,
-      thoughtType:
-          data.thoughtType.present ? data.thoughtType.value : this.thoughtType,
+      thoughtType: data.thoughtType.present
+          ? data.thoughtType.value
+          : this.thoughtType,
       content: data.content.present ? data.content.value : this.content,
       metadata: data.metadata.present ? data.metadata.value : this.metadata,
     );
@@ -14285,14 +14344,14 @@ class AgentThought extends DataClass implements Insertable<AgentThought> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        timestamp,
-        channel,
-        agent,
-        thoughtType,
-        content,
-        metadata,
-      );
+    id,
+    timestamp,
+    channel,
+    agent,
+    thoughtType,
+    content,
+    metadata,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -14334,10 +14393,10 @@ class AgentThoughtsCompanion extends UpdateCompanion<AgentThought> {
     required String content,
     this.metadata = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        agent = Value(agent),
-        thoughtType = Value(thoughtType),
-        content = Value(content);
+  }) : id = Value(id),
+       agent = Value(agent),
+       thoughtType = Value(thoughtType),
+       content = Value(content);
   static Insertable<AgentThought> custom({
     Expression<String>? id,
     Expression<DateTime>? timestamp,
@@ -14520,15 +14579,15 @@ class $ConscienceDecisionsTable extends ConscienceDecisions
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        timestamp,
-        action,
-        riskLevel,
-        verdict,
-        reviewer,
-        reasoning,
-        status,
-      ];
+    id,
+    timestamp,
+    action,
+    riskLevel,
+    verdict,
+    reviewer,
+    reasoning,
+    status,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -14741,17 +14800,16 @@ class ConscienceDecision extends DataClass
     Value<String?> reviewer = const Value.absent(),
     Value<String?> reasoning = const Value.absent(),
     String? status,
-  }) =>
-      ConscienceDecision(
-        id: id ?? this.id,
-        timestamp: timestamp ?? this.timestamp,
-        action: action ?? this.action,
-        riskLevel: riskLevel ?? this.riskLevel,
-        verdict: verdict.present ? verdict.value : this.verdict,
-        reviewer: reviewer.present ? reviewer.value : this.reviewer,
-        reasoning: reasoning.present ? reasoning.value : this.reasoning,
-        status: status ?? this.status,
-      );
+  }) => ConscienceDecision(
+    id: id ?? this.id,
+    timestamp: timestamp ?? this.timestamp,
+    action: action ?? this.action,
+    riskLevel: riskLevel ?? this.riskLevel,
+    verdict: verdict.present ? verdict.value : this.verdict,
+    reviewer: reviewer.present ? reviewer.value : this.reviewer,
+    reasoning: reasoning.present ? reasoning.value : this.reasoning,
+    status: status ?? this.status,
+  );
   ConscienceDecision copyWithCompanion(ConscienceDecisionsCompanion data) {
     return ConscienceDecision(
       id: data.id.present ? data.id.value : this.id,
@@ -14782,15 +14840,15 @@ class ConscienceDecision extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        id,
-        timestamp,
-        action,
-        riskLevel,
-        verdict,
-        reviewer,
-        reasoning,
-        status,
-      );
+    id,
+    timestamp,
+    action,
+    riskLevel,
+    verdict,
+    reviewer,
+    reasoning,
+    status,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -14836,9 +14894,9 @@ class ConscienceDecisionsCompanion extends UpdateCompanion<ConscienceDecision> {
     this.reasoning = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        action = Value(action),
-        riskLevel = Value(riskLevel);
+  }) : id = Value(id),
+       action = Value(action),
+       riskLevel = Value(riskLevel);
   static Insertable<ConscienceDecision> custom({
     Expression<String>? id,
     Expression<DateTime>? timestamp,
@@ -14977,12 +15035,12 @@ class $AgentIdentitiesTable extends AgentIdentities
   @override
   late final GeneratedColumn<String> personalityTraits =
       GeneratedColumn<String>(
-    'personality_traits',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+        'personality_traits',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _systemPromptMeta = const VerificationMeta(
     'systemPrompt',
   );
@@ -15057,17 +15115,17 @@ class $AgentIdentitiesTable extends AgentIdentities
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        name,
-        role,
-        personalityTraits,
-        systemPrompt,
-        capabilities,
-        avatarConfig,
-        isActive,
-        createdAt,
-        updatedAt,
-      ];
+    id,
+    name,
+    role,
+    personalityTraits,
+    systemPrompt,
+    capabilities,
+    avatarConfig,
+    isActive,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -15329,24 +15387,20 @@ class AgentIdentity extends DataClass implements Insertable<AgentIdentity> {
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
-  }) =>
-      AgentIdentity(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        role: role ?? this.role,
-        personalityTraits: personalityTraits.present
-            ? personalityTraits.value
-            : this.personalityTraits,
-        systemPrompt:
-            systemPrompt.present ? systemPrompt.value : this.systemPrompt,
-        capabilities:
-            capabilities.present ? capabilities.value : this.capabilities,
-        avatarConfig:
-            avatarConfig.present ? avatarConfig.value : this.avatarConfig,
-        isActive: isActive ?? this.isActive,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => AgentIdentity(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    role: role ?? this.role,
+    personalityTraits: personalityTraits.present
+        ? personalityTraits.value
+        : this.personalityTraits,
+    systemPrompt: systemPrompt.present ? systemPrompt.value : this.systemPrompt,
+    capabilities: capabilities.present ? capabilities.value : this.capabilities,
+    avatarConfig: avatarConfig.present ? avatarConfig.value : this.avatarConfig,
+    isActive: isActive ?? this.isActive,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   AgentIdentity copyWithCompanion(AgentIdentitiesCompanion data) {
     return AgentIdentity(
       id: data.id.present ? data.id.value : this.id,
@@ -15389,17 +15443,17 @@ class AgentIdentity extends DataClass implements Insertable<AgentIdentity> {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        name,
-        role,
-        personalityTraits,
-        systemPrompt,
-        capabilities,
-        avatarConfig,
-        isActive,
-        createdAt,
-        updatedAt,
-      );
+    id,
+    name,
+    role,
+    personalityTraits,
+    systemPrompt,
+    capabilities,
+    avatarConfig,
+    isActive,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -15453,8 +15507,8 @@ class AgentIdentitiesCompanion extends UpdateCompanion<AgentIdentity> {
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        name = Value(name);
+  }) : id = Value(id),
+       name = Value(name);
   static Insertable<AgentIdentity> custom({
     Expression<String>? id,
     Expression<String>? name,
@@ -15668,12 +15722,12 @@ class $CoordinatorStatesTable extends CoordinatorStates
   @override
   late final GeneratedColumn<String> consensusReasoning =
       GeneratedColumn<String>(
-    'consensus_reasoning',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+        'consensus_reasoning',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _conflictTypeMeta = const VerificationMeta(
     'conflictType',
   );
@@ -15690,12 +15744,12 @@ class $CoordinatorStatesTable extends CoordinatorStates
   @override
   late final GeneratedColumn<String> resolutionStrategy =
       GeneratedColumn<String>(
-    'resolution_strategy',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+        'resolution_strategy',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _resolvedByMeta = const VerificationMeta(
     'resolvedBy',
   );
@@ -15769,24 +15823,24 @@ class $CoordinatorStatesTable extends CoordinatorStates
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        createdAt,
-        updatedAt,
-        decisionId,
-        action,
-        riskLevel,
-        status,
-        consensusVerdict,
-        consensusReasoning,
-        conflictType,
-        resolutionStrategy,
-        resolvedBy,
-        totalVotes,
-        approveCount,
-        questionCount,
-        holdCount,
-        denyCount,
-      ];
+    id,
+    createdAt,
+    updatedAt,
+    decisionId,
+    action,
+    riskLevel,
+    status,
+    consensusVerdict,
+    consensusReasoning,
+    conflictType,
+    resolutionStrategy,
+    resolvedBy,
+    totalVotes,
+    approveCount,
+    questionCount,
+    holdCount,
+    denyCount,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -16184,40 +16238,39 @@ class CoordinatorState extends DataClass
     int? questionCount,
     int? holdCount,
     int? denyCount,
-  }) =>
-      CoordinatorState(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        decisionId: decisionId ?? this.decisionId,
-        action: action ?? this.action,
-        riskLevel: riskLevel ?? this.riskLevel,
-        status: status ?? this.status,
-        consensusVerdict: consensusVerdict.present
-            ? consensusVerdict.value
-            : this.consensusVerdict,
-        consensusReasoning: consensusReasoning.present
-            ? consensusReasoning.value
-            : this.consensusReasoning,
-        conflictType:
-            conflictType.present ? conflictType.value : this.conflictType,
-        resolutionStrategy: resolutionStrategy.present
-            ? resolutionStrategy.value
-            : this.resolutionStrategy,
-        resolvedBy: resolvedBy.present ? resolvedBy.value : this.resolvedBy,
-        totalVotes: totalVotes ?? this.totalVotes,
-        approveCount: approveCount ?? this.approveCount,
-        questionCount: questionCount ?? this.questionCount,
-        holdCount: holdCount ?? this.holdCount,
-        denyCount: denyCount ?? this.denyCount,
-      );
+  }) => CoordinatorState(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    decisionId: decisionId ?? this.decisionId,
+    action: action ?? this.action,
+    riskLevel: riskLevel ?? this.riskLevel,
+    status: status ?? this.status,
+    consensusVerdict: consensusVerdict.present
+        ? consensusVerdict.value
+        : this.consensusVerdict,
+    consensusReasoning: consensusReasoning.present
+        ? consensusReasoning.value
+        : this.consensusReasoning,
+    conflictType: conflictType.present ? conflictType.value : this.conflictType,
+    resolutionStrategy: resolutionStrategy.present
+        ? resolutionStrategy.value
+        : this.resolutionStrategy,
+    resolvedBy: resolvedBy.present ? resolvedBy.value : this.resolvedBy,
+    totalVotes: totalVotes ?? this.totalVotes,
+    approveCount: approveCount ?? this.approveCount,
+    questionCount: questionCount ?? this.questionCount,
+    holdCount: holdCount ?? this.holdCount,
+    denyCount: denyCount ?? this.denyCount,
+  );
   CoordinatorState copyWithCompanion(CoordinatorStatesCompanion data) {
     return CoordinatorState(
       id: data.id.present ? data.id.value : this.id,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      decisionId:
-          data.decisionId.present ? data.decisionId.value : this.decisionId,
+      decisionId: data.decisionId.present
+          ? data.decisionId.value
+          : this.decisionId,
       action: data.action.present ? data.action.value : this.action,
       riskLevel: data.riskLevel.present ? data.riskLevel.value : this.riskLevel,
       status: data.status.present ? data.status.value : this.status,
@@ -16233,10 +16286,12 @@ class CoordinatorState extends DataClass
       resolutionStrategy: data.resolutionStrategy.present
           ? data.resolutionStrategy.value
           : this.resolutionStrategy,
-      resolvedBy:
-          data.resolvedBy.present ? data.resolvedBy.value : this.resolvedBy,
-      totalVotes:
-          data.totalVotes.present ? data.totalVotes.value : this.totalVotes,
+      resolvedBy: data.resolvedBy.present
+          ? data.resolvedBy.value
+          : this.resolvedBy,
+      totalVotes: data.totalVotes.present
+          ? data.totalVotes.value
+          : this.totalVotes,
       approveCount: data.approveCount.present
           ? data.approveCount.value
           : this.approveCount,
@@ -16274,24 +16329,24 @@ class CoordinatorState extends DataClass
 
   @override
   int get hashCode => Object.hash(
-        id,
-        createdAt,
-        updatedAt,
-        decisionId,
-        action,
-        riskLevel,
-        status,
-        consensusVerdict,
-        consensusReasoning,
-        conflictType,
-        resolutionStrategy,
-        resolvedBy,
-        totalVotes,
-        approveCount,
-        questionCount,
-        holdCount,
-        denyCount,
-      );
+    id,
+    createdAt,
+    updatedAt,
+    decisionId,
+    action,
+    riskLevel,
+    status,
+    consensusVerdict,
+    consensusReasoning,
+    conflictType,
+    resolutionStrategy,
+    resolvedBy,
+    totalVotes,
+    approveCount,
+    questionCount,
+    holdCount,
+    denyCount,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -16373,10 +16428,10 @@ class CoordinatorStatesCompanion extends UpdateCompanion<CoordinatorState> {
     this.holdCount = const Value.absent(),
     this.denyCount = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        decisionId = Value(decisionId),
-        action = Value(action),
-        riskLevel = Value(riskLevel);
+  }) : id = Value(id),
+       decisionId = Value(decisionId),
+       action = Value(action),
+       riskLevel = Value(riskLevel);
   static Insertable<CoordinatorState> custom({
     Expression<String>? id,
     Expression<DateTime>? createdAt,
@@ -16619,13 +16674,13 @@ class $CoordinatorVotesTable extends CoordinatorVotes
   );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        coordinatorId,
-        agent,
-        vote,
-        reasoning,
-        timestamp,
-      ];
+    id,
+    coordinatorId,
+    agent,
+    vote,
+    reasoning,
+    timestamp,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -16800,15 +16855,14 @@ class CoordinatorVote extends DataClass implements Insertable<CoordinatorVote> {
     String? vote,
     Value<String?> reasoning = const Value.absent(),
     DateTime? timestamp,
-  }) =>
-      CoordinatorVote(
-        id: id ?? this.id,
-        coordinatorId: coordinatorId ?? this.coordinatorId,
-        agent: agent ?? this.agent,
-        vote: vote ?? this.vote,
-        reasoning: reasoning.present ? reasoning.value : this.reasoning,
-        timestamp: timestamp ?? this.timestamp,
-      );
+  }) => CoordinatorVote(
+    id: id ?? this.id,
+    coordinatorId: coordinatorId ?? this.coordinatorId,
+    agent: agent ?? this.agent,
+    vote: vote ?? this.vote,
+    reasoning: reasoning.present ? reasoning.value : this.reasoning,
+    timestamp: timestamp ?? this.timestamp,
+  );
   CoordinatorVote copyWithCompanion(CoordinatorVotesCompanion data) {
     return CoordinatorVote(
       id: data.id.present ? data.id.value : this.id,
@@ -16875,10 +16929,10 @@ class CoordinatorVotesCompanion extends UpdateCompanion<CoordinatorVote> {
     this.reasoning = const Value.absent(),
     this.timestamp = const Value.absent(),
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        coordinatorId = Value(coordinatorId),
-        agent = Value(agent),
-        vote = Value(vote);
+  }) : id = Value(id),
+       coordinatorId = Value(coordinatorId),
+       agent = Value(agent),
+       vote = Value(vote);
   static Insertable<CoordinatorVote> custom({
     Expression<String>? id,
     Expression<String>? coordinatorId,
@@ -17023,39 +17077,39 @@ abstract class _$LocalBrain extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-        users,
-        conversations,
-        messages,
-        mainChatTimelineRecords,
-        agentLogs,
-        agentActionAuditEntries,
-        agents,
-        agentEvents,
-        syncQueue,
-        fileIndex,
-        fileContentCache,
-        knowledgeFolders,
-        knowledgeChunks,
-        egressLedger,
-        llmProviders,
-        modelCapacity,
-        llmRequests,
-        avatarProfiles,
-        achievements,
-        avatarMemoryEntries,
-        clipboardHistory,
-        actionHistoryEntries,
-        macros,
-        avatarPersonalityProfiles,
-        evolutionHistoryTable,
-        conversationDepthMetrics,
-        conversationMemories,
-        agentThoughts,
-        conscienceDecisions,
-        agentIdentities,
-        coordinatorStates,
-        coordinatorVotes,
-      ];
+    users,
+    conversations,
+    messages,
+    mainChatTimelineRecords,
+    agentLogs,
+    agentActionAuditEntries,
+    agents,
+    agentEvents,
+    syncQueue,
+    fileIndex,
+    fileContentCache,
+    knowledgeFolders,
+    knowledgeChunks,
+    egressLedger,
+    llmProviders,
+    modelCapacity,
+    llmRequests,
+    avatarProfiles,
+    achievements,
+    avatarMemoryEntries,
+    clipboardHistory,
+    actionHistoryEntries,
+    macros,
+    avatarPersonalityProfiles,
+    evolutionHistoryTable,
+    conversationDepthMetrics,
+    conversationMemories,
+    agentThoughts,
+    conscienceDecisions,
+    agentIdentities,
+    coordinatorStates,
+    coordinatorVotes,
+  ];
 }
 
 typedef $$UsersTableCreateCompanionBuilder = UsersCompanion Function({
@@ -17080,10 +17134,10 @@ final class $$UsersTableReferences
   $$UsersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$ConversationsTable, List<Conversation>>
-      _conversationsRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
-            db.conversations,
-            aliasName: 'users__id__conversations__user_id',
-          );
+  _conversationsRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
+    db.conversations,
+    aliasName: 'users__id__conversations__user_id',
+  );
 
   $$ConversationsTableProcessedTableManager get conversationsRefs {
     final manager = $$ConversationsTableTableManager(
@@ -17107,29 +17161,29 @@ class $$UsersTableFilterComposer extends Composer<_$LocalBrain, $UsersTable> {
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get email => $composableBuilder(
-        column: $table.email,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get nickname => $composableBuilder(
-        column: $table.nickname,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.nickname,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> conversationsRefs(
     Expression<bool> Function($$ConversationsTableFilterComposer f) f,
@@ -17139,18 +17193,19 @@ class $$UsersTableFilterComposer extends Composer<_$LocalBrain, $UsersTable> {
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.userId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableFilterComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableFilterComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -17165,29 +17220,29 @@ class $$UsersTableOrderingComposer extends Composer<_$LocalBrain, $UsersTable> {
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get email => $composableBuilder(
-        column: $table.email,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get nickname => $composableBuilder(
-        column: $table.nickname,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.nickname,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UsersTableAnnotationComposer
@@ -17222,150 +17277,160 @@ class $$UsersTableAnnotationComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.userId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableAnnotationComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
 }
 
-class $$UsersTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $UsersTable,
-    User,
-    $$UsersTableFilterComposer,
-    $$UsersTableOrderingComposer,
-    $$UsersTableAnnotationComposer,
-    $$UsersTableCreateCompanionBuilder,
-    $$UsersTableUpdateCompanionBuilder,
-    (User, $$UsersTableReferences),
-    User,
-    PrefetchHooks Function({bool conversationsRefs})> {
+class $$UsersTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $UsersTable,
+          User,
+          $$UsersTableFilterComposer,
+          $$UsersTableOrderingComposer,
+          $$UsersTableAnnotationComposer,
+          $$UsersTableCreateCompanionBuilder,
+          $$UsersTableUpdateCompanionBuilder,
+          (User, $$UsersTableReferences),
+          User,
+          PrefetchHooks Function({bool conversationsRefs})
+        > {
   $$UsersTableTableManager(_$LocalBrain db, $UsersTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$UsersTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$UsersTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$UsersTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String?> email = const Value.absent(),
-              Value<String?> name = const Value.absent(),
-              Value<String?> nickname = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                UsersCompanion(
-              id: id,
-              email: email,
-              name: name,
-              nickname: nickname,
-              createdAt: createdAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              Value<String?> email = const Value.absent(),
-              Value<String?> name = const Value.absent(),
-              Value<String?> nickname = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                UsersCompanion.insert(
-              id: id,
-              email: email,
-              name: name,
-              nickname: nickname,
-              createdAt: createdAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$UsersTable, User>(table),
-                    $$UsersTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({conversationsRefs = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [
-                  if (conversationsRefs) db.conversations,
-                ],
-                addJoins: null,
-                getPrefetchedDataCallback: (items) async {
-                  return [
-                    if (conversationsRefs)
-                      await $_getPrefetchedDataByColumns<User, $UsersTable,
-                          Conversation, $ConversationsTable>(
-                        currentTable: table,
-                        referencedTable:
-                            $$UsersTableReferences._conversationsRefsTable(db),
-                        managerFromTypedResult: (p0) => $$UsersTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).conversationsRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'user_id',
-                        typedResults: items,
-                      ),
-                  ];
-                },
-              );
-            },
-          ),
-        );
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UsersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UsersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UsersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<String?> nickname = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UsersCompanion(
+                id: id,
+                email: email,
+                name: name,
+                nickname: nickname,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> email = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<String?> nickname = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UsersCompanion.insert(
+                id: id,
+                email: email,
+                name: name,
+                nickname: nickname,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UsersTable, User>(table),
+                  $$UsersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({conversationsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (conversationsRefs) db.conversations,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (conversationsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      User,
+                      $UsersTable,
+                      Conversation,
+                      $ConversationsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$UsersTableReferences
+                          ._conversationsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$UsersTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).conversationsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'user_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$UsersTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $UsersTable,
-    User,
-    $$UsersTableFilterComposer,
-    $$UsersTableOrderingComposer,
-    $$UsersTableAnnotationComposer,
-    $$UsersTableCreateCompanionBuilder,
-    $$UsersTableUpdateCompanionBuilder,
-    (User, $$UsersTableReferences),
-    User,
-    PrefetchHooks Function({bool conversationsRefs})>;
-typedef $$ConversationsTableCreateCompanionBuilder = ConversationsCompanion
-    Function({
-  required String id,
-  required String userId,
-  required String title,
-  required String model,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
-typedef $$ConversationsTableUpdateCompanionBuilder = ConversationsCompanion
-    Function({
-  Value<String> id,
-  Value<String> userId,
-  Value<String> title,
-  Value<String> model,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
+typedef $$UsersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $UsersTable,
+      User,
+      $$UsersTableFilterComposer,
+      $$UsersTableOrderingComposer,
+      $$UsersTableAnnotationComposer,
+      $$UsersTableCreateCompanionBuilder,
+      $$UsersTableUpdateCompanionBuilder,
+      (User, $$UsersTableReferences),
+      User,
+      PrefetchHooks Function({bool conversationsRefs})
+    >;
+typedef $$ConversationsTableCreateCompanionBuilder =
+    ConversationsCompanion Function({
+      required String id,
+      required String userId,
+      required String title,
+      required String model,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ConversationsTableUpdateCompanionBuilder =
+    ConversationsCompanion Function({
+      Value<String> id,
+      Value<String> userId,
+      Value<String> title,
+      Value<String> model,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
 
 final class $$ConversationsTableReferences
     extends BaseReferences<_$LocalBrain, $ConversationsTable, Conversation> {
@@ -17394,11 +17459,10 @@ final class $$ConversationsTableReferences
 
   static MultiTypedResultKey<$MessagesTable, List<Message>> _messagesRefsTable(
     _$LocalBrain db,
-  ) =>
-      MultiTypedResultKey.fromTable(
-        db.messages,
-        aliasName: 'conversations__id__messages__conversation_id',
-      );
+  ) => MultiTypedResultKey.fromTable(
+    db.messages,
+    aliasName: 'conversations__id__messages__conversation_id',
+  );
 
   $$MessagesTableProcessedTableManager get messagesRefs {
     final manager = $$MessagesTableTableManager(
@@ -17412,9 +17476,11 @@ final class $$ConversationsTableReferences
     );
   }
 
-  static MultiTypedResultKey<$ConversationDepthMetricsTable,
-      List<ConversationDepthMetric>> _conversationDepthMetricsRefsTable(
-          _$LocalBrain db) =>
+  static MultiTypedResultKey<
+    $ConversationDepthMetricsTable,
+    List<ConversationDepthMetric>
+  >
+  _conversationDepthMetricsRefsTable(_$LocalBrain db) =>
       MultiTypedResultKey.fromTable(
         db.conversationDepthMetrics,
         aliasName:
@@ -17422,7 +17488,7 @@ final class $$ConversationsTableReferences
       );
 
   $$ConversationDepthMetricsTableProcessedTableManager
-      get conversationDepthMetricsRefs {
+  get conversationDepthMetricsRefs {
     final manager = $$ConversationDepthMetricsTableTableManager(
       $_db,
       $_db.conversationDepthMetrics,
@@ -17436,16 +17502,18 @@ final class $$ConversationsTableReferences
     );
   }
 
-  static MultiTypedResultKey<$ConversationMemoriesTable,
-      List<ConversationMemory>> _conversationMemoriesRefsTable(
-          _$LocalBrain db) =>
+  static MultiTypedResultKey<
+    $ConversationMemoriesTable,
+    List<ConversationMemory>
+  >
+  _conversationMemoriesRefsTable(_$LocalBrain db) =>
       MultiTypedResultKey.fromTable(
         db.conversationMemories,
         aliasName: 'conversations__id__conversation_memories__conversation_id',
       );
 
   $$ConversationMemoriesTableProcessedTableManager
-      get conversationMemoriesRefs {
+  get conversationMemoriesRefs {
     final manager = $$ConversationMemoriesTableTableManager(
       $_db,
       $_db.conversationMemories,
@@ -17470,29 +17538,29 @@ class $$ConversationsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get title => $composableBuilder(
-        column: $table.title,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get model => $composableBuilder(
-        column: $table.model,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.model,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$UsersTableFilterComposer get userId {
     final $$UsersTableFilterComposer composer = $composerBuilder(
@@ -17500,18 +17568,19 @@ class $$ConversationsTableFilterComposer
       getCurrentColumn: (t) => t.userId,
       referencedTable: $db.users,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$UsersTableFilterComposer(
-        $db: $db,
-        $table: $db.users,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -17524,45 +17593,47 @@ class $$ConversationsTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.messages,
       getReferencedColumn: (t) => t.conversationId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$MessagesTableFilterComposer(
-        $db: $db,
-        $table: $db.messages,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableFilterComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
 
   Expression<bool> conversationDepthMetricsRefs(
     Expression<bool> Function($$ConversationDepthMetricsTableFilterComposer f)
-        f,
+    f,
   ) {
     final $$ConversationDepthMetricsTableFilterComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.conversationDepthMetrics,
-      getReferencedColumn: (t) => t.conversationId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationDepthMetricsTableFilterComposer(
-        $db: $db,
-        $table: $db.conversationDepthMetrics,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.conversationDepthMetrics,
+          getReferencedColumn: (t) => t.conversationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ConversationDepthMetricsTableFilterComposer(
+                $db: $db,
+                $table: $db.conversationDepthMetrics,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 
@@ -17574,18 +17645,19 @@ class $$ConversationsTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.conversationMemories,
       getReferencedColumn: (t) => t.conversationId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationMemoriesTableFilterComposer(
-        $db: $db,
-        $table: $db.conversationMemories,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationMemoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.conversationMemories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -17601,29 +17673,29 @@ class $$ConversationsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get title => $composableBuilder(
-        column: $table.title,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get model => $composableBuilder(
-        column: $table.model,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.model,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$UsersTableOrderingComposer get userId {
     final $$UsersTableOrderingComposer composer = $composerBuilder(
@@ -17631,18 +17703,19 @@ class $$ConversationsTableOrderingComposer
       getCurrentColumn: (t) => t.userId,
       referencedTable: $db.users,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$UsersTableOrderingComposer(
-        $db: $db,
-        $table: $db.users,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -17678,18 +17751,19 @@ class $$ConversationsTableAnnotationComposer
       getCurrentColumn: (t) => t.userId,
       referencedTable: $db.users,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$UsersTableAnnotationComposer(
-        $db: $db,
-        $table: $db.users,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -17702,45 +17776,47 @@ class $$ConversationsTableAnnotationComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.messages,
       getReferencedColumn: (t) => t.conversationId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$MessagesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.messages,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
 
   Expression<T> conversationDepthMetricsRefs<T extends Object>(
     Expression<T> Function($$ConversationDepthMetricsTableAnnotationComposer a)
-        f,
+    f,
   ) {
     final $$ConversationDepthMetricsTableAnnotationComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.conversationDepthMetrics,
-      getReferencedColumn: (t) => t.conversationId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationDepthMetricsTableAnnotationComposer(
-        $db: $db,
-        $table: $db.conversationDepthMetrics,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.conversationDepthMetrics,
+          getReferencedColumn: (t) => t.conversationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ConversationDepthMetricsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.conversationDepthMetrics,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 
@@ -17749,219 +17825,237 @@ class $$ConversationsTableAnnotationComposer
   ) {
     final $$ConversationMemoriesTableAnnotationComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.conversationMemories,
-      getReferencedColumn: (t) => t.conversationId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationMemoriesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.conversationMemories,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.conversationMemories,
+          getReferencedColumn: (t) => t.conversationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ConversationMemoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.conversationMemories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
 
-class $$ConversationsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $ConversationsTable,
-    Conversation,
-    $$ConversationsTableFilterComposer,
-    $$ConversationsTableOrderingComposer,
-    $$ConversationsTableAnnotationComposer,
-    $$ConversationsTableCreateCompanionBuilder,
-    $$ConversationsTableUpdateCompanionBuilder,
-    (Conversation, $$ConversationsTableReferences),
-    Conversation,
-    PrefetchHooks Function({
-      bool userId,
-      bool messagesRefs,
-      bool conversationDepthMetricsRefs,
-      bool conversationMemoriesRefs,
-    })> {
+class $$ConversationsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $ConversationsTable,
+          Conversation,
+          $$ConversationsTableFilterComposer,
+          $$ConversationsTableOrderingComposer,
+          $$ConversationsTableAnnotationComposer,
+          $$ConversationsTableCreateCompanionBuilder,
+          $$ConversationsTableUpdateCompanionBuilder,
+          (Conversation, $$ConversationsTableReferences),
+          Conversation,
+          PrefetchHooks Function({
+            bool userId,
+            bool messagesRefs,
+            bool conversationDepthMetricsRefs,
+            bool conversationMemoriesRefs,
+          })
+        > {
   $$ConversationsTableTableManager(_$LocalBrain db, $ConversationsTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$ConversationsTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$ConversationsTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$ConversationsTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> userId = const Value.absent(),
-              Value<String> title = const Value.absent(),
-              Value<String> model = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ConversationsCompanion(
-              id: id,
-              userId: userId,
-              title: title,
-              model: model,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String userId,
-              required String title,
-              required String model,
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ConversationsCompanion.insert(
-              id: id,
-              userId: userId,
-              title: title,
-              model: model,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$ConversationsTable, Conversation>(table),
-                    $$ConversationsTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({
-              userId = false,
-              messagesRefs = false,
-              conversationDepthMetricsRefs = false,
-              conversationMemoriesRefs = false,
-            }) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [
-                  if (messagesRefs) db.messages,
-                  if (conversationDepthMetricsRefs) db.conversationDepthMetrics,
-                  if (conversationMemoriesRefs) db.conversationMemories,
-                ],
-                addJoins: <
-                    T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (userId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.userId,
-                      referencedTable:
-                          $$ConversationsTableReferences._userIdTable(db),
-                      referencedColumn:
-                          $$ConversationsTableReferences._userIdTable(db).id,
-                    ) as T;
-                  }
-
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [
-                    if (messagesRefs)
-                      await $_getPrefetchedDataByColumns<Conversation,
-                          $ConversationsTable, Message, $MessagesTable>(
-                        currentTable: table,
-                        referencedTable: $$ConversationsTableReferences
-                            ._messagesRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ConversationsTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).messagesRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'conversation_id',
-                        typedResults: items,
-                      ),
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConversationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConversationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConversationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> model = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationsCompanion(
+                id: id,
+                userId: userId,
+                title: title,
+                model: model,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String userId,
+                required String title,
+                required String model,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationsCompanion.insert(
+                id: id,
+                userId: userId,
+                title: title,
+                model: model,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConversationsTable, Conversation>(table),
+                  $$ConversationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                userId = false,
+                messagesRefs = false,
+                conversationDepthMetricsRefs = false,
+                conversationMemoriesRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (messagesRefs) db.messages,
                     if (conversationDepthMetricsRefs)
-                      await $_getPrefetchedDataByColumns<
+                      db.conversationDepthMetrics,
+                    if (conversationMemoriesRefs) db.conversationMemories,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (userId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.userId,
+                            referencedTable: $$ConversationsTableReferences
+                                ._userIdTable(db),
+                            referencedColumn: $$ConversationsTableReferences
+                                ._userIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (messagesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Conversation,
+                          $ConversationsTable,
+                          Message,
+                          $MessagesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ConversationsTableReferences
+                              ._messagesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ConversationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).messagesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'conversation_id',
+                          typedResults: items,
+                        ),
+                      if (conversationDepthMetricsRefs)
+                        await $_getPrefetchedDataByColumns<
                           Conversation,
                           $ConversationsTable,
                           ConversationDepthMetric,
-                          $ConversationDepthMetricsTable>(
-                        currentTable: table,
-                        referencedTable: $$ConversationsTableReferences
-                            ._conversationDepthMetricsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ConversationsTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).conversationDepthMetricsRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'conversation_id',
-                        typedResults: items,
-                      ),
-                    if (conversationMemoriesRefs)
-                      await $_getPrefetchedDataByColumns<
+                          $ConversationDepthMetricsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ConversationsTableReferences
+                              ._conversationDepthMetricsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ConversationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).conversationDepthMetricsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'conversation_id',
+                          typedResults: items,
+                        ),
+                      if (conversationMemoriesRefs)
+                        await $_getPrefetchedDataByColumns<
                           Conversation,
                           $ConversationsTable,
                           ConversationMemory,
-                          $ConversationMemoriesTable>(
-                        currentTable: table,
-                        referencedTable: $$ConversationsTableReferences
-                            ._conversationMemoriesRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ConversationsTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).conversationMemoriesRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'conversation_id',
-                        typedResults: items,
-                      ),
-                  ];
-                },
-              );
-            },
-          ),
-        );
+                          $ConversationMemoriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ConversationsTableReferences
+                              ._conversationMemoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ConversationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).conversationMemoriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'conversation_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
 }
 
-typedef $$ConversationsTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $ConversationsTable,
-    Conversation,
-    $$ConversationsTableFilterComposer,
-    $$ConversationsTableOrderingComposer,
-    $$ConversationsTableAnnotationComposer,
-    $$ConversationsTableCreateCompanionBuilder,
-    $$ConversationsTableUpdateCompanionBuilder,
-    (Conversation, $$ConversationsTableReferences),
-    Conversation,
-    PrefetchHooks Function({
-      bool userId,
-      bool messagesRefs,
-      bool conversationDepthMetricsRefs,
-      bool conversationMemoriesRefs,
-    })>;
+typedef $$ConversationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $ConversationsTable,
+      Conversation,
+      $$ConversationsTableFilterComposer,
+      $$ConversationsTableOrderingComposer,
+      $$ConversationsTableAnnotationComposer,
+      $$ConversationsTableCreateCompanionBuilder,
+      $$ConversationsTableUpdateCompanionBuilder,
+      (Conversation, $$ConversationsTableReferences),
+      Conversation,
+      PrefetchHooks Function({
+        bool userId,
+        bool messagesRefs,
+        bool conversationDepthMetricsRefs,
+        bool conversationMemoriesRefs,
+      })
+    >;
 typedef $$MessagesTableCreateCompanionBuilder = MessagesCompanion Function({
   Value<int> id,
   required String conversationId,
@@ -17983,9 +18077,9 @@ final class $$MessagesTableReferences
     extends BaseReferences<_$LocalBrain, $MessagesTable, Message> {
   $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $ConversationsTable _conversationIdTable(_$LocalBrain db) =>
-      db.conversations
-          .createAlias('messages__conversation_id__conversations__id');
+  static $ConversationsTable _conversationIdTable(_$LocalBrain db) => db
+      .conversations
+      .createAlias('messages__conversation_id__conversations__id');
 
   $$ConversationsTableProcessedTableManager get conversationId {
     final $_column = $_itemColumn<String>('conversation_id')!;
@@ -18012,29 +18106,29 @@ class $$MessagesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get role => $composableBuilder(
-        column: $table.role,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get model => $composableBuilder(
-        column: $table.model,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.model,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$ConversationsTableFilterComposer get conversationId {
     final $$ConversationsTableFilterComposer composer = $composerBuilder(
@@ -18042,18 +18136,19 @@ class $$MessagesTableFilterComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableFilterComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableFilterComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -18069,29 +18164,29 @@ class $$MessagesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get role => $composableBuilder(
-        column: $table.role,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get model => $composableBuilder(
-        column: $table.model,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.model,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$ConversationsTableOrderingComposer get conversationId {
     final $$ConversationsTableOrderingComposer composer = $composerBuilder(
@@ -18099,18 +18194,19 @@ class $$MessagesTableOrderingComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableOrderingComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -18146,191 +18242,201 @@ class $$MessagesTableAnnotationComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableAnnotationComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
 }
 
-class $$MessagesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $MessagesTable,
-    Message,
-    $$MessagesTableFilterComposer,
-    $$MessagesTableOrderingComposer,
-    $$MessagesTableAnnotationComposer,
-    $$MessagesTableCreateCompanionBuilder,
-    $$MessagesTableUpdateCompanionBuilder,
-    (Message, $$MessagesTableReferences),
-    Message,
-    PrefetchHooks Function({bool conversationId})> {
+class $$MessagesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $MessagesTable,
+          Message,
+          $$MessagesTableFilterComposer,
+          $$MessagesTableOrderingComposer,
+          $$MessagesTableAnnotationComposer,
+          $$MessagesTableCreateCompanionBuilder,
+          $$MessagesTableUpdateCompanionBuilder,
+          (Message, $$MessagesTableReferences),
+          Message,
+          PrefetchHooks Function({bool conversationId})
+        > {
   $$MessagesTableTableManager(_$LocalBrain db, $MessagesTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$MessagesTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$MessagesTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$MessagesTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> conversationId = const Value.absent(),
-              Value<String> role = const Value.absent(),
-              Value<String> content = const Value.absent(),
-              Value<String?> model = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-            }) =>
-                MessagesCompanion(
-              id: id,
-              conversationId: conversationId,
-              role: role,
-              content: content,
-              model: model,
-              timestamp: timestamp,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String conversationId,
-              required String role,
-              required String content,
-              Value<String?> model = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-            }) =>
-                MessagesCompanion.insert(
-              id: id,
-              conversationId: conversationId,
-              role: role,
-              content: content,
-              model: model,
-              timestamp: timestamp,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$MessagesTable, Message>(table),
-                    $$MessagesTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({conversationId = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MessagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MessagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> conversationId = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String?> model = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+              }) => MessagesCompanion(
+                id: id,
+                conversationId: conversationId,
+                role: role,
+                content: content,
+                model: model,
+                timestamp: timestamp,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String conversationId,
+                required String role,
+                required String content,
+                Value<String?> model = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+              }) => MessagesCompanion.insert(
+                id: id,
+                conversationId: conversationId,
+                role: role,
+                content: content,
+                model: model,
+                timestamp: timestamp,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MessagesTable, Message>(table),
+                  $$MessagesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({conversationId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (conversationId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.conversationId,
-                      referencedTable:
-                          $$MessagesTableReferences._conversationIdTable(db),
-                      referencedColumn:
-                          $$MessagesTableReferences._conversationIdTable(db).id,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (conversationId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.conversationId,
+                        referencedTable: $$MessagesTableReferences
+                            ._conversationIdTable(db),
+                        referencedColumn: $$MessagesTableReferences
+                            ._conversationIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$MessagesTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $MessagesTable,
-    Message,
-    $$MessagesTableFilterComposer,
-    $$MessagesTableOrderingComposer,
-    $$MessagesTableAnnotationComposer,
-    $$MessagesTableCreateCompanionBuilder,
-    $$MessagesTableUpdateCompanionBuilder,
-    (Message, $$MessagesTableReferences),
-    Message,
-    PrefetchHooks Function({bool conversationId})>;
-typedef $$MainChatTimelineRecordsTableCreateCompanionBuilder
-    = MainChatTimelineRecordsCompanion Function({
-  required String recordId,
-  required String eventId,
-  required int revision,
-  required String sourceDeviceId,
-  required int sourceSequence,
-  required String scope,
-  Value<String?> conversationId,
-  required String eventType,
-  required String sourceKind,
-  Value<String?> sourceId,
-  required DateTime timestampUtc,
-  required DateTime observedAtUtc,
-  required String title,
-  Value<String?> summary,
-  Value<String?> bodyRedacted,
-  Value<String?> artifactName,
-  Value<String?> localArtifactPath,
-  required String safeMetadataJson,
-  required String localOnlyMetadataJson,
-  required String syncPolicy,
-  required String sensitivity,
-  required int redactionVersion,
-  required int payloadVersion,
-  Value<int> rowid,
-});
-typedef $$MainChatTimelineRecordsTableUpdateCompanionBuilder
-    = MainChatTimelineRecordsCompanion Function({
-  Value<String> recordId,
-  Value<String> eventId,
-  Value<int> revision,
-  Value<String> sourceDeviceId,
-  Value<int> sourceSequence,
-  Value<String> scope,
-  Value<String?> conversationId,
-  Value<String> eventType,
-  Value<String> sourceKind,
-  Value<String?> sourceId,
-  Value<DateTime> timestampUtc,
-  Value<DateTime> observedAtUtc,
-  Value<String> title,
-  Value<String?> summary,
-  Value<String?> bodyRedacted,
-  Value<String?> artifactName,
-  Value<String?> localArtifactPath,
-  Value<String> safeMetadataJson,
-  Value<String> localOnlyMetadataJson,
-  Value<String> syncPolicy,
-  Value<String> sensitivity,
-  Value<int> redactionVersion,
-  Value<int> payloadVersion,
-  Value<int> rowid,
-});
+typedef $$MessagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $MessagesTable,
+      Message,
+      $$MessagesTableFilterComposer,
+      $$MessagesTableOrderingComposer,
+      $$MessagesTableAnnotationComposer,
+      $$MessagesTableCreateCompanionBuilder,
+      $$MessagesTableUpdateCompanionBuilder,
+      (Message, $$MessagesTableReferences),
+      Message,
+      PrefetchHooks Function({bool conversationId})
+    >;
+typedef $$MainChatTimelineRecordsTableCreateCompanionBuilder =
+    MainChatTimelineRecordsCompanion Function({
+      required String recordId,
+      required String eventId,
+      required int revision,
+      required String sourceDeviceId,
+      required int sourceSequence,
+      required String scope,
+      Value<String?> conversationId,
+      required String eventType,
+      required String sourceKind,
+      Value<String?> sourceId,
+      required DateTime timestampUtc,
+      required DateTime observedAtUtc,
+      required String title,
+      Value<String?> summary,
+      Value<String?> bodyRedacted,
+      Value<String?> artifactName,
+      Value<String?> localArtifactPath,
+      required String safeMetadataJson,
+      required String localOnlyMetadataJson,
+      required String syncPolicy,
+      required String sensitivity,
+      required int redactionVersion,
+      required int payloadVersion,
+      Value<int> rowid,
+    });
+typedef $$MainChatTimelineRecordsTableUpdateCompanionBuilder =
+    MainChatTimelineRecordsCompanion Function({
+      Value<String> recordId,
+      Value<String> eventId,
+      Value<int> revision,
+      Value<String> sourceDeviceId,
+      Value<int> sourceSequence,
+      Value<String> scope,
+      Value<String?> conversationId,
+      Value<String> eventType,
+      Value<String> sourceKind,
+      Value<String?> sourceId,
+      Value<DateTime> timestampUtc,
+      Value<DateTime> observedAtUtc,
+      Value<String> title,
+      Value<String?> summary,
+      Value<String?> bodyRedacted,
+      Value<String?> artifactName,
+      Value<String?> localArtifactPath,
+      Value<String> safeMetadataJson,
+      Value<String> localOnlyMetadataJson,
+      Value<String> syncPolicy,
+      Value<String> sensitivity,
+      Value<int> redactionVersion,
+      Value<int> payloadVersion,
+      Value<int> rowid,
+    });
 
 class $$MainChatTimelineRecordsTableFilterComposer
     extends Composer<_$LocalBrain, $MainChatTimelineRecordsTable> {
@@ -18342,119 +18448,119 @@ class $$MainChatTimelineRecordsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get recordId => $composableBuilder(
-        column: $table.recordId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.recordId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get eventId => $composableBuilder(
-        column: $table.eventId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get revision => $composableBuilder(
-        column: $table.revision,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get sourceDeviceId => $composableBuilder(
-        column: $table.sourceDeviceId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get sourceSequence => $composableBuilder(
-        column: $table.sourceSequence,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.sourceSequence,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get scope => $composableBuilder(
-        column: $table.scope,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get conversationId => $composableBuilder(
-        column: $table.conversationId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.conversationId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get eventType => $composableBuilder(
-        column: $table.eventType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.eventType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get sourceKind => $composableBuilder(
-        column: $table.sourceKind,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.sourceKind,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get sourceId => $composableBuilder(
-        column: $table.sourceId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.sourceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestampUtc => $composableBuilder(
-        column: $table.timestampUtc,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestampUtc,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get observedAtUtc => $composableBuilder(
-        column: $table.observedAtUtc,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.observedAtUtc,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get title => $composableBuilder(
-        column: $table.title,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get summary => $composableBuilder(
-        column: $table.summary,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get bodyRedacted => $composableBuilder(
-        column: $table.bodyRedacted,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.bodyRedacted,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get artifactName => $composableBuilder(
-        column: $table.artifactName,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.artifactName,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get localArtifactPath => $composableBuilder(
-        column: $table.localArtifactPath,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.localArtifactPath,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get safeMetadataJson => $composableBuilder(
-        column: $table.safeMetadataJson,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.safeMetadataJson,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get localOnlyMetadataJson => $composableBuilder(
-        column: $table.localOnlyMetadataJson,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.localOnlyMetadataJson,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get syncPolicy => $composableBuilder(
-        column: $table.syncPolicy,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.syncPolicy,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get sensitivity => $composableBuilder(
-        column: $table.sensitivity,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.sensitivity,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get redactionVersion => $composableBuilder(
-        column: $table.redactionVersion,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.redactionVersion,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get payloadVersion => $composableBuilder(
-        column: $table.payloadVersion,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.payloadVersion,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$MainChatTimelineRecordsTableOrderingComposer
@@ -18467,119 +18573,119 @@ class $$MainChatTimelineRecordsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get recordId => $composableBuilder(
-        column: $table.recordId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.recordId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get eventId => $composableBuilder(
-        column: $table.eventId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get revision => $composableBuilder(
-        column: $table.revision,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get sourceDeviceId => $composableBuilder(
-        column: $table.sourceDeviceId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.sourceDeviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get sourceSequence => $composableBuilder(
-        column: $table.sourceSequence,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.sourceSequence,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get scope => $composableBuilder(
-        column: $table.scope,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get conversationId => $composableBuilder(
-        column: $table.conversationId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.conversationId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get eventType => $composableBuilder(
-        column: $table.eventType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.eventType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get sourceKind => $composableBuilder(
-        column: $table.sourceKind,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.sourceKind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get sourceId => $composableBuilder(
-        column: $table.sourceId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestampUtc => $composableBuilder(
-        column: $table.timestampUtc,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestampUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get observedAtUtc => $composableBuilder(
-        column: $table.observedAtUtc,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.observedAtUtc,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get title => $composableBuilder(
-        column: $table.title,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get summary => $composableBuilder(
-        column: $table.summary,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get bodyRedacted => $composableBuilder(
-        column: $table.bodyRedacted,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.bodyRedacted,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get artifactName => $composableBuilder(
-        column: $table.artifactName,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.artifactName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get localArtifactPath => $composableBuilder(
-        column: $table.localArtifactPath,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.localArtifactPath,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get safeMetadataJson => $composableBuilder(
-        column: $table.safeMetadataJson,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.safeMetadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get localOnlyMetadataJson => $composableBuilder(
-        column: $table.localOnlyMetadataJson,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.localOnlyMetadataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get syncPolicy => $composableBuilder(
-        column: $table.syncPolicy,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.syncPolicy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get sensitivity => $composableBuilder(
-        column: $table.sensitivity,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.sensitivity,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get redactionVersion => $composableBuilder(
-        column: $table.redactionVersion,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.redactionVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get payloadVersion => $composableBuilder(
-        column: $table.payloadVersion,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.payloadVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MainChatTimelineRecordsTableAnnotationComposer
@@ -18601,43 +18707,43 @@ class $$MainChatTimelineRecordsTableAnnotationComposer
       $composableBuilder(column: $table.revision, builder: (column) => column);
 
   GeneratedColumn<String> get sourceDeviceId => $composableBuilder(
-        column: $table.sourceDeviceId,
-        builder: (column) => column,
-      );
+    column: $table.sourceDeviceId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get sourceSequence => $composableBuilder(
-        column: $table.sourceSequence,
-        builder: (column) => column,
-      );
+    column: $table.sourceSequence,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get scope =>
       $composableBuilder(column: $table.scope, builder: (column) => column);
 
   GeneratedColumn<String> get conversationId => $composableBuilder(
-        column: $table.conversationId,
-        builder: (column) => column,
-      );
+    column: $table.conversationId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get eventType =>
       $composableBuilder(column: $table.eventType, builder: (column) => column);
 
   GeneratedColumn<String> get sourceKind => $composableBuilder(
-        column: $table.sourceKind,
-        builder: (column) => column,
-      );
+    column: $table.sourceKind,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get sourceId =>
       $composableBuilder(column: $table.sourceId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get timestampUtc => $composableBuilder(
-        column: $table.timestampUtc,
-        builder: (column) => column,
-      );
+    column: $table.timestampUtc,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get observedAtUtc => $composableBuilder(
-        column: $table.observedAtUtc,
-        builder: (column) => column,
-      );
+    column: $table.observedAtUtc,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
@@ -18646,225 +18752,240 @@ class $$MainChatTimelineRecordsTableAnnotationComposer
       $composableBuilder(column: $table.summary, builder: (column) => column);
 
   GeneratedColumn<String> get bodyRedacted => $composableBuilder(
-        column: $table.bodyRedacted,
-        builder: (column) => column,
-      );
+    column: $table.bodyRedacted,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get artifactName => $composableBuilder(
-        column: $table.artifactName,
-        builder: (column) => column,
-      );
+    column: $table.artifactName,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get localArtifactPath => $composableBuilder(
-        column: $table.localArtifactPath,
-        builder: (column) => column,
-      );
+    column: $table.localArtifactPath,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get safeMetadataJson => $composableBuilder(
-        column: $table.safeMetadataJson,
-        builder: (column) => column,
-      );
+    column: $table.safeMetadataJson,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get localOnlyMetadataJson => $composableBuilder(
-        column: $table.localOnlyMetadataJson,
-        builder: (column) => column,
-      );
+    column: $table.localOnlyMetadataJson,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get syncPolicy => $composableBuilder(
-        column: $table.syncPolicy,
-        builder: (column) => column,
-      );
+    column: $table.syncPolicy,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get sensitivity => $composableBuilder(
-        column: $table.sensitivity,
-        builder: (column) => column,
-      );
+    column: $table.sensitivity,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get redactionVersion => $composableBuilder(
-        column: $table.redactionVersion,
-        builder: (column) => column,
-      );
+    column: $table.redactionVersion,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get payloadVersion => $composableBuilder(
-        column: $table.payloadVersion,
-        builder: (column) => column,
-      );
+    column: $table.payloadVersion,
+    builder: (column) => column,
+  );
 }
 
-class $$MainChatTimelineRecordsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $MainChatTimelineRecordsTable,
-    MainChatTimelineDbRecord,
-    $$MainChatTimelineRecordsTableFilterComposer,
-    $$MainChatTimelineRecordsTableOrderingComposer,
-    $$MainChatTimelineRecordsTableAnnotationComposer,
-    $$MainChatTimelineRecordsTableCreateCompanionBuilder,
-    $$MainChatTimelineRecordsTableUpdateCompanionBuilder,
-    (
-      MainChatTimelineDbRecord,
-      BaseReferences<_$LocalBrain, $MainChatTimelineRecordsTable,
-          MainChatTimelineDbRecord>,
-    ),
-    MainChatTimelineDbRecord,
-    PrefetchHooks Function()> {
+class $$MainChatTimelineRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $MainChatTimelineRecordsTable,
+          MainChatTimelineDbRecord,
+          $$MainChatTimelineRecordsTableFilterComposer,
+          $$MainChatTimelineRecordsTableOrderingComposer,
+          $$MainChatTimelineRecordsTableAnnotationComposer,
+          $$MainChatTimelineRecordsTableCreateCompanionBuilder,
+          $$MainChatTimelineRecordsTableUpdateCompanionBuilder,
+          (
+            MainChatTimelineDbRecord,
+            BaseReferences<
+              _$LocalBrain,
+              $MainChatTimelineRecordsTable,
+              MainChatTimelineDbRecord
+            >,
+          ),
+          MainChatTimelineDbRecord,
+          PrefetchHooks Function()
+        > {
   $$MainChatTimelineRecordsTableTableManager(
     _$LocalBrain db,
     $MainChatTimelineRecordsTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$MainChatTimelineRecordsTableFilterComposer(
-              $db: db,
-              $table: table,
-            ),
-            createOrderingComposer: () =>
-                $$MainChatTimelineRecordsTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$MainChatTimelineRecordsTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<String> recordId = const Value.absent(),
-              Value<String> eventId = const Value.absent(),
-              Value<int> revision = const Value.absent(),
-              Value<String> sourceDeviceId = const Value.absent(),
-              Value<int> sourceSequence = const Value.absent(),
-              Value<String> scope = const Value.absent(),
-              Value<String?> conversationId = const Value.absent(),
-              Value<String> eventType = const Value.absent(),
-              Value<String> sourceKind = const Value.absent(),
-              Value<String?> sourceId = const Value.absent(),
-              Value<DateTime> timestampUtc = const Value.absent(),
-              Value<DateTime> observedAtUtc = const Value.absent(),
-              Value<String> title = const Value.absent(),
-              Value<String?> summary = const Value.absent(),
-              Value<String?> bodyRedacted = const Value.absent(),
-              Value<String?> artifactName = const Value.absent(),
-              Value<String?> localArtifactPath = const Value.absent(),
-              Value<String> safeMetadataJson = const Value.absent(),
-              Value<String> localOnlyMetadataJson = const Value.absent(),
-              Value<String> syncPolicy = const Value.absent(),
-              Value<String> sensitivity = const Value.absent(),
-              Value<int> redactionVersion = const Value.absent(),
-              Value<int> payloadVersion = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                MainChatTimelineRecordsCompanion(
-              recordId: recordId,
-              eventId: eventId,
-              revision: revision,
-              sourceDeviceId: sourceDeviceId,
-              sourceSequence: sourceSequence,
-              scope: scope,
-              conversationId: conversationId,
-              eventType: eventType,
-              sourceKind: sourceKind,
-              sourceId: sourceId,
-              timestampUtc: timestampUtc,
-              observedAtUtc: observedAtUtc,
-              title: title,
-              summary: summary,
-              bodyRedacted: bodyRedacted,
-              artifactName: artifactName,
-              localArtifactPath: localArtifactPath,
-              safeMetadataJson: safeMetadataJson,
-              localOnlyMetadataJson: localOnlyMetadataJson,
-              syncPolicy: syncPolicy,
-              sensitivity: sensitivity,
-              redactionVersion: redactionVersion,
-              payloadVersion: payloadVersion,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String recordId,
-              required String eventId,
-              required int revision,
-              required String sourceDeviceId,
-              required int sourceSequence,
-              required String scope,
-              Value<String?> conversationId = const Value.absent(),
-              required String eventType,
-              required String sourceKind,
-              Value<String?> sourceId = const Value.absent(),
-              required DateTime timestampUtc,
-              required DateTime observedAtUtc,
-              required String title,
-              Value<String?> summary = const Value.absent(),
-              Value<String?> bodyRedacted = const Value.absent(),
-              Value<String?> artifactName = const Value.absent(),
-              Value<String?> localArtifactPath = const Value.absent(),
-              required String safeMetadataJson,
-              required String localOnlyMetadataJson,
-              required String syncPolicy,
-              required String sensitivity,
-              required int redactionVersion,
-              required int payloadVersion,
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                MainChatTimelineRecordsCompanion.insert(
-              recordId: recordId,
-              eventId: eventId,
-              revision: revision,
-              sourceDeviceId: sourceDeviceId,
-              sourceSequence: sourceSequence,
-              scope: scope,
-              conversationId: conversationId,
-              eventType: eventType,
-              sourceKind: sourceKind,
-              sourceId: sourceId,
-              timestampUtc: timestampUtc,
-              observedAtUtc: observedAtUtc,
-              title: title,
-              summary: summary,
-              bodyRedacted: bodyRedacted,
-              artifactName: artifactName,
-              localArtifactPath: localArtifactPath,
-              safeMetadataJson: safeMetadataJson,
-              localOnlyMetadataJson: localOnlyMetadataJson,
-              syncPolicy: syncPolicy,
-              sensitivity: sensitivity,
-              redactionVersion: redactionVersion,
-              payloadVersion: payloadVersion,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$MainChatTimelineRecordsTable,
-                        MainChatTimelineDbRecord>(table),
-                    BaseReferences<_$LocalBrain, $MainChatTimelineRecordsTable,
-                        MainChatTimelineDbRecord>(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MainChatTimelineRecordsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$MainChatTimelineRecordsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$MainChatTimelineRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> recordId = const Value.absent(),
+                Value<String> eventId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String> sourceDeviceId = const Value.absent(),
+                Value<int> sourceSequence = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String?> conversationId = const Value.absent(),
+                Value<String> eventType = const Value.absent(),
+                Value<String> sourceKind = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
+                Value<DateTime> timestampUtc = const Value.absent(),
+                Value<DateTime> observedAtUtc = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> summary = const Value.absent(),
+                Value<String?> bodyRedacted = const Value.absent(),
+                Value<String?> artifactName = const Value.absent(),
+                Value<String?> localArtifactPath = const Value.absent(),
+                Value<String> safeMetadataJson = const Value.absent(),
+                Value<String> localOnlyMetadataJson = const Value.absent(),
+                Value<String> syncPolicy = const Value.absent(),
+                Value<String> sensitivity = const Value.absent(),
+                Value<int> redactionVersion = const Value.absent(),
+                Value<int> payloadVersion = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MainChatTimelineRecordsCompanion(
+                recordId: recordId,
+                eventId: eventId,
+                revision: revision,
+                sourceDeviceId: sourceDeviceId,
+                sourceSequence: sourceSequence,
+                scope: scope,
+                conversationId: conversationId,
+                eventType: eventType,
+                sourceKind: sourceKind,
+                sourceId: sourceId,
+                timestampUtc: timestampUtc,
+                observedAtUtc: observedAtUtc,
+                title: title,
+                summary: summary,
+                bodyRedacted: bodyRedacted,
+                artifactName: artifactName,
+                localArtifactPath: localArtifactPath,
+                safeMetadataJson: safeMetadataJson,
+                localOnlyMetadataJson: localOnlyMetadataJson,
+                syncPolicy: syncPolicy,
+                sensitivity: sensitivity,
+                redactionVersion: redactionVersion,
+                payloadVersion: payloadVersion,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String recordId,
+                required String eventId,
+                required int revision,
+                required String sourceDeviceId,
+                required int sourceSequence,
+                required String scope,
+                Value<String?> conversationId = const Value.absent(),
+                required String eventType,
+                required String sourceKind,
+                Value<String?> sourceId = const Value.absent(),
+                required DateTime timestampUtc,
+                required DateTime observedAtUtc,
+                required String title,
+                Value<String?> summary = const Value.absent(),
+                Value<String?> bodyRedacted = const Value.absent(),
+                Value<String?> artifactName = const Value.absent(),
+                Value<String?> localArtifactPath = const Value.absent(),
+                required String safeMetadataJson,
+                required String localOnlyMetadataJson,
+                required String syncPolicy,
+                required String sensitivity,
+                required int redactionVersion,
+                required int payloadVersion,
+                Value<int> rowid = const Value.absent(),
+              }) => MainChatTimelineRecordsCompanion.insert(
+                recordId: recordId,
+                eventId: eventId,
+                revision: revision,
+                sourceDeviceId: sourceDeviceId,
+                sourceSequence: sourceSequence,
+                scope: scope,
+                conversationId: conversationId,
+                eventType: eventType,
+                sourceKind: sourceKind,
+                sourceId: sourceId,
+                timestampUtc: timestampUtc,
+                observedAtUtc: observedAtUtc,
+                title: title,
+                summary: summary,
+                bodyRedacted: bodyRedacted,
+                artifactName: artifactName,
+                localArtifactPath: localArtifactPath,
+                safeMetadataJson: safeMetadataJson,
+                localOnlyMetadataJson: localOnlyMetadataJson,
+                syncPolicy: syncPolicy,
+                sensitivity: sensitivity,
+                redactionVersion: redactionVersion,
+                payloadVersion: payloadVersion,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $MainChatTimelineRecordsTable,
+                    MainChatTimelineDbRecord
+                  >(table),
+                  BaseReferences<
+                    _$LocalBrain,
+                    $MainChatTimelineRecordsTable,
+                    MainChatTimelineDbRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$MainChatTimelineRecordsTableProcessedTableManager
-    = ProcessedTableManager<
-        _$LocalBrain,
-        $MainChatTimelineRecordsTable,
+typedef $$MainChatTimelineRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $MainChatTimelineRecordsTable,
+      MainChatTimelineDbRecord,
+      $$MainChatTimelineRecordsTableFilterComposer,
+      $$MainChatTimelineRecordsTableOrderingComposer,
+      $$MainChatTimelineRecordsTableAnnotationComposer,
+      $$MainChatTimelineRecordsTableCreateCompanionBuilder,
+      $$MainChatTimelineRecordsTableUpdateCompanionBuilder,
+      (
         MainChatTimelineDbRecord,
-        $$MainChatTimelineRecordsTableFilterComposer,
-        $$MainChatTimelineRecordsTableOrderingComposer,
-        $$MainChatTimelineRecordsTableAnnotationComposer,
-        $$MainChatTimelineRecordsTableCreateCompanionBuilder,
-        $$MainChatTimelineRecordsTableUpdateCompanionBuilder,
-        (
-          MainChatTimelineDbRecord,
-          BaseReferences<_$LocalBrain, $MainChatTimelineRecordsTable,
-              MainChatTimelineDbRecord>,
-        ),
-        MainChatTimelineDbRecord,
-        PrefetchHooks Function()>;
+        BaseReferences<
+          _$LocalBrain,
+          $MainChatTimelineRecordsTable,
+          MainChatTimelineDbRecord
+        >,
+      ),
+      MainChatTimelineDbRecord,
+      PrefetchHooks Function()
+    >;
 typedef $$AgentLogsTableCreateCompanionBuilder = AgentLogsCompanion Function({
   Value<int> id,
   required String level,
@@ -18890,29 +19011,29 @@ class $$AgentLogsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get level => $composableBuilder(
-        column: $table.level,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get message => $composableBuilder(
-        column: $table.message,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.message,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get context => $composableBuilder(
-        column: $table.context,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.context,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AgentLogsTableOrderingComposer
@@ -18925,29 +19046,29 @@ class $$AgentLogsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get level => $composableBuilder(
-        column: $table.level,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get message => $composableBuilder(
-        column: $table.message,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.message,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get context => $composableBuilder(
-        column: $table.context,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.context,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AgentLogsTableAnnotationComposer
@@ -18975,110 +19096,115 @@ class $$AgentLogsTableAnnotationComposer
       $composableBuilder(column: $table.timestamp, builder: (column) => column);
 }
 
-class $$AgentLogsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AgentLogsTable,
-    AgentLog,
-    $$AgentLogsTableFilterComposer,
-    $$AgentLogsTableOrderingComposer,
-    $$AgentLogsTableAnnotationComposer,
-    $$AgentLogsTableCreateCompanionBuilder,
-    $$AgentLogsTableUpdateCompanionBuilder,
-    (AgentLog, BaseReferences<_$LocalBrain, $AgentLogsTable, AgentLog>),
-    AgentLog,
-    PrefetchHooks Function()> {
+class $$AgentLogsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AgentLogsTable,
+          AgentLog,
+          $$AgentLogsTableFilterComposer,
+          $$AgentLogsTableOrderingComposer,
+          $$AgentLogsTableAnnotationComposer,
+          $$AgentLogsTableCreateCompanionBuilder,
+          $$AgentLogsTableUpdateCompanionBuilder,
+          (AgentLog, BaseReferences<_$LocalBrain, $AgentLogsTable, AgentLog>),
+          AgentLog,
+          PrefetchHooks Function()
+        > {
   $$AgentLogsTableTableManager(_$LocalBrain db, $AgentLogsTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AgentLogsTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$AgentLogsTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$AgentLogsTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> level = const Value.absent(),
-              Value<String> message = const Value.absent(),
-              Value<String?> context = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-            }) =>
-                AgentLogsCompanion(
-              id: id,
-              level: level,
-              message: message,
-              context: context,
-              timestamp: timestamp,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String level,
-              required String message,
-              Value<String?> context = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-            }) =>
-                AgentLogsCompanion.insert(
-              id: id,
-              level: level,
-              message: message,
-              context: context,
-              timestamp: timestamp,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AgentLogsTable, AgentLog>(table),
-                    BaseReferences<_$LocalBrain, $AgentLogsTable, AgentLog>(
-                      db,
-                      table,
-                      e,
-                    ),
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AgentLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AgentLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AgentLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> level = const Value.absent(),
+                Value<String> message = const Value.absent(),
+                Value<String?> context = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+              }) => AgentLogsCompanion(
+                id: id,
+                level: level,
+                message: message,
+                context: context,
+                timestamp: timestamp,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String level,
+                required String message,
+                Value<String?> context = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+              }) => AgentLogsCompanion.insert(
+                id: id,
+                level: level,
+                message: message,
+                context: context,
+                timestamp: timestamp,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AgentLogsTable, AgentLog>(table),
+                  BaseReferences<_$LocalBrain, $AgentLogsTable, AgentLog>(
+                    db,
+                    table,
+                    e,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$AgentLogsTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $AgentLogsTable,
-    AgentLog,
-    $$AgentLogsTableFilterComposer,
-    $$AgentLogsTableOrderingComposer,
-    $$AgentLogsTableAnnotationComposer,
-    $$AgentLogsTableCreateCompanionBuilder,
-    $$AgentLogsTableUpdateCompanionBuilder,
-    (AgentLog, BaseReferences<_$LocalBrain, $AgentLogsTable, AgentLog>),
-    AgentLog,
-    PrefetchHooks Function()>;
-typedef $$AgentActionAuditEntriesTableCreateCompanionBuilder
-    = AgentActionAuditEntriesCompanion Function({
-  Value<int> id,
-  Value<DateTime> timestamp,
-  required String action,
-  required String dataTouched,
-  required String authorizationStatus,
-  required String outcome,
-  Value<String?> agentId,
-  Value<String?> authorizedBy,
-  Value<String?> detailsJson,
-});
-typedef $$AgentActionAuditEntriesTableUpdateCompanionBuilder
-    = AgentActionAuditEntriesCompanion Function({
-  Value<int> id,
-  Value<DateTime> timestamp,
-  Value<String> action,
-  Value<String> dataTouched,
-  Value<String> authorizationStatus,
-  Value<String> outcome,
-  Value<String?> agentId,
-  Value<String?> authorizedBy,
-  Value<String?> detailsJson,
-});
+typedef $$AgentLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AgentLogsTable,
+      AgentLog,
+      $$AgentLogsTableFilterComposer,
+      $$AgentLogsTableOrderingComposer,
+      $$AgentLogsTableAnnotationComposer,
+      $$AgentLogsTableCreateCompanionBuilder,
+      $$AgentLogsTableUpdateCompanionBuilder,
+      (AgentLog, BaseReferences<_$LocalBrain, $AgentLogsTable, AgentLog>),
+      AgentLog,
+      PrefetchHooks Function()
+    >;
+typedef $$AgentActionAuditEntriesTableCreateCompanionBuilder =
+    AgentActionAuditEntriesCompanion Function({
+      Value<int> id,
+      Value<DateTime> timestamp,
+      required String action,
+      required String dataTouched,
+      required String authorizationStatus,
+      required String outcome,
+      Value<String?> agentId,
+      Value<String?> authorizedBy,
+      Value<String?> detailsJson,
+    });
+typedef $$AgentActionAuditEntriesTableUpdateCompanionBuilder =
+    AgentActionAuditEntriesCompanion Function({
+      Value<int> id,
+      Value<DateTime> timestamp,
+      Value<String> action,
+      Value<String> dataTouched,
+      Value<String> authorizationStatus,
+      Value<String> outcome,
+      Value<String?> agentId,
+      Value<String?> authorizedBy,
+      Value<String?> detailsJson,
+    });
 
 class $$AgentActionAuditEntriesTableFilterComposer
     extends Composer<_$LocalBrain, $AgentActionAuditEntriesTable> {
@@ -19090,49 +19216,49 @@ class $$AgentActionAuditEntriesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get action => $composableBuilder(
-        column: $table.action,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get dataTouched => $composableBuilder(
-        column: $table.dataTouched,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.dataTouched,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get authorizationStatus => $composableBuilder(
-        column: $table.authorizationStatus,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.authorizationStatus,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get outcome => $composableBuilder(
-        column: $table.outcome,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.outcome,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get agentId => $composableBuilder(
-        column: $table.agentId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.agentId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get authorizedBy => $composableBuilder(
-        column: $table.authorizedBy,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.authorizedBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get detailsJson => $composableBuilder(
-        column: $table.detailsJson,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.detailsJson,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AgentActionAuditEntriesTableOrderingComposer
@@ -19145,49 +19271,49 @@ class $$AgentActionAuditEntriesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get action => $composableBuilder(
-        column: $table.action,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get dataTouched => $composableBuilder(
-        column: $table.dataTouched,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.dataTouched,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get authorizationStatus => $composableBuilder(
-        column: $table.authorizationStatus,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.authorizationStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get outcome => $composableBuilder(
-        column: $table.outcome,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get agentId => $composableBuilder(
-        column: $table.agentId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.agentId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get authorizedBy => $composableBuilder(
-        column: $table.authorizedBy,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.authorizedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get detailsJson => $composableBuilder(
-        column: $table.detailsJson,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.detailsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AgentActionAuditEntriesTableAnnotationComposer
@@ -19209,14 +19335,14 @@ class $$AgentActionAuditEntriesTableAnnotationComposer
       $composableBuilder(column: $table.action, builder: (column) => column);
 
   GeneratedColumn<String> get dataTouched => $composableBuilder(
-        column: $table.dataTouched,
-        builder: (column) => column,
-      );
+    column: $table.dataTouched,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get authorizationStatus => $composableBuilder(
-        column: $table.authorizationStatus,
-        builder: (column) => column,
-      );
+    column: $table.authorizationStatus,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get outcome =>
       $composableBuilder(column: $table.outcome, builder: (column) => column);
@@ -19225,130 +19351,145 @@ class $$AgentActionAuditEntriesTableAnnotationComposer
       $composableBuilder(column: $table.agentId, builder: (column) => column);
 
   GeneratedColumn<String> get authorizedBy => $composableBuilder(
-        column: $table.authorizedBy,
-        builder: (column) => column,
-      );
+    column: $table.authorizedBy,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get detailsJson => $composableBuilder(
-        column: $table.detailsJson,
-        builder: (column) => column,
-      );
+    column: $table.detailsJson,
+    builder: (column) => column,
+  );
 }
 
-class $$AgentActionAuditEntriesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AgentActionAuditEntriesTable,
-    AgentActionAuditEntry,
-    $$AgentActionAuditEntriesTableFilterComposer,
-    $$AgentActionAuditEntriesTableOrderingComposer,
-    $$AgentActionAuditEntriesTableAnnotationComposer,
-    $$AgentActionAuditEntriesTableCreateCompanionBuilder,
-    $$AgentActionAuditEntriesTableUpdateCompanionBuilder,
-    (
-      AgentActionAuditEntry,
-      BaseReferences<_$LocalBrain, $AgentActionAuditEntriesTable,
-          AgentActionAuditEntry>,
-    ),
-    AgentActionAuditEntry,
-    PrefetchHooks Function()> {
+class $$AgentActionAuditEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AgentActionAuditEntriesTable,
+          AgentActionAuditEntry,
+          $$AgentActionAuditEntriesTableFilterComposer,
+          $$AgentActionAuditEntriesTableOrderingComposer,
+          $$AgentActionAuditEntriesTableAnnotationComposer,
+          $$AgentActionAuditEntriesTableCreateCompanionBuilder,
+          $$AgentActionAuditEntriesTableUpdateCompanionBuilder,
+          (
+            AgentActionAuditEntry,
+            BaseReferences<
+              _$LocalBrain,
+              $AgentActionAuditEntriesTable,
+              AgentActionAuditEntry
+            >,
+          ),
+          AgentActionAuditEntry,
+          PrefetchHooks Function()
+        > {
   $$AgentActionAuditEntriesTableTableManager(
     _$LocalBrain db,
     $AgentActionAuditEntriesTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AgentActionAuditEntriesTableFilterComposer(
-              $db: db,
-              $table: table,
-            ),
-            createOrderingComposer: () =>
-                $$AgentActionAuditEntriesTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$AgentActionAuditEntriesTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String> action = const Value.absent(),
-              Value<String> dataTouched = const Value.absent(),
-              Value<String> authorizationStatus = const Value.absent(),
-              Value<String> outcome = const Value.absent(),
-              Value<String?> agentId = const Value.absent(),
-              Value<String?> authorizedBy = const Value.absent(),
-              Value<String?> detailsJson = const Value.absent(),
-            }) =>
-                AgentActionAuditEntriesCompanion(
-              id: id,
-              timestamp: timestamp,
-              action: action,
-              dataTouched: dataTouched,
-              authorizationStatus: authorizationStatus,
-              outcome: outcome,
-              agentId: agentId,
-              authorizedBy: authorizedBy,
-              detailsJson: detailsJson,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              required String action,
-              required String dataTouched,
-              required String authorizationStatus,
-              required String outcome,
-              Value<String?> agentId = const Value.absent(),
-              Value<String?> authorizedBy = const Value.absent(),
-              Value<String?> detailsJson = const Value.absent(),
-            }) =>
-                AgentActionAuditEntriesCompanion.insert(
-              id: id,
-              timestamp: timestamp,
-              action: action,
-              dataTouched: dataTouched,
-              authorizationStatus: authorizationStatus,
-              outcome: outcome,
-              agentId: agentId,
-              authorizedBy: authorizedBy,
-              detailsJson: detailsJson,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AgentActionAuditEntriesTable,
-                        AgentActionAuditEntry>(table),
-                    BaseReferences<_$LocalBrain, $AgentActionAuditEntriesTable,
-                        AgentActionAuditEntry>(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AgentActionAuditEntriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AgentActionAuditEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AgentActionAuditEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String> dataTouched = const Value.absent(),
+                Value<String> authorizationStatus = const Value.absent(),
+                Value<String> outcome = const Value.absent(),
+                Value<String?> agentId = const Value.absent(),
+                Value<String?> authorizedBy = const Value.absent(),
+                Value<String?> detailsJson = const Value.absent(),
+              }) => AgentActionAuditEntriesCompanion(
+                id: id,
+                timestamp: timestamp,
+                action: action,
+                dataTouched: dataTouched,
+                authorizationStatus: authorizationStatus,
+                outcome: outcome,
+                agentId: agentId,
+                authorizedBy: authorizedBy,
+                detailsJson: detailsJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                required String action,
+                required String dataTouched,
+                required String authorizationStatus,
+                required String outcome,
+                Value<String?> agentId = const Value.absent(),
+                Value<String?> authorizedBy = const Value.absent(),
+                Value<String?> detailsJson = const Value.absent(),
+              }) => AgentActionAuditEntriesCompanion.insert(
+                id: id,
+                timestamp: timestamp,
+                action: action,
+                dataTouched: dataTouched,
+                authorizationStatus: authorizationStatus,
+                outcome: outcome,
+                agentId: agentId,
+                authorizedBy: authorizedBy,
+                detailsJson: detailsJson,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AgentActionAuditEntriesTable,
+                    AgentActionAuditEntry
+                  >(table),
+                  BaseReferences<
+                    _$LocalBrain,
+                    $AgentActionAuditEntriesTable,
+                    AgentActionAuditEntry
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$AgentActionAuditEntriesTableProcessedTableManager
-    = ProcessedTableManager<
-        _$LocalBrain,
-        $AgentActionAuditEntriesTable,
+typedef $$AgentActionAuditEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AgentActionAuditEntriesTable,
+      AgentActionAuditEntry,
+      $$AgentActionAuditEntriesTableFilterComposer,
+      $$AgentActionAuditEntriesTableOrderingComposer,
+      $$AgentActionAuditEntriesTableAnnotationComposer,
+      $$AgentActionAuditEntriesTableCreateCompanionBuilder,
+      $$AgentActionAuditEntriesTableUpdateCompanionBuilder,
+      (
         AgentActionAuditEntry,
-        $$AgentActionAuditEntriesTableFilterComposer,
-        $$AgentActionAuditEntriesTableOrderingComposer,
-        $$AgentActionAuditEntriesTableAnnotationComposer,
-        $$AgentActionAuditEntriesTableCreateCompanionBuilder,
-        $$AgentActionAuditEntriesTableUpdateCompanionBuilder,
-        (
-          AgentActionAuditEntry,
-          BaseReferences<_$LocalBrain, $AgentActionAuditEntriesTable,
-              AgentActionAuditEntry>,
-        ),
-        AgentActionAuditEntry,
-        PrefetchHooks Function()>;
+        BaseReferences<
+          _$LocalBrain,
+          $AgentActionAuditEntriesTable,
+          AgentActionAuditEntry
+        >,
+      ),
+      AgentActionAuditEntry,
+      PrefetchHooks Function()
+    >;
 typedef $$AgentsTableCreateCompanionBuilder = AgentsCompanion Function({
   required String id,
   required String name,
@@ -19381,44 +19522,44 @@ class $$AgentsTableFilterComposer extends Composer<_$LocalBrain, $AgentsTable> {
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get agentId => $composableBuilder(
-        column: $table.agentId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.agentId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get type => $composableBuilder(
-        column: $table.type,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get activity => $composableBuilder(
-        column: $table.activity,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.activity,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get lastUpdate => $composableBuilder(
-        column: $table.lastUpdate,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.lastUpdate,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AgentsTableOrderingComposer
@@ -19431,44 +19572,44 @@ class $$AgentsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get agentId => $composableBuilder(
-        column: $table.agentId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.agentId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get type => $composableBuilder(
-        column: $table.type,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get activity => $composableBuilder(
-        column: $table.activity,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.activity,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get lastUpdate => $composableBuilder(
-        column: $table.lastUpdate,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.lastUpdate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AgentsTableAnnotationComposer
@@ -19499,134 +19640,139 @@ class $$AgentsTableAnnotationComposer
       $composableBuilder(column: $table.activity, builder: (column) => column);
 
   GeneratedColumn<DateTime> get lastUpdate => $composableBuilder(
-        column: $table.lastUpdate,
-        builder: (column) => column,
-      );
+    column: $table.lastUpdate,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$AgentsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AgentsTable,
-    Agent,
-    $$AgentsTableFilterComposer,
-    $$AgentsTableOrderingComposer,
-    $$AgentsTableAnnotationComposer,
-    $$AgentsTableCreateCompanionBuilder,
-    $$AgentsTableUpdateCompanionBuilder,
-    (Agent, BaseReferences<_$LocalBrain, $AgentsTable, Agent>),
-    Agent,
-    PrefetchHooks Function()> {
+class $$AgentsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AgentsTable,
+          Agent,
+          $$AgentsTableFilterComposer,
+          $$AgentsTableOrderingComposer,
+          $$AgentsTableAnnotationComposer,
+          $$AgentsTableCreateCompanionBuilder,
+          $$AgentsTableUpdateCompanionBuilder,
+          (Agent, BaseReferences<_$LocalBrain, $AgentsTable, Agent>),
+          Agent,
+          PrefetchHooks Function()
+        > {
   $$AgentsTableTableManager(_$LocalBrain db, $AgentsTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AgentsTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$AgentsTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$AgentsTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> name = const Value.absent(),
-              Value<String> agentId = const Value.absent(),
-              Value<String> type = const Value.absent(),
-              Value<String> status = const Value.absent(),
-              Value<String?> activity = const Value.absent(),
-              Value<DateTime?> lastUpdate = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AgentsCompanion(
-              id: id,
-              name: name,
-              agentId: agentId,
-              type: type,
-              status: status,
-              activity: activity,
-              lastUpdate: lastUpdate,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String name,
-              required String agentId,
-              Value<String> type = const Value.absent(),
-              Value<String> status = const Value.absent(),
-              Value<String?> activity = const Value.absent(),
-              Value<DateTime?> lastUpdate = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AgentsCompanion.insert(
-              id: id,
-              name: name,
-              agentId: agentId,
-              type: type,
-              status: status,
-              activity: activity,
-              lastUpdate: lastUpdate,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AgentsTable, Agent>(table),
-                    BaseReferences<_$LocalBrain, $AgentsTable, Agent>(
-                      db,
-                      table,
-                      e,
-                    ),
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AgentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AgentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AgentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> agentId = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> activity = const Value.absent(),
+                Value<DateTime?> lastUpdate = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgentsCompanion(
+                id: id,
+                name: name,
+                agentId: agentId,
+                type: type,
+                status: status,
+                activity: activity,
+                lastUpdate: lastUpdate,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String agentId,
+                Value<String> type = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> activity = const Value.absent(),
+                Value<DateTime?> lastUpdate = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgentsCompanion.insert(
+                id: id,
+                name: name,
+                agentId: agentId,
+                type: type,
+                status: status,
+                activity: activity,
+                lastUpdate: lastUpdate,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AgentsTable, Agent>(table),
+                  BaseReferences<_$LocalBrain, $AgentsTable, Agent>(
+                    db,
+                    table,
+                    e,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$AgentsTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $AgentsTable,
-    Agent,
-    $$AgentsTableFilterComposer,
-    $$AgentsTableOrderingComposer,
-    $$AgentsTableAnnotationComposer,
-    $$AgentsTableCreateCompanionBuilder,
-    $$AgentsTableUpdateCompanionBuilder,
-    (Agent, BaseReferences<_$LocalBrain, $AgentsTable, Agent>),
-    Agent,
-    PrefetchHooks Function()>;
-typedef $$AgentEventsTableCreateCompanionBuilder = AgentEventsCompanion
-    Function({
-  required String id,
-  required String agentId,
-  required String eventType,
-  required String eventData,
-  Value<String?> correlationId,
-  Value<DateTime> timestamp,
-  Value<bool> synced,
-  Value<DateTime?> syncedAt,
-  Value<int> rowid,
-});
-typedef $$AgentEventsTableUpdateCompanionBuilder = AgentEventsCompanion
-    Function({
-  Value<String> id,
-  Value<String> agentId,
-  Value<String> eventType,
-  Value<String> eventData,
-  Value<String?> correlationId,
-  Value<DateTime> timestamp,
-  Value<bool> synced,
-  Value<DateTime?> syncedAt,
-  Value<int> rowid,
-});
+typedef $$AgentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AgentsTable,
+      Agent,
+      $$AgentsTableFilterComposer,
+      $$AgentsTableOrderingComposer,
+      $$AgentsTableAnnotationComposer,
+      $$AgentsTableCreateCompanionBuilder,
+      $$AgentsTableUpdateCompanionBuilder,
+      (Agent, BaseReferences<_$LocalBrain, $AgentsTable, Agent>),
+      Agent,
+      PrefetchHooks Function()
+    >;
+typedef $$AgentEventsTableCreateCompanionBuilder =
+    AgentEventsCompanion Function({
+      required String id,
+      required String agentId,
+      required String eventType,
+      required String eventData,
+      Value<String?> correlationId,
+      Value<DateTime> timestamp,
+      Value<bool> synced,
+      Value<DateTime?> syncedAt,
+      Value<int> rowid,
+    });
+typedef $$AgentEventsTableUpdateCompanionBuilder =
+    AgentEventsCompanion Function({
+      Value<String> id,
+      Value<String> agentId,
+      Value<String> eventType,
+      Value<String> eventData,
+      Value<String?> correlationId,
+      Value<DateTime> timestamp,
+      Value<bool> synced,
+      Value<DateTime?> syncedAt,
+      Value<int> rowid,
+    });
 
 class $$AgentEventsTableFilterComposer
     extends Composer<_$LocalBrain, $AgentEventsTable> {
@@ -19638,44 +19784,44 @@ class $$AgentEventsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get agentId => $composableBuilder(
-        column: $table.agentId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.agentId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get eventType => $composableBuilder(
-        column: $table.eventType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.eventType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get eventData => $composableBuilder(
-        column: $table.eventData,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.eventData,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get correlationId => $composableBuilder(
-        column: $table.correlationId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.correlationId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get synced => $composableBuilder(
-        column: $table.synced,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.synced,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get syncedAt => $composableBuilder(
-        column: $table.syncedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AgentEventsTableOrderingComposer
@@ -19688,44 +19834,44 @@ class $$AgentEventsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get agentId => $composableBuilder(
-        column: $table.agentId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.agentId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get eventType => $composableBuilder(
-        column: $table.eventType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.eventType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get eventData => $composableBuilder(
-        column: $table.eventData,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.eventData,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get correlationId => $composableBuilder(
-        column: $table.correlationId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.correlationId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get synced => $composableBuilder(
-        column: $table.synced,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.synced,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
-        column: $table.syncedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AgentEventsTableAnnotationComposer
@@ -19750,9 +19896,9 @@ class $$AgentEventsTableAnnotationComposer
       $composableBuilder(column: $table.eventData, builder: (column) => column);
 
   GeneratedColumn<String> get correlationId => $composableBuilder(
-        column: $table.correlationId,
-        builder: (column) => column,
-      );
+    column: $table.correlationId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get timestamp =>
       $composableBuilder(column: $table.timestamp, builder: (column) => column);
@@ -19764,105 +19910,110 @@ class $$AgentEventsTableAnnotationComposer
       $composableBuilder(column: $table.syncedAt, builder: (column) => column);
 }
 
-class $$AgentEventsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AgentEventsTable,
-    AgentEvent,
-    $$AgentEventsTableFilterComposer,
-    $$AgentEventsTableOrderingComposer,
-    $$AgentEventsTableAnnotationComposer,
-    $$AgentEventsTableCreateCompanionBuilder,
-    $$AgentEventsTableUpdateCompanionBuilder,
-    (
-      AgentEvent,
-      BaseReferences<_$LocalBrain, $AgentEventsTable, AgentEvent>,
-    ),
-    AgentEvent,
-    PrefetchHooks Function()> {
-  $$AgentEventsTableTableManager(_$LocalBrain db, $AgentEventsTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AgentEventsTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$AgentEventsTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$AgentEventsTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> agentId = const Value.absent(),
-              Value<String> eventType = const Value.absent(),
-              Value<String> eventData = const Value.absent(),
-              Value<String?> correlationId = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<bool> synced = const Value.absent(),
-              Value<DateTime?> syncedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AgentEventsCompanion(
-              id: id,
-              agentId: agentId,
-              eventType: eventType,
-              eventData: eventData,
-              correlationId: correlationId,
-              timestamp: timestamp,
-              synced: synced,
-              syncedAt: syncedAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String agentId,
-              required String eventType,
-              required String eventData,
-              Value<String?> correlationId = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<bool> synced = const Value.absent(),
-              Value<DateTime?> syncedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AgentEventsCompanion.insert(
-              id: id,
-              agentId: agentId,
-              eventType: eventType,
-              eventData: eventData,
-              correlationId: correlationId,
-              timestamp: timestamp,
-              synced: synced,
-              syncedAt: syncedAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AgentEventsTable, AgentEvent>(table),
-                    BaseReferences<_$LocalBrain, $AgentEventsTable, AgentEvent>(
-                      db,
-                      table,
-                      e,
-                    ),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
+class $$AgentEventsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AgentEventsTable,
+          AgentEvent,
+          $$AgentEventsTableFilterComposer,
+          $$AgentEventsTableOrderingComposer,
+          $$AgentEventsTableAnnotationComposer,
+          $$AgentEventsTableCreateCompanionBuilder,
+          $$AgentEventsTableUpdateCompanionBuilder,
+          (
+            AgentEvent,
+            BaseReferences<_$LocalBrain, $AgentEventsTable, AgentEvent>,
           ),
-        );
+          AgentEvent,
+          PrefetchHooks Function()
+        > {
+  $$AgentEventsTableTableManager(_$LocalBrain db, $AgentEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AgentEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AgentEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AgentEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> agentId = const Value.absent(),
+                Value<String> eventType = const Value.absent(),
+                Value<String> eventData = const Value.absent(),
+                Value<String?> correlationId = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<bool> synced = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgentEventsCompanion(
+                id: id,
+                agentId: agentId,
+                eventType: eventType,
+                eventData: eventData,
+                correlationId: correlationId,
+                timestamp: timestamp,
+                synced: synced,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String agentId,
+                required String eventType,
+                required String eventData,
+                Value<String?> correlationId = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<bool> synced = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgentEventsCompanion.insert(
+                id: id,
+                agentId: agentId,
+                eventType: eventType,
+                eventData: eventData,
+                correlationId: correlationId,
+                timestamp: timestamp,
+                synced: synced,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AgentEventsTable, AgentEvent>(table),
+                  BaseReferences<_$LocalBrain, $AgentEventsTable, AgentEvent>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$AgentEventsTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $AgentEventsTable,
-    AgentEvent,
-    $$AgentEventsTableFilterComposer,
-    $$AgentEventsTableOrderingComposer,
-    $$AgentEventsTableAnnotationComposer,
-    $$AgentEventsTableCreateCompanionBuilder,
-    $$AgentEventsTableUpdateCompanionBuilder,
-    (AgentEvent, BaseReferences<_$LocalBrain, $AgentEventsTable, AgentEvent>),
-    AgentEvent,
-    PrefetchHooks Function()>;
+typedef $$AgentEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AgentEventsTable,
+      AgentEvent,
+      $$AgentEventsTableFilterComposer,
+      $$AgentEventsTableOrderingComposer,
+      $$AgentEventsTableAnnotationComposer,
+      $$AgentEventsTableCreateCompanionBuilder,
+      $$AgentEventsTableUpdateCompanionBuilder,
+      (AgentEvent, BaseReferences<_$LocalBrain, $AgentEventsTable, AgentEvent>),
+      AgentEvent,
+      PrefetchHooks Function()
+    >;
 typedef $$SyncQueueTableCreateCompanionBuilder = SyncQueueCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -19892,39 +20043,39 @@ class $$SyncQueueTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get targetTable => $composableBuilder(
-        column: $table.targetTable,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.targetTable,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get operation => $composableBuilder(
-        column: $table.operation,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.operation,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get recordId => $composableBuilder(
-        column: $table.recordId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.recordId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get payload => $composableBuilder(
-        column: $table.payload,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get retryCount => $composableBuilder(
-        column: $table.retryCount,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.retryCount,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$SyncQueueTableOrderingComposer
@@ -19937,39 +20088,39 @@ class $$SyncQueueTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get targetTable => $composableBuilder(
-        column: $table.targetTable,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.targetTable,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get operation => $composableBuilder(
-        column: $table.operation,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.operation,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get recordId => $composableBuilder(
-        column: $table.recordId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.recordId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get payload => $composableBuilder(
-        column: $table.payload,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get retryCount => $composableBuilder(
-        column: $table.retryCount,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.retryCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncQueueTableAnnotationComposer
@@ -19985,9 +20136,9 @@ class $$SyncQueueTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get targetTable => $composableBuilder(
-        column: $table.targetTable,
-        builder: (column) => column,
-      );
+    column: $table.targetTable,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get operation =>
       $composableBuilder(column: $table.operation, builder: (column) => column);
@@ -20002,106 +20153,110 @@ class $$SyncQueueTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   GeneratedColumn<int> get retryCount => $composableBuilder(
-        column: $table.retryCount,
-        builder: (column) => column,
+    column: $table.retryCount,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncQueueTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $SyncQueueTable,
+          SyncQueueData,
+          $$SyncQueueTableFilterComposer,
+          $$SyncQueueTableOrderingComposer,
+          $$SyncQueueTableAnnotationComposer,
+          $$SyncQueueTableCreateCompanionBuilder,
+          $$SyncQueueTableUpdateCompanionBuilder,
+          (
+            SyncQueueData,
+            BaseReferences<_$LocalBrain, $SyncQueueTable, SyncQueueData>,
+          ),
+          SyncQueueData,
+          PrefetchHooks Function()
+        > {
+  $$SyncQueueTableTableManager(_$LocalBrain db, $SyncQueueTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncQueueTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncQueueTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncQueueTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> targetTable = const Value.absent(),
+                Value<String> operation = const Value.absent(),
+                Value<String> recordId = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> retryCount = const Value.absent(),
+              }) => SyncQueueCompanion(
+                id: id,
+                targetTable: targetTable,
+                operation: operation,
+                recordId: recordId,
+                payload: payload,
+                createdAt: createdAt,
+                retryCount: retryCount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String targetTable,
+                required String operation,
+                required String recordId,
+                required String payload,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> retryCount = const Value.absent(),
+              }) => SyncQueueCompanion.insert(
+                id: id,
+                targetTable: targetTable,
+                operation: operation,
+                recordId: recordId,
+                payload: payload,
+                createdAt: createdAt,
+                retryCount: retryCount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncQueueTable, SyncQueueData>(table),
+                  BaseReferences<_$LocalBrain, $SyncQueueTable, SyncQueueData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
       );
 }
 
-class $$SyncQueueTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $SyncQueueTable,
-    SyncQueueData,
-    $$SyncQueueTableFilterComposer,
-    $$SyncQueueTableOrderingComposer,
-    $$SyncQueueTableAnnotationComposer,
-    $$SyncQueueTableCreateCompanionBuilder,
-    $$SyncQueueTableUpdateCompanionBuilder,
-    (
+typedef $$SyncQueueTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $SyncQueueTable,
       SyncQueueData,
-      BaseReferences<_$LocalBrain, $SyncQueueTable, SyncQueueData>,
-    ),
-    SyncQueueData,
-    PrefetchHooks Function()> {
-  $$SyncQueueTableTableManager(_$LocalBrain db, $SyncQueueTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$SyncQueueTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$SyncQueueTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$SyncQueueTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> targetTable = const Value.absent(),
-              Value<String> operation = const Value.absent(),
-              Value<String> recordId = const Value.absent(),
-              Value<String> payload = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<int> retryCount = const Value.absent(),
-            }) =>
-                SyncQueueCompanion(
-              id: id,
-              targetTable: targetTable,
-              operation: operation,
-              recordId: recordId,
-              payload: payload,
-              createdAt: createdAt,
-              retryCount: retryCount,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String targetTable,
-              required String operation,
-              required String recordId,
-              required String payload,
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<int> retryCount = const Value.absent(),
-            }) =>
-                SyncQueueCompanion.insert(
-              id: id,
-              targetTable: targetTable,
-              operation: operation,
-              recordId: recordId,
-              payload: payload,
-              createdAt: createdAt,
-              retryCount: retryCount,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$SyncQueueTable, SyncQueueData>(table),
-                    BaseReferences<_$LocalBrain, $SyncQueueTable,
-                        SyncQueueData>(
-                      db,
-                      table,
-                      e,
-                    ),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
-}
-
-typedef $$SyncQueueTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $SyncQueueTable,
-    SyncQueueData,
-    $$SyncQueueTableFilterComposer,
-    $$SyncQueueTableOrderingComposer,
-    $$SyncQueueTableAnnotationComposer,
-    $$SyncQueueTableCreateCompanionBuilder,
-    $$SyncQueueTableUpdateCompanionBuilder,
-    (
+      $$SyncQueueTableFilterComposer,
+      $$SyncQueueTableOrderingComposer,
+      $$SyncQueueTableAnnotationComposer,
+      $$SyncQueueTableCreateCompanionBuilder,
+      $$SyncQueueTableUpdateCompanionBuilder,
+      (
+        SyncQueueData,
+        BaseReferences<_$LocalBrain, $SyncQueueTable, SyncQueueData>,
+      ),
       SyncQueueData,
-      BaseReferences<_$LocalBrain, $SyncQueueTable, SyncQueueData>,
-    ),
-    SyncQueueData,
-    PrefetchHooks Function()>;
+      PrefetchHooks Function()
+    >;
 typedef $$FileIndexTableCreateCompanionBuilder = FileIndexCompanion Function({
   Value<int> id,
   required String path,
@@ -20134,11 +20289,10 @@ final class $$FileIndexTableReferences
   $$FileIndexTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$FileContentCacheTable, List<FileContentCacheData>>
-      _fileContentCacheRefsTable(_$LocalBrain db) =>
-          MultiTypedResultKey.fromTable(
-            db.fileContentCache,
-            aliasName: 'file_index__path__file_content_cache__file_path',
-          );
+  _fileContentCacheRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
+    db.fileContentCache,
+    aliasName: 'file_index__path__file_content_cache__file_path',
+  );
 
   $$FileContentCacheTableProcessedTableManager get fileContentCacheRefs {
     final manager = $$FileContentCacheTableTableManager(
@@ -20165,59 +20319,59 @@ class $$FileIndexTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get path => $composableBuilder(
-        column: $table.path,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get filename => $composableBuilder(
-        column: $table.filename,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.filename,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get extension => $composableBuilder(
-        column: $table.extension,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.extension,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get size => $composableBuilder(
-        column: $table.size,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.size,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get modifiedAt => $composableBuilder(
-        column: $table.modifiedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.modifiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get contentHash => $composableBuilder(
-        column: $table.contentHash,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.contentHash,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get mimeType => $composableBuilder(
-        column: $table.mimeType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get isDirectory => $composableBuilder(
-        column: $table.isDirectory,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.isDirectory,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get parentPath => $composableBuilder(
-        column: $table.parentPath,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.parentPath,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get indexedAt => $composableBuilder(
-        column: $table.indexedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.indexedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> fileContentCacheRefs(
     Expression<bool> Function($$FileContentCacheTableFilterComposer f) f,
@@ -20227,18 +20381,19 @@ class $$FileIndexTableFilterComposer
       getCurrentColumn: (t) => t.path,
       referencedTable: $db.fileContentCache,
       getReferencedColumn: (t) => t.filePath,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$FileContentCacheTableFilterComposer(
-        $db: $db,
-        $table: $db.fileContentCache,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FileContentCacheTableFilterComposer(
+            $db: $db,
+            $table: $db.fileContentCache,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -20254,59 +20409,59 @@ class $$FileIndexTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get path => $composableBuilder(
-        column: $table.path,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get filename => $composableBuilder(
-        column: $table.filename,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.filename,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get extension => $composableBuilder(
-        column: $table.extension,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.extension,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get size => $composableBuilder(
-        column: $table.size,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.size,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get modifiedAt => $composableBuilder(
-        column: $table.modifiedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get contentHash => $composableBuilder(
-        column: $table.contentHash,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.contentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get mimeType => $composableBuilder(
-        column: $table.mimeType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get isDirectory => $composableBuilder(
-        column: $table.isDirectory,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.isDirectory,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get parentPath => $composableBuilder(
-        column: $table.parentPath,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.parentPath,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get indexedAt => $composableBuilder(
-        column: $table.indexedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.indexedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FileIndexTableAnnotationComposer
@@ -20334,27 +20489,27 @@ class $$FileIndexTableAnnotationComposer
       $composableBuilder(column: $table.size, builder: (column) => column);
 
   GeneratedColumn<DateTime> get modifiedAt => $composableBuilder(
-        column: $table.modifiedAt,
-        builder: (column) => column,
-      );
+    column: $table.modifiedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get contentHash => $composableBuilder(
-        column: $table.contentHash,
-        builder: (column) => column,
-      );
+    column: $table.contentHash,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get mimeType =>
       $composableBuilder(column: $table.mimeType, builder: (column) => column);
 
   GeneratedColumn<bool> get isDirectory => $composableBuilder(
-        column: $table.isDirectory,
-        builder: (column) => column,
-      );
+    column: $table.isDirectory,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get parentPath => $composableBuilder(
-        column: $table.parentPath,
-        builder: (column) => column,
-      );
+    column: $table.parentPath,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get indexedAt =>
       $composableBuilder(column: $table.indexedAt, builder: (column) => column);
@@ -20367,171 +20522,183 @@ class $$FileIndexTableAnnotationComposer
       getCurrentColumn: (t) => t.path,
       referencedTable: $db.fileContentCache,
       getReferencedColumn: (t) => t.filePath,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$FileContentCacheTableAnnotationComposer(
-        $db: $db,
-        $table: $db.fileContentCache,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FileContentCacheTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fileContentCache,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
 }
 
-class $$FileIndexTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $FileIndexTable,
-    FileIndexData,
-    $$FileIndexTableFilterComposer,
-    $$FileIndexTableOrderingComposer,
-    $$FileIndexTableAnnotationComposer,
-    $$FileIndexTableCreateCompanionBuilder,
-    $$FileIndexTableUpdateCompanionBuilder,
-    (FileIndexData, $$FileIndexTableReferences),
-    FileIndexData,
-    PrefetchHooks Function({bool fileContentCacheRefs})> {
+class $$FileIndexTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $FileIndexTable,
+          FileIndexData,
+          $$FileIndexTableFilterComposer,
+          $$FileIndexTableOrderingComposer,
+          $$FileIndexTableAnnotationComposer,
+          $$FileIndexTableCreateCompanionBuilder,
+          $$FileIndexTableUpdateCompanionBuilder,
+          (FileIndexData, $$FileIndexTableReferences),
+          FileIndexData,
+          PrefetchHooks Function({bool fileContentCacheRefs})
+        > {
   $$FileIndexTableTableManager(_$LocalBrain db, $FileIndexTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$FileIndexTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$FileIndexTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$FileIndexTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> path = const Value.absent(),
-              Value<String> filename = const Value.absent(),
-              Value<String?> extension = const Value.absent(),
-              Value<int?> size = const Value.absent(),
-              Value<DateTime?> modifiedAt = const Value.absent(),
-              Value<String?> contentHash = const Value.absent(),
-              Value<String?> mimeType = const Value.absent(),
-              Value<bool> isDirectory = const Value.absent(),
-              Value<String?> parentPath = const Value.absent(),
-              Value<DateTime> indexedAt = const Value.absent(),
-            }) =>
-                FileIndexCompanion(
-              id: id,
-              path: path,
-              filename: filename,
-              extension: extension,
-              size: size,
-              modifiedAt: modifiedAt,
-              contentHash: contentHash,
-              mimeType: mimeType,
-              isDirectory: isDirectory,
-              parentPath: parentPath,
-              indexedAt: indexedAt,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String path,
-              required String filename,
-              Value<String?> extension = const Value.absent(),
-              Value<int?> size = const Value.absent(),
-              Value<DateTime?> modifiedAt = const Value.absent(),
-              Value<String?> contentHash = const Value.absent(),
-              Value<String?> mimeType = const Value.absent(),
-              Value<bool> isDirectory = const Value.absent(),
-              Value<String?> parentPath = const Value.absent(),
-              Value<DateTime> indexedAt = const Value.absent(),
-            }) =>
-                FileIndexCompanion.insert(
-              id: id,
-              path: path,
-              filename: filename,
-              extension: extension,
-              size: size,
-              modifiedAt: modifiedAt,
-              contentHash: contentHash,
-              mimeType: mimeType,
-              isDirectory: isDirectory,
-              parentPath: parentPath,
-              indexedAt: indexedAt,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$FileIndexTable, FileIndexData>(table),
-                    $$FileIndexTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({fileContentCacheRefs = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [
-                  if (fileContentCacheRefs) db.fileContentCache,
-                ],
-                addJoins: null,
-                getPrefetchedDataCallback: (items) async {
-                  return [
-                    if (fileContentCacheRefs)
-                      await $_getPrefetchedDataByColumns<
-                          FileIndexData,
-                          $FileIndexTable,
-                          FileContentCacheData,
-                          $FileContentCacheTable>(
-                        currentTable: table,
-                        referencedTable: $$FileIndexTableReferences
-                            ._fileContentCacheRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$FileIndexTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).fileContentCacheRefs,
-                        currentColumn: 'path',
-                        referencedColumn: 'file_path',
-                        typedResults: items,
-                      ),
-                  ];
-                },
-              );
-            },
-          ),
-        );
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FileIndexTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FileIndexTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FileIndexTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> filename = const Value.absent(),
+                Value<String?> extension = const Value.absent(),
+                Value<int?> size = const Value.absent(),
+                Value<DateTime?> modifiedAt = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<bool> isDirectory = const Value.absent(),
+                Value<String?> parentPath = const Value.absent(),
+                Value<DateTime> indexedAt = const Value.absent(),
+              }) => FileIndexCompanion(
+                id: id,
+                path: path,
+                filename: filename,
+                extension: extension,
+                size: size,
+                modifiedAt: modifiedAt,
+                contentHash: contentHash,
+                mimeType: mimeType,
+                isDirectory: isDirectory,
+                parentPath: parentPath,
+                indexedAt: indexedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String path,
+                required String filename,
+                Value<String?> extension = const Value.absent(),
+                Value<int?> size = const Value.absent(),
+                Value<DateTime?> modifiedAt = const Value.absent(),
+                Value<String?> contentHash = const Value.absent(),
+                Value<String?> mimeType = const Value.absent(),
+                Value<bool> isDirectory = const Value.absent(),
+                Value<String?> parentPath = const Value.absent(),
+                Value<DateTime> indexedAt = const Value.absent(),
+              }) => FileIndexCompanion.insert(
+                id: id,
+                path: path,
+                filename: filename,
+                extension: extension,
+                size: size,
+                modifiedAt: modifiedAt,
+                contentHash: contentHash,
+                mimeType: mimeType,
+                isDirectory: isDirectory,
+                parentPath: parentPath,
+                indexedAt: indexedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FileIndexTable, FileIndexData>(table),
+                  $$FileIndexTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({fileContentCacheRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (fileContentCacheRefs) db.fileContentCache,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (fileContentCacheRefs)
+                    await $_getPrefetchedDataByColumns<
+                      FileIndexData,
+                      $FileIndexTable,
+                      FileContentCacheData,
+                      $FileContentCacheTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FileIndexTableReferences
+                          ._fileContentCacheRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$FileIndexTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).fileContentCacheRefs,
+                      currentColumn: 'path',
+                      referencedColumn: 'file_path',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$FileIndexTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $FileIndexTable,
-    FileIndexData,
-    $$FileIndexTableFilterComposer,
-    $$FileIndexTableOrderingComposer,
-    $$FileIndexTableAnnotationComposer,
-    $$FileIndexTableCreateCompanionBuilder,
-    $$FileIndexTableUpdateCompanionBuilder,
-    (FileIndexData, $$FileIndexTableReferences),
-    FileIndexData,
-    PrefetchHooks Function({bool fileContentCacheRefs})>;
-typedef $$FileContentCacheTableCreateCompanionBuilder
-    = FileContentCacheCompanion Function({
-  Value<int> id,
-  required String filePath,
-  required String content,
-  Value<DateTime> cachedAt,
-});
-typedef $$FileContentCacheTableUpdateCompanionBuilder
-    = FileContentCacheCompanion Function({
-  Value<int> id,
-  Value<String> filePath,
-  Value<String> content,
-  Value<DateTime> cachedAt,
-});
+typedef $$FileIndexTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $FileIndexTable,
+      FileIndexData,
+      $$FileIndexTableFilterComposer,
+      $$FileIndexTableOrderingComposer,
+      $$FileIndexTableAnnotationComposer,
+      $$FileIndexTableCreateCompanionBuilder,
+      $$FileIndexTableUpdateCompanionBuilder,
+      (FileIndexData, $$FileIndexTableReferences),
+      FileIndexData,
+      PrefetchHooks Function({bool fileContentCacheRefs})
+    >;
+typedef $$FileContentCacheTableCreateCompanionBuilder =
+    FileContentCacheCompanion Function({
+      Value<int> id,
+      required String filePath,
+      required String content,
+      Value<DateTime> cachedAt,
+    });
+typedef $$FileContentCacheTableUpdateCompanionBuilder =
+    FileContentCacheCompanion Function({
+      Value<int> id,
+      Value<String> filePath,
+      Value<String> content,
+      Value<DateTime> cachedAt,
+    });
 
-final class $$FileContentCacheTableReferences extends BaseReferences<
-    _$LocalBrain, $FileContentCacheTable, FileContentCacheData> {
+final class $$FileContentCacheTableReferences
+    extends
+        BaseReferences<
+          _$LocalBrain,
+          $FileContentCacheTable,
+          FileContentCacheData
+        > {
   $$FileContentCacheTableReferences(
     super.$_db,
     super.$_table,
@@ -20566,19 +20733,19 @@ class $$FileContentCacheTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get cachedAt => $composableBuilder(
-        column: $table.cachedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.cachedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$FileIndexTableFilterComposer get filePath {
     final $$FileIndexTableFilterComposer composer = $composerBuilder(
@@ -20586,18 +20753,19 @@ class $$FileContentCacheTableFilterComposer
       getCurrentColumn: (t) => t.filePath,
       referencedTable: $db.fileIndex,
       getReferencedColumn: (t) => t.path,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$FileIndexTableFilterComposer(
-        $db: $db,
-        $table: $db.fileIndex,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FileIndexTableFilterComposer(
+            $db: $db,
+            $table: $db.fileIndex,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -20613,19 +20781,19 @@ class $$FileContentCacheTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
-        column: $table.cachedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.cachedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$FileIndexTableOrderingComposer get filePath {
     final $$FileIndexTableOrderingComposer composer = $composerBuilder(
@@ -20633,18 +20801,19 @@ class $$FileContentCacheTableOrderingComposer
       getCurrentColumn: (t) => t.filePath,
       referencedTable: $db.fileIndex,
       getReferencedColumn: (t) => t.path,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$FileIndexTableOrderingComposer(
-        $db: $db,
-        $table: $db.fileIndex,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FileIndexTableOrderingComposer(
+            $db: $db,
+            $table: $db.fileIndex,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -20674,147 +20843,155 @@ class $$FileContentCacheTableAnnotationComposer
       getCurrentColumn: (t) => t.filePath,
       referencedTable: $db.fileIndex,
       getReferencedColumn: (t) => t.path,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$FileIndexTableAnnotationComposer(
-        $db: $db,
-        $table: $db.fileIndex,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FileIndexTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fileIndex,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
 }
 
-class $$FileContentCacheTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $FileContentCacheTable,
-    FileContentCacheData,
-    $$FileContentCacheTableFilterComposer,
-    $$FileContentCacheTableOrderingComposer,
-    $$FileContentCacheTableAnnotationComposer,
-    $$FileContentCacheTableCreateCompanionBuilder,
-    $$FileContentCacheTableUpdateCompanionBuilder,
-    (FileContentCacheData, $$FileContentCacheTableReferences),
-    FileContentCacheData,
-    PrefetchHooks Function({bool filePath})> {
+class $$FileContentCacheTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $FileContentCacheTable,
+          FileContentCacheData,
+          $$FileContentCacheTableFilterComposer,
+          $$FileContentCacheTableOrderingComposer,
+          $$FileContentCacheTableAnnotationComposer,
+          $$FileContentCacheTableCreateCompanionBuilder,
+          $$FileContentCacheTableUpdateCompanionBuilder,
+          (FileContentCacheData, $$FileContentCacheTableReferences),
+          FileContentCacheData,
+          PrefetchHooks Function({bool filePath})
+        > {
   $$FileContentCacheTableTableManager(
     _$LocalBrain db,
     $FileContentCacheTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$FileContentCacheTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$FileContentCacheTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$FileContentCacheTableAnnotationComposer(
-                    $db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> filePath = const Value.absent(),
-              Value<String> content = const Value.absent(),
-              Value<DateTime> cachedAt = const Value.absent(),
-            }) =>
-                FileContentCacheCompanion(
-              id: id,
-              filePath: filePath,
-              content: content,
-              cachedAt: cachedAt,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String filePath,
-              required String content,
-              Value<DateTime> cachedAt = const Value.absent(),
-            }) =>
-                FileContentCacheCompanion.insert(
-              id: id,
-              filePath: filePath,
-              content: content,
-              cachedAt: cachedAt,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$FileContentCacheTable, FileContentCacheData>(
-                      table,
-                    ),
-                    $$FileContentCacheTableReferences(db, table, e),
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FileContentCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FileContentCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FileContentCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<DateTime> cachedAt = const Value.absent(),
+              }) => FileContentCacheCompanion(
+                id: id,
+                filePath: filePath,
+                content: content,
+                cachedAt: cachedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String filePath,
+                required String content,
+                Value<DateTime> cachedAt = const Value.absent(),
+              }) => FileContentCacheCompanion.insert(
+                id: id,
+                filePath: filePath,
+                content: content,
+                cachedAt: cachedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FileContentCacheTable, FileContentCacheData>(
+                    table,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({filePath = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+                  $$FileContentCacheTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({filePath = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (filePath) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.filePath,
-                      referencedTable:
-                          $$FileContentCacheTableReferences._filePathTable(db),
-                      referencedColumn: $$FileContentCacheTableReferences
-                          ._filePathTable(db)
-                          .path,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (filePath) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.filePath,
+                        referencedTable: $$FileContentCacheTableReferences
+                            ._filePathTable(db),
+                        referencedColumn: $$FileContentCacheTableReferences
+                            ._filePathTable(db)
+                            .path,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$FileContentCacheTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $FileContentCacheTable,
-    FileContentCacheData,
-    $$FileContentCacheTableFilterComposer,
-    $$FileContentCacheTableOrderingComposer,
-    $$FileContentCacheTableAnnotationComposer,
-    $$FileContentCacheTableCreateCompanionBuilder,
-    $$FileContentCacheTableUpdateCompanionBuilder,
-    (FileContentCacheData, $$FileContentCacheTableReferences),
-    FileContentCacheData,
-    PrefetchHooks Function({bool filePath})>;
-typedef $$KnowledgeFoldersTableCreateCompanionBuilder
-    = KnowledgeFoldersCompanion Function({
-  Value<int> id,
-  required String path,
-  Value<DateTime> addedAt,
-});
-typedef $$KnowledgeFoldersTableUpdateCompanionBuilder
-    = KnowledgeFoldersCompanion Function({
-  Value<int> id,
-  Value<String> path,
-  Value<DateTime> addedAt,
-});
+typedef $$FileContentCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $FileContentCacheTable,
+      FileContentCacheData,
+      $$FileContentCacheTableFilterComposer,
+      $$FileContentCacheTableOrderingComposer,
+      $$FileContentCacheTableAnnotationComposer,
+      $$FileContentCacheTableCreateCompanionBuilder,
+      $$FileContentCacheTableUpdateCompanionBuilder,
+      (FileContentCacheData, $$FileContentCacheTableReferences),
+      FileContentCacheData,
+      PrefetchHooks Function({bool filePath})
+    >;
+typedef $$KnowledgeFoldersTableCreateCompanionBuilder =
+    KnowledgeFoldersCompanion Function({
+      Value<int> id,
+      required String path,
+      Value<DateTime> addedAt,
+    });
+typedef $$KnowledgeFoldersTableUpdateCompanionBuilder =
+    KnowledgeFoldersCompanion Function({
+      Value<int> id,
+      Value<String> path,
+      Value<DateTime> addedAt,
+    });
 
 class $$KnowledgeFoldersTableFilterComposer
     extends Composer<_$LocalBrain, $KnowledgeFoldersTable> {
@@ -20826,19 +21003,19 @@ class $$KnowledgeFoldersTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get path => $composableBuilder(
-        column: $table.path,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get addedAt => $composableBuilder(
-        column: $table.addedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$KnowledgeFoldersTableOrderingComposer
@@ -20851,19 +21028,19 @@ class $$KnowledgeFoldersTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get path => $composableBuilder(
-        column: $table.path,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get addedAt => $composableBuilder(
-        column: $table.addedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$KnowledgeFoldersTableAnnotationComposer
@@ -20885,104 +21062,116 @@ class $$KnowledgeFoldersTableAnnotationComposer
       $composableBuilder(column: $table.addedAt, builder: (column) => column);
 }
 
-class $$KnowledgeFoldersTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $KnowledgeFoldersTable,
-    KnowledgeFolder,
-    $$KnowledgeFoldersTableFilterComposer,
-    $$KnowledgeFoldersTableOrderingComposer,
-    $$KnowledgeFoldersTableAnnotationComposer,
-    $$KnowledgeFoldersTableCreateCompanionBuilder,
-    $$KnowledgeFoldersTableUpdateCompanionBuilder,
-    (
-      KnowledgeFolder,
-      BaseReferences<_$LocalBrain, $KnowledgeFoldersTable, KnowledgeFolder>,
-    ),
-    KnowledgeFolder,
-    PrefetchHooks Function()> {
+class $$KnowledgeFoldersTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $KnowledgeFoldersTable,
+          KnowledgeFolder,
+          $$KnowledgeFoldersTableFilterComposer,
+          $$KnowledgeFoldersTableOrderingComposer,
+          $$KnowledgeFoldersTableAnnotationComposer,
+          $$KnowledgeFoldersTableCreateCompanionBuilder,
+          $$KnowledgeFoldersTableUpdateCompanionBuilder,
+          (
+            KnowledgeFolder,
+            BaseReferences<
+              _$LocalBrain,
+              $KnowledgeFoldersTable,
+              KnowledgeFolder
+            >,
+          ),
+          KnowledgeFolder,
+          PrefetchHooks Function()
+        > {
   $$KnowledgeFoldersTableTableManager(
     _$LocalBrain db,
     $KnowledgeFoldersTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$KnowledgeFoldersTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$KnowledgeFoldersTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$KnowledgeFoldersTableAnnotationComposer(
-                    $db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> path = const Value.absent(),
-              Value<DateTime> addedAt = const Value.absent(),
-            }) =>
-                KnowledgeFoldersCompanion(id: id, path: path, addedAt: addedAt),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String path,
-              Value<DateTime> addedAt = const Value.absent(),
-            }) =>
-                KnowledgeFoldersCompanion.insert(
-              id: id,
-              path: path,
-              addedAt: addedAt,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$KnowledgeFoldersTable, KnowledgeFolder>(table),
-                    BaseReferences<_$LocalBrain, $KnowledgeFoldersTable,
-                        KnowledgeFolder>(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KnowledgeFoldersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KnowledgeFoldersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KnowledgeFoldersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> path = const Value.absent(),
+            Value<DateTime> addedAt = const Value.absent(),
+          }) => KnowledgeFoldersCompanion(id: id, path: path, addedAt: addedAt),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String path,
+                Value<DateTime> addedAt = const Value.absent(),
+              }) => KnowledgeFoldersCompanion.insert(
+                id: id,
+                path: path,
+                addedAt: addedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KnowledgeFoldersTable, KnowledgeFolder>(table),
+                  BaseReferences<
+                    _$LocalBrain,
+                    $KnowledgeFoldersTable,
+                    KnowledgeFolder
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$KnowledgeFoldersTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $KnowledgeFoldersTable,
-    KnowledgeFolder,
-    $$KnowledgeFoldersTableFilterComposer,
-    $$KnowledgeFoldersTableOrderingComposer,
-    $$KnowledgeFoldersTableAnnotationComposer,
-    $$KnowledgeFoldersTableCreateCompanionBuilder,
-    $$KnowledgeFoldersTableUpdateCompanionBuilder,
-    (
+typedef $$KnowledgeFoldersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $KnowledgeFoldersTable,
       KnowledgeFolder,
-      BaseReferences<_$LocalBrain, $KnowledgeFoldersTable, KnowledgeFolder>,
-    ),
-    KnowledgeFolder,
-    PrefetchHooks Function()>;
-typedef $$KnowledgeChunksTableCreateCompanionBuilder = KnowledgeChunksCompanion
-    Function({
-  Value<int> id,
-  required String folderPath,
-  required String filePath,
-  required int chunkIndex,
-  required int startOffset,
-  required int endOffset,
-  required String chunkText,
-  Value<String?> embedding,
-  Value<String?> embeddingModel,
-});
-typedef $$KnowledgeChunksTableUpdateCompanionBuilder = KnowledgeChunksCompanion
-    Function({
-  Value<int> id,
-  Value<String> folderPath,
-  Value<String> filePath,
-  Value<int> chunkIndex,
-  Value<int> startOffset,
-  Value<int> endOffset,
-  Value<String> chunkText,
-  Value<String?> embedding,
-  Value<String?> embeddingModel,
-});
+      $$KnowledgeFoldersTableFilterComposer,
+      $$KnowledgeFoldersTableOrderingComposer,
+      $$KnowledgeFoldersTableAnnotationComposer,
+      $$KnowledgeFoldersTableCreateCompanionBuilder,
+      $$KnowledgeFoldersTableUpdateCompanionBuilder,
+      (
+        KnowledgeFolder,
+        BaseReferences<_$LocalBrain, $KnowledgeFoldersTable, KnowledgeFolder>,
+      ),
+      KnowledgeFolder,
+      PrefetchHooks Function()
+    >;
+typedef $$KnowledgeChunksTableCreateCompanionBuilder =
+    KnowledgeChunksCompanion Function({
+      Value<int> id,
+      required String folderPath,
+      required String filePath,
+      required int chunkIndex,
+      required int startOffset,
+      required int endOffset,
+      required String chunkText,
+      Value<String?> embedding,
+      Value<String?> embeddingModel,
+      Value<int?> pageNumber,
+    });
+typedef $$KnowledgeChunksTableUpdateCompanionBuilder =
+    KnowledgeChunksCompanion Function({
+      Value<int> id,
+      Value<String> folderPath,
+      Value<String> filePath,
+      Value<int> chunkIndex,
+      Value<int> startOffset,
+      Value<int> endOffset,
+      Value<String> chunkText,
+      Value<String?> embedding,
+      Value<String?> embeddingModel,
+      Value<int?> pageNumber,
+    });
 
 class $$KnowledgeChunksTableFilterComposer
     extends Composer<_$LocalBrain, $KnowledgeChunksTable> {
@@ -20994,49 +21183,54 @@ class $$KnowledgeChunksTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get folderPath => $composableBuilder(
-        column: $table.folderPath,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.folderPath,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get filePath => $composableBuilder(
-        column: $table.filePath,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get chunkIndex => $composableBuilder(
-        column: $table.chunkIndex,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.chunkIndex,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get startOffset => $composableBuilder(
-        column: $table.startOffset,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.startOffset,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get endOffset => $composableBuilder(
-        column: $table.endOffset,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.endOffset,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get chunkText => $composableBuilder(
-        column: $table.chunkText,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.chunkText,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get embedding => $composableBuilder(
-        column: $table.embedding,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.embedding,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get embeddingModel => $composableBuilder(
-        column: $table.embeddingModel,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.embeddingModel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pageNumber => $composableBuilder(
+    column: $table.pageNumber,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$KnowledgeChunksTableOrderingComposer
@@ -21049,49 +21243,54 @@ class $$KnowledgeChunksTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get folderPath => $composableBuilder(
-        column: $table.folderPath,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.folderPath,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get filePath => $composableBuilder(
-        column: $table.filePath,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get chunkIndex => $composableBuilder(
-        column: $table.chunkIndex,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.chunkIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get startOffset => $composableBuilder(
-        column: $table.startOffset,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.startOffset,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get endOffset => $composableBuilder(
-        column: $table.endOffset,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.endOffset,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get chunkText => $composableBuilder(
-        column: $table.chunkText,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.chunkText,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get embedding => $composableBuilder(
-        column: $table.embedding,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.embedding,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get embeddingModel => $composableBuilder(
-        column: $table.embeddingModel,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.embeddingModel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pageNumber => $composableBuilder(
+    column: $table.pageNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$KnowledgeChunksTableAnnotationComposer
@@ -21107,22 +21306,22 @@ class $$KnowledgeChunksTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get folderPath => $composableBuilder(
-        column: $table.folderPath,
-        builder: (column) => column,
-      );
+    column: $table.folderPath,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get filePath =>
       $composableBuilder(column: $table.filePath, builder: (column) => column);
 
   GeneratedColumn<int> get chunkIndex => $composableBuilder(
-        column: $table.chunkIndex,
-        builder: (column) => column,
-      );
+    column: $table.chunkIndex,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get startOffset => $composableBuilder(
-        column: $table.startOffset,
-        builder: (column) => column,
-      );
+    column: $table.startOffset,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get endOffset =>
       $composableBuilder(column: $table.endOffset, builder: (column) => column);
@@ -21134,129 +21333,145 @@ class $$KnowledgeChunksTableAnnotationComposer
       $composableBuilder(column: $table.embedding, builder: (column) => column);
 
   GeneratedColumn<String> get embeddingModel => $composableBuilder(
-        column: $table.embeddingModel,
-        builder: (column) => column,
-      );
+    column: $table.embeddingModel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pageNumber => $composableBuilder(
+    column: $table.pageNumber,
+    builder: (column) => column,
+  );
 }
 
-class $$KnowledgeChunksTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $KnowledgeChunksTable,
-    KnowledgeChunk,
-    $$KnowledgeChunksTableFilterComposer,
-    $$KnowledgeChunksTableOrderingComposer,
-    $$KnowledgeChunksTableAnnotationComposer,
-    $$KnowledgeChunksTableCreateCompanionBuilder,
-    $$KnowledgeChunksTableUpdateCompanionBuilder,
-    (
-      KnowledgeChunk,
-      BaseReferences<_$LocalBrain, $KnowledgeChunksTable, KnowledgeChunk>,
-    ),
-    KnowledgeChunk,
-    PrefetchHooks Function()> {
+class $$KnowledgeChunksTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $KnowledgeChunksTable,
+          KnowledgeChunk,
+          $$KnowledgeChunksTableFilterComposer,
+          $$KnowledgeChunksTableOrderingComposer,
+          $$KnowledgeChunksTableAnnotationComposer,
+          $$KnowledgeChunksTableCreateCompanionBuilder,
+          $$KnowledgeChunksTableUpdateCompanionBuilder,
+          (
+            KnowledgeChunk,
+            BaseReferences<_$LocalBrain, $KnowledgeChunksTable, KnowledgeChunk>,
+          ),
+          KnowledgeChunk,
+          PrefetchHooks Function()
+        > {
   $$KnowledgeChunksTableTableManager(
     _$LocalBrain db,
     $KnowledgeChunksTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$KnowledgeChunksTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$KnowledgeChunksTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$KnowledgeChunksTableAnnotationComposer(
-                    $db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> folderPath = const Value.absent(),
-              Value<String> filePath = const Value.absent(),
-              Value<int> chunkIndex = const Value.absent(),
-              Value<int> startOffset = const Value.absent(),
-              Value<int> endOffset = const Value.absent(),
-              Value<String> chunkText = const Value.absent(),
-              Value<String?> embedding = const Value.absent(),
-              Value<String?> embeddingModel = const Value.absent(),
-            }) =>
-                KnowledgeChunksCompanion(
-              id: id,
-              folderPath: folderPath,
-              filePath: filePath,
-              chunkIndex: chunkIndex,
-              startOffset: startOffset,
-              endOffset: endOffset,
-              chunkText: chunkText,
-              embedding: embedding,
-              embeddingModel: embeddingModel,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String folderPath,
-              required String filePath,
-              required int chunkIndex,
-              required int startOffset,
-              required int endOffset,
-              required String chunkText,
-              Value<String?> embedding = const Value.absent(),
-              Value<String?> embeddingModel = const Value.absent(),
-            }) =>
-                KnowledgeChunksCompanion.insert(
-              id: id,
-              folderPath: folderPath,
-              filePath: filePath,
-              chunkIndex: chunkIndex,
-              startOffset: startOffset,
-              endOffset: endOffset,
-              chunkText: chunkText,
-              embedding: embedding,
-              embeddingModel: embeddingModel,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$KnowledgeChunksTable, KnowledgeChunk>(table),
-                    BaseReferences<_$LocalBrain, $KnowledgeChunksTable,
-                        KnowledgeChunk>(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$KnowledgeChunksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$KnowledgeChunksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$KnowledgeChunksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> folderPath = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<int> chunkIndex = const Value.absent(),
+                Value<int> startOffset = const Value.absent(),
+                Value<int> endOffset = const Value.absent(),
+                Value<String> chunkText = const Value.absent(),
+                Value<String?> embedding = const Value.absent(),
+                Value<String?> embeddingModel = const Value.absent(),
+                Value<int?> pageNumber = const Value.absent(),
+              }) => KnowledgeChunksCompanion(
+                id: id,
+                folderPath: folderPath,
+                filePath: filePath,
+                chunkIndex: chunkIndex,
+                startOffset: startOffset,
+                endOffset: endOffset,
+                chunkText: chunkText,
+                embedding: embedding,
+                embeddingModel: embeddingModel,
+                pageNumber: pageNumber,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String folderPath,
+                required String filePath,
+                required int chunkIndex,
+                required int startOffset,
+                required int endOffset,
+                required String chunkText,
+                Value<String?> embedding = const Value.absent(),
+                Value<String?> embeddingModel = const Value.absent(),
+                Value<int?> pageNumber = const Value.absent(),
+              }) => KnowledgeChunksCompanion.insert(
+                id: id,
+                folderPath: folderPath,
+                filePath: filePath,
+                chunkIndex: chunkIndex,
+                startOffset: startOffset,
+                endOffset: endOffset,
+                chunkText: chunkText,
+                embedding: embedding,
+                embeddingModel: embeddingModel,
+                pageNumber: pageNumber,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$KnowledgeChunksTable, KnowledgeChunk>(table),
+                  BaseReferences<
+                    _$LocalBrain,
+                    $KnowledgeChunksTable,
+                    KnowledgeChunk
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$KnowledgeChunksTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $KnowledgeChunksTable,
-    KnowledgeChunk,
-    $$KnowledgeChunksTableFilterComposer,
-    $$KnowledgeChunksTableOrderingComposer,
-    $$KnowledgeChunksTableAnnotationComposer,
-    $$KnowledgeChunksTableCreateCompanionBuilder,
-    $$KnowledgeChunksTableUpdateCompanionBuilder,
-    (
+typedef $$KnowledgeChunksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $KnowledgeChunksTable,
       KnowledgeChunk,
-      BaseReferences<_$LocalBrain, $KnowledgeChunksTable, KnowledgeChunk>,
-    ),
-    KnowledgeChunk,
-    PrefetchHooks Function()>;
-typedef $$EgressLedgerTableCreateCompanionBuilder = EgressLedgerCompanion
-    Function({
-  Value<int> id,
-  Value<DateTime> timestamp,
-  required String host,
-  required String reason,
-  required bool allowed,
-});
-typedef $$EgressLedgerTableUpdateCompanionBuilder = EgressLedgerCompanion
-    Function({
-  Value<int> id,
-  Value<DateTime> timestamp,
-  Value<String> host,
-  Value<String> reason,
-  Value<bool> allowed,
-});
+      $$KnowledgeChunksTableFilterComposer,
+      $$KnowledgeChunksTableOrderingComposer,
+      $$KnowledgeChunksTableAnnotationComposer,
+      $$KnowledgeChunksTableCreateCompanionBuilder,
+      $$KnowledgeChunksTableUpdateCompanionBuilder,
+      (
+        KnowledgeChunk,
+        BaseReferences<_$LocalBrain, $KnowledgeChunksTable, KnowledgeChunk>,
+      ),
+      KnowledgeChunk,
+      PrefetchHooks Function()
+    >;
+typedef $$EgressLedgerTableCreateCompanionBuilder =
+    EgressLedgerCompanion Function({
+      Value<int> id,
+      Value<DateTime> timestamp,
+      required String host,
+      required String reason,
+      required bool allowed,
+    });
+typedef $$EgressLedgerTableUpdateCompanionBuilder =
+    EgressLedgerCompanion Function({
+      Value<int> id,
+      Value<DateTime> timestamp,
+      Value<String> host,
+      Value<String> reason,
+      Value<bool> allowed,
+    });
 
 class $$EgressLedgerTableFilterComposer
     extends Composer<_$LocalBrain, $EgressLedgerTable> {
@@ -21268,29 +21483,29 @@ class $$EgressLedgerTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get host => $composableBuilder(
-        column: $table.host,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.host,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get reason => $composableBuilder(
-        column: $table.reason,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get allowed => $composableBuilder(
-        column: $table.allowed,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.allowed,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$EgressLedgerTableOrderingComposer
@@ -21303,29 +21518,29 @@ class $$EgressLedgerTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get host => $composableBuilder(
-        column: $table.host,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.host,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get reason => $composableBuilder(
-        column: $table.reason,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get allowed => $composableBuilder(
-        column: $table.allowed,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.allowed,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$EgressLedgerTableAnnotationComposer
@@ -21353,117 +21568,125 @@ class $$EgressLedgerTableAnnotationComposer
       $composableBuilder(column: $table.allowed, builder: (column) => column);
 }
 
-class $$EgressLedgerTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $EgressLedgerTable,
-    EgressLedgerData,
-    $$EgressLedgerTableFilterComposer,
-    $$EgressLedgerTableOrderingComposer,
-    $$EgressLedgerTableAnnotationComposer,
-    $$EgressLedgerTableCreateCompanionBuilder,
-    $$EgressLedgerTableUpdateCompanionBuilder,
-    (
-      EgressLedgerData,
-      BaseReferences<_$LocalBrain, $EgressLedgerTable, EgressLedgerData>,
-    ),
-    EgressLedgerData,
-    PrefetchHooks Function()> {
-  $$EgressLedgerTableTableManager(_$LocalBrain db, $EgressLedgerTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$EgressLedgerTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$EgressLedgerTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$EgressLedgerTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String> host = const Value.absent(),
-              Value<String> reason = const Value.absent(),
-              Value<bool> allowed = const Value.absent(),
-            }) =>
-                EgressLedgerCompanion(
-              id: id,
-              timestamp: timestamp,
-              host: host,
-              reason: reason,
-              allowed: allowed,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              required String host,
-              required String reason,
-              required bool allowed,
-            }) =>
-                EgressLedgerCompanion.insert(
-              id: id,
-              timestamp: timestamp,
-              host: host,
-              reason: reason,
-              allowed: allowed,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$EgressLedgerTable, EgressLedgerData>(table),
-                    BaseReferences<_$LocalBrain, $EgressLedgerTable,
-                        EgressLedgerData>(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
+class $$EgressLedgerTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $EgressLedgerTable,
+          EgressLedgerData,
+          $$EgressLedgerTableFilterComposer,
+          $$EgressLedgerTableOrderingComposer,
+          $$EgressLedgerTableAnnotationComposer,
+          $$EgressLedgerTableCreateCompanionBuilder,
+          $$EgressLedgerTableUpdateCompanionBuilder,
+          (
+            EgressLedgerData,
+            BaseReferences<_$LocalBrain, $EgressLedgerTable, EgressLedgerData>,
           ),
-        );
+          EgressLedgerData,
+          PrefetchHooks Function()
+        > {
+  $$EgressLedgerTableTableManager(_$LocalBrain db, $EgressLedgerTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EgressLedgerTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EgressLedgerTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EgressLedgerTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String> host = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<bool> allowed = const Value.absent(),
+              }) => EgressLedgerCompanion(
+                id: id,
+                timestamp: timestamp,
+                host: host,
+                reason: reason,
+                allowed: allowed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                required String host,
+                required String reason,
+                required bool allowed,
+              }) => EgressLedgerCompanion.insert(
+                id: id,
+                timestamp: timestamp,
+                host: host,
+                reason: reason,
+                allowed: allowed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EgressLedgerTable, EgressLedgerData>(table),
+                  BaseReferences<
+                    _$LocalBrain,
+                    $EgressLedgerTable,
+                    EgressLedgerData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$EgressLedgerTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $EgressLedgerTable,
-    EgressLedgerData,
-    $$EgressLedgerTableFilterComposer,
-    $$EgressLedgerTableOrderingComposer,
-    $$EgressLedgerTableAnnotationComposer,
-    $$EgressLedgerTableCreateCompanionBuilder,
-    $$EgressLedgerTableUpdateCompanionBuilder,
-    (
+typedef $$EgressLedgerTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $EgressLedgerTable,
       EgressLedgerData,
-      BaseReferences<_$LocalBrain, $EgressLedgerTable, EgressLedgerData>,
-    ),
-    EgressLedgerData,
-    PrefetchHooks Function()>;
-typedef $$LlmProvidersTableCreateCompanionBuilder = LlmProvidersCompanion
-    Function({
-  required String id,
-  required String name,
-  required String type,
-  required String url,
-  Value<bool> isLocal,
-  Value<bool> isDefault,
-  Value<String?> version,
-  Value<String?> config,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
-typedef $$LlmProvidersTableUpdateCompanionBuilder = LlmProvidersCompanion
-    Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> type,
-  Value<String> url,
-  Value<bool> isLocal,
-  Value<bool> isDefault,
-  Value<String?> version,
-  Value<String?> config,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
+      $$EgressLedgerTableFilterComposer,
+      $$EgressLedgerTableOrderingComposer,
+      $$EgressLedgerTableAnnotationComposer,
+      $$EgressLedgerTableCreateCompanionBuilder,
+      $$EgressLedgerTableUpdateCompanionBuilder,
+      (
+        EgressLedgerData,
+        BaseReferences<_$LocalBrain, $EgressLedgerTable, EgressLedgerData>,
+      ),
+      EgressLedgerData,
+      PrefetchHooks Function()
+    >;
+typedef $$LlmProvidersTableCreateCompanionBuilder =
+    LlmProvidersCompanion Function({
+      required String id,
+      required String name,
+      required String type,
+      required String url,
+      Value<bool> isLocal,
+      Value<bool> isDefault,
+      Value<String?> version,
+      Value<String?> config,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$LlmProvidersTableUpdateCompanionBuilder =
+    LlmProvidersCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> type,
+      Value<String> url,
+      Value<bool> isLocal,
+      Value<bool> isDefault,
+      Value<String?> version,
+      Value<String?> config,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
 
 class $$LlmProvidersTableFilterComposer
     extends Composer<_$LocalBrain, $LlmProvidersTable> {
@@ -21475,54 +21698,54 @@ class $$LlmProvidersTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get type => $composableBuilder(
-        column: $table.type,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get url => $composableBuilder(
-        column: $table.url,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.url,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get isLocal => $composableBuilder(
-        column: $table.isLocal,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.isLocal,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get isDefault => $composableBuilder(
-        column: $table.isDefault,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get version => $composableBuilder(
-        column: $table.version,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get config => $composableBuilder(
-        column: $table.config,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.config,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LlmProvidersTableOrderingComposer
@@ -21535,54 +21758,54 @@ class $$LlmProvidersTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get type => $composableBuilder(
-        column: $table.type,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get url => $composableBuilder(
-        column: $table.url,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.url,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get isLocal => $composableBuilder(
-        column: $table.isLocal,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.isLocal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get isDefault => $composableBuilder(
-        column: $table.isDefault,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get version => $composableBuilder(
-        column: $table.version,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get config => $composableBuilder(
-        column: $table.config,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.config,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LlmProvidersTableAnnotationComposer
@@ -21625,150 +21848,155 @@ class $$LlmProvidersTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$LlmProvidersTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $LlmProvidersTable,
-    LlmProvider,
-    $$LlmProvidersTableFilterComposer,
-    $$LlmProvidersTableOrderingComposer,
-    $$LlmProvidersTableAnnotationComposer,
-    $$LlmProvidersTableCreateCompanionBuilder,
-    $$LlmProvidersTableUpdateCompanionBuilder,
-    (
-      LlmProvider,
-      BaseReferences<_$LocalBrain, $LlmProvidersTable, LlmProvider>,
-    ),
-    LlmProvider,
-    PrefetchHooks Function()> {
-  $$LlmProvidersTableTableManager(_$LocalBrain db, $LlmProvidersTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$LlmProvidersTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$LlmProvidersTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$LlmProvidersTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> name = const Value.absent(),
-              Value<String> type = const Value.absent(),
-              Value<String> url = const Value.absent(),
-              Value<bool> isLocal = const Value.absent(),
-              Value<bool> isDefault = const Value.absent(),
-              Value<String?> version = const Value.absent(),
-              Value<String?> config = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                LlmProvidersCompanion(
-              id: id,
-              name: name,
-              type: type,
-              url: url,
-              isLocal: isLocal,
-              isDefault: isDefault,
-              version: version,
-              config: config,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String name,
-              required String type,
-              required String url,
-              Value<bool> isLocal = const Value.absent(),
-              Value<bool> isDefault = const Value.absent(),
-              Value<String?> version = const Value.absent(),
-              Value<String?> config = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                LlmProvidersCompanion.insert(
-              id: id,
-              name: name,
-              type: type,
-              url: url,
-              isLocal: isLocal,
-              isDefault: isDefault,
-              version: version,
-              config: config,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$LlmProvidersTable, LlmProvider>(table),
-                    BaseReferences<_$LocalBrain, $LlmProvidersTable,
-                        LlmProvider>(
-                      db,
-                      table,
-                      e,
-                    ),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
+class $$LlmProvidersTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $LlmProvidersTable,
+          LlmProvider,
+          $$LlmProvidersTableFilterComposer,
+          $$LlmProvidersTableOrderingComposer,
+          $$LlmProvidersTableAnnotationComposer,
+          $$LlmProvidersTableCreateCompanionBuilder,
+          $$LlmProvidersTableUpdateCompanionBuilder,
+          (
+            LlmProvider,
+            BaseReferences<_$LocalBrain, $LlmProvidersTable, LlmProvider>,
           ),
-        );
+          LlmProvider,
+          PrefetchHooks Function()
+        > {
+  $$LlmProvidersTableTableManager(_$LocalBrain db, $LlmProvidersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LlmProvidersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LlmProvidersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LlmProvidersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<bool> isLocal = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<String?> version = const Value.absent(),
+                Value<String?> config = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LlmProvidersCompanion(
+                id: id,
+                name: name,
+                type: type,
+                url: url,
+                isLocal: isLocal,
+                isDefault: isDefault,
+                version: version,
+                config: config,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String type,
+                required String url,
+                Value<bool> isLocal = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<String?> version = const Value.absent(),
+                Value<String?> config = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LlmProvidersCompanion.insert(
+                id: id,
+                name: name,
+                type: type,
+                url: url,
+                isLocal: isLocal,
+                isDefault: isDefault,
+                version: version,
+                config: config,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LlmProvidersTable, LlmProvider>(table),
+                  BaseReferences<_$LocalBrain, $LlmProvidersTable, LlmProvider>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$LlmProvidersTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $LlmProvidersTable,
-    LlmProvider,
-    $$LlmProvidersTableFilterComposer,
-    $$LlmProvidersTableOrderingComposer,
-    $$LlmProvidersTableAnnotationComposer,
-    $$LlmProvidersTableCreateCompanionBuilder,
-    $$LlmProvidersTableUpdateCompanionBuilder,
-    (
+typedef $$LlmProvidersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $LlmProvidersTable,
       LlmProvider,
-      BaseReferences<_$LocalBrain, $LlmProvidersTable, LlmProvider>,
-    ),
-    LlmProvider,
-    PrefetchHooks Function()>;
-typedef $$ModelCapacityTableCreateCompanionBuilder = ModelCapacityCompanion
-    Function({
-  required String modelId,
-  required String provider,
-  Value<String?> displayName,
-  Value<int> concurrentUsed,
-  required int concurrentLimit,
-  Value<int> tpmUsed,
-  Value<int?> tpmLimit,
-  Value<int> rpmUsed,
-  Value<int?> rpmLimit,
-  Value<DateTime> lastUpdated,
-  Value<String> status,
-  Value<int> rowid,
-});
-typedef $$ModelCapacityTableUpdateCompanionBuilder = ModelCapacityCompanion
-    Function({
-  Value<String> modelId,
-  Value<String> provider,
-  Value<String?> displayName,
-  Value<int> concurrentUsed,
-  Value<int> concurrentLimit,
-  Value<int> tpmUsed,
-  Value<int?> tpmLimit,
-  Value<int> rpmUsed,
-  Value<int?> rpmLimit,
-  Value<DateTime> lastUpdated,
-  Value<String> status,
-  Value<int> rowid,
-});
+      $$LlmProvidersTableFilterComposer,
+      $$LlmProvidersTableOrderingComposer,
+      $$LlmProvidersTableAnnotationComposer,
+      $$LlmProvidersTableCreateCompanionBuilder,
+      $$LlmProvidersTableUpdateCompanionBuilder,
+      (
+        LlmProvider,
+        BaseReferences<_$LocalBrain, $LlmProvidersTable, LlmProvider>,
+      ),
+      LlmProvider,
+      PrefetchHooks Function()
+    >;
+typedef $$ModelCapacityTableCreateCompanionBuilder =
+    ModelCapacityCompanion Function({
+      required String modelId,
+      required String provider,
+      Value<String?> displayName,
+      Value<int> concurrentUsed,
+      required int concurrentLimit,
+      Value<int> tpmUsed,
+      Value<int?> tpmLimit,
+      Value<int> rpmUsed,
+      Value<int?> rpmLimit,
+      Value<DateTime> lastUpdated,
+      Value<String> status,
+      Value<int> rowid,
+    });
+typedef $$ModelCapacityTableUpdateCompanionBuilder =
+    ModelCapacityCompanion Function({
+      Value<String> modelId,
+      Value<String> provider,
+      Value<String?> displayName,
+      Value<int> concurrentUsed,
+      Value<int> concurrentLimit,
+      Value<int> tpmUsed,
+      Value<int?> tpmLimit,
+      Value<int> rpmUsed,
+      Value<int?> rpmLimit,
+      Value<DateTime> lastUpdated,
+      Value<String> status,
+      Value<int> rowid,
+    });
 
-final class $$ModelCapacityTableReferences extends BaseReferences<_$LocalBrain,
-    $ModelCapacityTable, ModelCapacityData> {
+final class $$ModelCapacityTableReferences
+    extends
+        BaseReferences<_$LocalBrain, $ModelCapacityTable, ModelCapacityData> {
   $$ModelCapacityTableReferences(
     super.$_db,
     super.$_table,
@@ -21776,16 +22004,16 @@ final class $$ModelCapacityTableReferences extends BaseReferences<_$LocalBrain,
   );
 
   static MultiTypedResultKey<$LlmRequestsTable, List<LlmRequest>>
-      _llmRequestsRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
-            db.llmRequests,
-            aliasName: 'model_capacity__model_id__llm_requests__model_id',
-          );
+  _llmRequestsRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
+    db.llmRequests,
+    aliasName: 'model_capacity__model_id__llm_requests__model_id',
+  );
 
   $$LlmRequestsTableProcessedTableManager get llmRequestsRefs {
-    final manager =
-        $$LlmRequestsTableTableManager($_db, $_db.llmRequests).filter(
-      (f) => f.modelId.modelId.sqlEquals($_itemColumn<String>('model_id')!),
-    );
+    final manager = $$LlmRequestsTableTableManager($_db, $_db.llmRequests)
+        .filter(
+          (f) => f.modelId.modelId.sqlEquals($_itemColumn<String>('model_id')!),
+        );
 
     final cache = $_typedResult.readTableOrNull(_llmRequestsRefsTable($_db));
     return ProcessedTableManager(
@@ -21804,59 +22032,59 @@ class $$ModelCapacityTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get modelId => $composableBuilder(
-        column: $table.modelId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.modelId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get provider => $composableBuilder(
-        column: $table.provider,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.provider,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get displayName => $composableBuilder(
-        column: $table.displayName,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get concurrentUsed => $composableBuilder(
-        column: $table.concurrentUsed,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.concurrentUsed,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get concurrentLimit => $composableBuilder(
-        column: $table.concurrentLimit,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.concurrentLimit,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get tpmUsed => $composableBuilder(
-        column: $table.tpmUsed,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.tpmUsed,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get tpmLimit => $composableBuilder(
-        column: $table.tpmLimit,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.tpmLimit,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get rpmUsed => $composableBuilder(
-        column: $table.rpmUsed,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.rpmUsed,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get rpmLimit => $composableBuilder(
-        column: $table.rpmLimit,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.rpmLimit,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get lastUpdated => $composableBuilder(
-        column: $table.lastUpdated,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.lastUpdated,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> llmRequestsRefs(
     Expression<bool> Function($$LlmRequestsTableFilterComposer f) f,
@@ -21866,18 +22094,19 @@ class $$ModelCapacityTableFilterComposer
       getCurrentColumn: (t) => t.modelId,
       referencedTable: $db.llmRequests,
       getReferencedColumn: (t) => t.modelId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$LlmRequestsTableFilterComposer(
-        $db: $db,
-        $table: $db.llmRequests,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LlmRequestsTableFilterComposer(
+            $db: $db,
+            $table: $db.llmRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -21893,59 +22122,59 @@ class $$ModelCapacityTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get modelId => $composableBuilder(
-        column: $table.modelId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.modelId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get provider => $composableBuilder(
-        column: $table.provider,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.provider,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get displayName => $composableBuilder(
-        column: $table.displayName,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get concurrentUsed => $composableBuilder(
-        column: $table.concurrentUsed,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.concurrentUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get concurrentLimit => $composableBuilder(
-        column: $table.concurrentLimit,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.concurrentLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get tpmUsed => $composableBuilder(
-        column: $table.tpmUsed,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.tpmUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get tpmLimit => $composableBuilder(
-        column: $table.tpmLimit,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.tpmLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get rpmUsed => $composableBuilder(
-        column: $table.rpmUsed,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.rpmUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get rpmLimit => $composableBuilder(
-        column: $table.rpmLimit,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.rpmLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get lastUpdated => $composableBuilder(
-        column: $table.lastUpdated,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.lastUpdated,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ModelCapacityTableAnnotationComposer
@@ -21964,19 +22193,19 @@ class $$ModelCapacityTableAnnotationComposer
       $composableBuilder(column: $table.provider, builder: (column) => column);
 
   GeneratedColumn<String> get displayName => $composableBuilder(
-        column: $table.displayName,
-        builder: (column) => column,
-      );
+    column: $table.displayName,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get concurrentUsed => $composableBuilder(
-        column: $table.concurrentUsed,
-        builder: (column) => column,
-      );
+    column: $table.concurrentUsed,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get concurrentLimit => $composableBuilder(
-        column: $table.concurrentLimit,
-        builder: (column) => column,
-      );
+    column: $table.concurrentLimit,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get tpmUsed =>
       $composableBuilder(column: $table.tpmUsed, builder: (column) => column);
@@ -21991,9 +22220,9 @@ class $$ModelCapacityTableAnnotationComposer
       $composableBuilder(column: $table.rpmLimit, builder: (column) => column);
 
   GeneratedColumn<DateTime> get lastUpdated => $composableBuilder(
-        column: $table.lastUpdated,
-        builder: (column) => column,
-      );
+    column: $table.lastUpdated,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -22006,177 +22235,187 @@ class $$ModelCapacityTableAnnotationComposer
       getCurrentColumn: (t) => t.modelId,
       referencedTable: $db.llmRequests,
       getReferencedColumn: (t) => t.modelId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$LlmRequestsTableAnnotationComposer(
-        $db: $db,
-        $table: $db.llmRequests,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LlmRequestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.llmRequests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
 }
 
-class $$ModelCapacityTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $ModelCapacityTable,
-    ModelCapacityData,
-    $$ModelCapacityTableFilterComposer,
-    $$ModelCapacityTableOrderingComposer,
-    $$ModelCapacityTableAnnotationComposer,
-    $$ModelCapacityTableCreateCompanionBuilder,
-    $$ModelCapacityTableUpdateCompanionBuilder,
-    (ModelCapacityData, $$ModelCapacityTableReferences),
-    ModelCapacityData,
-    PrefetchHooks Function({bool llmRequestsRefs})> {
+class $$ModelCapacityTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $ModelCapacityTable,
+          ModelCapacityData,
+          $$ModelCapacityTableFilterComposer,
+          $$ModelCapacityTableOrderingComposer,
+          $$ModelCapacityTableAnnotationComposer,
+          $$ModelCapacityTableCreateCompanionBuilder,
+          $$ModelCapacityTableUpdateCompanionBuilder,
+          (ModelCapacityData, $$ModelCapacityTableReferences),
+          ModelCapacityData,
+          PrefetchHooks Function({bool llmRequestsRefs})
+        > {
   $$ModelCapacityTableTableManager(_$LocalBrain db, $ModelCapacityTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$ModelCapacityTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$ModelCapacityTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$ModelCapacityTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> modelId = const Value.absent(),
-              Value<String> provider = const Value.absent(),
-              Value<String?> displayName = const Value.absent(),
-              Value<int> concurrentUsed = const Value.absent(),
-              Value<int> concurrentLimit = const Value.absent(),
-              Value<int> tpmUsed = const Value.absent(),
-              Value<int?> tpmLimit = const Value.absent(),
-              Value<int> rpmUsed = const Value.absent(),
-              Value<int?> rpmLimit = const Value.absent(),
-              Value<DateTime> lastUpdated = const Value.absent(),
-              Value<String> status = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ModelCapacityCompanion(
-              modelId: modelId,
-              provider: provider,
-              displayName: displayName,
-              concurrentUsed: concurrentUsed,
-              concurrentLimit: concurrentLimit,
-              tpmUsed: tpmUsed,
-              tpmLimit: tpmLimit,
-              rpmUsed: rpmUsed,
-              rpmLimit: rpmLimit,
-              lastUpdated: lastUpdated,
-              status: status,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String modelId,
-              required String provider,
-              Value<String?> displayName = const Value.absent(),
-              Value<int> concurrentUsed = const Value.absent(),
-              required int concurrentLimit,
-              Value<int> tpmUsed = const Value.absent(),
-              Value<int?> tpmLimit = const Value.absent(),
-              Value<int> rpmUsed = const Value.absent(),
-              Value<int?> rpmLimit = const Value.absent(),
-              Value<DateTime> lastUpdated = const Value.absent(),
-              Value<String> status = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ModelCapacityCompanion.insert(
-              modelId: modelId,
-              provider: provider,
-              displayName: displayName,
-              concurrentUsed: concurrentUsed,
-              concurrentLimit: concurrentLimit,
-              tpmUsed: tpmUsed,
-              tpmLimit: tpmLimit,
-              rpmUsed: rpmUsed,
-              rpmLimit: rpmLimit,
-              lastUpdated: lastUpdated,
-              status: status,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$ModelCapacityTable, ModelCapacityData>(table),
-                    $$ModelCapacityTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({llmRequestsRefs = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [if (llmRequestsRefs) db.llmRequests],
-                addJoins: null,
-                getPrefetchedDataCallback: (items) async {
-                  return [
-                    if (llmRequestsRefs)
-                      await $_getPrefetchedDataByColumns<ModelCapacityData,
-                          $ModelCapacityTable, LlmRequest, $LlmRequestsTable>(
-                        currentTable: table,
-                        referencedTable: $$ModelCapacityTableReferences
-                            ._llmRequestsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ModelCapacityTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).llmRequestsRefs,
-                        currentColumn: 'model_id',
-                        referencedColumn: 'model_id',
-                        typedResults: items,
-                      ),
-                  ];
-                },
-              );
-            },
-          ),
-        );
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ModelCapacityTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ModelCapacityTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ModelCapacityTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> modelId = const Value.absent(),
+                Value<String> provider = const Value.absent(),
+                Value<String?> displayName = const Value.absent(),
+                Value<int> concurrentUsed = const Value.absent(),
+                Value<int> concurrentLimit = const Value.absent(),
+                Value<int> tpmUsed = const Value.absent(),
+                Value<int?> tpmLimit = const Value.absent(),
+                Value<int> rpmUsed = const Value.absent(),
+                Value<int?> rpmLimit = const Value.absent(),
+                Value<DateTime> lastUpdated = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ModelCapacityCompanion(
+                modelId: modelId,
+                provider: provider,
+                displayName: displayName,
+                concurrentUsed: concurrentUsed,
+                concurrentLimit: concurrentLimit,
+                tpmUsed: tpmUsed,
+                tpmLimit: tpmLimit,
+                rpmUsed: rpmUsed,
+                rpmLimit: rpmLimit,
+                lastUpdated: lastUpdated,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String modelId,
+                required String provider,
+                Value<String?> displayName = const Value.absent(),
+                Value<int> concurrentUsed = const Value.absent(),
+                required int concurrentLimit,
+                Value<int> tpmUsed = const Value.absent(),
+                Value<int?> tpmLimit = const Value.absent(),
+                Value<int> rpmUsed = const Value.absent(),
+                Value<int?> rpmLimit = const Value.absent(),
+                Value<DateTime> lastUpdated = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ModelCapacityCompanion.insert(
+                modelId: modelId,
+                provider: provider,
+                displayName: displayName,
+                concurrentUsed: concurrentUsed,
+                concurrentLimit: concurrentLimit,
+                tpmUsed: tpmUsed,
+                tpmLimit: tpmLimit,
+                rpmUsed: rpmUsed,
+                rpmLimit: rpmLimit,
+                lastUpdated: lastUpdated,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ModelCapacityTable, ModelCapacityData>(table),
+                  $$ModelCapacityTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({llmRequestsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (llmRequestsRefs) db.llmRequests],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (llmRequestsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      ModelCapacityData,
+                      $ModelCapacityTable,
+                      LlmRequest,
+                      $LlmRequestsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ModelCapacityTableReferences
+                          ._llmRequestsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ModelCapacityTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).llmRequestsRefs,
+                      currentColumn: 'model_id',
+                      referencedColumn: 'model_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$ModelCapacityTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $ModelCapacityTable,
-    ModelCapacityData,
-    $$ModelCapacityTableFilterComposer,
-    $$ModelCapacityTableOrderingComposer,
-    $$ModelCapacityTableAnnotationComposer,
-    $$ModelCapacityTableCreateCompanionBuilder,
-    $$ModelCapacityTableUpdateCompanionBuilder,
-    (ModelCapacityData, $$ModelCapacityTableReferences),
-    ModelCapacityData,
-    PrefetchHooks Function({bool llmRequestsRefs})>;
-typedef $$LlmRequestsTableCreateCompanionBuilder = LlmRequestsCompanion
-    Function({
-  Value<int> id,
-  required String requestId,
-  required String modelId,
-  Value<String> status,
-  Value<int?> promptTokens,
-  Value<int?> completionTokens,
-  Value<DateTime> startedAt,
-  Value<DateTime?> completedAt,
-  Value<String?> errorMessage,
-});
-typedef $$LlmRequestsTableUpdateCompanionBuilder = LlmRequestsCompanion
-    Function({
-  Value<int> id,
-  Value<String> requestId,
-  Value<String> modelId,
-  Value<String> status,
-  Value<int?> promptTokens,
-  Value<int?> completionTokens,
-  Value<DateTime> startedAt,
-  Value<DateTime?> completedAt,
-  Value<String?> errorMessage,
-});
+typedef $$ModelCapacityTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $ModelCapacityTable,
+      ModelCapacityData,
+      $$ModelCapacityTableFilterComposer,
+      $$ModelCapacityTableOrderingComposer,
+      $$ModelCapacityTableAnnotationComposer,
+      $$ModelCapacityTableCreateCompanionBuilder,
+      $$ModelCapacityTableUpdateCompanionBuilder,
+      (ModelCapacityData, $$ModelCapacityTableReferences),
+      ModelCapacityData,
+      PrefetchHooks Function({bool llmRequestsRefs})
+    >;
+typedef $$LlmRequestsTableCreateCompanionBuilder =
+    LlmRequestsCompanion Function({
+      Value<int> id,
+      required String requestId,
+      required String modelId,
+      Value<String> status,
+      Value<int?> promptTokens,
+      Value<int?> completionTokens,
+      Value<DateTime> startedAt,
+      Value<DateTime?> completedAt,
+      Value<String?> errorMessage,
+    });
+typedef $$LlmRequestsTableUpdateCompanionBuilder =
+    LlmRequestsCompanion Function({
+      Value<int> id,
+      Value<String> requestId,
+      Value<String> modelId,
+      Value<String> status,
+      Value<int?> promptTokens,
+      Value<int?> completionTokens,
+      Value<DateTime> startedAt,
+      Value<DateTime?> completedAt,
+      Value<String?> errorMessage,
+    });
 
 final class $$LlmRequestsTableReferences
     extends BaseReferences<_$LocalBrain, $LlmRequestsTable, LlmRequest> {
@@ -22210,44 +22449,44 @@ class $$LlmRequestsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get requestId => $composableBuilder(
-        column: $table.requestId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.requestId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get promptTokens => $composableBuilder(
-        column: $table.promptTokens,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.promptTokens,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get completionTokens => $composableBuilder(
-        column: $table.completionTokens,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.completionTokens,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get startedAt => $composableBuilder(
-        column: $table.startedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get completedAt => $composableBuilder(
-        column: $table.completedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get errorMessage => $composableBuilder(
-        column: $table.errorMessage,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.errorMessage,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$ModelCapacityTableFilterComposer get modelId {
     final $$ModelCapacityTableFilterComposer composer = $composerBuilder(
@@ -22255,18 +22494,19 @@ class $$LlmRequestsTableFilterComposer
       getCurrentColumn: (t) => t.modelId,
       referencedTable: $db.modelCapacity,
       getReferencedColumn: (t) => t.modelId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ModelCapacityTableFilterComposer(
-        $db: $db,
-        $table: $db.modelCapacity,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ModelCapacityTableFilterComposer(
+            $db: $db,
+            $table: $db.modelCapacity,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -22282,44 +22522,44 @@ class $$LlmRequestsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get requestId => $composableBuilder(
-        column: $table.requestId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.requestId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get promptTokens => $composableBuilder(
-        column: $table.promptTokens,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.promptTokens,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get completionTokens => $composableBuilder(
-        column: $table.completionTokens,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.completionTokens,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get startedAt => $composableBuilder(
-        column: $table.startedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get completedAt => $composableBuilder(
-        column: $table.completedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get errorMessage => $composableBuilder(
-        column: $table.errorMessage,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.errorMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$ModelCapacityTableOrderingComposer get modelId {
     final $$ModelCapacityTableOrderingComposer composer = $composerBuilder(
@@ -22327,18 +22567,19 @@ class $$LlmRequestsTableOrderingComposer
       getCurrentColumn: (t) => t.modelId,
       referencedTable: $db.modelCapacity,
       getReferencedColumn: (t) => t.modelId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ModelCapacityTableOrderingComposer(
-        $db: $db,
-        $table: $db.modelCapacity,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ModelCapacityTableOrderingComposer(
+            $db: $db,
+            $table: $db.modelCapacity,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -22363,27 +22604,27 @@ class $$LlmRequestsTableAnnotationComposer
       $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumn<int> get promptTokens => $composableBuilder(
-        column: $table.promptTokens,
-        builder: (column) => column,
-      );
+    column: $table.promptTokens,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get completionTokens => $composableBuilder(
-        column: $table.completionTokens,
-        builder: (column) => column,
-      );
+    column: $table.completionTokens,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get completedAt => $composableBuilder(
-        column: $table.completedAt,
-        builder: (column) => column,
-      );
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get errorMessage => $composableBuilder(
-        column: $table.errorMessage,
-        builder: (column) => column,
-      );
+    column: $table.errorMessage,
+    builder: (column) => column,
+  );
 
   $$ModelCapacityTableAnnotationComposer get modelId {
     final $$ModelCapacityTableAnnotationComposer composer = $composerBuilder(
@@ -22391,180 +22632,189 @@ class $$LlmRequestsTableAnnotationComposer
       getCurrentColumn: (t) => t.modelId,
       referencedTable: $db.modelCapacity,
       getReferencedColumn: (t) => t.modelId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ModelCapacityTableAnnotationComposer(
-        $db: $db,
-        $table: $db.modelCapacity,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ModelCapacityTableAnnotationComposer(
+            $db: $db,
+            $table: $db.modelCapacity,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
 }
 
-class $$LlmRequestsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $LlmRequestsTable,
-    LlmRequest,
-    $$LlmRequestsTableFilterComposer,
-    $$LlmRequestsTableOrderingComposer,
-    $$LlmRequestsTableAnnotationComposer,
-    $$LlmRequestsTableCreateCompanionBuilder,
-    $$LlmRequestsTableUpdateCompanionBuilder,
-    (LlmRequest, $$LlmRequestsTableReferences),
-    LlmRequest,
-    PrefetchHooks Function({bool modelId})> {
+class $$LlmRequestsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $LlmRequestsTable,
+          LlmRequest,
+          $$LlmRequestsTableFilterComposer,
+          $$LlmRequestsTableOrderingComposer,
+          $$LlmRequestsTableAnnotationComposer,
+          $$LlmRequestsTableCreateCompanionBuilder,
+          $$LlmRequestsTableUpdateCompanionBuilder,
+          (LlmRequest, $$LlmRequestsTableReferences),
+          LlmRequest,
+          PrefetchHooks Function({bool modelId})
+        > {
   $$LlmRequestsTableTableManager(_$LocalBrain db, $LlmRequestsTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$LlmRequestsTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$LlmRequestsTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$LlmRequestsTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> requestId = const Value.absent(),
-              Value<String> modelId = const Value.absent(),
-              Value<String> status = const Value.absent(),
-              Value<int?> promptTokens = const Value.absent(),
-              Value<int?> completionTokens = const Value.absent(),
-              Value<DateTime> startedAt = const Value.absent(),
-              Value<DateTime?> completedAt = const Value.absent(),
-              Value<String?> errorMessage = const Value.absent(),
-            }) =>
-                LlmRequestsCompanion(
-              id: id,
-              requestId: requestId,
-              modelId: modelId,
-              status: status,
-              promptTokens: promptTokens,
-              completionTokens: completionTokens,
-              startedAt: startedAt,
-              completedAt: completedAt,
-              errorMessage: errorMessage,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String requestId,
-              required String modelId,
-              Value<String> status = const Value.absent(),
-              Value<int?> promptTokens = const Value.absent(),
-              Value<int?> completionTokens = const Value.absent(),
-              Value<DateTime> startedAt = const Value.absent(),
-              Value<DateTime?> completedAt = const Value.absent(),
-              Value<String?> errorMessage = const Value.absent(),
-            }) =>
-                LlmRequestsCompanion.insert(
-              id: id,
-              requestId: requestId,
-              modelId: modelId,
-              status: status,
-              promptTokens: promptTokens,
-              completionTokens: completionTokens,
-              startedAt: startedAt,
-              completedAt: completedAt,
-              errorMessage: errorMessage,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$LlmRequestsTable, LlmRequest>(table),
-                    $$LlmRequestsTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({modelId = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LlmRequestsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LlmRequestsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LlmRequestsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> requestId = const Value.absent(),
+                Value<String> modelId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int?> promptTokens = const Value.absent(),
+                Value<int?> completionTokens = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+              }) => LlmRequestsCompanion(
+                id: id,
+                requestId: requestId,
+                modelId: modelId,
+                status: status,
+                promptTokens: promptTokens,
+                completionTokens: completionTokens,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                errorMessage: errorMessage,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String requestId,
+                required String modelId,
+                Value<String> status = const Value.absent(),
+                Value<int?> promptTokens = const Value.absent(),
+                Value<int?> completionTokens = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<String?> errorMessage = const Value.absent(),
+              }) => LlmRequestsCompanion.insert(
+                id: id,
+                requestId: requestId,
+                modelId: modelId,
+                status: status,
+                promptTokens: promptTokens,
+                completionTokens: completionTokens,
+                startedAt: startedAt,
+                completedAt: completedAt,
+                errorMessage: errorMessage,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LlmRequestsTable, LlmRequest>(table),
+                  $$LlmRequestsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({modelId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (modelId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.modelId,
-                      referencedTable:
-                          $$LlmRequestsTableReferences._modelIdTable(db),
-                      referencedColumn: $$LlmRequestsTableReferences
-                          ._modelIdTable(db)
-                          .modelId,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (modelId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.modelId,
+                        referencedTable: $$LlmRequestsTableReferences
+                            ._modelIdTable(db),
+                        referencedColumn: $$LlmRequestsTableReferences
+                            ._modelIdTable(db)
+                            .modelId,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$LlmRequestsTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $LlmRequestsTable,
-    LlmRequest,
-    $$LlmRequestsTableFilterComposer,
-    $$LlmRequestsTableOrderingComposer,
-    $$LlmRequestsTableAnnotationComposer,
-    $$LlmRequestsTableCreateCompanionBuilder,
-    $$LlmRequestsTableUpdateCompanionBuilder,
-    (LlmRequest, $$LlmRequestsTableReferences),
-    LlmRequest,
-    PrefetchHooks Function({bool modelId})>;
-typedef $$AvatarProfilesTableCreateCompanionBuilder = AvatarProfilesCompanion
-    Function({
-  required String id,
-  required String name,
-  Value<String?> personalityType,
-  Value<int> level,
-  Value<int> xp,
-  Value<int> xpToNextLevel,
-  Value<String?> traits,
-  Value<String?> avatarConfig,
-  Value<DateTime?> lastInteraction,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
-typedef $$AvatarProfilesTableUpdateCompanionBuilder = AvatarProfilesCompanion
-    Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String?> personalityType,
-  Value<int> level,
-  Value<int> xp,
-  Value<int> xpToNextLevel,
-  Value<String?> traits,
-  Value<String?> avatarConfig,
-  Value<DateTime?> lastInteraction,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
+typedef $$LlmRequestsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $LlmRequestsTable,
+      LlmRequest,
+      $$LlmRequestsTableFilterComposer,
+      $$LlmRequestsTableOrderingComposer,
+      $$LlmRequestsTableAnnotationComposer,
+      $$LlmRequestsTableCreateCompanionBuilder,
+      $$LlmRequestsTableUpdateCompanionBuilder,
+      (LlmRequest, $$LlmRequestsTableReferences),
+      LlmRequest,
+      PrefetchHooks Function({bool modelId})
+    >;
+typedef $$AvatarProfilesTableCreateCompanionBuilder =
+    AvatarProfilesCompanion Function({
+      required String id,
+      required String name,
+      Value<String?> personalityType,
+      Value<int> level,
+      Value<int> xp,
+      Value<int> xpToNextLevel,
+      Value<String?> traits,
+      Value<String?> avatarConfig,
+      Value<DateTime?> lastInteraction,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$AvatarProfilesTableUpdateCompanionBuilder =
+    AvatarProfilesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String?> personalityType,
+      Value<int> level,
+      Value<int> xp,
+      Value<int> xpToNextLevel,
+      Value<String?> traits,
+      Value<String?> avatarConfig,
+      Value<DateTime?> lastInteraction,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
 
 final class $$AvatarProfilesTableReferences
     extends BaseReferences<_$LocalBrain, $AvatarProfilesTable, AvatarProfile> {
@@ -22575,10 +22825,10 @@ final class $$AvatarProfilesTableReferences
   );
 
   static MultiTypedResultKey<$AchievementsTable, List<Achievement>>
-      _achievementsRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
-            db.achievements,
-            aliasName: 'avatar_profiles__id__achievements__avatar_id',
-          );
+  _achievementsRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
+    db.achievements,
+    aliasName: 'avatar_profiles__id__achievements__avatar_id',
+  );
 
   $$AchievementsTableProcessedTableManager get achievementsRefs {
     final manager = $$AchievementsTableTableManager(
@@ -22593,11 +22843,11 @@ final class $$AvatarProfilesTableReferences
   }
 
   static MultiTypedResultKey<$AvatarMemoryEntriesTable, List<AvatarMemoryEntry>>
-      _avatarMemoryEntriesRefsTable(_$LocalBrain db) =>
-          MultiTypedResultKey.fromTable(
-            db.avatarMemoryEntries,
-            aliasName: 'avatar_profiles__id__avatar_memory_entries__avatar_id',
-          );
+  _avatarMemoryEntriesRefsTable(_$LocalBrain db) =>
+      MultiTypedResultKey.fromTable(
+        db.avatarMemoryEntries,
+        aliasName: 'avatar_profiles__id__avatar_memory_entries__avatar_id',
+      );
 
   $$AvatarMemoryEntriesTableProcessedTableManager get avatarMemoryEntriesRefs {
     final manager = $$AvatarMemoryEntriesTableTableManager(
@@ -22624,59 +22874,59 @@ class $$AvatarProfilesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get personalityType => $composableBuilder(
-        column: $table.personalityType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.personalityType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get level => $composableBuilder(
-        column: $table.level,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get xp => $composableBuilder(
-        column: $table.xp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.xp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get xpToNextLevel => $composableBuilder(
-        column: $table.xpToNextLevel,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.xpToNextLevel,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get traits => $composableBuilder(
-        column: $table.traits,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.traits,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get avatarConfig => $composableBuilder(
-        column: $table.avatarConfig,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.avatarConfig,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get lastInteraction => $composableBuilder(
-        column: $table.lastInteraction,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.lastInteraction,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> achievementsRefs(
     Expression<bool> Function($$AchievementsTableFilterComposer f) f,
@@ -22686,18 +22936,19 @@ class $$AvatarProfilesTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.achievements,
       getReferencedColumn: (t) => t.avatarId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AchievementsTableFilterComposer(
-        $db: $db,
-        $table: $db.achievements,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AchievementsTableFilterComposer(
+            $db: $db,
+            $table: $db.achievements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -22710,18 +22961,19 @@ class $$AvatarProfilesTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.avatarMemoryEntries,
       getReferencedColumn: (t) => t.avatarId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarMemoryEntriesTableFilterComposer(
-        $db: $db,
-        $table: $db.avatarMemoryEntries,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AvatarMemoryEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.avatarMemoryEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -22737,59 +22989,59 @@ class $$AvatarProfilesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get personalityType => $composableBuilder(
-        column: $table.personalityType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.personalityType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get level => $composableBuilder(
-        column: $table.level,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get xp => $composableBuilder(
-        column: $table.xp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.xp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get xpToNextLevel => $composableBuilder(
-        column: $table.xpToNextLevel,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.xpToNextLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get traits => $composableBuilder(
-        column: $table.traits,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.traits,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get avatarConfig => $composableBuilder(
-        column: $table.avatarConfig,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.avatarConfig,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get lastInteraction => $composableBuilder(
-        column: $table.lastInteraction,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.lastInteraction,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AvatarProfilesTableAnnotationComposer
@@ -22808,9 +23060,9 @@ class $$AvatarProfilesTableAnnotationComposer
       $composableBuilder(column: $table.name, builder: (column) => column);
 
   GeneratedColumn<String> get personalityType => $composableBuilder(
-        column: $table.personalityType,
-        builder: (column) => column,
-      );
+    column: $table.personalityType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get level =>
       $composableBuilder(column: $table.level, builder: (column) => column);
@@ -22819,22 +23071,22 @@ class $$AvatarProfilesTableAnnotationComposer
       $composableBuilder(column: $table.xp, builder: (column) => column);
 
   GeneratedColumn<int> get xpToNextLevel => $composableBuilder(
-        column: $table.xpToNextLevel,
-        builder: (column) => column,
-      );
+    column: $table.xpToNextLevel,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get traits =>
       $composableBuilder(column: $table.traits, builder: (column) => column);
 
   GeneratedColumn<String> get avatarConfig => $composableBuilder(
-        column: $table.avatarConfig,
-        builder: (column) => column,
-      );
+    column: $table.avatarConfig,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get lastInteraction => $composableBuilder(
-        column: $table.lastInteraction,
-        builder: (column) => column,
-      );
+    column: $table.lastInteraction,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -22850,18 +23102,19 @@ class $$AvatarProfilesTableAnnotationComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.achievements,
       getReferencedColumn: (t) => t.avatarId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AchievementsTableAnnotationComposer(
-        $db: $db,
-        $table: $db.achievements,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AchievementsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.achievements,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -22871,219 +23124,227 @@ class $$AvatarProfilesTableAnnotationComposer
   ) {
     final $$AvatarMemoryEntriesTableAnnotationComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.avatarMemoryEntries,
-      getReferencedColumn: (t) => t.avatarId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarMemoryEntriesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.avatarMemoryEntries,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.avatarMemoryEntries,
+          getReferencedColumn: (t) => t.avatarId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AvatarMemoryEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.avatarMemoryEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
 
-class $$AvatarProfilesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AvatarProfilesTable,
-    AvatarProfile,
-    $$AvatarProfilesTableFilterComposer,
-    $$AvatarProfilesTableOrderingComposer,
-    $$AvatarProfilesTableAnnotationComposer,
-    $$AvatarProfilesTableCreateCompanionBuilder,
-    $$AvatarProfilesTableUpdateCompanionBuilder,
-    (AvatarProfile, $$AvatarProfilesTableReferences),
-    AvatarProfile,
-    PrefetchHooks Function({
-      bool achievementsRefs,
-      bool avatarMemoryEntriesRefs,
-    })> {
+class $$AvatarProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AvatarProfilesTable,
+          AvatarProfile,
+          $$AvatarProfilesTableFilterComposer,
+          $$AvatarProfilesTableOrderingComposer,
+          $$AvatarProfilesTableAnnotationComposer,
+          $$AvatarProfilesTableCreateCompanionBuilder,
+          $$AvatarProfilesTableUpdateCompanionBuilder,
+          (AvatarProfile, $$AvatarProfilesTableReferences),
+          AvatarProfile,
+          PrefetchHooks Function({
+            bool achievementsRefs,
+            bool avatarMemoryEntriesRefs,
+          })
+        > {
   $$AvatarProfilesTableTableManager(_$LocalBrain db, $AvatarProfilesTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AvatarProfilesTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$AvatarProfilesTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$AvatarProfilesTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> name = const Value.absent(),
-              Value<String?> personalityType = const Value.absent(),
-              Value<int> level = const Value.absent(),
-              Value<int> xp = const Value.absent(),
-              Value<int> xpToNextLevel = const Value.absent(),
-              Value<String?> traits = const Value.absent(),
-              Value<String?> avatarConfig = const Value.absent(),
-              Value<DateTime?> lastInteraction = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AvatarProfilesCompanion(
-              id: id,
-              name: name,
-              personalityType: personalityType,
-              level: level,
-              xp: xp,
-              xpToNextLevel: xpToNextLevel,
-              traits: traits,
-              avatarConfig: avatarConfig,
-              lastInteraction: lastInteraction,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String name,
-              Value<String?> personalityType = const Value.absent(),
-              Value<int> level = const Value.absent(),
-              Value<int> xp = const Value.absent(),
-              Value<int> xpToNextLevel = const Value.absent(),
-              Value<String?> traits = const Value.absent(),
-              Value<String?> avatarConfig = const Value.absent(),
-              Value<DateTime?> lastInteraction = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AvatarProfilesCompanion.insert(
-              id: id,
-              name: name,
-              personalityType: personalityType,
-              level: level,
-              xp: xp,
-              xpToNextLevel: xpToNextLevel,
-              traits: traits,
-              avatarConfig: avatarConfig,
-              lastInteraction: lastInteraction,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AvatarProfilesTable, AvatarProfile>(table),
-                    $$AvatarProfilesTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: (
-                {achievementsRefs = false, avatarMemoryEntriesRefs = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [
-                  if (achievementsRefs) db.achievements,
-                  if (avatarMemoryEntriesRefs) db.avatarMemoryEntries,
-                ],
-                addJoins: null,
-                getPrefetchedDataCallback: (items) async {
-                  return [
-                    if (achievementsRefs)
-                      await $_getPrefetchedDataByColumns<
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AvatarProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AvatarProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AvatarProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> personalityType = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<int> xp = const Value.absent(),
+                Value<int> xpToNextLevel = const Value.absent(),
+                Value<String?> traits = const Value.absent(),
+                Value<String?> avatarConfig = const Value.absent(),
+                Value<DateTime?> lastInteraction = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AvatarProfilesCompanion(
+                id: id,
+                name: name,
+                personalityType: personalityType,
+                level: level,
+                xp: xp,
+                xpToNextLevel: xpToNextLevel,
+                traits: traits,
+                avatarConfig: avatarConfig,
+                lastInteraction: lastInteraction,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> personalityType = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<int> xp = const Value.absent(),
+                Value<int> xpToNextLevel = const Value.absent(),
+                Value<String?> traits = const Value.absent(),
+                Value<String?> avatarConfig = const Value.absent(),
+                Value<DateTime?> lastInteraction = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AvatarProfilesCompanion.insert(
+                id: id,
+                name: name,
+                personalityType: personalityType,
+                level: level,
+                xp: xp,
+                xpToNextLevel: xpToNextLevel,
+                traits: traits,
+                avatarConfig: avatarConfig,
+                lastInteraction: lastInteraction,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AvatarProfilesTable, AvatarProfile>(table),
+                  $$AvatarProfilesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({achievementsRefs = false, avatarMemoryEntriesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (achievementsRefs) db.achievements,
+                    if (avatarMemoryEntriesRefs) db.avatarMemoryEntries,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (achievementsRefs)
+                        await $_getPrefetchedDataByColumns<
                           AvatarProfile,
                           $AvatarProfilesTable,
                           Achievement,
-                          $AchievementsTable>(
-                        currentTable: table,
-                        referencedTable: $$AvatarProfilesTableReferences
-                            ._achievementsRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$AvatarProfilesTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).achievementsRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'avatar_id',
-                        typedResults: items,
-                      ),
-                    if (avatarMemoryEntriesRefs)
-                      await $_getPrefetchedDataByColumns<
+                          $AchievementsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AvatarProfilesTableReferences
+                              ._achievementsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AvatarProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).achievementsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'avatar_id',
+                          typedResults: items,
+                        ),
+                      if (avatarMemoryEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
                           AvatarProfile,
                           $AvatarProfilesTable,
                           AvatarMemoryEntry,
-                          $AvatarMemoryEntriesTable>(
-                        currentTable: table,
-                        referencedTable: $$AvatarProfilesTableReferences
-                            ._avatarMemoryEntriesRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$AvatarProfilesTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).avatarMemoryEntriesRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'avatar_id',
-                        typedResults: items,
-                      ),
-                  ];
-                },
-              );
-            },
-          ),
-        );
+                          $AvatarMemoryEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$AvatarProfilesTableReferences
+                              ._avatarMemoryEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$AvatarProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).avatarMemoryEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'avatar_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
 }
 
-typedef $$AvatarProfilesTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $AvatarProfilesTable,
-    AvatarProfile,
-    $$AvatarProfilesTableFilterComposer,
-    $$AvatarProfilesTableOrderingComposer,
-    $$AvatarProfilesTableAnnotationComposer,
-    $$AvatarProfilesTableCreateCompanionBuilder,
-    $$AvatarProfilesTableUpdateCompanionBuilder,
-    (AvatarProfile, $$AvatarProfilesTableReferences),
-    AvatarProfile,
-    PrefetchHooks Function({
-      bool achievementsRefs,
-      bool avatarMemoryEntriesRefs,
-    })>;
-typedef $$AchievementsTableCreateCompanionBuilder = AchievementsCompanion
-    Function({
-  Value<int> id,
-  required String avatarId,
-  required String achievementId,
-  required String achievementType,
-  required String title,
-  Value<String?> description,
-  Value<DateTime?> unlockedAt,
-  Value<DateTime> earnedAt,
-});
-typedef $$AchievementsTableUpdateCompanionBuilder = AchievementsCompanion
-    Function({
-  Value<int> id,
-  Value<String> avatarId,
-  Value<String> achievementId,
-  Value<String> achievementType,
-  Value<String> title,
-  Value<String?> description,
-  Value<DateTime?> unlockedAt,
-  Value<DateTime> earnedAt,
-});
+typedef $$AvatarProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AvatarProfilesTable,
+      AvatarProfile,
+      $$AvatarProfilesTableFilterComposer,
+      $$AvatarProfilesTableOrderingComposer,
+      $$AvatarProfilesTableAnnotationComposer,
+      $$AvatarProfilesTableCreateCompanionBuilder,
+      $$AvatarProfilesTableUpdateCompanionBuilder,
+      (AvatarProfile, $$AvatarProfilesTableReferences),
+      AvatarProfile,
+      PrefetchHooks Function({
+        bool achievementsRefs,
+        bool avatarMemoryEntriesRefs,
+      })
+    >;
+typedef $$AchievementsTableCreateCompanionBuilder =
+    AchievementsCompanion Function({
+      Value<int> id,
+      required String avatarId,
+      required String achievementId,
+      required String achievementType,
+      required String title,
+      Value<String?> description,
+      Value<DateTime?> unlockedAt,
+      Value<DateTime> earnedAt,
+    });
+typedef $$AchievementsTableUpdateCompanionBuilder =
+    AchievementsCompanion Function({
+      Value<int> id,
+      Value<String> avatarId,
+      Value<String> achievementId,
+      Value<String> achievementType,
+      Value<String> title,
+      Value<String?> description,
+      Value<DateTime?> unlockedAt,
+      Value<DateTime> earnedAt,
+    });
 
 final class $$AchievementsTableReferences
     extends BaseReferences<_$LocalBrain, $AchievementsTable, Achievement> {
   $$AchievementsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $AvatarProfilesTable _avatarIdTable(_$LocalBrain db) =>
-      db.avatarProfiles
-          .createAlias('achievements__avatar_id__avatar_profiles__id');
+  static $AvatarProfilesTable _avatarIdTable(_$LocalBrain db) => db
+      .avatarProfiles
+      .createAlias('achievements__avatar_id__avatar_profiles__id');
 
   $$AvatarProfilesTableProcessedTableManager get avatarId {
     final $_column = $_itemColumn<String>('avatar_id')!;
@@ -23110,39 +23371,39 @@ class $$AchievementsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get achievementId => $composableBuilder(
-        column: $table.achievementId,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.achievementId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get achievementType => $composableBuilder(
-        column: $table.achievementType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.achievementType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get title => $composableBuilder(
-        column: $table.title,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get description => $composableBuilder(
-        column: $table.description,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get unlockedAt => $composableBuilder(
-        column: $table.unlockedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.unlockedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get earnedAt => $composableBuilder(
-        column: $table.earnedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.earnedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$AvatarProfilesTableFilterComposer get avatarId {
     final $$AvatarProfilesTableFilterComposer composer = $composerBuilder(
@@ -23150,18 +23411,19 @@ class $$AchievementsTableFilterComposer
       getCurrentColumn: (t) => t.avatarId,
       referencedTable: $db.avatarProfiles,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarProfilesTableFilterComposer(
-        $db: $db,
-        $table: $db.avatarProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AvatarProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.avatarProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -23177,39 +23439,39 @@ class $$AchievementsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get achievementId => $composableBuilder(
-        column: $table.achievementId,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.achievementId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get achievementType => $composableBuilder(
-        column: $table.achievementType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.achievementType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get title => $composableBuilder(
-        column: $table.title,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get description => $composableBuilder(
-        column: $table.description,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get unlockedAt => $composableBuilder(
-        column: $table.unlockedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.unlockedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get earnedAt => $composableBuilder(
-        column: $table.earnedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.earnedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$AvatarProfilesTableOrderingComposer get avatarId {
     final $$AvatarProfilesTableOrderingComposer composer = $composerBuilder(
@@ -23217,18 +23479,19 @@ class $$AchievementsTableOrderingComposer
       getCurrentColumn: (t) => t.avatarId,
       referencedTable: $db.avatarProfiles,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarProfilesTableOrderingComposer(
-        $db: $db,
-        $table: $db.avatarProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AvatarProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.avatarProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -23247,27 +23510,27 @@ class $$AchievementsTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get achievementId => $composableBuilder(
-        column: $table.achievementId,
-        builder: (column) => column,
-      );
+    column: $table.achievementId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get achievementType => $composableBuilder(
-        column: $table.achievementType,
-        builder: (column) => column,
-      );
+    column: $table.achievementType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
   GeneratedColumn<String> get description => $composableBuilder(
-        column: $table.description,
-        builder: (column) => column,
-      );
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get unlockedAt => $composableBuilder(
-        column: $table.unlockedAt,
-        builder: (column) => column,
-      );
+    column: $table.unlockedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get earnedAt =>
       $composableBuilder(column: $table.earnedAt, builder: (column) => column);
@@ -23278,183 +23541,198 @@ class $$AchievementsTableAnnotationComposer
       getCurrentColumn: (t) => t.avatarId,
       referencedTable: $db.avatarProfiles,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarProfilesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.avatarProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AvatarProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.avatarProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
 }
 
-class $$AchievementsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AchievementsTable,
-    Achievement,
-    $$AchievementsTableFilterComposer,
-    $$AchievementsTableOrderingComposer,
-    $$AchievementsTableAnnotationComposer,
-    $$AchievementsTableCreateCompanionBuilder,
-    $$AchievementsTableUpdateCompanionBuilder,
-    (Achievement, $$AchievementsTableReferences),
-    Achievement,
-    PrefetchHooks Function({bool avatarId})> {
+class $$AchievementsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AchievementsTable,
+          Achievement,
+          $$AchievementsTableFilterComposer,
+          $$AchievementsTableOrderingComposer,
+          $$AchievementsTableAnnotationComposer,
+          $$AchievementsTableCreateCompanionBuilder,
+          $$AchievementsTableUpdateCompanionBuilder,
+          (Achievement, $$AchievementsTableReferences),
+          Achievement,
+          PrefetchHooks Function({bool avatarId})
+        > {
   $$AchievementsTableTableManager(_$LocalBrain db, $AchievementsTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AchievementsTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$AchievementsTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$AchievementsTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> avatarId = const Value.absent(),
-              Value<String> achievementId = const Value.absent(),
-              Value<String> achievementType = const Value.absent(),
-              Value<String> title = const Value.absent(),
-              Value<String?> description = const Value.absent(),
-              Value<DateTime?> unlockedAt = const Value.absent(),
-              Value<DateTime> earnedAt = const Value.absent(),
-            }) =>
-                AchievementsCompanion(
-              id: id,
-              avatarId: avatarId,
-              achievementId: achievementId,
-              achievementType: achievementType,
-              title: title,
-              description: description,
-              unlockedAt: unlockedAt,
-              earnedAt: earnedAt,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String avatarId,
-              required String achievementId,
-              required String achievementType,
-              required String title,
-              Value<String?> description = const Value.absent(),
-              Value<DateTime?> unlockedAt = const Value.absent(),
-              Value<DateTime> earnedAt = const Value.absent(),
-            }) =>
-                AchievementsCompanion.insert(
-              id: id,
-              avatarId: avatarId,
-              achievementId: achievementId,
-              achievementType: achievementType,
-              title: title,
-              description: description,
-              unlockedAt: unlockedAt,
-              earnedAt: earnedAt,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AchievementsTable, Achievement>(table),
-                    $$AchievementsTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({avatarId = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AchievementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AchievementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AchievementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> avatarId = const Value.absent(),
+                Value<String> achievementId = const Value.absent(),
+                Value<String> achievementType = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<DateTime?> unlockedAt = const Value.absent(),
+                Value<DateTime> earnedAt = const Value.absent(),
+              }) => AchievementsCompanion(
+                id: id,
+                avatarId: avatarId,
+                achievementId: achievementId,
+                achievementType: achievementType,
+                title: title,
+                description: description,
+                unlockedAt: unlockedAt,
+                earnedAt: earnedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String avatarId,
+                required String achievementId,
+                required String achievementType,
+                required String title,
+                Value<String?> description = const Value.absent(),
+                Value<DateTime?> unlockedAt = const Value.absent(),
+                Value<DateTime> earnedAt = const Value.absent(),
+              }) => AchievementsCompanion.insert(
+                id: id,
+                avatarId: avatarId,
+                achievementId: achievementId,
+                achievementType: achievementType,
+                title: title,
+                description: description,
+                unlockedAt: unlockedAt,
+                earnedAt: earnedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AchievementsTable, Achievement>(table),
+                  $$AchievementsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({avatarId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (avatarId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.avatarId,
-                      referencedTable:
-                          $$AchievementsTableReferences._avatarIdTable(db),
-                      referencedColumn:
-                          $$AchievementsTableReferences._avatarIdTable(db).id,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (avatarId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.avatarId,
+                        referencedTable: $$AchievementsTableReferences
+                            ._avatarIdTable(db),
+                        referencedColumn: $$AchievementsTableReferences
+                            ._avatarIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$AchievementsTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $AchievementsTable,
-    Achievement,
-    $$AchievementsTableFilterComposer,
-    $$AchievementsTableOrderingComposer,
-    $$AchievementsTableAnnotationComposer,
-    $$AchievementsTableCreateCompanionBuilder,
-    $$AchievementsTableUpdateCompanionBuilder,
-    (Achievement, $$AchievementsTableReferences),
-    Achievement,
-    PrefetchHooks Function({bool avatarId})>;
-typedef $$AvatarMemoryEntriesTableCreateCompanionBuilder
-    = AvatarMemoryEntriesCompanion Function({
-  Value<int> id,
-  required String avatarId,
-  required String memoryType,
-  required String memoryKey,
-  required String memoryValue,
-  Value<String?> tags,
-  Value<int> importance,
-  Value<DateTime> timestamp,
-  Value<DateTime> createdAt,
-  Value<DateTime> lastAccessed,
-});
-typedef $$AvatarMemoryEntriesTableUpdateCompanionBuilder
-    = AvatarMemoryEntriesCompanion Function({
-  Value<int> id,
-  Value<String> avatarId,
-  Value<String> memoryType,
-  Value<String> memoryKey,
-  Value<String> memoryValue,
-  Value<String?> tags,
-  Value<int> importance,
-  Value<DateTime> timestamp,
-  Value<DateTime> createdAt,
-  Value<DateTime> lastAccessed,
-});
+typedef $$AchievementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AchievementsTable,
+      Achievement,
+      $$AchievementsTableFilterComposer,
+      $$AchievementsTableOrderingComposer,
+      $$AchievementsTableAnnotationComposer,
+      $$AchievementsTableCreateCompanionBuilder,
+      $$AchievementsTableUpdateCompanionBuilder,
+      (Achievement, $$AchievementsTableReferences),
+      Achievement,
+      PrefetchHooks Function({bool avatarId})
+    >;
+typedef $$AvatarMemoryEntriesTableCreateCompanionBuilder =
+    AvatarMemoryEntriesCompanion Function({
+      Value<int> id,
+      required String avatarId,
+      required String memoryType,
+      required String memoryKey,
+      required String memoryValue,
+      Value<String?> tags,
+      Value<int> importance,
+      Value<DateTime> timestamp,
+      Value<DateTime> createdAt,
+      Value<DateTime> lastAccessed,
+    });
+typedef $$AvatarMemoryEntriesTableUpdateCompanionBuilder =
+    AvatarMemoryEntriesCompanion Function({
+      Value<int> id,
+      Value<String> avatarId,
+      Value<String> memoryType,
+      Value<String> memoryKey,
+      Value<String> memoryValue,
+      Value<String?> tags,
+      Value<int> importance,
+      Value<DateTime> timestamp,
+      Value<DateTime> createdAt,
+      Value<DateTime> lastAccessed,
+    });
 
-final class $$AvatarMemoryEntriesTableReferences extends BaseReferences<
-    _$LocalBrain, $AvatarMemoryEntriesTable, AvatarMemoryEntry> {
+final class $$AvatarMemoryEntriesTableReferences
+    extends
+        BaseReferences<
+          _$LocalBrain,
+          $AvatarMemoryEntriesTable,
+          AvatarMemoryEntry
+        > {
   $$AvatarMemoryEntriesTableReferences(
     super.$_db,
     super.$_table,
     super.$_typedResult,
   );
 
-  static $AvatarProfilesTable _avatarIdTable(_$LocalBrain db) =>
-      db.avatarProfiles
-          .createAlias('avatar_memory_entries__avatar_id__avatar_profiles__id');
+  static $AvatarProfilesTable _avatarIdTable(_$LocalBrain db) => db
+      .avatarProfiles
+      .createAlias('avatar_memory_entries__avatar_id__avatar_profiles__id');
 
   $$AvatarProfilesTableProcessedTableManager get avatarId {
     final $_column = $_itemColumn<String>('avatar_id')!;
@@ -23481,49 +23759,49 @@ class $$AvatarMemoryEntriesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get memoryType => $composableBuilder(
-        column: $table.memoryType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.memoryType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get memoryKey => $composableBuilder(
-        column: $table.memoryKey,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.memoryKey,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get memoryValue => $composableBuilder(
-        column: $table.memoryValue,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.memoryValue,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get tags => $composableBuilder(
-        column: $table.tags,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.tags,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get importance => $composableBuilder(
-        column: $table.importance,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.importance,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get lastAccessed => $composableBuilder(
-        column: $table.lastAccessed,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.lastAccessed,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$AvatarProfilesTableFilterComposer get avatarId {
     final $$AvatarProfilesTableFilterComposer composer = $composerBuilder(
@@ -23531,18 +23809,19 @@ class $$AvatarMemoryEntriesTableFilterComposer
       getCurrentColumn: (t) => t.avatarId,
       referencedTable: $db.avatarProfiles,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarProfilesTableFilterComposer(
-        $db: $db,
-        $table: $db.avatarProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AvatarProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.avatarProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -23558,49 +23837,49 @@ class $$AvatarMemoryEntriesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get memoryType => $composableBuilder(
-        column: $table.memoryType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.memoryType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get memoryKey => $composableBuilder(
-        column: $table.memoryKey,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.memoryKey,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get memoryValue => $composableBuilder(
-        column: $table.memoryValue,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.memoryValue,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get tags => $composableBuilder(
-        column: $table.tags,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.tags,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get importance => $composableBuilder(
-        column: $table.importance,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.importance,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get lastAccessed => $composableBuilder(
-        column: $table.lastAccessed,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.lastAccessed,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$AvatarProfilesTableOrderingComposer get avatarId {
     final $$AvatarProfilesTableOrderingComposer composer = $composerBuilder(
@@ -23608,18 +23887,19 @@ class $$AvatarMemoryEntriesTableOrderingComposer
       getCurrentColumn: (t) => t.avatarId,
       referencedTable: $db.avatarProfiles,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarProfilesTableOrderingComposer(
-        $db: $db,
-        $table: $db.avatarProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AvatarProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.avatarProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -23638,25 +23918,25 @@ class $$AvatarMemoryEntriesTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get memoryType => $composableBuilder(
-        column: $table.memoryType,
-        builder: (column) => column,
-      );
+    column: $table.memoryType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get memoryKey =>
       $composableBuilder(column: $table.memoryKey, builder: (column) => column);
 
   GeneratedColumn<String> get memoryValue => $composableBuilder(
-        column: $table.memoryValue,
-        builder: (column) => column,
-      );
+    column: $table.memoryValue,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get tags =>
       $composableBuilder(column: $table.tags, builder: (column) => column);
 
   GeneratedColumn<int> get importance => $composableBuilder(
-        column: $table.importance,
-        builder: (column) => column,
-      );
+    column: $table.importance,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get timestamp =>
       $composableBuilder(column: $table.timestamp, builder: (column) => column);
@@ -23665,9 +23945,9 @@ class $$AvatarMemoryEntriesTableAnnotationComposer
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   GeneratedColumn<DateTime> get lastAccessed => $composableBuilder(
-        column: $table.lastAccessed,
-        builder: (column) => column,
-      );
+    column: $table.lastAccessed,
+    builder: (column) => column,
+  );
 
   $$AvatarProfilesTableAnnotationComposer get avatarId {
     final $$AvatarProfilesTableAnnotationComposer composer = $composerBuilder(
@@ -23675,185 +23955,193 @@ class $$AvatarMemoryEntriesTableAnnotationComposer
       getCurrentColumn: (t) => t.avatarId,
       referencedTable: $db.avatarProfiles,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarProfilesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.avatarProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AvatarProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.avatarProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
 }
 
-class $$AvatarMemoryEntriesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AvatarMemoryEntriesTable,
-    AvatarMemoryEntry,
-    $$AvatarMemoryEntriesTableFilterComposer,
-    $$AvatarMemoryEntriesTableOrderingComposer,
-    $$AvatarMemoryEntriesTableAnnotationComposer,
-    $$AvatarMemoryEntriesTableCreateCompanionBuilder,
-    $$AvatarMemoryEntriesTableUpdateCompanionBuilder,
-    (AvatarMemoryEntry, $$AvatarMemoryEntriesTableReferences),
-    AvatarMemoryEntry,
-    PrefetchHooks Function({bool avatarId})> {
+class $$AvatarMemoryEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AvatarMemoryEntriesTable,
+          AvatarMemoryEntry,
+          $$AvatarMemoryEntriesTableFilterComposer,
+          $$AvatarMemoryEntriesTableOrderingComposer,
+          $$AvatarMemoryEntriesTableAnnotationComposer,
+          $$AvatarMemoryEntriesTableCreateCompanionBuilder,
+          $$AvatarMemoryEntriesTableUpdateCompanionBuilder,
+          (AvatarMemoryEntry, $$AvatarMemoryEntriesTableReferences),
+          AvatarMemoryEntry,
+          PrefetchHooks Function({bool avatarId})
+        > {
   $$AvatarMemoryEntriesTableTableManager(
     _$LocalBrain db,
     $AvatarMemoryEntriesTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AvatarMemoryEntriesTableFilterComposer(
-                    $db: db, $table: table),
-            createOrderingComposer: () =>
-                $$AvatarMemoryEntriesTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$AvatarMemoryEntriesTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> avatarId = const Value.absent(),
-              Value<String> memoryType = const Value.absent(),
-              Value<String> memoryKey = const Value.absent(),
-              Value<String> memoryValue = const Value.absent(),
-              Value<String?> tags = const Value.absent(),
-              Value<int> importance = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> lastAccessed = const Value.absent(),
-            }) =>
-                AvatarMemoryEntriesCompanion(
-              id: id,
-              avatarId: avatarId,
-              memoryType: memoryType,
-              memoryKey: memoryKey,
-              memoryValue: memoryValue,
-              tags: tags,
-              importance: importance,
-              timestamp: timestamp,
-              createdAt: createdAt,
-              lastAccessed: lastAccessed,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String avatarId,
-              required String memoryType,
-              required String memoryKey,
-              required String memoryValue,
-              Value<String?> tags = const Value.absent(),
-              Value<int> importance = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> lastAccessed = const Value.absent(),
-            }) =>
-                AvatarMemoryEntriesCompanion.insert(
-              id: id,
-              avatarId: avatarId,
-              memoryType: memoryType,
-              memoryKey: memoryKey,
-              memoryValue: memoryValue,
-              tags: tags,
-              importance: importance,
-              timestamp: timestamp,
-              createdAt: createdAt,
-              lastAccessed: lastAccessed,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AvatarMemoryEntriesTable, AvatarMemoryEntry>(
-                      table,
-                    ),
-                    $$AvatarMemoryEntriesTableReferences(db, table, e),
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AvatarMemoryEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AvatarMemoryEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AvatarMemoryEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> avatarId = const Value.absent(),
+                Value<String> memoryType = const Value.absent(),
+                Value<String> memoryKey = const Value.absent(),
+                Value<String> memoryValue = const Value.absent(),
+                Value<String?> tags = const Value.absent(),
+                Value<int> importance = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> lastAccessed = const Value.absent(),
+              }) => AvatarMemoryEntriesCompanion(
+                id: id,
+                avatarId: avatarId,
+                memoryType: memoryType,
+                memoryKey: memoryKey,
+                memoryValue: memoryValue,
+                tags: tags,
+                importance: importance,
+                timestamp: timestamp,
+                createdAt: createdAt,
+                lastAccessed: lastAccessed,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String avatarId,
+                required String memoryType,
+                required String memoryKey,
+                required String memoryValue,
+                Value<String?> tags = const Value.absent(),
+                Value<int> importance = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> lastAccessed = const Value.absent(),
+              }) => AvatarMemoryEntriesCompanion.insert(
+                id: id,
+                avatarId: avatarId,
+                memoryType: memoryType,
+                memoryKey: memoryKey,
+                memoryValue: memoryValue,
+                tags: tags,
+                importance: importance,
+                timestamp: timestamp,
+                createdAt: createdAt,
+                lastAccessed: lastAccessed,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AvatarMemoryEntriesTable, AvatarMemoryEntry>(
+                    table,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({avatarId = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+                  $$AvatarMemoryEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({avatarId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (avatarId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.avatarId,
-                      referencedTable: $$AvatarMemoryEntriesTableReferences
-                          ._avatarIdTable(db),
-                      referencedColumn: $$AvatarMemoryEntriesTableReferences
-                          ._avatarIdTable(db)
-                          .id,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (avatarId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.avatarId,
+                        referencedTable: $$AvatarMemoryEntriesTableReferences
+                            ._avatarIdTable(db),
+                        referencedColumn: $$AvatarMemoryEntriesTableReferences
+                            ._avatarIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$AvatarMemoryEntriesTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $AvatarMemoryEntriesTable,
-    AvatarMemoryEntry,
-    $$AvatarMemoryEntriesTableFilterComposer,
-    $$AvatarMemoryEntriesTableOrderingComposer,
-    $$AvatarMemoryEntriesTableAnnotationComposer,
-    $$AvatarMemoryEntriesTableCreateCompanionBuilder,
-    $$AvatarMemoryEntriesTableUpdateCompanionBuilder,
-    (AvatarMemoryEntry, $$AvatarMemoryEntriesTableReferences),
-    AvatarMemoryEntry,
-    PrefetchHooks Function({bool avatarId})>;
-typedef $$ClipboardHistoryTableCreateCompanionBuilder
-    = ClipboardHistoryCompanion Function({
-  Value<int> id,
-  required String content,
-  required String contentType,
-  Value<String?> sourceApp,
-  Value<DateTime> timestamp,
-  Value<DateTime> copiedAt,
-  Value<bool> isPinned,
-});
-typedef $$ClipboardHistoryTableUpdateCompanionBuilder
-    = ClipboardHistoryCompanion Function({
-  Value<int> id,
-  Value<String> content,
-  Value<String> contentType,
-  Value<String?> sourceApp,
-  Value<DateTime> timestamp,
-  Value<DateTime> copiedAt,
-  Value<bool> isPinned,
-});
+typedef $$AvatarMemoryEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AvatarMemoryEntriesTable,
+      AvatarMemoryEntry,
+      $$AvatarMemoryEntriesTableFilterComposer,
+      $$AvatarMemoryEntriesTableOrderingComposer,
+      $$AvatarMemoryEntriesTableAnnotationComposer,
+      $$AvatarMemoryEntriesTableCreateCompanionBuilder,
+      $$AvatarMemoryEntriesTableUpdateCompanionBuilder,
+      (AvatarMemoryEntry, $$AvatarMemoryEntriesTableReferences),
+      AvatarMemoryEntry,
+      PrefetchHooks Function({bool avatarId})
+    >;
+typedef $$ClipboardHistoryTableCreateCompanionBuilder =
+    ClipboardHistoryCompanion Function({
+      Value<int> id,
+      required String content,
+      required String contentType,
+      Value<String?> sourceApp,
+      Value<DateTime> timestamp,
+      Value<DateTime> copiedAt,
+      Value<bool> isPinned,
+    });
+typedef $$ClipboardHistoryTableUpdateCompanionBuilder =
+    ClipboardHistoryCompanion Function({
+      Value<int> id,
+      Value<String> content,
+      Value<String> contentType,
+      Value<String?> sourceApp,
+      Value<DateTime> timestamp,
+      Value<DateTime> copiedAt,
+      Value<bool> isPinned,
+    });
 
 class $$ClipboardHistoryTableFilterComposer
     extends Composer<_$LocalBrain, $ClipboardHistoryTable> {
@@ -23865,39 +24153,39 @@ class $$ClipboardHistoryTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get contentType => $composableBuilder(
-        column: $table.contentType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.contentType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get sourceApp => $composableBuilder(
-        column: $table.sourceApp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.sourceApp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get copiedAt => $composableBuilder(
-        column: $table.copiedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.copiedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get isPinned => $composableBuilder(
-        column: $table.isPinned,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.isPinned,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ClipboardHistoryTableOrderingComposer
@@ -23910,39 +24198,39 @@ class $$ClipboardHistoryTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get contentType => $composableBuilder(
-        column: $table.contentType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.contentType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get sourceApp => $composableBuilder(
-        column: $table.sourceApp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.sourceApp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get copiedAt => $composableBuilder(
-        column: $table.copiedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.copiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get isPinned => $composableBuilder(
-        column: $table.isPinned,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.isPinned,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ClipboardHistoryTableAnnotationComposer
@@ -23961,9 +24249,9 @@ class $$ClipboardHistoryTableAnnotationComposer
       $composableBuilder(column: $table.content, builder: (column) => column);
 
   GeneratedColumn<String> get contentType => $composableBuilder(
-        column: $table.contentType,
-        builder: (column) => column,
-      );
+    column: $table.contentType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get sourceApp =>
       $composableBuilder(column: $table.sourceApp, builder: (column) => column);
@@ -23978,122 +24266,135 @@ class $$ClipboardHistoryTableAnnotationComposer
       $composableBuilder(column: $table.isPinned, builder: (column) => column);
 }
 
-class $$ClipboardHistoryTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $ClipboardHistoryTable,
-    ClipboardHistoryData,
-    $$ClipboardHistoryTableFilterComposer,
-    $$ClipboardHistoryTableOrderingComposer,
-    $$ClipboardHistoryTableAnnotationComposer,
-    $$ClipboardHistoryTableCreateCompanionBuilder,
-    $$ClipboardHistoryTableUpdateCompanionBuilder,
-    (
-      ClipboardHistoryData,
-      BaseReferences<_$LocalBrain, $ClipboardHistoryTable,
-          ClipboardHistoryData>,
-    ),
-    ClipboardHistoryData,
-    PrefetchHooks Function()> {
+class $$ClipboardHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $ClipboardHistoryTable,
+          ClipboardHistoryData,
+          $$ClipboardHistoryTableFilterComposer,
+          $$ClipboardHistoryTableOrderingComposer,
+          $$ClipboardHistoryTableAnnotationComposer,
+          $$ClipboardHistoryTableCreateCompanionBuilder,
+          $$ClipboardHistoryTableUpdateCompanionBuilder,
+          (
+            ClipboardHistoryData,
+            BaseReferences<
+              _$LocalBrain,
+              $ClipboardHistoryTable,
+              ClipboardHistoryData
+            >,
+          ),
+          ClipboardHistoryData,
+          PrefetchHooks Function()
+        > {
   $$ClipboardHistoryTableTableManager(
     _$LocalBrain db,
     $ClipboardHistoryTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$ClipboardHistoryTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$ClipboardHistoryTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$ClipboardHistoryTableAnnotationComposer(
-                    $db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> content = const Value.absent(),
-              Value<String> contentType = const Value.absent(),
-              Value<String?> sourceApp = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<DateTime> copiedAt = const Value.absent(),
-              Value<bool> isPinned = const Value.absent(),
-            }) =>
-                ClipboardHistoryCompanion(
-              id: id,
-              content: content,
-              contentType: contentType,
-              sourceApp: sourceApp,
-              timestamp: timestamp,
-              copiedAt: copiedAt,
-              isPinned: isPinned,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String content,
-              required String contentType,
-              Value<String?> sourceApp = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<DateTime> copiedAt = const Value.absent(),
-              Value<bool> isPinned = const Value.absent(),
-            }) =>
-                ClipboardHistoryCompanion.insert(
-              id: id,
-              content: content,
-              contentType: contentType,
-              sourceApp: sourceApp,
-              timestamp: timestamp,
-              copiedAt: copiedAt,
-              isPinned: isPinned,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$ClipboardHistoryTable, ClipboardHistoryData>(
-                      table,
-                    ),
-                    BaseReferences<_$LocalBrain, $ClipboardHistoryTable,
-                        ClipboardHistoryData>(db, table, e),
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ClipboardHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ClipboardHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ClipboardHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String> contentType = const Value.absent(),
+                Value<String?> sourceApp = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<DateTime> copiedAt = const Value.absent(),
+                Value<bool> isPinned = const Value.absent(),
+              }) => ClipboardHistoryCompanion(
+                id: id,
+                content: content,
+                contentType: contentType,
+                sourceApp: sourceApp,
+                timestamp: timestamp,
+                copiedAt: copiedAt,
+                isPinned: isPinned,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String content,
+                required String contentType,
+                Value<String?> sourceApp = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<DateTime> copiedAt = const Value.absent(),
+                Value<bool> isPinned = const Value.absent(),
+              }) => ClipboardHistoryCompanion.insert(
+                id: id,
+                content: content,
+                contentType: contentType,
+                sourceApp: sourceApp,
+                timestamp: timestamp,
+                copiedAt: copiedAt,
+                isPinned: isPinned,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ClipboardHistoryTable, ClipboardHistoryData>(
+                    table,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+                  BaseReferences<
+                    _$LocalBrain,
+                    $ClipboardHistoryTable,
+                    ClipboardHistoryData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$ClipboardHistoryTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $ClipboardHistoryTable,
-    ClipboardHistoryData,
-    $$ClipboardHistoryTableFilterComposer,
-    $$ClipboardHistoryTableOrderingComposer,
-    $$ClipboardHistoryTableAnnotationComposer,
-    $$ClipboardHistoryTableCreateCompanionBuilder,
-    $$ClipboardHistoryTableUpdateCompanionBuilder,
-    (
+typedef $$ClipboardHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $ClipboardHistoryTable,
       ClipboardHistoryData,
-      BaseReferences<_$LocalBrain, $ClipboardHistoryTable,
-          ClipboardHistoryData>,
-    ),
-    ClipboardHistoryData,
-    PrefetchHooks Function()>;
-typedef $$ActionHistoryEntriesTableCreateCompanionBuilder
-    = ActionHistoryEntriesCompanion Function({
-  Value<int> id,
-  required String actionType,
-  Value<String?> targetElement,
-  Value<String?> parameters,
-  Value<DateTime> timestamp,
-  Value<String?> result,
-});
-typedef $$ActionHistoryEntriesTableUpdateCompanionBuilder
-    = ActionHistoryEntriesCompanion Function({
-  Value<int> id,
-  Value<String> actionType,
-  Value<String?> targetElement,
-  Value<String?> parameters,
-  Value<DateTime> timestamp,
-  Value<String?> result,
-});
+      $$ClipboardHistoryTableFilterComposer,
+      $$ClipboardHistoryTableOrderingComposer,
+      $$ClipboardHistoryTableAnnotationComposer,
+      $$ClipboardHistoryTableCreateCompanionBuilder,
+      $$ClipboardHistoryTableUpdateCompanionBuilder,
+      (
+        ClipboardHistoryData,
+        BaseReferences<
+          _$LocalBrain,
+          $ClipboardHistoryTable,
+          ClipboardHistoryData
+        >,
+      ),
+      ClipboardHistoryData,
+      PrefetchHooks Function()
+    >;
+typedef $$ActionHistoryEntriesTableCreateCompanionBuilder =
+    ActionHistoryEntriesCompanion Function({
+      Value<int> id,
+      required String actionType,
+      Value<String?> targetElement,
+      Value<String?> parameters,
+      Value<DateTime> timestamp,
+      Value<String?> result,
+    });
+typedef $$ActionHistoryEntriesTableUpdateCompanionBuilder =
+    ActionHistoryEntriesCompanion Function({
+      Value<int> id,
+      Value<String> actionType,
+      Value<String?> targetElement,
+      Value<String?> parameters,
+      Value<DateTime> timestamp,
+      Value<String?> result,
+    });
 
 class $$ActionHistoryEntriesTableFilterComposer
     extends Composer<_$LocalBrain, $ActionHistoryEntriesTable> {
@@ -24105,34 +24406,34 @@ class $$ActionHistoryEntriesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get actionType => $composableBuilder(
-        column: $table.actionType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.actionType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get targetElement => $composableBuilder(
-        column: $table.targetElement,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.targetElement,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get parameters => $composableBuilder(
-        column: $table.parameters,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.parameters,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get result => $composableBuilder(
-        column: $table.result,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.result,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ActionHistoryEntriesTableOrderingComposer
@@ -24145,34 +24446,34 @@ class $$ActionHistoryEntriesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<int> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get actionType => $composableBuilder(
-        column: $table.actionType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.actionType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get targetElement => $composableBuilder(
-        column: $table.targetElement,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.targetElement,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get parameters => $composableBuilder(
-        column: $table.parameters,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.parameters,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get result => $composableBuilder(
-        column: $table.result,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.result,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ActionHistoryEntriesTableAnnotationComposer
@@ -24188,19 +24489,19 @@ class $$ActionHistoryEntriesTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get actionType => $composableBuilder(
-        column: $table.actionType,
-        builder: (column) => column,
-      );
+    column: $table.actionType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get targetElement => $composableBuilder(
-        column: $table.targetElement,
-        builder: (column) => column,
-      );
+    column: $table.targetElement,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get parameters => $composableBuilder(
-        column: $table.parameters,
-        builder: (column) => column,
-      );
+    column: $table.parameters,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get timestamp =>
       $composableBuilder(column: $table.timestamp, builder: (column) => column);
@@ -24209,107 +24510,119 @@ class $$ActionHistoryEntriesTableAnnotationComposer
       $composableBuilder(column: $table.result, builder: (column) => column);
 }
 
-class $$ActionHistoryEntriesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $ActionHistoryEntriesTable,
-    ActionHistoryEntry,
-    $$ActionHistoryEntriesTableFilterComposer,
-    $$ActionHistoryEntriesTableOrderingComposer,
-    $$ActionHistoryEntriesTableAnnotationComposer,
-    $$ActionHistoryEntriesTableCreateCompanionBuilder,
-    $$ActionHistoryEntriesTableUpdateCompanionBuilder,
-    (
-      ActionHistoryEntry,
-      BaseReferences<_$LocalBrain, $ActionHistoryEntriesTable,
-          ActionHistoryEntry>,
-    ),
-    ActionHistoryEntry,
-    PrefetchHooks Function()> {
+class $$ActionHistoryEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $ActionHistoryEntriesTable,
+          ActionHistoryEntry,
+          $$ActionHistoryEntriesTableFilterComposer,
+          $$ActionHistoryEntriesTableOrderingComposer,
+          $$ActionHistoryEntriesTableAnnotationComposer,
+          $$ActionHistoryEntriesTableCreateCompanionBuilder,
+          $$ActionHistoryEntriesTableUpdateCompanionBuilder,
+          (
+            ActionHistoryEntry,
+            BaseReferences<
+              _$LocalBrain,
+              $ActionHistoryEntriesTable,
+              ActionHistoryEntry
+            >,
+          ),
+          ActionHistoryEntry,
+          PrefetchHooks Function()
+        > {
   $$ActionHistoryEntriesTableTableManager(
     _$LocalBrain db,
     $ActionHistoryEntriesTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$ActionHistoryEntriesTableFilterComposer(
-                    $db: db, $table: table),
-            createOrderingComposer: () =>
-                $$ActionHistoryEntriesTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$ActionHistoryEntriesTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              Value<String> actionType = const Value.absent(),
-              Value<String?> targetElement = const Value.absent(),
-              Value<String?> parameters = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String?> result = const Value.absent(),
-            }) =>
-                ActionHistoryEntriesCompanion(
-              id: id,
-              actionType: actionType,
-              targetElement: targetElement,
-              parameters: parameters,
-              timestamp: timestamp,
-              result: result,
-            ),
-            createCompanionCallback: ({
-              Value<int> id = const Value.absent(),
-              required String actionType,
-              Value<String?> targetElement = const Value.absent(),
-              Value<String?> parameters = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String?> result = const Value.absent(),
-            }) =>
-                ActionHistoryEntriesCompanion.insert(
-              id: id,
-              actionType: actionType,
-              targetElement: targetElement,
-              parameters: parameters,
-              timestamp: timestamp,
-              result: result,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$ActionHistoryEntriesTable, ActionHistoryEntry>(
-                      table,
-                    ),
-                    BaseReferences<_$LocalBrain, $ActionHistoryEntriesTable,
-                        ActionHistoryEntry>(db, table, e),
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActionHistoryEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActionHistoryEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ActionHistoryEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> actionType = const Value.absent(),
+                Value<String?> targetElement = const Value.absent(),
+                Value<String?> parameters = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String?> result = const Value.absent(),
+              }) => ActionHistoryEntriesCompanion(
+                id: id,
+                actionType: actionType,
+                targetElement: targetElement,
+                parameters: parameters,
+                timestamp: timestamp,
+                result: result,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String actionType,
+                Value<String?> targetElement = const Value.absent(),
+                Value<String?> parameters = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String?> result = const Value.absent(),
+              }) => ActionHistoryEntriesCompanion.insert(
+                id: id,
+                actionType: actionType,
+                targetElement: targetElement,
+                parameters: parameters,
+                timestamp: timestamp,
+                result: result,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ActionHistoryEntriesTable, ActionHistoryEntry>(
+                    table,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+                  BaseReferences<
+                    _$LocalBrain,
+                    $ActionHistoryEntriesTable,
+                    ActionHistoryEntry
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$ActionHistoryEntriesTableProcessedTableManager
-    = ProcessedTableManager<
-        _$LocalBrain,
-        $ActionHistoryEntriesTable,
+typedef $$ActionHistoryEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $ActionHistoryEntriesTable,
+      ActionHistoryEntry,
+      $$ActionHistoryEntriesTableFilterComposer,
+      $$ActionHistoryEntriesTableOrderingComposer,
+      $$ActionHistoryEntriesTableAnnotationComposer,
+      $$ActionHistoryEntriesTableCreateCompanionBuilder,
+      $$ActionHistoryEntriesTableUpdateCompanionBuilder,
+      (
         ActionHistoryEntry,
-        $$ActionHistoryEntriesTableFilterComposer,
-        $$ActionHistoryEntriesTableOrderingComposer,
-        $$ActionHistoryEntriesTableAnnotationComposer,
-        $$ActionHistoryEntriesTableCreateCompanionBuilder,
-        $$ActionHistoryEntriesTableUpdateCompanionBuilder,
-        (
-          ActionHistoryEntry,
-          BaseReferences<_$LocalBrain, $ActionHistoryEntriesTable,
-              ActionHistoryEntry>,
-        ),
-        ActionHistoryEntry,
-        PrefetchHooks Function()>;
+        BaseReferences<
+          _$LocalBrain,
+          $ActionHistoryEntriesTable,
+          ActionHistoryEntry
+        >,
+      ),
+      ActionHistoryEntry,
+      PrefetchHooks Function()
+    >;
 typedef $$MacrosTableCreateCompanionBuilder = MacrosCompanion Function({
   required String id,
   required String name,
@@ -24342,44 +24655,44 @@ class $$MacrosTableFilterComposer extends Composer<_$LocalBrain, $MacrosTable> {
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get description => $composableBuilder(
-        column: $table.description,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get sequence => $composableBuilder(
-        column: $table.sequence,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.sequence,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get triggerType => $composableBuilder(
-        column: $table.triggerType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.triggerType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get triggerData => $composableBuilder(
-        column: $table.triggerData,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.triggerData,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get lastUsed => $composableBuilder(
-        column: $table.lastUsed,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.lastUsed,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$MacrosTableOrderingComposer
@@ -24392,44 +24705,44 @@ class $$MacrosTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get description => $composableBuilder(
-        column: $table.description,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get sequence => $composableBuilder(
-        column: $table.sequence,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.sequence,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get triggerType => $composableBuilder(
-        column: $table.triggerType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.triggerType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get triggerData => $composableBuilder(
-        column: $table.triggerData,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.triggerData,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get lastUsed => $composableBuilder(
-        column: $table.lastUsed,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.lastUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MacrosTableAnnotationComposer
@@ -24448,22 +24761,22 @@ class $$MacrosTableAnnotationComposer
       $composableBuilder(column: $table.name, builder: (column) => column);
 
   GeneratedColumn<String> get description => $composableBuilder(
-        column: $table.description,
-        builder: (column) => column,
-      );
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get sequence =>
       $composableBuilder(column: $table.sequence, builder: (column) => column);
 
   GeneratedColumn<String> get triggerType => $composableBuilder(
-        column: $table.triggerType,
-        builder: (column) => column,
-      );
+    column: $table.triggerType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get triggerData => $composableBuilder(
-        column: $table.triggerData,
-        builder: (column) => column,
-      );
+    column: $table.triggerData,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -24472,147 +24785,159 @@ class $$MacrosTableAnnotationComposer
       $composableBuilder(column: $table.lastUsed, builder: (column) => column);
 }
 
-class $$MacrosTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $MacrosTable,
-    Macro,
-    $$MacrosTableFilterComposer,
-    $$MacrosTableOrderingComposer,
-    $$MacrosTableAnnotationComposer,
-    $$MacrosTableCreateCompanionBuilder,
-    $$MacrosTableUpdateCompanionBuilder,
-    (Macro, BaseReferences<_$LocalBrain, $MacrosTable, Macro>),
-    Macro,
-    PrefetchHooks Function()> {
+class $$MacrosTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $MacrosTable,
+          Macro,
+          $$MacrosTableFilterComposer,
+          $$MacrosTableOrderingComposer,
+          $$MacrosTableAnnotationComposer,
+          $$MacrosTableCreateCompanionBuilder,
+          $$MacrosTableUpdateCompanionBuilder,
+          (Macro, BaseReferences<_$LocalBrain, $MacrosTable, Macro>),
+          Macro,
+          PrefetchHooks Function()
+        > {
   $$MacrosTableTableManager(_$LocalBrain db, $MacrosTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$MacrosTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$MacrosTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$MacrosTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> name = const Value.absent(),
-              Value<String?> description = const Value.absent(),
-              Value<String> sequence = const Value.absent(),
-              Value<String> triggerType = const Value.absent(),
-              Value<String?> triggerData = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime?> lastUsed = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                MacrosCompanion(
-              id: id,
-              name: name,
-              description: description,
-              sequence: sequence,
-              triggerType: triggerType,
-              triggerData: triggerData,
-              createdAt: createdAt,
-              lastUsed: lastUsed,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String name,
-              Value<String?> description = const Value.absent(),
-              required String sequence,
-              required String triggerType,
-              Value<String?> triggerData = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime?> lastUsed = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                MacrosCompanion.insert(
-              id: id,
-              name: name,
-              description: description,
-              sequence: sequence,
-              triggerType: triggerType,
-              triggerData: triggerData,
-              createdAt: createdAt,
-              lastUsed: lastUsed,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$MacrosTable, Macro>(table),
-                    BaseReferences<_$LocalBrain, $MacrosTable, Macro>(
-                      db,
-                      table,
-                      e,
-                    ),
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MacrosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MacrosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MacrosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String> sequence = const Value.absent(),
+                Value<String> triggerType = const Value.absent(),
+                Value<String?> triggerData = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> lastUsed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MacrosCompanion(
+                id: id,
+                name: name,
+                description: description,
+                sequence: sequence,
+                triggerType: triggerType,
+                triggerData: triggerData,
+                createdAt: createdAt,
+                lastUsed: lastUsed,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> description = const Value.absent(),
+                required String sequence,
+                required String triggerType,
+                Value<String?> triggerData = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> lastUsed = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MacrosCompanion.insert(
+                id: id,
+                name: name,
+                description: description,
+                sequence: sequence,
+                triggerType: triggerType,
+                triggerData: triggerData,
+                createdAt: createdAt,
+                lastUsed: lastUsed,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MacrosTable, Macro>(table),
+                  BaseReferences<_$LocalBrain, $MacrosTable, Macro>(
+                    db,
+                    table,
+                    e,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$MacrosTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $MacrosTable,
-    Macro,
-    $$MacrosTableFilterComposer,
-    $$MacrosTableOrderingComposer,
-    $$MacrosTableAnnotationComposer,
-    $$MacrosTableCreateCompanionBuilder,
-    $$MacrosTableUpdateCompanionBuilder,
-    (Macro, BaseReferences<_$LocalBrain, $MacrosTable, Macro>),
-    Macro,
-    PrefetchHooks Function()>;
-typedef $$AvatarPersonalityProfilesTableCreateCompanionBuilder
-    = AvatarPersonalityProfilesCompanion Function({
-  Value<String> id,
-  Value<String> agentName,
-  required String personalityTraits,
-  Value<String> evolutionStage,
-  Value<int> conversationCount,
-  Value<double> depthScore,
-  Value<int?> createdAt,
-  Value<int?> updatedAt,
-  Value<int> rowid,
-});
-typedef $$AvatarPersonalityProfilesTableUpdateCompanionBuilder
-    = AvatarPersonalityProfilesCompanion Function({
-  Value<String> id,
-  Value<String> agentName,
-  Value<String> personalityTraits,
-  Value<String> evolutionStage,
-  Value<int> conversationCount,
-  Value<double> depthScore,
-  Value<int?> createdAt,
-  Value<int?> updatedAt,
-  Value<int> rowid,
-});
+typedef $$MacrosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $MacrosTable,
+      Macro,
+      $$MacrosTableFilterComposer,
+      $$MacrosTableOrderingComposer,
+      $$MacrosTableAnnotationComposer,
+      $$MacrosTableCreateCompanionBuilder,
+      $$MacrosTableUpdateCompanionBuilder,
+      (Macro, BaseReferences<_$LocalBrain, $MacrosTable, Macro>),
+      Macro,
+      PrefetchHooks Function()
+    >;
+typedef $$AvatarPersonalityProfilesTableCreateCompanionBuilder =
+    AvatarPersonalityProfilesCompanion Function({
+      Value<String> id,
+      Value<String> agentName,
+      required String personalityTraits,
+      Value<String> evolutionStage,
+      Value<int> conversationCount,
+      Value<double> depthScore,
+      Value<int?> createdAt,
+      Value<int?> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$AvatarPersonalityProfilesTableUpdateCompanionBuilder =
+    AvatarPersonalityProfilesCompanion Function({
+      Value<String> id,
+      Value<String> agentName,
+      Value<String> personalityTraits,
+      Value<String> evolutionStage,
+      Value<int> conversationCount,
+      Value<double> depthScore,
+      Value<int?> createdAt,
+      Value<int?> updatedAt,
+      Value<int> rowid,
+    });
 
-final class $$AvatarPersonalityProfilesTableReferences extends BaseReferences<
-    _$LocalBrain, $AvatarPersonalityProfilesTable, AvatarPersonalityProfile> {
+final class $$AvatarPersonalityProfilesTableReferences
+    extends
+        BaseReferences<
+          _$LocalBrain,
+          $AvatarPersonalityProfilesTable,
+          AvatarPersonalityProfile
+        > {
   $$AvatarPersonalityProfilesTableReferences(
     super.$_db,
     super.$_table,
     super.$_typedResult,
   );
 
-  static MultiTypedResultKey<$EvolutionHistoryTableTable,
-      List<EvolutionHistory>> _evolutionHistoryTableRefsTable(
+  static MultiTypedResultKey<
+    $EvolutionHistoryTableTable,
+    List<EvolutionHistory>
+  >
+  _evolutionHistoryTableRefsTable(
     _$LocalBrain db,
-  ) =>
-      MultiTypedResultKey.fromTable(
-        db.evolutionHistoryTable,
-        aliasName:
-            'avatar_personality_profiles__id__evolution_history_table__avatar_id',
-      );
+  ) => MultiTypedResultKey.fromTable(
+    db.evolutionHistoryTable,
+    aliasName:
+        'avatar_personality_profiles__id__evolution_history_table__avatar_id',
+  );
 
   $$EvolutionHistoryTableTableProcessedTableManager
-      get evolutionHistoryTableRefs {
+  get evolutionHistoryTableRefs {
     final manager = $$EvolutionHistoryTableTableTableManager(
       $_db,
       $_db.evolutionHistoryTable,
@@ -24637,67 +24962,68 @@ class $$AvatarPersonalityProfilesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get agentName => $composableBuilder(
-        column: $table.agentName,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.agentName,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get personalityTraits => $composableBuilder(
-        column: $table.personalityTraits,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.personalityTraits,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get evolutionStage => $composableBuilder(
-        column: $table.evolutionStage,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.evolutionStage,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get conversationCount => $composableBuilder(
-        column: $table.conversationCount,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.conversationCount,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get depthScore => $composableBuilder(
-        column: $table.depthScore,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.depthScore,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> evolutionHistoryTableRefs(
     Expression<bool> Function($$EvolutionHistoryTableTableFilterComposer f) f,
   ) {
     final $$EvolutionHistoryTableTableFilterComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.evolutionHistoryTable,
-      getReferencedColumn: (t) => t.avatarId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$EvolutionHistoryTableTableFilterComposer(
-        $db: $db,
-        $table: $db.evolutionHistoryTable,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.evolutionHistoryTable,
+          getReferencedColumn: (t) => t.avatarId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$EvolutionHistoryTableTableFilterComposer(
+                $db: $db,
+                $table: $db.evolutionHistoryTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -24712,44 +25038,44 @@ class $$AvatarPersonalityProfilesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get agentName => $composableBuilder(
-        column: $table.agentName,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.agentName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get personalityTraits => $composableBuilder(
-        column: $table.personalityTraits,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.personalityTraits,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get evolutionStage => $composableBuilder(
-        column: $table.evolutionStage,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.evolutionStage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get conversationCount => $composableBuilder(
-        column: $table.conversationCount,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.conversationCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get depthScore => $composableBuilder(
-        column: $table.depthScore,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.depthScore,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AvatarPersonalityProfilesTableAnnotationComposer
@@ -24768,24 +25094,24 @@ class $$AvatarPersonalityProfilesTableAnnotationComposer
       $composableBuilder(column: $table.agentName, builder: (column) => column);
 
   GeneratedColumn<String> get personalityTraits => $composableBuilder(
-        column: $table.personalityTraits,
-        builder: (column) => column,
-      );
+    column: $table.personalityTraits,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get evolutionStage => $composableBuilder(
-        column: $table.evolutionStage,
-        builder: (column) => column,
-      );
+    column: $table.evolutionStage,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get conversationCount => $composableBuilder(
-        column: $table.conversationCount,
-        builder: (column) => column,
-      );
+    column: $table.conversationCount,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get depthScore => $composableBuilder(
-        column: $table.depthScore,
-        builder: (column) => column,
-      );
+    column: $table.depthScore,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -24798,194 +25124,207 @@ class $$AvatarPersonalityProfilesTableAnnotationComposer
   ) {
     final $$EvolutionHistoryTableTableAnnotationComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.evolutionHistoryTable,
-      getReferencedColumn: (t) => t.avatarId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$EvolutionHistoryTableTableAnnotationComposer(
-        $db: $db,
-        $table: $db.evolutionHistoryTable,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.evolutionHistoryTable,
+          getReferencedColumn: (t) => t.avatarId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$EvolutionHistoryTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.evolutionHistoryTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
 
-class $$AvatarPersonalityProfilesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AvatarPersonalityProfilesTable,
-    AvatarPersonalityProfile,
-    $$AvatarPersonalityProfilesTableFilterComposer,
-    $$AvatarPersonalityProfilesTableOrderingComposer,
-    $$AvatarPersonalityProfilesTableAnnotationComposer,
-    $$AvatarPersonalityProfilesTableCreateCompanionBuilder,
-    $$AvatarPersonalityProfilesTableUpdateCompanionBuilder,
-    (
-      AvatarPersonalityProfile,
-      $$AvatarPersonalityProfilesTableReferences,
-    ),
-    AvatarPersonalityProfile,
-    PrefetchHooks Function({bool evolutionHistoryTableRefs})> {
+class $$AvatarPersonalityProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AvatarPersonalityProfilesTable,
+          AvatarPersonalityProfile,
+          $$AvatarPersonalityProfilesTableFilterComposer,
+          $$AvatarPersonalityProfilesTableOrderingComposer,
+          $$AvatarPersonalityProfilesTableAnnotationComposer,
+          $$AvatarPersonalityProfilesTableCreateCompanionBuilder,
+          $$AvatarPersonalityProfilesTableUpdateCompanionBuilder,
+          (
+            AvatarPersonalityProfile,
+            $$AvatarPersonalityProfilesTableReferences,
+          ),
+          AvatarPersonalityProfile,
+          PrefetchHooks Function({bool evolutionHistoryTableRefs})
+        > {
   $$AvatarPersonalityProfilesTableTableManager(
     _$LocalBrain db,
     $AvatarPersonalityProfilesTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AvatarPersonalityProfilesTableFilterComposer(
-              $db: db,
-              $table: table,
-            ),
-            createOrderingComposer: () =>
-                $$AvatarPersonalityProfilesTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$AvatarPersonalityProfilesTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> agentName = const Value.absent(),
-              Value<String> personalityTraits = const Value.absent(),
-              Value<String> evolutionStage = const Value.absent(),
-              Value<int> conversationCount = const Value.absent(),
-              Value<double> depthScore = const Value.absent(),
-              Value<int?> createdAt = const Value.absent(),
-              Value<int?> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AvatarPersonalityProfilesCompanion(
-              id: id,
-              agentName: agentName,
-              personalityTraits: personalityTraits,
-              evolutionStage: evolutionStage,
-              conversationCount: conversationCount,
-              depthScore: depthScore,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> agentName = const Value.absent(),
-              required String personalityTraits,
-              Value<String> evolutionStage = const Value.absent(),
-              Value<int> conversationCount = const Value.absent(),
-              Value<double> depthScore = const Value.absent(),
-              Value<int?> createdAt = const Value.absent(),
-              Value<int?> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AvatarPersonalityProfilesCompanion.insert(
-              id: id,
-              agentName: agentName,
-              personalityTraits: personalityTraits,
-              evolutionStage: evolutionStage,
-              conversationCount: conversationCount,
-              depthScore: depthScore,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AvatarPersonalityProfilesTable,
-                        AvatarPersonalityProfile>(table),
-                    $$AvatarPersonalityProfilesTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({evolutionHistoryTableRefs = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [
-                  if (evolutionHistoryTableRefs) db.evolutionHistoryTable,
-                ],
-                addJoins: null,
-                getPrefetchedDataCallback: (items) async {
-                  return [
-                    if (evolutionHistoryTableRefs)
-                      await $_getPrefetchedDataByColumns<
-                          AvatarPersonalityProfile,
-                          $AvatarPersonalityProfilesTable,
-                          EvolutionHistory,
-                          $EvolutionHistoryTableTable>(
-                        currentTable: table,
-                        referencedTable:
-                            $$AvatarPersonalityProfilesTableReferences
-                                ._evolutionHistoryTableRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$AvatarPersonalityProfilesTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).evolutionHistoryTableRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'avatar_id',
-                        typedResults: items,
-                      ),
-                  ];
-                },
-              );
-            },
-          ),
-        );
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AvatarPersonalityProfilesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AvatarPersonalityProfilesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AvatarPersonalityProfilesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> agentName = const Value.absent(),
+                Value<String> personalityTraits = const Value.absent(),
+                Value<String> evolutionStage = const Value.absent(),
+                Value<int> conversationCount = const Value.absent(),
+                Value<double> depthScore = const Value.absent(),
+                Value<int?> createdAt = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AvatarPersonalityProfilesCompanion(
+                id: id,
+                agentName: agentName,
+                personalityTraits: personalityTraits,
+                evolutionStage: evolutionStage,
+                conversationCount: conversationCount,
+                depthScore: depthScore,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> agentName = const Value.absent(),
+                required String personalityTraits,
+                Value<String> evolutionStage = const Value.absent(),
+                Value<int> conversationCount = const Value.absent(),
+                Value<double> depthScore = const Value.absent(),
+                Value<int?> createdAt = const Value.absent(),
+                Value<int?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AvatarPersonalityProfilesCompanion.insert(
+                id: id,
+                agentName: agentName,
+                personalityTraits: personalityTraits,
+                evolutionStage: evolutionStage,
+                conversationCount: conversationCount,
+                depthScore: depthScore,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AvatarPersonalityProfilesTable,
+                    AvatarPersonalityProfile
+                  >(table),
+                  $$AvatarPersonalityProfilesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({evolutionHistoryTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (evolutionHistoryTableRefs) db.evolutionHistoryTable,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (evolutionHistoryTableRefs)
+                    await $_getPrefetchedDataByColumns<
+                      AvatarPersonalityProfile,
+                      $AvatarPersonalityProfilesTable,
+                      EvolutionHistory,
+                      $EvolutionHistoryTableTable
+                    >(
+                      currentTable: table,
+                      referencedTable:
+                          $$AvatarPersonalityProfilesTableReferences
+                              ._evolutionHistoryTableRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$AvatarPersonalityProfilesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).evolutionHistoryTableRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'avatar_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$AvatarPersonalityProfilesTableProcessedTableManager
-    = ProcessedTableManager<
-        _$LocalBrain,
-        $AvatarPersonalityProfilesTable,
-        AvatarPersonalityProfile,
-        $$AvatarPersonalityProfilesTableFilterComposer,
-        $$AvatarPersonalityProfilesTableOrderingComposer,
-        $$AvatarPersonalityProfilesTableAnnotationComposer,
-        $$AvatarPersonalityProfilesTableCreateCompanionBuilder,
-        $$AvatarPersonalityProfilesTableUpdateCompanionBuilder,
-        (AvatarPersonalityProfile, $$AvatarPersonalityProfilesTableReferences),
-        AvatarPersonalityProfile,
-        PrefetchHooks Function({bool evolutionHistoryTableRefs})>;
-typedef $$EvolutionHistoryTableTableCreateCompanionBuilder
-    = EvolutionHistoryTableCompanion Function({
-  required String id,
-  required String avatarId,
-  required String fromStage,
-  required String toStage,
-  required String triggerReason,
-  Value<String?> context,
-  required String confirmedBy,
-  required int triggeredAt,
-  Value<int> rowid,
-});
-typedef $$EvolutionHistoryTableTableUpdateCompanionBuilder
-    = EvolutionHistoryTableCompanion Function({
-  Value<String> id,
-  Value<String> avatarId,
-  Value<String> fromStage,
-  Value<String> toStage,
-  Value<String> triggerReason,
-  Value<String?> context,
-  Value<String> confirmedBy,
-  Value<int> triggeredAt,
-  Value<int> rowid,
-});
+typedef $$AvatarPersonalityProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AvatarPersonalityProfilesTable,
+      AvatarPersonalityProfile,
+      $$AvatarPersonalityProfilesTableFilterComposer,
+      $$AvatarPersonalityProfilesTableOrderingComposer,
+      $$AvatarPersonalityProfilesTableAnnotationComposer,
+      $$AvatarPersonalityProfilesTableCreateCompanionBuilder,
+      $$AvatarPersonalityProfilesTableUpdateCompanionBuilder,
+      (AvatarPersonalityProfile, $$AvatarPersonalityProfilesTableReferences),
+      AvatarPersonalityProfile,
+      PrefetchHooks Function({bool evolutionHistoryTableRefs})
+    >;
+typedef $$EvolutionHistoryTableTableCreateCompanionBuilder =
+    EvolutionHistoryTableCompanion Function({
+      required String id,
+      required String avatarId,
+      required String fromStage,
+      required String toStage,
+      required String triggerReason,
+      Value<String?> context,
+      required String confirmedBy,
+      required int triggeredAt,
+      Value<int> rowid,
+    });
+typedef $$EvolutionHistoryTableTableUpdateCompanionBuilder =
+    EvolutionHistoryTableCompanion Function({
+      Value<String> id,
+      Value<String> avatarId,
+      Value<String> fromStage,
+      Value<String> toStage,
+      Value<String> triggerReason,
+      Value<String?> context,
+      Value<String> confirmedBy,
+      Value<int> triggeredAt,
+      Value<int> rowid,
+    });
 
-final class $$EvolutionHistoryTableTableReferences extends BaseReferences<
-    _$LocalBrain, $EvolutionHistoryTableTable, EvolutionHistory> {
+final class $$EvolutionHistoryTableTableReferences
+    extends
+        BaseReferences<
+          _$LocalBrain,
+          $EvolutionHistoryTableTable,
+          EvolutionHistory
+        > {
   $$EvolutionHistoryTableTableReferences(
     super.$_db,
     super.$_table,
@@ -25022,60 +25361,61 @@ class $$EvolutionHistoryTableTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get fromStage => $composableBuilder(
-        column: $table.fromStage,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.fromStage,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get toStage => $composableBuilder(
-        column: $table.toStage,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.toStage,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get triggerReason => $composableBuilder(
-        column: $table.triggerReason,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.triggerReason,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get context => $composableBuilder(
-        column: $table.context,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.context,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get confirmedBy => $composableBuilder(
-        column: $table.confirmedBy,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.confirmedBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get triggeredAt => $composableBuilder(
-        column: $table.triggeredAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.triggeredAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$AvatarPersonalityProfilesTableFilterComposer get avatarId {
     final $$AvatarPersonalityProfilesTableFilterComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.avatarId,
-      referencedTable: $db.avatarPersonalityProfiles,
-      getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarPersonalityProfilesTableFilterComposer(
-        $db: $db,
-        $table: $db.avatarPersonalityProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.avatarId,
+          referencedTable: $db.avatarPersonalityProfiles,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AvatarPersonalityProfilesTableFilterComposer(
+                $db: $db,
+                $table: $db.avatarPersonalityProfiles,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return composer;
   }
 }
@@ -25090,60 +25430,61 @@ class $$EvolutionHistoryTableTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get fromStage => $composableBuilder(
-        column: $table.fromStage,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.fromStage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get toStage => $composableBuilder(
-        column: $table.toStage,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.toStage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get triggerReason => $composableBuilder(
-        column: $table.triggerReason,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.triggerReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get context => $composableBuilder(
-        column: $table.context,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.context,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get confirmedBy => $composableBuilder(
-        column: $table.confirmedBy,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.confirmedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get triggeredAt => $composableBuilder(
-        column: $table.triggeredAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.triggeredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$AvatarPersonalityProfilesTableOrderingComposer get avatarId {
     final $$AvatarPersonalityProfilesTableOrderingComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.avatarId,
-      referencedTable: $db.avatarPersonalityProfiles,
-      getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarPersonalityProfilesTableOrderingComposer(
-        $db: $db,
-        $table: $db.avatarPersonalityProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.avatarId,
+          referencedTable: $db.avatarPersonalityProfiles,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AvatarPersonalityProfilesTableOrderingComposer(
+                $db: $db,
+                $table: $db.avatarPersonalityProfiles,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return composer;
   }
 }
@@ -25167,211 +25508,224 @@ class $$EvolutionHistoryTableTableAnnotationComposer
       $composableBuilder(column: $table.toStage, builder: (column) => column);
 
   GeneratedColumn<String> get triggerReason => $composableBuilder(
-        column: $table.triggerReason,
-        builder: (column) => column,
-      );
+    column: $table.triggerReason,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get context =>
       $composableBuilder(column: $table.context, builder: (column) => column);
 
   GeneratedColumn<String> get confirmedBy => $composableBuilder(
-        column: $table.confirmedBy,
-        builder: (column) => column,
-      );
+    column: $table.confirmedBy,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get triggeredAt => $composableBuilder(
-        column: $table.triggeredAt,
-        builder: (column) => column,
-      );
+    column: $table.triggeredAt,
+    builder: (column) => column,
+  );
 
   $$AvatarPersonalityProfilesTableAnnotationComposer get avatarId {
     final $$AvatarPersonalityProfilesTableAnnotationComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.avatarId,
-      referencedTable: $db.avatarPersonalityProfiles,
-      getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$AvatarPersonalityProfilesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.avatarPersonalityProfiles,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.avatarId,
+          referencedTable: $db.avatarPersonalityProfiles,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AvatarPersonalityProfilesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.avatarPersonalityProfiles,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return composer;
   }
 }
 
-class $$EvolutionHistoryTableTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $EvolutionHistoryTableTable,
-    EvolutionHistory,
-    $$EvolutionHistoryTableTableFilterComposer,
-    $$EvolutionHistoryTableTableOrderingComposer,
-    $$EvolutionHistoryTableTableAnnotationComposer,
-    $$EvolutionHistoryTableTableCreateCompanionBuilder,
-    $$EvolutionHistoryTableTableUpdateCompanionBuilder,
-    (EvolutionHistory, $$EvolutionHistoryTableTableReferences),
-    EvolutionHistory,
-    PrefetchHooks Function({bool avatarId})> {
+class $$EvolutionHistoryTableTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $EvolutionHistoryTableTable,
+          EvolutionHistory,
+          $$EvolutionHistoryTableTableFilterComposer,
+          $$EvolutionHistoryTableTableOrderingComposer,
+          $$EvolutionHistoryTableTableAnnotationComposer,
+          $$EvolutionHistoryTableTableCreateCompanionBuilder,
+          $$EvolutionHistoryTableTableUpdateCompanionBuilder,
+          (EvolutionHistory, $$EvolutionHistoryTableTableReferences),
+          EvolutionHistory,
+          PrefetchHooks Function({bool avatarId})
+        > {
   $$EvolutionHistoryTableTableTableManager(
     _$LocalBrain db,
     $EvolutionHistoryTableTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$EvolutionHistoryTableTableFilterComposer(
-              $db: db,
-              $table: table,
-            ),
-            createOrderingComposer: () =>
-                $$EvolutionHistoryTableTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$EvolutionHistoryTableTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> avatarId = const Value.absent(),
-              Value<String> fromStage = const Value.absent(),
-              Value<String> toStage = const Value.absent(),
-              Value<String> triggerReason = const Value.absent(),
-              Value<String?> context = const Value.absent(),
-              Value<String> confirmedBy = const Value.absent(),
-              Value<int> triggeredAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                EvolutionHistoryTableCompanion(
-              id: id,
-              avatarId: avatarId,
-              fromStage: fromStage,
-              toStage: toStage,
-              triggerReason: triggerReason,
-              context: context,
-              confirmedBy: confirmedBy,
-              triggeredAt: triggeredAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String avatarId,
-              required String fromStage,
-              required String toStage,
-              required String triggerReason,
-              Value<String?> context = const Value.absent(),
-              required String confirmedBy,
-              required int triggeredAt,
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                EvolutionHistoryTableCompanion.insert(
-              id: id,
-              avatarId: avatarId,
-              fromStage: fromStage,
-              toStage: toStage,
-              triggerReason: triggerReason,
-              context: context,
-              confirmedBy: confirmedBy,
-              triggeredAt: triggeredAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$EvolutionHistoryTableTable, EvolutionHistory>(
-                      table,
-                    ),
-                    $$EvolutionHistoryTableTableReferences(db, table, e),
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EvolutionHistoryTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$EvolutionHistoryTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$EvolutionHistoryTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> avatarId = const Value.absent(),
+                Value<String> fromStage = const Value.absent(),
+                Value<String> toStage = const Value.absent(),
+                Value<String> triggerReason = const Value.absent(),
+                Value<String?> context = const Value.absent(),
+                Value<String> confirmedBy = const Value.absent(),
+                Value<int> triggeredAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EvolutionHistoryTableCompanion(
+                id: id,
+                avatarId: avatarId,
+                fromStage: fromStage,
+                toStage: toStage,
+                triggerReason: triggerReason,
+                context: context,
+                confirmedBy: confirmedBy,
+                triggeredAt: triggeredAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String avatarId,
+                required String fromStage,
+                required String toStage,
+                required String triggerReason,
+                Value<String?> context = const Value.absent(),
+                required String confirmedBy,
+                required int triggeredAt,
+                Value<int> rowid = const Value.absent(),
+              }) => EvolutionHistoryTableCompanion.insert(
+                id: id,
+                avatarId: avatarId,
+                fromStage: fromStage,
+                toStage: toStage,
+                triggerReason: triggerReason,
+                context: context,
+                confirmedBy: confirmedBy,
+                triggeredAt: triggeredAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EvolutionHistoryTableTable, EvolutionHistory>(
+                    table,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({avatarId = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+                  $$EvolutionHistoryTableTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({avatarId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (avatarId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.avatarId,
-                      referencedTable: $$EvolutionHistoryTableTableReferences
-                          ._avatarIdTable(db),
-                      referencedColumn: $$EvolutionHistoryTableTableReferences
-                          ._avatarIdTable(db)
-                          .id,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (avatarId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.avatarId,
+                        referencedTable: $$EvolutionHistoryTableTableReferences
+                            ._avatarIdTable(db),
+                        referencedColumn: $$EvolutionHistoryTableTableReferences
+                            ._avatarIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$EvolutionHistoryTableTableProcessedTableManager
-    = ProcessedTableManager<
-        _$LocalBrain,
-        $EvolutionHistoryTableTable,
-        EvolutionHistory,
-        $$EvolutionHistoryTableTableFilterComposer,
-        $$EvolutionHistoryTableTableOrderingComposer,
-        $$EvolutionHistoryTableTableAnnotationComposer,
-        $$EvolutionHistoryTableTableCreateCompanionBuilder,
-        $$EvolutionHistoryTableTableUpdateCompanionBuilder,
-        (EvolutionHistory, $$EvolutionHistoryTableTableReferences),
-        EvolutionHistory,
-        PrefetchHooks Function({bool avatarId})>;
-typedef $$ConversationDepthMetricsTableCreateCompanionBuilder
-    = ConversationDepthMetricsCompanion Function({
-  required String id,
-  required String conversationId,
-  required double complexityScore,
-  required double emotionalDepth,
-  required double noveltyScore,
-  required int timestamp,
-  Value<int> rowid,
-});
-typedef $$ConversationDepthMetricsTableUpdateCompanionBuilder
-    = ConversationDepthMetricsCompanion Function({
-  Value<String> id,
-  Value<String> conversationId,
-  Value<double> complexityScore,
-  Value<double> emotionalDepth,
-  Value<double> noveltyScore,
-  Value<int> timestamp,
-  Value<int> rowid,
-});
+typedef $$EvolutionHistoryTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $EvolutionHistoryTableTable,
+      EvolutionHistory,
+      $$EvolutionHistoryTableTableFilterComposer,
+      $$EvolutionHistoryTableTableOrderingComposer,
+      $$EvolutionHistoryTableTableAnnotationComposer,
+      $$EvolutionHistoryTableTableCreateCompanionBuilder,
+      $$EvolutionHistoryTableTableUpdateCompanionBuilder,
+      (EvolutionHistory, $$EvolutionHistoryTableTableReferences),
+      EvolutionHistory,
+      PrefetchHooks Function({bool avatarId})
+    >;
+typedef $$ConversationDepthMetricsTableCreateCompanionBuilder =
+    ConversationDepthMetricsCompanion Function({
+      required String id,
+      required String conversationId,
+      required double complexityScore,
+      required double emotionalDepth,
+      required double noveltyScore,
+      required int timestamp,
+      Value<int> rowid,
+    });
+typedef $$ConversationDepthMetricsTableUpdateCompanionBuilder =
+    ConversationDepthMetricsCompanion Function({
+      Value<String> id,
+      Value<String> conversationId,
+      Value<double> complexityScore,
+      Value<double> emotionalDepth,
+      Value<double> noveltyScore,
+      Value<int> timestamp,
+      Value<int> rowid,
+    });
 
-final class $$ConversationDepthMetricsTableReferences extends BaseReferences<
-    _$LocalBrain, $ConversationDepthMetricsTable, ConversationDepthMetric> {
+final class $$ConversationDepthMetricsTableReferences
+    extends
+        BaseReferences<
+          _$LocalBrain,
+          $ConversationDepthMetricsTable,
+          ConversationDepthMetric
+        > {
   $$ConversationDepthMetricsTableReferences(
     super.$_db,
     super.$_table,
@@ -25408,29 +25762,29 @@ class $$ConversationDepthMetricsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get complexityScore => $composableBuilder(
-        column: $table.complexityScore,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.complexityScore,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get emotionalDepth => $composableBuilder(
-        column: $table.emotionalDepth,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.emotionalDepth,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get noveltyScore => $composableBuilder(
-        column: $table.noveltyScore,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.noveltyScore,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$ConversationsTableFilterComposer get conversationId {
     final $$ConversationsTableFilterComposer composer = $composerBuilder(
@@ -25438,18 +25792,19 @@ class $$ConversationDepthMetricsTableFilterComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableFilterComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableFilterComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -25465,29 +25820,29 @@ class $$ConversationDepthMetricsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get complexityScore => $composableBuilder(
-        column: $table.complexityScore,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.complexityScore,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get emotionalDepth => $composableBuilder(
-        column: $table.emotionalDepth,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.emotionalDepth,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get noveltyScore => $composableBuilder(
-        column: $table.noveltyScore,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.noveltyScore,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$ConversationsTableOrderingComposer get conversationId {
     final $$ConversationsTableOrderingComposer composer = $composerBuilder(
@@ -25495,18 +25850,19 @@ class $$ConversationDepthMetricsTableOrderingComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableOrderingComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -25525,19 +25881,19 @@ class $$ConversationDepthMetricsTableAnnotationComposer
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<double> get complexityScore => $composableBuilder(
-        column: $table.complexityScore,
-        builder: (column) => column,
-      );
+    column: $table.complexityScore,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get emotionalDepth => $composableBuilder(
-        column: $table.emotionalDepth,
-        builder: (column) => column,
-      );
+    column: $table.emotionalDepth,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get noveltyScore => $composableBuilder(
-        column: $table.noveltyScore,
-        builder: (column) => column,
-      );
+    column: $table.noveltyScore,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get timestamp =>
       $composableBuilder(column: $table.timestamp, builder: (column) => column);
@@ -25548,179 +25904,195 @@ class $$ConversationDepthMetricsTableAnnotationComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableAnnotationComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
 }
 
-class $$ConversationDepthMetricsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $ConversationDepthMetricsTable,
-    ConversationDepthMetric,
-    $$ConversationDepthMetricsTableFilterComposer,
-    $$ConversationDepthMetricsTableOrderingComposer,
-    $$ConversationDepthMetricsTableAnnotationComposer,
-    $$ConversationDepthMetricsTableCreateCompanionBuilder,
-    $$ConversationDepthMetricsTableUpdateCompanionBuilder,
-    (ConversationDepthMetric, $$ConversationDepthMetricsTableReferences),
-    ConversationDepthMetric,
-    PrefetchHooks Function({bool conversationId})> {
+class $$ConversationDepthMetricsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $ConversationDepthMetricsTable,
+          ConversationDepthMetric,
+          $$ConversationDepthMetricsTableFilterComposer,
+          $$ConversationDepthMetricsTableOrderingComposer,
+          $$ConversationDepthMetricsTableAnnotationComposer,
+          $$ConversationDepthMetricsTableCreateCompanionBuilder,
+          $$ConversationDepthMetricsTableUpdateCompanionBuilder,
+          (ConversationDepthMetric, $$ConversationDepthMetricsTableReferences),
+          ConversationDepthMetric,
+          PrefetchHooks Function({bool conversationId})
+        > {
   $$ConversationDepthMetricsTableTableManager(
     _$LocalBrain db,
     $ConversationDepthMetricsTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$ConversationDepthMetricsTableFilterComposer(
-              $db: db,
-              $table: table,
-            ),
-            createOrderingComposer: () =>
-                $$ConversationDepthMetricsTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$ConversationDepthMetricsTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> conversationId = const Value.absent(),
-              Value<double> complexityScore = const Value.absent(),
-              Value<double> emotionalDepth = const Value.absent(),
-              Value<double> noveltyScore = const Value.absent(),
-              Value<int> timestamp = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ConversationDepthMetricsCompanion(
-              id: id,
-              conversationId: conversationId,
-              complexityScore: complexityScore,
-              emotionalDepth: emotionalDepth,
-              noveltyScore: noveltyScore,
-              timestamp: timestamp,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String conversationId,
-              required double complexityScore,
-              required double emotionalDepth,
-              required double noveltyScore,
-              required int timestamp,
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ConversationDepthMetricsCompanion.insert(
-              id: id,
-              conversationId: conversationId,
-              complexityScore: complexityScore,
-              emotionalDepth: emotionalDepth,
-              noveltyScore: noveltyScore,
-              timestamp: timestamp,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$ConversationDepthMetricsTable,
-                        ConversationDepthMetric>(table),
-                    $$ConversationDepthMetricsTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({conversationId = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConversationDepthMetricsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ConversationDepthMetricsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ConversationDepthMetricsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> conversationId = const Value.absent(),
+                Value<double> complexityScore = const Value.absent(),
+                Value<double> emotionalDepth = const Value.absent(),
+                Value<double> noveltyScore = const Value.absent(),
+                Value<int> timestamp = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationDepthMetricsCompanion(
+                id: id,
+                conversationId: conversationId,
+                complexityScore: complexityScore,
+                emotionalDepth: emotionalDepth,
+                noveltyScore: noveltyScore,
+                timestamp: timestamp,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String conversationId,
+                required double complexityScore,
+                required double emotionalDepth,
+                required double noveltyScore,
+                required int timestamp,
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationDepthMetricsCompanion.insert(
+                id: id,
+                conversationId: conversationId,
+                complexityScore: complexityScore,
+                emotionalDepth: emotionalDepth,
+                noveltyScore: noveltyScore,
+                timestamp: timestamp,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $ConversationDepthMetricsTable,
+                    ConversationDepthMetric
+                  >(table),
+                  $$ConversationDepthMetricsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({conversationId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (conversationId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.conversationId,
-                      referencedTable: $$ConversationDepthMetricsTableReferences
-                          ._conversationIdTable(db),
-                      referencedColumn:
-                          $$ConversationDepthMetricsTableReferences
-                              ._conversationIdTable(db)
-                              .id,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (conversationId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.conversationId,
+                        referencedTable:
+                            $$ConversationDepthMetricsTableReferences
+                                ._conversationIdTable(db),
+                        referencedColumn:
+                            $$ConversationDepthMetricsTableReferences
+                                ._conversationIdTable(db)
+                                .id,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$ConversationDepthMetricsTableProcessedTableManager
-    = ProcessedTableManager<
-        _$LocalBrain,
-        $ConversationDepthMetricsTable,
-        ConversationDepthMetric,
-        $$ConversationDepthMetricsTableFilterComposer,
-        $$ConversationDepthMetricsTableOrderingComposer,
-        $$ConversationDepthMetricsTableAnnotationComposer,
-        $$ConversationDepthMetricsTableCreateCompanionBuilder,
-        $$ConversationDepthMetricsTableUpdateCompanionBuilder,
-        (ConversationDepthMetric, $$ConversationDepthMetricsTableReferences),
-        ConversationDepthMetric,
-        PrefetchHooks Function({bool conversationId})>;
-typedef $$ConversationMemoriesTableCreateCompanionBuilder
-    = ConversationMemoriesCompanion Function({
-  required String id,
-  required String conversationId,
-  required String content,
-  required String embedding,
-  Value<DateTime> timestamp,
-  Value<String?> summary,
-  Value<int> rowid,
-});
-typedef $$ConversationMemoriesTableUpdateCompanionBuilder
-    = ConversationMemoriesCompanion Function({
-  Value<String> id,
-  Value<String> conversationId,
-  Value<String> content,
-  Value<String> embedding,
-  Value<DateTime> timestamp,
-  Value<String?> summary,
-  Value<int> rowid,
-});
+typedef $$ConversationDepthMetricsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $ConversationDepthMetricsTable,
+      ConversationDepthMetric,
+      $$ConversationDepthMetricsTableFilterComposer,
+      $$ConversationDepthMetricsTableOrderingComposer,
+      $$ConversationDepthMetricsTableAnnotationComposer,
+      $$ConversationDepthMetricsTableCreateCompanionBuilder,
+      $$ConversationDepthMetricsTableUpdateCompanionBuilder,
+      (ConversationDepthMetric, $$ConversationDepthMetricsTableReferences),
+      ConversationDepthMetric,
+      PrefetchHooks Function({bool conversationId})
+    >;
+typedef $$ConversationMemoriesTableCreateCompanionBuilder =
+    ConversationMemoriesCompanion Function({
+      required String id,
+      required String conversationId,
+      required String content,
+      required String embedding,
+      Value<DateTime> timestamp,
+      Value<String?> summary,
+      Value<int> rowid,
+    });
+typedef $$ConversationMemoriesTableUpdateCompanionBuilder =
+    ConversationMemoriesCompanion Function({
+      Value<String> id,
+      Value<String> conversationId,
+      Value<String> content,
+      Value<String> embedding,
+      Value<DateTime> timestamp,
+      Value<String?> summary,
+      Value<int> rowid,
+    });
 
-final class $$ConversationMemoriesTableReferences extends BaseReferences<
-    _$LocalBrain, $ConversationMemoriesTable, ConversationMemory> {
+final class $$ConversationMemoriesTableReferences
+    extends
+        BaseReferences<
+          _$LocalBrain,
+          $ConversationMemoriesTable,
+          ConversationMemory
+        > {
   $$ConversationMemoriesTableReferences(
     super.$_db,
     super.$_table,
@@ -25756,29 +26128,29 @@ class $$ConversationMemoriesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get embedding => $composableBuilder(
-        column: $table.embedding,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.embedding,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get summary => $composableBuilder(
-        column: $table.summary,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.summary,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$ConversationsTableFilterComposer get conversationId {
     final $$ConversationsTableFilterComposer composer = $composerBuilder(
@@ -25786,18 +26158,19 @@ class $$ConversationMemoriesTableFilterComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableFilterComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableFilterComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -25813,29 +26186,29 @@ class $$ConversationMemoriesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get embedding => $composableBuilder(
-        column: $table.embedding,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.embedding,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get summary => $composableBuilder(
-        column: $table.summary,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.summary,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$ConversationsTableOrderingComposer get conversationId {
     final $$ConversationsTableOrderingComposer composer = $composerBuilder(
@@ -25843,18 +26216,19 @@ class $$ConversationMemoriesTableOrderingComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableOrderingComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -25890,176 +26264,183 @@ class $$ConversationMemoriesTableAnnotationComposer
       getCurrentColumn: (t) => t.conversationId,
       referencedTable: $db.conversations,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConversationsTableAnnotationComposer(
-        $db: $db,
-        $table: $db.conversations,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
 }
 
-class $$ConversationMemoriesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $ConversationMemoriesTable,
-    ConversationMemory,
-    $$ConversationMemoriesTableFilterComposer,
-    $$ConversationMemoriesTableOrderingComposer,
-    $$ConversationMemoriesTableAnnotationComposer,
-    $$ConversationMemoriesTableCreateCompanionBuilder,
-    $$ConversationMemoriesTableUpdateCompanionBuilder,
-    (ConversationMemory, $$ConversationMemoriesTableReferences),
-    ConversationMemory,
-    PrefetchHooks Function({bool conversationId})> {
+class $$ConversationMemoriesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $ConversationMemoriesTable,
+          ConversationMemory,
+          $$ConversationMemoriesTableFilterComposer,
+          $$ConversationMemoriesTableOrderingComposer,
+          $$ConversationMemoriesTableAnnotationComposer,
+          $$ConversationMemoriesTableCreateCompanionBuilder,
+          $$ConversationMemoriesTableUpdateCompanionBuilder,
+          (ConversationMemory, $$ConversationMemoriesTableReferences),
+          ConversationMemory,
+          PrefetchHooks Function({bool conversationId})
+        > {
   $$ConversationMemoriesTableTableManager(
     _$LocalBrain db,
     $ConversationMemoriesTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$ConversationMemoriesTableFilterComposer(
-                    $db: db, $table: table),
-            createOrderingComposer: () =>
-                $$ConversationMemoriesTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$ConversationMemoriesTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> conversationId = const Value.absent(),
-              Value<String> content = const Value.absent(),
-              Value<String> embedding = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String?> summary = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ConversationMemoriesCompanion(
-              id: id,
-              conversationId: conversationId,
-              content: content,
-              embedding: embedding,
-              timestamp: timestamp,
-              summary: summary,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String conversationId,
-              required String content,
-              required String embedding,
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String?> summary = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ConversationMemoriesCompanion.insert(
-              id: id,
-              conversationId: conversationId,
-              content: content,
-              embedding: embedding,
-              timestamp: timestamp,
-              summary: summary,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$ConversationMemoriesTable, ConversationMemory>(
-                      table,
-                    ),
-                    $$ConversationMemoriesTableReferences(db, table, e),
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConversationMemoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConversationMemoriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ConversationMemoriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> conversationId = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String> embedding = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String?> summary = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationMemoriesCompanion(
+                id: id,
+                conversationId: conversationId,
+                content: content,
+                embedding: embedding,
+                timestamp: timestamp,
+                summary: summary,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String conversationId,
+                required String content,
+                required String embedding,
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String?> summary = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationMemoriesCompanion.insert(
+                id: id,
+                conversationId: conversationId,
+                content: content,
+                embedding: embedding,
+                timestamp: timestamp,
+                summary: summary,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConversationMemoriesTable, ConversationMemory>(
+                    table,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({conversationId = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+                  $$ConversationMemoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({conversationId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (conversationId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.conversationId,
-                      referencedTable: $$ConversationMemoriesTableReferences
-                          ._conversationIdTable(db),
-                      referencedColumn: $$ConversationMemoriesTableReferences
-                          ._conversationIdTable(db)
-                          .id,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (conversationId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.conversationId,
+                        referencedTable: $$ConversationMemoriesTableReferences
+                            ._conversationIdTable(db),
+                        referencedColumn: $$ConversationMemoriesTableReferences
+                            ._conversationIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$ConversationMemoriesTableProcessedTableManager
-    = ProcessedTableManager<
-        _$LocalBrain,
-        $ConversationMemoriesTable,
-        ConversationMemory,
-        $$ConversationMemoriesTableFilterComposer,
-        $$ConversationMemoriesTableOrderingComposer,
-        $$ConversationMemoriesTableAnnotationComposer,
-        $$ConversationMemoriesTableCreateCompanionBuilder,
-        $$ConversationMemoriesTableUpdateCompanionBuilder,
-        (ConversationMemory, $$ConversationMemoriesTableReferences),
-        ConversationMemory,
-        PrefetchHooks Function({bool conversationId})>;
-typedef $$AgentThoughtsTableCreateCompanionBuilder = AgentThoughtsCompanion
-    Function({
-  required String id,
-  Value<DateTime> timestamp,
-  Value<String> channel,
-  required String agent,
-  required String thoughtType,
-  required String content,
-  Value<String?> metadata,
-  Value<int> rowid,
-});
-typedef $$AgentThoughtsTableUpdateCompanionBuilder = AgentThoughtsCompanion
-    Function({
-  Value<String> id,
-  Value<DateTime> timestamp,
-  Value<String> channel,
-  Value<String> agent,
-  Value<String> thoughtType,
-  Value<String> content,
-  Value<String?> metadata,
-  Value<int> rowid,
-});
+typedef $$ConversationMemoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $ConversationMemoriesTable,
+      ConversationMemory,
+      $$ConversationMemoriesTableFilterComposer,
+      $$ConversationMemoriesTableOrderingComposer,
+      $$ConversationMemoriesTableAnnotationComposer,
+      $$ConversationMemoriesTableCreateCompanionBuilder,
+      $$ConversationMemoriesTableUpdateCompanionBuilder,
+      (ConversationMemory, $$ConversationMemoriesTableReferences),
+      ConversationMemory,
+      PrefetchHooks Function({bool conversationId})
+    >;
+typedef $$AgentThoughtsTableCreateCompanionBuilder =
+    AgentThoughtsCompanion Function({
+      required String id,
+      Value<DateTime> timestamp,
+      Value<String> channel,
+      required String agent,
+      required String thoughtType,
+      required String content,
+      Value<String?> metadata,
+      Value<int> rowid,
+    });
+typedef $$AgentThoughtsTableUpdateCompanionBuilder =
+    AgentThoughtsCompanion Function({
+      Value<String> id,
+      Value<DateTime> timestamp,
+      Value<String> channel,
+      Value<String> agent,
+      Value<String> thoughtType,
+      Value<String> content,
+      Value<String?> metadata,
+      Value<int> rowid,
+    });
 
 class $$AgentThoughtsTableFilterComposer
     extends Composer<_$LocalBrain, $AgentThoughtsTable> {
@@ -26071,39 +26452,39 @@ class $$AgentThoughtsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get channel => $composableBuilder(
-        column: $table.channel,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get agent => $composableBuilder(
-        column: $table.agent,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.agent,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get thoughtType => $composableBuilder(
-        column: $table.thoughtType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.thoughtType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get metadata => $composableBuilder(
-        column: $table.metadata,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.metadata,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AgentThoughtsTableOrderingComposer
@@ -26116,39 +26497,39 @@ class $$AgentThoughtsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get channel => $composableBuilder(
-        column: $table.channel,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get agent => $composableBuilder(
-        column: $table.agent,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.agent,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get thoughtType => $composableBuilder(
-        column: $table.thoughtType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.thoughtType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get content => $composableBuilder(
-        column: $table.content,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get metadata => $composableBuilder(
-        column: $table.metadata,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.metadata,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AgentThoughtsTableAnnotationComposer
@@ -26173,9 +26554,9 @@ class $$AgentThoughtsTableAnnotationComposer
       $composableBuilder(column: $table.agent, builder: (column) => column);
 
   GeneratedColumn<String> get thoughtType => $composableBuilder(
-        column: $table.thoughtType,
-        builder: (column) => column,
-      );
+    column: $table.thoughtType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get content =>
       $composableBuilder(column: $table.content, builder: (column) => column);
@@ -26184,128 +26565,141 @@ class $$AgentThoughtsTableAnnotationComposer
       $composableBuilder(column: $table.metadata, builder: (column) => column);
 }
 
-class $$AgentThoughtsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AgentThoughtsTable,
-    AgentThought,
-    $$AgentThoughtsTableFilterComposer,
-    $$AgentThoughtsTableOrderingComposer,
-    $$AgentThoughtsTableAnnotationComposer,
-    $$AgentThoughtsTableCreateCompanionBuilder,
-    $$AgentThoughtsTableUpdateCompanionBuilder,
-    (
-      AgentThought,
-      BaseReferences<_$LocalBrain, $AgentThoughtsTable, AgentThought>,
-    ),
-    AgentThought,
-    PrefetchHooks Function()> {
-  $$AgentThoughtsTableTableManager(_$LocalBrain db, $AgentThoughtsTable table)
-      : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AgentThoughtsTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$AgentThoughtsTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$AgentThoughtsTableAnnotationComposer($db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String> channel = const Value.absent(),
-              Value<String> agent = const Value.absent(),
-              Value<String> thoughtType = const Value.absent(),
-              Value<String> content = const Value.absent(),
-              Value<String?> metadata = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AgentThoughtsCompanion(
-              id: id,
-              timestamp: timestamp,
-              channel: channel,
-              agent: agent,
-              thoughtType: thoughtType,
-              content: content,
-              metadata: metadata,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String> channel = const Value.absent(),
-              required String agent,
-              required String thoughtType,
-              required String content,
-              Value<String?> metadata = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AgentThoughtsCompanion.insert(
-              id: id,
-              timestamp: timestamp,
-              channel: channel,
-              agent: agent,
-              thoughtType: thoughtType,
-              content: content,
-              metadata: metadata,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AgentThoughtsTable, AgentThought>(table),
-                    BaseReferences<_$LocalBrain, $AgentThoughtsTable,
-                        AgentThought>(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
+class $$AgentThoughtsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AgentThoughtsTable,
+          AgentThought,
+          $$AgentThoughtsTableFilterComposer,
+          $$AgentThoughtsTableOrderingComposer,
+          $$AgentThoughtsTableAnnotationComposer,
+          $$AgentThoughtsTableCreateCompanionBuilder,
+          $$AgentThoughtsTableUpdateCompanionBuilder,
+          (
+            AgentThought,
+            BaseReferences<_$LocalBrain, $AgentThoughtsTable, AgentThought>,
           ),
-        );
+          AgentThought,
+          PrefetchHooks Function()
+        > {
+  $$AgentThoughtsTableTableManager(_$LocalBrain db, $AgentThoughtsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AgentThoughtsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AgentThoughtsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AgentThoughtsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<String> agent = const Value.absent(),
+                Value<String> thoughtType = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String?> metadata = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgentThoughtsCompanion(
+                id: id,
+                timestamp: timestamp,
+                channel: channel,
+                agent: agent,
+                thoughtType: thoughtType,
+                content: content,
+                metadata: metadata,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                required String agent,
+                required String thoughtType,
+                required String content,
+                Value<String?> metadata = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgentThoughtsCompanion.insert(
+                id: id,
+                timestamp: timestamp,
+                channel: channel,
+                agent: agent,
+                thoughtType: thoughtType,
+                content: content,
+                metadata: metadata,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AgentThoughtsTable, AgentThought>(table),
+                  BaseReferences<
+                    _$LocalBrain,
+                    $AgentThoughtsTable,
+                    AgentThought
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$AgentThoughtsTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $AgentThoughtsTable,
-    AgentThought,
-    $$AgentThoughtsTableFilterComposer,
-    $$AgentThoughtsTableOrderingComposer,
-    $$AgentThoughtsTableAnnotationComposer,
-    $$AgentThoughtsTableCreateCompanionBuilder,
-    $$AgentThoughtsTableUpdateCompanionBuilder,
-    (
+typedef $$AgentThoughtsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AgentThoughtsTable,
       AgentThought,
-      BaseReferences<_$LocalBrain, $AgentThoughtsTable, AgentThought>,
-    ),
-    AgentThought,
-    PrefetchHooks Function()>;
-typedef $$ConscienceDecisionsTableCreateCompanionBuilder
-    = ConscienceDecisionsCompanion Function({
-  required String id,
-  Value<DateTime> timestamp,
-  required String action,
-  required String riskLevel,
-  Value<String?> verdict,
-  Value<String?> reviewer,
-  Value<String?> reasoning,
-  Value<String> status,
-  Value<int> rowid,
-});
-typedef $$ConscienceDecisionsTableUpdateCompanionBuilder
-    = ConscienceDecisionsCompanion Function({
-  Value<String> id,
-  Value<DateTime> timestamp,
-  Value<String> action,
-  Value<String> riskLevel,
-  Value<String?> verdict,
-  Value<String?> reviewer,
-  Value<String?> reasoning,
-  Value<String> status,
-  Value<int> rowid,
-});
+      $$AgentThoughtsTableFilterComposer,
+      $$AgentThoughtsTableOrderingComposer,
+      $$AgentThoughtsTableAnnotationComposer,
+      $$AgentThoughtsTableCreateCompanionBuilder,
+      $$AgentThoughtsTableUpdateCompanionBuilder,
+      (
+        AgentThought,
+        BaseReferences<_$LocalBrain, $AgentThoughtsTable, AgentThought>,
+      ),
+      AgentThought,
+      PrefetchHooks Function()
+    >;
+typedef $$ConscienceDecisionsTableCreateCompanionBuilder =
+    ConscienceDecisionsCompanion Function({
+      required String id,
+      Value<DateTime> timestamp,
+      required String action,
+      required String riskLevel,
+      Value<String?> verdict,
+      Value<String?> reviewer,
+      Value<String?> reasoning,
+      Value<String> status,
+      Value<int> rowid,
+    });
+typedef $$ConscienceDecisionsTableUpdateCompanionBuilder =
+    ConscienceDecisionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> timestamp,
+      Value<String> action,
+      Value<String> riskLevel,
+      Value<String?> verdict,
+      Value<String?> reviewer,
+      Value<String?> reasoning,
+      Value<String> status,
+      Value<int> rowid,
+    });
 
-final class $$ConscienceDecisionsTableReferences extends BaseReferences<
-    _$LocalBrain, $ConscienceDecisionsTable, ConscienceDecision> {
+final class $$ConscienceDecisionsTableReferences
+    extends
+        BaseReferences<
+          _$LocalBrain,
+          $ConscienceDecisionsTable,
+          ConscienceDecision
+        > {
   $$ConscienceDecisionsTableReferences(
     super.$_db,
     super.$_table,
@@ -26313,12 +26707,10 @@ final class $$ConscienceDecisionsTableReferences extends BaseReferences<
   );
 
   static MultiTypedResultKey<$CoordinatorStatesTable, List<CoordinatorState>>
-      _coordinatorStatesRefsTable(_$LocalBrain db) =>
-          MultiTypedResultKey.fromTable(
-            db.coordinatorStates,
-            aliasName:
-                'conscience_decisions__id__coordinator_states__decision_id',
-          );
+  _coordinatorStatesRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
+    db.coordinatorStates,
+    aliasName: 'conscience_decisions__id__coordinator_states__decision_id',
+  );
 
   $$CoordinatorStatesTableProcessedTableManager get coordinatorStatesRefs {
     final manager = $$CoordinatorStatesTableTableManager(
@@ -26345,44 +26737,44 @@ class $$ConscienceDecisionsTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get action => $composableBuilder(
-        column: $table.action,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get riskLevel => $composableBuilder(
-        column: $table.riskLevel,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.riskLevel,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get verdict => $composableBuilder(
-        column: $table.verdict,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.verdict,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get reviewer => $composableBuilder(
-        column: $table.reviewer,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.reviewer,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get reasoning => $composableBuilder(
-        column: $table.reasoning,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.reasoning,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
   Expression<bool> coordinatorStatesRefs(
     Expression<bool> Function($$CoordinatorStatesTableFilterComposer f) f,
@@ -26392,18 +26784,19 @@ class $$ConscienceDecisionsTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.coordinatorStates,
       getReferencedColumn: (t) => t.decisionId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$CoordinatorStatesTableFilterComposer(
-        $db: $db,
-        $table: $db.coordinatorStates,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CoordinatorStatesTableFilterComposer(
+            $db: $db,
+            $table: $db.coordinatorStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -26419,44 +26812,44 @@ class $$ConscienceDecisionsTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get action => $composableBuilder(
-        column: $table.action,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get riskLevel => $composableBuilder(
-        column: $table.riskLevel,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.riskLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get verdict => $composableBuilder(
-        column: $table.verdict,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.verdict,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get reviewer => $composableBuilder(
-        column: $table.reviewer,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.reviewer,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get reasoning => $composableBuilder(
-        column: $table.reasoning,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.reasoning,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ConscienceDecisionsTableAnnotationComposer
@@ -26497,189 +26890,195 @@ class $$ConscienceDecisionsTableAnnotationComposer
   ) {
     final $$CoordinatorStatesTableAnnotationComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.coordinatorStates,
-      getReferencedColumn: (t) => t.decisionId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$CoordinatorStatesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.coordinatorStates,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.coordinatorStates,
+          getReferencedColumn: (t) => t.decisionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CoordinatorStatesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.coordinatorStates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
 
-class $$ConscienceDecisionsTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $ConscienceDecisionsTable,
-    ConscienceDecision,
-    $$ConscienceDecisionsTableFilterComposer,
-    $$ConscienceDecisionsTableOrderingComposer,
-    $$ConscienceDecisionsTableAnnotationComposer,
-    $$ConscienceDecisionsTableCreateCompanionBuilder,
-    $$ConscienceDecisionsTableUpdateCompanionBuilder,
-    (ConscienceDecision, $$ConscienceDecisionsTableReferences),
-    ConscienceDecision,
-    PrefetchHooks Function({bool coordinatorStatesRefs})> {
+class $$ConscienceDecisionsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $ConscienceDecisionsTable,
+          ConscienceDecision,
+          $$ConscienceDecisionsTableFilterComposer,
+          $$ConscienceDecisionsTableOrderingComposer,
+          $$ConscienceDecisionsTableAnnotationComposer,
+          $$ConscienceDecisionsTableCreateCompanionBuilder,
+          $$ConscienceDecisionsTableUpdateCompanionBuilder,
+          (ConscienceDecision, $$ConscienceDecisionsTableReferences),
+          ConscienceDecision,
+          PrefetchHooks Function({bool coordinatorStatesRefs})
+        > {
   $$ConscienceDecisionsTableTableManager(
     _$LocalBrain db,
     $ConscienceDecisionsTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$ConscienceDecisionsTableFilterComposer(
-                    $db: db, $table: table),
-            createOrderingComposer: () =>
-                $$ConscienceDecisionsTableOrderingComposer(
-              $db: db,
-              $table: table,
-            ),
-            createComputedFieldComposer: () =>
-                $$ConscienceDecisionsTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<String> action = const Value.absent(),
-              Value<String> riskLevel = const Value.absent(),
-              Value<String?> verdict = const Value.absent(),
-              Value<String?> reviewer = const Value.absent(),
-              Value<String?> reasoning = const Value.absent(),
-              Value<String> status = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ConscienceDecisionsCompanion(
-              id: id,
-              timestamp: timestamp,
-              action: action,
-              riskLevel: riskLevel,
-              verdict: verdict,
-              reviewer: reviewer,
-              reasoning: reasoning,
-              status: status,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              Value<DateTime> timestamp = const Value.absent(),
-              required String action,
-              required String riskLevel,
-              Value<String?> verdict = const Value.absent(),
-              Value<String?> reviewer = const Value.absent(),
-              Value<String?> reasoning = const Value.absent(),
-              Value<String> status = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                ConscienceDecisionsCompanion.insert(
-              id: id,
-              timestamp: timestamp,
-              action: action,
-              riskLevel: riskLevel,
-              verdict: verdict,
-              reviewer: reviewer,
-              reasoning: reasoning,
-              status: status,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$ConscienceDecisionsTable, ConscienceDecision>(
-                      table,
-                    ),
-                    $$ConscienceDecisionsTableReferences(db, table, e),
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConscienceDecisionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConscienceDecisionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ConscienceDecisionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String> riskLevel = const Value.absent(),
+                Value<String?> verdict = const Value.absent(),
+                Value<String?> reviewer = const Value.absent(),
+                Value<String?> reasoning = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConscienceDecisionsCompanion(
+                id: id,
+                timestamp: timestamp,
+                action: action,
+                riskLevel: riskLevel,
+                verdict: verdict,
+                reviewer: reviewer,
+                reasoning: reasoning,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> timestamp = const Value.absent(),
+                required String action,
+                required String riskLevel,
+                Value<String?> verdict = const Value.absent(),
+                Value<String?> reviewer = const Value.absent(),
+                Value<String?> reasoning = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConscienceDecisionsCompanion.insert(
+                id: id,
+                timestamp: timestamp,
+                action: action,
+                riskLevel: riskLevel,
+                verdict: verdict,
+                reviewer: reviewer,
+                reasoning: reasoning,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConscienceDecisionsTable, ConscienceDecision>(
+                    table,
                   ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({coordinatorStatesRefs = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [
-                  if (coordinatorStatesRefs) db.coordinatorStates,
-                ],
-                addJoins: null,
-                getPrefetchedDataCallback: (items) async {
-                  return [
-                    if (coordinatorStatesRefs)
-                      await $_getPrefetchedDataByColumns<
-                          ConscienceDecision,
-                          $ConscienceDecisionsTable,
-                          CoordinatorState,
-                          $CoordinatorStatesTable>(
-                        currentTable: table,
-                        referencedTable: $$ConscienceDecisionsTableReferences
-                            ._coordinatorStatesRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$ConscienceDecisionsTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).coordinatorStatesRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'decision_id',
-                        typedResults: items,
-                      ),
-                  ];
-                },
-              );
-            },
-          ),
-        );
+                  $$ConscienceDecisionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({coordinatorStatesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (coordinatorStatesRefs) db.coordinatorStates,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (coordinatorStatesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      ConscienceDecision,
+                      $ConscienceDecisionsTable,
+                      CoordinatorState,
+                      $CoordinatorStatesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ConscienceDecisionsTableReferences
+                          ._coordinatorStatesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ConscienceDecisionsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).coordinatorStatesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'decision_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$ConscienceDecisionsTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $ConscienceDecisionsTable,
-    ConscienceDecision,
-    $$ConscienceDecisionsTableFilterComposer,
-    $$ConscienceDecisionsTableOrderingComposer,
-    $$ConscienceDecisionsTableAnnotationComposer,
-    $$ConscienceDecisionsTableCreateCompanionBuilder,
-    $$ConscienceDecisionsTableUpdateCompanionBuilder,
-    (ConscienceDecision, $$ConscienceDecisionsTableReferences),
-    ConscienceDecision,
-    PrefetchHooks Function({bool coordinatorStatesRefs})>;
-typedef $$AgentIdentitiesTableCreateCompanionBuilder = AgentIdentitiesCompanion
-    Function({
-  required String id,
-  required String name,
-  Value<String> role,
-  Value<String?> personalityTraits,
-  Value<String?> systemPrompt,
-  Value<String?> capabilities,
-  Value<String?> avatarConfig,
-  Value<bool> isActive,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
-typedef $$AgentIdentitiesTableUpdateCompanionBuilder = AgentIdentitiesCompanion
-    Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> role,
-  Value<String?> personalityTraits,
-  Value<String?> systemPrompt,
-  Value<String?> capabilities,
-  Value<String?> avatarConfig,
-  Value<bool> isActive,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<int> rowid,
-});
+typedef $$ConscienceDecisionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $ConscienceDecisionsTable,
+      ConscienceDecision,
+      $$ConscienceDecisionsTableFilterComposer,
+      $$ConscienceDecisionsTableOrderingComposer,
+      $$ConscienceDecisionsTableAnnotationComposer,
+      $$ConscienceDecisionsTableCreateCompanionBuilder,
+      $$ConscienceDecisionsTableUpdateCompanionBuilder,
+      (ConscienceDecision, $$ConscienceDecisionsTableReferences),
+      ConscienceDecision,
+      PrefetchHooks Function({bool coordinatorStatesRefs})
+    >;
+typedef $$AgentIdentitiesTableCreateCompanionBuilder =
+    AgentIdentitiesCompanion Function({
+      required String id,
+      required String name,
+      Value<String> role,
+      Value<String?> personalityTraits,
+      Value<String?> systemPrompt,
+      Value<String?> capabilities,
+      Value<String?> avatarConfig,
+      Value<bool> isActive,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$AgentIdentitiesTableUpdateCompanionBuilder =
+    AgentIdentitiesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> role,
+      Value<String?> personalityTraits,
+      Value<String?> systemPrompt,
+      Value<String?> capabilities,
+      Value<String?> avatarConfig,
+      Value<bool> isActive,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
 
 class $$AgentIdentitiesTableFilterComposer
     extends Composer<_$LocalBrain, $AgentIdentitiesTable> {
@@ -26691,54 +27090,54 @@ class $$AgentIdentitiesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get role => $composableBuilder(
-        column: $table.role,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get personalityTraits => $composableBuilder(
-        column: $table.personalityTraits,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.personalityTraits,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get systemPrompt => $composableBuilder(
-        column: $table.systemPrompt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.systemPrompt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get capabilities => $composableBuilder(
-        column: $table.capabilities,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.capabilities,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get avatarConfig => $composableBuilder(
-        column: $table.avatarConfig,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.avatarConfig,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get isActive => $composableBuilder(
-        column: $table.isActive,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AgentIdentitiesTableOrderingComposer
@@ -26751,54 +27150,54 @@ class $$AgentIdentitiesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get name => $composableBuilder(
-        column: $table.name,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get role => $composableBuilder(
-        column: $table.role,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get personalityTraits => $composableBuilder(
-        column: $table.personalityTraits,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.personalityTraits,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get systemPrompt => $composableBuilder(
-        column: $table.systemPrompt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.systemPrompt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get capabilities => $composableBuilder(
-        column: $table.capabilities,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.capabilities,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get avatarConfig => $composableBuilder(
-        column: $table.avatarConfig,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.avatarConfig,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get isActive => $composableBuilder(
-        column: $table.isActive,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AgentIdentitiesTableAnnotationComposer
@@ -26820,24 +27219,24 @@ class $$AgentIdentitiesTableAnnotationComposer
       $composableBuilder(column: $table.role, builder: (column) => column);
 
   GeneratedColumn<String> get personalityTraits => $composableBuilder(
-        column: $table.personalityTraits,
-        builder: (column) => column,
-      );
+    column: $table.personalityTraits,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get systemPrompt => $composableBuilder(
-        column: $table.systemPrompt,
-        builder: (column) => column,
-      );
+    column: $table.systemPrompt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get capabilities => $composableBuilder(
-        column: $table.capabilities,
-        builder: (column) => column,
-      );
+    column: $table.capabilities,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get avatarConfig => $composableBuilder(
-        column: $table.avatarConfig,
-        builder: (column) => column,
-      );
+    column: $table.avatarConfig,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
@@ -26849,161 +27248,173 @@ class $$AgentIdentitiesTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$AgentIdentitiesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $AgentIdentitiesTable,
-    AgentIdentity,
-    $$AgentIdentitiesTableFilterComposer,
-    $$AgentIdentitiesTableOrderingComposer,
-    $$AgentIdentitiesTableAnnotationComposer,
-    $$AgentIdentitiesTableCreateCompanionBuilder,
-    $$AgentIdentitiesTableUpdateCompanionBuilder,
-    (
-      AgentIdentity,
-      BaseReferences<_$LocalBrain, $AgentIdentitiesTable, AgentIdentity>,
-    ),
-    AgentIdentity,
-    PrefetchHooks Function()> {
+class $$AgentIdentitiesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $AgentIdentitiesTable,
+          AgentIdentity,
+          $$AgentIdentitiesTableFilterComposer,
+          $$AgentIdentitiesTableOrderingComposer,
+          $$AgentIdentitiesTableAnnotationComposer,
+          $$AgentIdentitiesTableCreateCompanionBuilder,
+          $$AgentIdentitiesTableUpdateCompanionBuilder,
+          (
+            AgentIdentity,
+            BaseReferences<_$LocalBrain, $AgentIdentitiesTable, AgentIdentity>,
+          ),
+          AgentIdentity,
+          PrefetchHooks Function()
+        > {
   $$AgentIdentitiesTableTableManager(
     _$LocalBrain db,
     $AgentIdentitiesTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$AgentIdentitiesTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$AgentIdentitiesTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$AgentIdentitiesTableAnnotationComposer(
-                    $db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> name = const Value.absent(),
-              Value<String> role = const Value.absent(),
-              Value<String?> personalityTraits = const Value.absent(),
-              Value<String?> systemPrompt = const Value.absent(),
-              Value<String?> capabilities = const Value.absent(),
-              Value<String?> avatarConfig = const Value.absent(),
-              Value<bool> isActive = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AgentIdentitiesCompanion(
-              id: id,
-              name: name,
-              role: role,
-              personalityTraits: personalityTraits,
-              systemPrompt: systemPrompt,
-              capabilities: capabilities,
-              avatarConfig: avatarConfig,
-              isActive: isActive,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String name,
-              Value<String> role = const Value.absent(),
-              Value<String?> personalityTraits = const Value.absent(),
-              Value<String?> systemPrompt = const Value.absent(),
-              Value<String?> capabilities = const Value.absent(),
-              Value<String?> avatarConfig = const Value.absent(),
-              Value<bool> isActive = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                AgentIdentitiesCompanion.insert(
-              id: id,
-              name: name,
-              role: role,
-              personalityTraits: personalityTraits,
-              systemPrompt: systemPrompt,
-              capabilities: capabilities,
-              avatarConfig: avatarConfig,
-              isActive: isActive,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$AgentIdentitiesTable, AgentIdentity>(table),
-                    BaseReferences<_$LocalBrain, $AgentIdentitiesTable,
-                        AgentIdentity>(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: null,
-          ),
-        );
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AgentIdentitiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AgentIdentitiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AgentIdentitiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String?> personalityTraits = const Value.absent(),
+                Value<String?> systemPrompt = const Value.absent(),
+                Value<String?> capabilities = const Value.absent(),
+                Value<String?> avatarConfig = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgentIdentitiesCompanion(
+                id: id,
+                name: name,
+                role: role,
+                personalityTraits: personalityTraits,
+                systemPrompt: systemPrompt,
+                capabilities: capabilities,
+                avatarConfig: avatarConfig,
+                isActive: isActive,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String> role = const Value.absent(),
+                Value<String?> personalityTraits = const Value.absent(),
+                Value<String?> systemPrompt = const Value.absent(),
+                Value<String?> capabilities = const Value.absent(),
+                Value<String?> avatarConfig = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AgentIdentitiesCompanion.insert(
+                id: id,
+                name: name,
+                role: role,
+                personalityTraits: personalityTraits,
+                systemPrompt: systemPrompt,
+                capabilities: capabilities,
+                avatarConfig: avatarConfig,
+                isActive: isActive,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AgentIdentitiesTable, AgentIdentity>(table),
+                  BaseReferences<
+                    _$LocalBrain,
+                    $AgentIdentitiesTable,
+                    AgentIdentity
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
 }
 
-typedef $$AgentIdentitiesTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $AgentIdentitiesTable,
-    AgentIdentity,
-    $$AgentIdentitiesTableFilterComposer,
-    $$AgentIdentitiesTableOrderingComposer,
-    $$AgentIdentitiesTableAnnotationComposer,
-    $$AgentIdentitiesTableCreateCompanionBuilder,
-    $$AgentIdentitiesTableUpdateCompanionBuilder,
-    (
+typedef $$AgentIdentitiesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $AgentIdentitiesTable,
       AgentIdentity,
-      BaseReferences<_$LocalBrain, $AgentIdentitiesTable, AgentIdentity>,
-    ),
-    AgentIdentity,
-    PrefetchHooks Function()>;
-typedef $$CoordinatorStatesTableCreateCompanionBuilder
-    = CoordinatorStatesCompanion Function({
-  required String id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  required String decisionId,
-  required String action,
-  required String riskLevel,
-  Value<String> status,
-  Value<String?> consensusVerdict,
-  Value<String?> consensusReasoning,
-  Value<String?> conflictType,
-  Value<String?> resolutionStrategy,
-  Value<String?> resolvedBy,
-  Value<int> totalVotes,
-  Value<int> approveCount,
-  Value<int> questionCount,
-  Value<int> holdCount,
-  Value<int> denyCount,
-  Value<int> rowid,
-});
-typedef $$CoordinatorStatesTableUpdateCompanionBuilder
-    = CoordinatorStatesCompanion Function({
-  Value<String> id,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<String> decisionId,
-  Value<String> action,
-  Value<String> riskLevel,
-  Value<String> status,
-  Value<String?> consensusVerdict,
-  Value<String?> consensusReasoning,
-  Value<String?> conflictType,
-  Value<String?> resolutionStrategy,
-  Value<String?> resolvedBy,
-  Value<int> totalVotes,
-  Value<int> approveCount,
-  Value<int> questionCount,
-  Value<int> holdCount,
-  Value<int> denyCount,
-  Value<int> rowid,
-});
+      $$AgentIdentitiesTableFilterComposer,
+      $$AgentIdentitiesTableOrderingComposer,
+      $$AgentIdentitiesTableAnnotationComposer,
+      $$AgentIdentitiesTableCreateCompanionBuilder,
+      $$AgentIdentitiesTableUpdateCompanionBuilder,
+      (
+        AgentIdentity,
+        BaseReferences<_$LocalBrain, $AgentIdentitiesTable, AgentIdentity>,
+      ),
+      AgentIdentity,
+      PrefetchHooks Function()
+    >;
+typedef $$CoordinatorStatesTableCreateCompanionBuilder =
+    CoordinatorStatesCompanion Function({
+      required String id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      required String decisionId,
+      required String action,
+      required String riskLevel,
+      Value<String> status,
+      Value<String?> consensusVerdict,
+      Value<String?> consensusReasoning,
+      Value<String?> conflictType,
+      Value<String?> resolutionStrategy,
+      Value<String?> resolvedBy,
+      Value<int> totalVotes,
+      Value<int> approveCount,
+      Value<int> questionCount,
+      Value<int> holdCount,
+      Value<int> denyCount,
+      Value<int> rowid,
+    });
+typedef $$CoordinatorStatesTableUpdateCompanionBuilder =
+    CoordinatorStatesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> decisionId,
+      Value<String> action,
+      Value<String> riskLevel,
+      Value<String> status,
+      Value<String?> consensusVerdict,
+      Value<String?> consensusReasoning,
+      Value<String?> conflictType,
+      Value<String?> resolutionStrategy,
+      Value<String?> resolvedBy,
+      Value<int> totalVotes,
+      Value<int> approveCount,
+      Value<int> questionCount,
+      Value<int> holdCount,
+      Value<int> denyCount,
+      Value<int> rowid,
+    });
 
-final class $$CoordinatorStatesTableReferences extends BaseReferences<
-    _$LocalBrain, $CoordinatorStatesTable, CoordinatorState> {
+final class $$CoordinatorStatesTableReferences
+    extends
+        BaseReferences<
+          _$LocalBrain,
+          $CoordinatorStatesTable,
+          CoordinatorState
+        > {
   $$CoordinatorStatesTableReferences(
     super.$_db,
     super.$_table,
@@ -27029,12 +27440,10 @@ final class $$CoordinatorStatesTableReferences extends BaseReferences<
   }
 
   static MultiTypedResultKey<$CoordinatorVotesTable, List<CoordinatorVote>>
-      _coordinatorVotesRefsTable(_$LocalBrain db) =>
-          MultiTypedResultKey.fromTable(
-            db.coordinatorVotes,
-            aliasName:
-                'coordinator_states__id__coordinator_votes__coordinator_id',
-          );
+  _coordinatorVotesRefsTable(_$LocalBrain db) => MultiTypedResultKey.fromTable(
+    db.coordinatorVotes,
+    aliasName: 'coordinator_states__id__coordinator_votes__coordinator_id',
+  );
 
   $$CoordinatorVotesTableProcessedTableManager get coordinatorVotesRefs {
     final manager = $$CoordinatorVotesTableTableManager(
@@ -27061,84 +27470,84 @@ class $$CoordinatorStatesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get action => $composableBuilder(
-        column: $table.action,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get riskLevel => $composableBuilder(
-        column: $table.riskLevel,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.riskLevel,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get consensusVerdict => $composableBuilder(
-        column: $table.consensusVerdict,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.consensusVerdict,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get consensusReasoning => $composableBuilder(
-        column: $table.consensusReasoning,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.consensusReasoning,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get conflictType => $composableBuilder(
-        column: $table.conflictType,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.conflictType,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get resolutionStrategy => $composableBuilder(
-        column: $table.resolutionStrategy,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.resolutionStrategy,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get resolvedBy => $composableBuilder(
-        column: $table.resolvedBy,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.resolvedBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get totalVotes => $composableBuilder(
-        column: $table.totalVotes,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.totalVotes,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get approveCount => $composableBuilder(
-        column: $table.approveCount,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.approveCount,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get questionCount => $composableBuilder(
-        column: $table.questionCount,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.questionCount,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get holdCount => $composableBuilder(
-        column: $table.holdCount,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.holdCount,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<int> get denyCount => $composableBuilder(
-        column: $table.denyCount,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.denyCount,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$ConscienceDecisionsTableFilterComposer get decisionId {
     final $$ConscienceDecisionsTableFilterComposer composer = $composerBuilder(
@@ -27146,18 +27555,19 @@ class $$CoordinatorStatesTableFilterComposer
       getCurrentColumn: (t) => t.decisionId,
       referencedTable: $db.conscienceDecisions,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConscienceDecisionsTableFilterComposer(
-        $db: $db,
-        $table: $db.conscienceDecisions,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConscienceDecisionsTableFilterComposer(
+            $db: $db,
+            $table: $db.conscienceDecisions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -27170,18 +27580,19 @@ class $$CoordinatorStatesTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.coordinatorVotes,
       getReferencedColumn: (t) => t.coordinatorId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$CoordinatorVotesTableFilterComposer(
-        $db: $db,
-        $table: $db.coordinatorVotes,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CoordinatorVotesTableFilterComposer(
+            $db: $db,
+            $table: $db.coordinatorVotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
@@ -27197,105 +27608,106 @@ class $$CoordinatorStatesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-        column: $table.createdAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-        column: $table.updatedAt,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get action => $composableBuilder(
-        column: $table.action,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get riskLevel => $composableBuilder(
-        column: $table.riskLevel,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.riskLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get status => $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get consensusVerdict => $composableBuilder(
-        column: $table.consensusVerdict,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.consensusVerdict,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get consensusReasoning => $composableBuilder(
-        column: $table.consensusReasoning,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.consensusReasoning,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get conflictType => $composableBuilder(
-        column: $table.conflictType,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.conflictType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get resolutionStrategy => $composableBuilder(
-        column: $table.resolutionStrategy,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.resolutionStrategy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get resolvedBy => $composableBuilder(
-        column: $table.resolvedBy,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.resolvedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get totalVotes => $composableBuilder(
-        column: $table.totalVotes,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.totalVotes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get approveCount => $composableBuilder(
-        column: $table.approveCount,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.approveCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get questionCount => $composableBuilder(
-        column: $table.questionCount,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.questionCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get holdCount => $composableBuilder(
-        column: $table.holdCount,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.holdCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get denyCount => $composableBuilder(
-        column: $table.denyCount,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.denyCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$ConscienceDecisionsTableOrderingComposer get decisionId {
     final $$ConscienceDecisionsTableOrderingComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.decisionId,
-      referencedTable: $db.conscienceDecisions,
-      getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConscienceDecisionsTableOrderingComposer(
-        $db: $db,
-        $table: $db.conscienceDecisions,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.decisionId,
+          referencedTable: $db.conscienceDecisions,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ConscienceDecisionsTableOrderingComposer(
+                $db: $db,
+                $table: $db.conscienceDecisions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return composer;
   }
 }
@@ -27328,44 +27740,44 @@ class $$CoordinatorStatesTableAnnotationComposer
       $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumn<String> get consensusVerdict => $composableBuilder(
-        column: $table.consensusVerdict,
-        builder: (column) => column,
-      );
+    column: $table.consensusVerdict,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get consensusReasoning => $composableBuilder(
-        column: $table.consensusReasoning,
-        builder: (column) => column,
-      );
+    column: $table.consensusReasoning,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get conflictType => $composableBuilder(
-        column: $table.conflictType,
-        builder: (column) => column,
-      );
+    column: $table.conflictType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get resolutionStrategy => $composableBuilder(
-        column: $table.resolutionStrategy,
-        builder: (column) => column,
-      );
+    column: $table.resolutionStrategy,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get resolvedBy => $composableBuilder(
-        column: $table.resolvedBy,
-        builder: (column) => column,
-      );
+    column: $table.resolvedBy,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get totalVotes => $composableBuilder(
-        column: $table.totalVotes,
-        builder: (column) => column,
-      );
+    column: $table.totalVotes,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get approveCount => $composableBuilder(
-        column: $table.approveCount,
-        builder: (column) => column,
-      );
+    column: $table.approveCount,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get questionCount => $composableBuilder(
-        column: $table.questionCount,
-        builder: (column) => column,
-      );
+    column: $table.questionCount,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get holdCount =>
       $composableBuilder(column: $table.holdCount, builder: (column) => column);
@@ -27376,23 +27788,24 @@ class $$CoordinatorStatesTableAnnotationComposer
   $$ConscienceDecisionsTableAnnotationComposer get decisionId {
     final $$ConscienceDecisionsTableAnnotationComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.decisionId,
-      referencedTable: $db.conscienceDecisions,
-      getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$ConscienceDecisionsTableAnnotationComposer(
-        $db: $db,
-        $table: $db.conscienceDecisions,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.decisionId,
+          referencedTable: $db.conscienceDecisions,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ConscienceDecisionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.conscienceDecisions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return composer;
   }
 
@@ -27404,239 +27817,248 @@ class $$CoordinatorStatesTableAnnotationComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.coordinatorVotes,
       getReferencedColumn: (t) => t.coordinatorId,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$CoordinatorVotesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.coordinatorVotes,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CoordinatorVotesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.coordinatorVotes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return f(composer);
   }
 }
 
-class $$CoordinatorStatesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $CoordinatorStatesTable,
-    CoordinatorState,
-    $$CoordinatorStatesTableFilterComposer,
-    $$CoordinatorStatesTableOrderingComposer,
-    $$CoordinatorStatesTableAnnotationComposer,
-    $$CoordinatorStatesTableCreateCompanionBuilder,
-    $$CoordinatorStatesTableUpdateCompanionBuilder,
-    (CoordinatorState, $$CoordinatorStatesTableReferences),
-    CoordinatorState,
-    PrefetchHooks Function({bool decisionId, bool coordinatorVotesRefs})> {
+class $$CoordinatorStatesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $CoordinatorStatesTable,
+          CoordinatorState,
+          $$CoordinatorStatesTableFilterComposer,
+          $$CoordinatorStatesTableOrderingComposer,
+          $$CoordinatorStatesTableAnnotationComposer,
+          $$CoordinatorStatesTableCreateCompanionBuilder,
+          $$CoordinatorStatesTableUpdateCompanionBuilder,
+          (CoordinatorState, $$CoordinatorStatesTableReferences),
+          CoordinatorState,
+          PrefetchHooks Function({bool decisionId, bool coordinatorVotesRefs})
+        > {
   $$CoordinatorStatesTableTableManager(
     _$LocalBrain db,
     $CoordinatorStatesTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$CoordinatorStatesTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$CoordinatorStatesTableOrderingComposer(
-                    $db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$CoordinatorStatesTableAnnotationComposer(
-              $db: db,
-              $table: table,
-            ),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              Value<String> decisionId = const Value.absent(),
-              Value<String> action = const Value.absent(),
-              Value<String> riskLevel = const Value.absent(),
-              Value<String> status = const Value.absent(),
-              Value<String?> consensusVerdict = const Value.absent(),
-              Value<String?> consensusReasoning = const Value.absent(),
-              Value<String?> conflictType = const Value.absent(),
-              Value<String?> resolutionStrategy = const Value.absent(),
-              Value<String?> resolvedBy = const Value.absent(),
-              Value<int> totalVotes = const Value.absent(),
-              Value<int> approveCount = const Value.absent(),
-              Value<int> questionCount = const Value.absent(),
-              Value<int> holdCount = const Value.absent(),
-              Value<int> denyCount = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                CoordinatorStatesCompanion(
-              id: id,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              decisionId: decisionId,
-              action: action,
-              riskLevel: riskLevel,
-              status: status,
-              consensusVerdict: consensusVerdict,
-              consensusReasoning: consensusReasoning,
-              conflictType: conflictType,
-              resolutionStrategy: resolutionStrategy,
-              resolvedBy: resolvedBy,
-              totalVotes: totalVotes,
-              approveCount: approveCount,
-              questionCount: questionCount,
-              holdCount: holdCount,
-              denyCount: denyCount,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              Value<DateTime> createdAt = const Value.absent(),
-              Value<DateTime> updatedAt = const Value.absent(),
-              required String decisionId,
-              required String action,
-              required String riskLevel,
-              Value<String> status = const Value.absent(),
-              Value<String?> consensusVerdict = const Value.absent(),
-              Value<String?> consensusReasoning = const Value.absent(),
-              Value<String?> conflictType = const Value.absent(),
-              Value<String?> resolutionStrategy = const Value.absent(),
-              Value<String?> resolvedBy = const Value.absent(),
-              Value<int> totalVotes = const Value.absent(),
-              Value<int> approveCount = const Value.absent(),
-              Value<int> questionCount = const Value.absent(),
-              Value<int> holdCount = const Value.absent(),
-              Value<int> denyCount = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                CoordinatorStatesCompanion.insert(
-              id: id,
-              createdAt: createdAt,
-              updatedAt: updatedAt,
-              decisionId: decisionId,
-              action: action,
-              riskLevel: riskLevel,
-              status: status,
-              consensusVerdict: consensusVerdict,
-              consensusReasoning: consensusReasoning,
-              conflictType: conflictType,
-              resolutionStrategy: resolutionStrategy,
-              resolvedBy: resolvedBy,
-              totalVotes: totalVotes,
-              approveCount: approveCount,
-              questionCount: questionCount,
-              holdCount: holdCount,
-              denyCount: denyCount,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$CoordinatorStatesTable, CoordinatorState>(
-                        table),
-                    $$CoordinatorStatesTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: (
-                {decisionId = false, coordinatorVotesRefs = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [
-                  if (coordinatorVotesRefs) db.coordinatorVotes,
-                ],
-                addJoins: <
-                    T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (decisionId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.decisionId,
-                      referencedTable: $$CoordinatorStatesTableReferences
-                          ._decisionIdTable(db),
-                      referencedColumn: $$CoordinatorStatesTableReferences
-                          ._decisionIdTable(db)
-                          .id,
-                    ) as T;
-                  }
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CoordinatorStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CoordinatorStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CoordinatorStatesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> decisionId = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String> riskLevel = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> consensusVerdict = const Value.absent(),
+                Value<String?> consensusReasoning = const Value.absent(),
+                Value<String?> conflictType = const Value.absent(),
+                Value<String?> resolutionStrategy = const Value.absent(),
+                Value<String?> resolvedBy = const Value.absent(),
+                Value<int> totalVotes = const Value.absent(),
+                Value<int> approveCount = const Value.absent(),
+                Value<int> questionCount = const Value.absent(),
+                Value<int> holdCount = const Value.absent(),
+                Value<int> denyCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CoordinatorStatesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                decisionId: decisionId,
+                action: action,
+                riskLevel: riskLevel,
+                status: status,
+                consensusVerdict: consensusVerdict,
+                consensusReasoning: consensusReasoning,
+                conflictType: conflictType,
+                resolutionStrategy: resolutionStrategy,
+                resolvedBy: resolvedBy,
+                totalVotes: totalVotes,
+                approveCount: approveCount,
+                questionCount: questionCount,
+                holdCount: holdCount,
+                denyCount: denyCount,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required String decisionId,
+                required String action,
+                required String riskLevel,
+                Value<String> status = const Value.absent(),
+                Value<String?> consensusVerdict = const Value.absent(),
+                Value<String?> consensusReasoning = const Value.absent(),
+                Value<String?> conflictType = const Value.absent(),
+                Value<String?> resolutionStrategy = const Value.absent(),
+                Value<String?> resolvedBy = const Value.absent(),
+                Value<int> totalVotes = const Value.absent(),
+                Value<int> approveCount = const Value.absent(),
+                Value<int> questionCount = const Value.absent(),
+                Value<int> holdCount = const Value.absent(),
+                Value<int> denyCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CoordinatorStatesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                decisionId: decisionId,
+                action: action,
+                riskLevel: riskLevel,
+                status: status,
+                consensusVerdict: consensusVerdict,
+                consensusReasoning: consensusReasoning,
+                conflictType: conflictType,
+                resolutionStrategy: resolutionStrategy,
+                resolvedBy: resolvedBy,
+                totalVotes: totalVotes,
+                approveCount: approveCount,
+                questionCount: questionCount,
+                holdCount: holdCount,
+                denyCount: denyCount,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CoordinatorStatesTable, CoordinatorState>(table),
+                  $$CoordinatorStatesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({decisionId = false, coordinatorVotesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (coordinatorVotesRefs) db.coordinatorVotes,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (decisionId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.decisionId,
+                            referencedTable: $$CoordinatorStatesTableReferences
+                                ._decisionIdTable(db),
+                            referencedColumn: $$CoordinatorStatesTableReferences
+                                ._decisionIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [
-                    if (coordinatorVotesRefs)
-                      await $_getPrefetchedDataByColumns<
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (coordinatorVotesRefs)
+                        await $_getPrefetchedDataByColumns<
                           CoordinatorState,
                           $CoordinatorStatesTable,
                           CoordinatorVote,
-                          $CoordinatorVotesTable>(
-                        currentTable: table,
-                        referencedTable: $$CoordinatorStatesTableReferences
-                            ._coordinatorVotesRefsTable(db),
-                        managerFromTypedResult: (p0) =>
-                            $$CoordinatorStatesTableReferences(
-                          db,
-                          table,
-                          p0,
-                        ).coordinatorVotesRefs,
-                        currentColumn: 'id',
-                        referencedColumn: 'coordinator_id',
-                        typedResults: items,
-                      ),
-                  ];
-                },
-              );
-            },
-          ),
-        );
+                          $CoordinatorVotesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CoordinatorStatesTableReferences
+                              ._coordinatorVotesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CoordinatorStatesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).coordinatorVotesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'coordinator_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
 }
 
-typedef $$CoordinatorStatesTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $CoordinatorStatesTable,
-    CoordinatorState,
-    $$CoordinatorStatesTableFilterComposer,
-    $$CoordinatorStatesTableOrderingComposer,
-    $$CoordinatorStatesTableAnnotationComposer,
-    $$CoordinatorStatesTableCreateCompanionBuilder,
-    $$CoordinatorStatesTableUpdateCompanionBuilder,
-    (CoordinatorState, $$CoordinatorStatesTableReferences),
-    CoordinatorState,
-    PrefetchHooks Function({bool decisionId, bool coordinatorVotesRefs})>;
-typedef $$CoordinatorVotesTableCreateCompanionBuilder
-    = CoordinatorVotesCompanion Function({
-  required String id,
-  required String coordinatorId,
-  required String agent,
-  required String vote,
-  Value<String?> reasoning,
-  Value<DateTime> timestamp,
-  Value<int> rowid,
-});
-typedef $$CoordinatorVotesTableUpdateCompanionBuilder
-    = CoordinatorVotesCompanion Function({
-  Value<String> id,
-  Value<String> coordinatorId,
-  Value<String> agent,
-  Value<String> vote,
-  Value<String?> reasoning,
-  Value<DateTime> timestamp,
-  Value<int> rowid,
-});
+typedef $$CoordinatorStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $CoordinatorStatesTable,
+      CoordinatorState,
+      $$CoordinatorStatesTableFilterComposer,
+      $$CoordinatorStatesTableOrderingComposer,
+      $$CoordinatorStatesTableAnnotationComposer,
+      $$CoordinatorStatesTableCreateCompanionBuilder,
+      $$CoordinatorStatesTableUpdateCompanionBuilder,
+      (CoordinatorState, $$CoordinatorStatesTableReferences),
+      CoordinatorState,
+      PrefetchHooks Function({bool decisionId, bool coordinatorVotesRefs})
+    >;
+typedef $$CoordinatorVotesTableCreateCompanionBuilder =
+    CoordinatorVotesCompanion Function({
+      required String id,
+      required String coordinatorId,
+      required String agent,
+      required String vote,
+      Value<String?> reasoning,
+      Value<DateTime> timestamp,
+      Value<int> rowid,
+    });
+typedef $$CoordinatorVotesTableUpdateCompanionBuilder =
+    CoordinatorVotesCompanion Function({
+      Value<String> id,
+      Value<String> coordinatorId,
+      Value<String> agent,
+      Value<String> vote,
+      Value<String?> reasoning,
+      Value<DateTime> timestamp,
+      Value<int> rowid,
+    });
 
-final class $$CoordinatorVotesTableReferences extends BaseReferences<
-    _$LocalBrain, $CoordinatorVotesTable, CoordinatorVote> {
+final class $$CoordinatorVotesTableReferences
+    extends
+        BaseReferences<_$LocalBrain, $CoordinatorVotesTable, CoordinatorVote> {
   $$CoordinatorVotesTableReferences(
     super.$_db,
     super.$_table,
@@ -27672,29 +28094,29 @@ class $$CoordinatorVotesTableFilterComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnFilters<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get agent => $composableBuilder(
-        column: $table.agent,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.agent,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get vote => $composableBuilder(
-        column: $table.vote,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.vote,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get reasoning => $composableBuilder(
-        column: $table.reasoning,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.reasoning,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnFilters(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$CoordinatorStatesTableFilterComposer get coordinatorId {
     final $$CoordinatorStatesTableFilterComposer composer = $composerBuilder(
@@ -27702,18 +28124,19 @@ class $$CoordinatorVotesTableFilterComposer
       getCurrentColumn: (t) => t.coordinatorId,
       referencedTable: $db.coordinatorStates,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$CoordinatorStatesTableFilterComposer(
-        $db: $db,
-        $table: $db.coordinatorStates,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CoordinatorStatesTableFilterComposer(
+            $db: $db,
+            $table: $db.coordinatorStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -27729,29 +28152,29 @@ class $$CoordinatorVotesTableOrderingComposer
     super.$removeJoinBuilderFromRootComposer,
   });
   ColumnOrderings<String> get id => $composableBuilder(
-        column: $table.id,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get agent => $composableBuilder(
-        column: $table.agent,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.agent,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get vote => $composableBuilder(
-        column: $table.vote,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.vote,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get reasoning => $composableBuilder(
-        column: $table.reasoning,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.reasoning,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<DateTime> get timestamp => $composableBuilder(
-        column: $table.timestamp,
-        builder: (column) => ColumnOrderings(column),
-      );
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$CoordinatorStatesTableOrderingComposer get coordinatorId {
     final $$CoordinatorStatesTableOrderingComposer composer = $composerBuilder(
@@ -27759,18 +28182,19 @@ class $$CoordinatorVotesTableOrderingComposer
       getCurrentColumn: (t) => t.coordinatorId,
       referencedTable: $db.coordinatorStates,
       getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$CoordinatorStatesTableOrderingComposer(
-        $db: $db,
-        $table: $db.coordinatorStates,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CoordinatorStatesTableOrderingComposer(
+            $db: $db,
+            $table: $db.coordinatorStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
     );
     return composer;
   }
@@ -27803,149 +28227,157 @@ class $$CoordinatorVotesTableAnnotationComposer
   $$CoordinatorStatesTableAnnotationComposer get coordinatorId {
     final $$CoordinatorStatesTableAnnotationComposer composer =
         $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.coordinatorId,
-      referencedTable: $db.coordinatorStates,
-      getReferencedColumn: (t) => t.id,
-      builder: (
-        joinBuilder, {
-        $addJoinBuilderToRootComposer,
-        $removeJoinBuilderFromRootComposer,
-      }) =>
-          $$CoordinatorStatesTableAnnotationComposer(
-        $db: $db,
-        $table: $db.coordinatorStates,
-        $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-        joinBuilder: joinBuilder,
-        $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
-      ),
-    );
+          composer: this,
+          getCurrentColumn: (t) => t.coordinatorId,
+          referencedTable: $db.coordinatorStates,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CoordinatorStatesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.coordinatorStates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return composer;
   }
 }
 
-class $$CoordinatorVotesTableTableManager extends RootTableManager<
-    _$LocalBrain,
-    $CoordinatorVotesTable,
-    CoordinatorVote,
-    $$CoordinatorVotesTableFilterComposer,
-    $$CoordinatorVotesTableOrderingComposer,
-    $$CoordinatorVotesTableAnnotationComposer,
-    $$CoordinatorVotesTableCreateCompanionBuilder,
-    $$CoordinatorVotesTableUpdateCompanionBuilder,
-    (CoordinatorVote, $$CoordinatorVotesTableReferences),
-    CoordinatorVote,
-    PrefetchHooks Function({bool coordinatorId})> {
+class $$CoordinatorVotesTableTableManager
+    extends
+        RootTableManager<
+          _$LocalBrain,
+          $CoordinatorVotesTable,
+          CoordinatorVote,
+          $$CoordinatorVotesTableFilterComposer,
+          $$CoordinatorVotesTableOrderingComposer,
+          $$CoordinatorVotesTableAnnotationComposer,
+          $$CoordinatorVotesTableCreateCompanionBuilder,
+          $$CoordinatorVotesTableUpdateCompanionBuilder,
+          (CoordinatorVote, $$CoordinatorVotesTableReferences),
+          CoordinatorVote,
+          PrefetchHooks Function({bool coordinatorId})
+        > {
   $$CoordinatorVotesTableTableManager(
     _$LocalBrain db,
     $CoordinatorVotesTable table,
   ) : super(
-          TableManagerState(
-            db: db,
-            table: table,
-            createFilteringComposer: () =>
-                $$CoordinatorVotesTableFilterComposer($db: db, $table: table),
-            createOrderingComposer: () =>
-                $$CoordinatorVotesTableOrderingComposer($db: db, $table: table),
-            createComputedFieldComposer: () =>
-                $$CoordinatorVotesTableAnnotationComposer(
-                    $db: db, $table: table),
-            updateCompanionCallback: ({
-              Value<String> id = const Value.absent(),
-              Value<String> coordinatorId = const Value.absent(),
-              Value<String> agent = const Value.absent(),
-              Value<String> vote = const Value.absent(),
-              Value<String?> reasoning = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                CoordinatorVotesCompanion(
-              id: id,
-              coordinatorId: coordinatorId,
-              agent: agent,
-              vote: vote,
-              reasoning: reasoning,
-              timestamp: timestamp,
-              rowid: rowid,
-            ),
-            createCompanionCallback: ({
-              required String id,
-              required String coordinatorId,
-              required String agent,
-              required String vote,
-              Value<String?> reasoning = const Value.absent(),
-              Value<DateTime> timestamp = const Value.absent(),
-              Value<int> rowid = const Value.absent(),
-            }) =>
-                CoordinatorVotesCompanion.insert(
-              id: id,
-              coordinatorId: coordinatorId,
-              agent: agent,
-              vote: vote,
-              reasoning: reasoning,
-              timestamp: timestamp,
-              rowid: rowid,
-            ),
-            withReferenceMapper: (p0) => p0
-                .map(
-                  (e) => (
-                    e.readTable<$CoordinatorVotesTable, CoordinatorVote>(table),
-                    $$CoordinatorVotesTableReferences(db, table, e),
-                  ),
-                )
-                .toList(),
-            prefetchHooksCallback: ({coordinatorId = false}) {
-              return PrefetchHooks(
-                db: db,
-                explicitlyWatchedTables: [],
-                addJoins: <
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CoordinatorVotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CoordinatorVotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CoordinatorVotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> coordinatorId = const Value.absent(),
+                Value<String> agent = const Value.absent(),
+                Value<String> vote = const Value.absent(),
+                Value<String?> reasoning = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CoordinatorVotesCompanion(
+                id: id,
+                coordinatorId: coordinatorId,
+                agent: agent,
+                vote: vote,
+                reasoning: reasoning,
+                timestamp: timestamp,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String coordinatorId,
+                required String agent,
+                required String vote,
+                Value<String?> reasoning = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CoordinatorVotesCompanion.insert(
+                id: id,
+                coordinatorId: coordinatorId,
+                agent: agent,
+                vote: vote,
+                reasoning: reasoning,
+                timestamp: timestamp,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CoordinatorVotesTable, CoordinatorVote>(table),
+                  $$CoordinatorVotesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({coordinatorId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
                     T extends TableManagerState<
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic,
-                        dynamic>>(state) {
-                  if (coordinatorId) {
-                    state = state.withJoin(
-                      currentTable: table,
-                      currentColumn: table.coordinatorId,
-                      referencedTable: $$CoordinatorVotesTableReferences
-                          ._coordinatorIdTable(db),
-                      referencedColumn: $$CoordinatorVotesTableReferences
-                          ._coordinatorIdTable(db)
-                          .id,
-                    ) as T;
-                  }
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (coordinatorId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.coordinatorId,
+                        referencedTable: $$CoordinatorVotesTableReferences
+                            ._coordinatorIdTable(db),
+                        referencedColumn: $$CoordinatorVotesTableReferences
+                            ._coordinatorIdTable(db)
+                            .id,
+                      ) as T;
+                    }
 
-                  return state;
-                },
-                getPrefetchedDataCallback: (items) async {
-                  return [];
-                },
-              );
-            },
-          ),
-        );
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
 }
 
-typedef $$CoordinatorVotesTableProcessedTableManager = ProcessedTableManager<
-    _$LocalBrain,
-    $CoordinatorVotesTable,
-    CoordinatorVote,
-    $$CoordinatorVotesTableFilterComposer,
-    $$CoordinatorVotesTableOrderingComposer,
-    $$CoordinatorVotesTableAnnotationComposer,
-    $$CoordinatorVotesTableCreateCompanionBuilder,
-    $$CoordinatorVotesTableUpdateCompanionBuilder,
-    (CoordinatorVote, $$CoordinatorVotesTableReferences),
-    CoordinatorVote,
-    PrefetchHooks Function({bool coordinatorId})>;
+typedef $$CoordinatorVotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalBrain,
+      $CoordinatorVotesTable,
+      CoordinatorVote,
+      $$CoordinatorVotesTableFilterComposer,
+      $$CoordinatorVotesTableOrderingComposer,
+      $$CoordinatorVotesTableAnnotationComposer,
+      $$CoordinatorVotesTableCreateCompanionBuilder,
+      $$CoordinatorVotesTableUpdateCompanionBuilder,
+      (CoordinatorVote, $$CoordinatorVotesTableReferences),
+      CoordinatorVote,
+      PrefetchHooks Function({bool coordinatorId})
+    >;
 
 class $LocalBrainManager {
   final _$LocalBrain _db;
