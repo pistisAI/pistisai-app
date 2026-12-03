@@ -87,6 +87,7 @@ jobs:
           bash scripts/hermes/fetch-local-model.sh --work "$RUNNER_TEMP/local-model"
           echo "base-url=$(sed -n 's/^LOCAL_MODEL_BASE_URL=//p' "$RUNNER_TEMP/local-model/env")" >> "$GITHUB_OUTPUT"
           echo "model-id=$(sed -n 's/^LOCAL_MODEL_ID=//p' "$RUNNER_TEMP/local-model/env")" >> "$GITHUB_OUTPUT"
+          echo "context-length=$(sed -n 's/^LOCAL_MODEL_CTX=//p' "$RUNNER_TEMP/local-model/env")" >> "$GITHUB_OUTPUT"
 
       - name: Pinned Hermes on loopback
         id: hermes
@@ -95,6 +96,7 @@ jobs:
           model-api-key: ${{ steps.model.outputs.path == 'hosted' && secrets.ACCEPTANCE_MODEL_API_KEY || 'local-model-no-key' }}
           model-id: ${{ steps.model.outputs.path == 'hosted' && vars.ACCEPTANCE_MODEL_ID || steps.local.outputs.model-id }}
           model-base-url: ${{ steps.model.outputs.path == 'hosted' && vars.ACCEPTANCE_MODEL_BASE_URL || steps.local.outputs.base-url }}
+          model-context-length: ${{ steps.local.outputs.context-length }}
 
       - name: Ensure cnativeapi native sources
         shell: bash

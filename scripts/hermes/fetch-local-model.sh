@@ -12,7 +12,7 @@
 #
 # Usage: fetch-local-model.sh --work DIR [--port N]
 # Output: DIR/llama-server.log, DIR/pins.txt, DIR/llama-server.pid,
-#         DIR/env (LOCAL_MODEL_BASE_URL, LOCAL_MODEL_ID)
+#         DIR/env (LOCAL_MODEL_BASE_URL, LOCAL_MODEL_ID, LOCAL_MODEL_CTX)
 set -euo pipefail
 
 work=""; port=18080
@@ -64,7 +64,7 @@ pid=$!
 echo "$pid" >"$work/llama-server.pid"
 for _ in $(seq 1 240); do
   if curl -fsS --max-time 2 "http://127.0.0.1:$port/health" >/dev/null 2>&1; then
-    printf 'LOCAL_MODEL_BASE_URL=http://127.0.0.1:%s/v1\nLOCAL_MODEL_ID=%s\n' "$port" "$MODEL_ID" >"$work/env"
+    printf 'LOCAL_MODEL_BASE_URL=http://127.0.0.1:%s/v1\nLOCAL_MODEL_ID=%s\nLOCAL_MODEL_CTX=%s\n' "$port" "$MODEL_ID" "$MODEL_CTX" >"$work/env"
     echo "OK: llama-server healthy on 127.0.0.1:$port (model $MODEL_ID, temperature 0)"
     exit 0
   fi

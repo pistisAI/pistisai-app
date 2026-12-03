@@ -10,6 +10,7 @@ Usage: python3 -I merge_model_config.py CONFIG_PATH
 The model values come from the environment, not argv, so the key never
 appears in the process list:
   ACCEPTANCE_MODEL_ID, ACCEPTANCE_MODEL_BASE_URL, ACCEPTANCE_MODEL_API_KEY
+  and, optionally, ACCEPTANCE_MODEL_CONTEXT_LENGTH
 
 Needs PyYAML. Hermes depends on it, so run this with the Hermes venv's python.
 The file is replaced atomically and ends with mode 600.
@@ -42,6 +43,11 @@ def merge(path):
         "base_url": os.environ["ACCEPTANCE_MODEL_BASE_URL"],
         "api_key": os.environ["ACCEPTANCE_MODEL_API_KEY"],
     }
+    # Optional: for a model whose server reports less than its true window
+    # (the pinned local model does). Hermes needs at least 64K.
+    ctx = os.environ.get("ACCEPTANCE_MODEL_CONTEXT_LENGTH", "")
+    if ctx:
+        cfg["model"]["context_length"] = int(ctx)
     directory = os.path.dirname(os.path.abspath(path))
     # mkstemp creates the file with mode 600, so the key is never readable by others.
     fd, tmp = tempfile.mkstemp(dir=directory, prefix=".config-", suffix=".tmp")
