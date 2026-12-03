@@ -128,5 +128,5 @@ void main() {
       contains('42'),
       reason: 'the model did not answer 17 + 25 correctly: "$text"',
     );
-  }, timeout: const Timeout(Duration(minutes: 12)));
+  }, timeout: const Timeout(Duration(minutes: 25)));
 }

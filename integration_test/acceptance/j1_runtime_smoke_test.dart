@@ -113,7 +113,8 @@ void main() {
       assertNoSmtp(trap: smtpTrap);
     },
     skip: modelConfigured ? false : skippedNoModelKey,
-    // A pinned local model on a CPU runner can take minutes per turn.
-    timeout: const Timeout(Duration(minutes: 12)),
+    // The first turn on the pinned local model on a CPU runner processes the
+    // whole Hermes system prompt: 7 to 14+ minutes were seen in CI.
+    timeout: const Timeout(Duration(minutes: 25)),
   );
 }
