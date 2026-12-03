@@ -68,9 +68,9 @@ defines=(
 
 run_flutter() {
   if [[ -n "${DISPLAY:-}" ]]; then
-    flutter test integration_test/acceptance -d linux "${defines[@]}"
+    flutter test integration_test/acceptance/all_test.dart -d linux "${defines[@]}"
   else
-    xvfb-run -a flutter test integration_test/acceptance -d linux "${defines[@]}"
+    xvfb-run -a flutter test integration_test/acceptance/all_test.dart -d linux "${defines[@]}"
   fi
 }
 

@@ -59,7 +59,7 @@ got="$(sha256sum "$work/model.gguf" | awk '{print $1}')"
 } | tee "$work/pins.txt"
 
 setsid nohup "$bin" -m "$work/model.gguf" --host 127.0.0.1 --port "$port" -c "$MODEL_CTX" \
-  --jinja --alias "$MODEL_ID" --temp 0 --seed 1 >"$work/llama-server.log" 2>&1 </dev/null &
+  --jinja -np 1 --alias "$MODEL_ID" --temp 0 --seed 1 >"$work/llama-server.log" 2>&1 </dev/null &
 pid=$!
 echo "$pid" >"$work/llama-server.pid"
 for _ in $(seq 1 240); do
