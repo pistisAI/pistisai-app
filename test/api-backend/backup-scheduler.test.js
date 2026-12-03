@@ -3,9 +3,14 @@
  *
  * Tests for the backup scheduler functionality, ensuring that backups are
  * created automatically at the specified intervals.
+ *
+ * Uses `jest.useFakeTimers()` so the schedule interval can be expressed in
+ * milliseconds directly (the production API takes minutes, so 100 ms is
+ * 100/60000 minutes). Driving time with `advanceTimersByTimeAsync` keeps the
+ * test deterministic and avoids sleeping for ~100 s in real time.
  */
 
-import { jest, describe, it, expect, beforeEach, afterEach } from "@jest/globals";
+import { jest, describe, it, expect, beforeEach, afterEach, afterAll } from "@jest/globals";
 import fs from "fs";
 import path from "path";
 import os from "os";
@@ -37,10 +42,18 @@ const { getBackupRecoveryService } = await import(
   "../../services/api-backend/services/backup-recovery-service.js"
 );
 
+// 100 ms expressed in the API's minutes unit: ms / (60 * 1000).
+const HUNDRED_MS_IN_MINUTES = 100 / 60000;
+// One tick + a buffer; long enough to flush the async callback.
+const ONE_CYCLE_MS = 100;
+// A second cycle, used by the "stop" test to confirm no further ticks fire.
+const ANOTHER_CYCLE_MS = 100;
+
 describe("BackupRecoveryService Scheduler", () => {
   let service;
 
   beforeEach(() => {
+    jest.useFakeTimers();
     service = getBackupRecoveryService({
       backupDir: tmpDir,
       retentionDays: 30,
@@ -51,10 +64,13 @@ describe("BackupRecoveryService Scheduler", () => {
   });
 
   afterEach(() => {
-    // Stop any scheduled backups
+    // Stop any scheduled backups and clear timers so the next test gets a
+    // clean fake clock.
     if (service) {
       service.stopScheduledBackups();
     }
+    jest.clearAllTimers();
+    jest.useRealTimers();
   });
 
   afterAll(() => {
@@ -63,54 +79,42 @@ describe("BackupRecoveryService Scheduler", () => {
   });
 
   it("should schedule backups at the specified interval", async () => {
-    // Mock createFullBackup to track calls
-    const createBackupSpy = jest.spyOn(service, "createFullBackup").mockResolvedValue({
-      backupId: "test-backup-id",
-      status: "completed",
-    });
+    const createBackupSpy = jest
+      .spyOn(service, "createFullBackup")
+      .mockResolvedValue({ backupId: "test-backup-id", status: "completed" });
 
-    // Schedule backups every 100ms for testing
-    await service.scheduleBackups(100/60); // Convert to minutes
+    // Schedule backups every 100ms (= 100/60000 minutes in the API).
+    await service.scheduleBackups(HUNDRED_MS_IN_MINUTES);
 
-    // Wait for at least one backup cycle
-    await new Promise(resolve => setTimeout(resolve, 200));
+    // Advance past one cycle. `advanceTimersByTimeAsync` flushes the
+    // microtask queue so the async setInterval callback settles before
+    // we assert.
+    await jest.advanceTimersByTimeAsync(ONE_CYCLE_MS);
 
-    // Verify that createFullBackup was called
     expect(createBackupSpy).toHaveBeenCalled();
 
-    // Clean up
     createBackupSpy.mockRestore();
-  }, 10000); // Increase timeout for this test
+  });
 
   it("should stop scheduled backups when stopScheduledBackups is called", async () => {
-    // Mock createFullBackup to track calls
-    const createBackupSpy = jest.spyOn(service, "createFullBackup").mockResolvedValue({
-      backupId: "test-backup-id",
-      status: "completed",
-    });
+    const createBackupSpy = jest
+      .spyOn(service, "createFullBackup")
+      .mockResolvedValue({ backupId: "test-backup-id", status: "completed" });
 
-    // Schedule backups every 100ms for testing
-    await service.scheduleBackups(100/60); // Convert to minutes
+    await service.scheduleBackups(HUNDRED_MS_IN_MINUTES);
+    await jest.advanceTimersByTimeAsync(ONE_CYCLE_MS);
 
-    // Wait for at least one backup cycle
-    await new Promise(resolve => setTimeout(resolve, 200));
-
-    // Verify that createFullBackup was called
     expect(createBackupSpy).toHaveBeenCalled();
 
-    // Stop scheduled backups
     service.stopScheduledBackups();
-
-    // Reset call count
     createBackupSpy.mockClear();
 
-    // Wait for a bit more to see if any more backups are scheduled
-    await new Promise(resolve => setTimeout(resolve, 300));
+    // Advance another cycle; with the interval cleared there must be no
+    // further calls.
+    await jest.advanceTimersByTimeAsync(ANOTHER_CYCLE_MS);
 
-    // Verify that createFullBackup was not called again
     expect(createBackupSpy).not.toHaveBeenCalled();
 
-    // Clean up
     createBackupSpy.mockRestore();
-  }, 10000); // Increase timeout for this test
+  });
 });
