@@ -15,6 +15,7 @@ import crypto from 'crypto';
 import zlib from 'zlib';
 import logger from '../logger.js';
 import { getClient } from '../database/db-pool.js';
+import { getDestinationService } from './destination-service.js';
 
 const execFileAsync = promisify(execFile);
 const fsPromises = fs.promises;
@@ -268,6 +269,47 @@ export class BackupRecoveryService {
   }
 
   /**
+   * Schedule periodic backups
+   * @param {number} intervalMinutes - Backup interval in minutes
+   * @returns {Promise<void>}
+   */
+  async scheduleBackups(intervalMinutes = 60) {
+    // Clear any existing scheduled backup interval
+    if (this._backupInterval) {
+      clearInterval(this._backupInterval);
+    }
+
+    // Set up new backup interval
+    this._backupInterval = setInterval(async () => {
+      try {
+        logger.info('🕒 [BackupRecovery] Starting scheduled backup');
+        await this.createFullBackup();
+        logger.info('✅ [BackupRecovery] Scheduled backup completed successfully');
+      } catch (error) {
+        logger.error('🔴 [BackupRecovery] Scheduled backup failed', {
+          error: error.message,
+        });
+      }
+    }, intervalMinutes * 60 * 1000);
+
+    logger.info('📅 [BackupRecovery] Backup scheduler started', {
+      intervalMinutes,
+    });
+  }
+
+  /**
+   * Stop scheduled backups
+   * @returns {void}
+   */
+  stopScheduledBackups() {
+    if (this._backupInterval) {
+      clearInterval(this._backupInterval);
+      this._backupInterval = null;
+      logger.info('⏹️ [BackupRecovery] Backup scheduler stopped');
+    }
+  }
+
+  /**
    * Create a full database backup
    * @param {Object} options - Backup options
    * @returns {Promise<Object>} Backup metadata
@@ -362,6 +404,19 @@ export class BackupRecoveryService {
         duration: `${duration}ms`,
         checksum,
       });
+
+      // Copy backup to destinations
+      const destinationService = getDestinationService();
+      if (destinationService) {
+        try {
+          await destinationService.copyToDestinations(backupFile, backupId);
+        } catch (copyError) {
+          logger.warn('⚠️ [BackupRecovery] Failed to copy backup to destinations', {
+            backupId,
+            error: copyError.message,
+          });
+        }
+      }
 
       // Cleanup old backups
       await this._cleanupOldBackups();
@@ -969,21 +1024,49 @@ reasons.push('file_missing');
       const now = Date.now();
       const retentionMs = this.retentionDays * 24 * 60 * 60 * 1000;
 
-      // Delete backups older than retention period
+      // Find the newest verified backup
+      const verifiedBackups = backups.filter(
+        (backup) => backup.verified === true,
+      );
+      const newestVerified =
+        verifiedBackups.length > 0 ? verifiedBackups[0] : null;
+
+      // Delete backups older than retention period, but always keep the newest verified backup
       for (const backup of backups) {
         const backupAge = now - new Date(backup.startTime).getTime();
+
+        // Skip the newest verified backup
+        if (
+          newestVerified &&
+          backup.backupId === newestVerified.backupId
+        ) {
+          continue;
+        }
 
         if (backupAge > retentionMs) {
           await this.deleteBackup(backup.backupId);
         }
       }
 
-      // Keep only max backups
+      // Keep only max backups, but always keep the newest verified backup
       const remainingBackups = Array.from(this.backupMetadata.values()).sort(
         (a, b) => new Date(b.startTime) - new Date(a.startTime),
       );
 
+      // If we have a newest verified backup, make sure it's not deleted
+      let verifiedBackupIndex = -1;
+      if (newestVerified) {
+        verifiedBackupIndex = remainingBackups.findIndex(
+          (b) => b.backupId === newestVerified.backupId,
+        );
+      }
+
+      // Delete excess backups, skipping the verified one
       for (let i = this.maxBackups; i < remainingBackups.length; i++) {
+        // Skip the verified backup
+        if (i === verifiedBackupIndex) {
+          continue;
+        }
         await this.deleteBackup(remainingBackups[i].backupId);
       }
 
