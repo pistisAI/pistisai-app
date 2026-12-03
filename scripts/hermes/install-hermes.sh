@@ -44,6 +44,16 @@ commit="$(field commit)"
 py_min="$(field python.min)"
 py_max="$(field python.maxExclusive)"
 mapfile -t extras < <(field extraRequirements)
+# An empty extraRequirements list still yields one empty mapfile entry; keep
+# extras empty so it cannot reach pip as a lone empty requirement (bash expands
+# an empty quoted array to a single empty word, which pip rejects as '').
+if [ "${#extras[@]}" -eq 1 ] && [ -z "${extras[0]}" ]; then
+  extras=()
+fi
+
+# Fail loudly on a malformed manifest before asking pip to install anything.
+: "${package:?manifest \"package\" is empty}"
+: "${commit:?manifest \"commit\" is empty}"
 
 # The pinned commit is the integrity anchor; the tag number only matters for the
 # version check below. Hermes no longer publishes a PyPI wheel, so pip installs
@@ -99,6 +109,10 @@ echo "Using $python_bin ($("$python_bin" --version 2>&1))"
 pip=("$venv/bin/python" -m pip --disable-pip-version-check --no-input)
 
 echo "Installing $package from GitHub commit $commit"
-"${pip[@]}" install --quiet "$spec" "${extras[@]}"
+if [ "${#extras[@]}" -gt 0 ]; then
+  "${pip[@]}" install --quiet "$spec" "${extras[@]}"
+else
+  "${pip[@]}" install --quiet "$spec"
+fi
 
 verify_version
