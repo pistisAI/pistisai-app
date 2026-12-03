@@ -1,0 +1,77 @@
+name: "Acceptance (J4 receipts to GST/QST CSV)"
+
+# Journey J4 (#1335): a set of receipts must export to a CSV whose GST and QST
+# columns are arithmetically right (per-line rounding to the cent), with RFC
+# 4180 escaping and a valid header. This workflow runs the headless acceptance
+# test for the automatable half of the journey — pure local computation from
+# draft to CSV bytes, no network and no model. The human-witnessed half (a
+# person reading a real receipt against the exported CSV) is tracked in #1335
+# and exercised separately by acceptance-real-hermes.yml +
+# integration_test/acceptance.
+#
+# The headless test also runs inside the required "🧪 Flutter — smoke" check
+# (scripts/ci/flutter_security_basic_tests.sh), so the journey's tax guarantee
+# is required on main. This workflow exists so the journey has a clearly-named,
+# witnessable check of its own; enable it as a required status check on main
+# (branch protection) in addition, if desired.
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: acceptance-j4-receipts-tax-csv-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: "Acceptance (J4 receipts to GST/QST CSV, Linux)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: "📦 flutter pub get"
+        run: flutter pub get
+
+      # A transient egress error while the sqlite3 build hook downloads its
+      # prebuilt SQLite library fails the job, and the hook does not retry
+      # (#1303). Restore the verified download instead of fetching it again.
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
+      # Same as test.yml: install the native deps the linux_native_deps build
+      # hook would otherwise install silently inside the first `dart run`.
+      - name: "📦 Native build deps (for build hooks)"
+        run: |
+          apt_opts="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get update -qq $apt_opts
+          sudo apt-get install -y -qq --no-install-recommends $apt_opts \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev libx11-dev libxi-dev liblzma-dev libstdc++-12-dev
+
+      - name: Bake Pistisai brand
+        run: bash tool/brand.sh pistisai
+
+      - name: "🧪 flutter test test/acceptance/j4_receipts_tax_csv_test.dart"
+        run: |
+          flutter test \
+            --dart-define=BRAND=pistisai \
+            test/acceptance/j4_receipts_tax_csv_test.dart \
+            --reporter expanded \
+            --timeout 30s

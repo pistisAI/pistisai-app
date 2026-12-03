@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 
 flutter test \
   --dart-define=BRAND=pistisai \
+  test/acceptance/j4_receipts_tax_csv_test.dart \
   test/database/local_brain_encryption_test.dart \
   test/smoke/ \
   test/config/ \
