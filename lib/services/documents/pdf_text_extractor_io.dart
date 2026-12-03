@@ -38,13 +38,12 @@ class _PdfiumTextExtractor implements PdfTextExtractor {
           pageCount: count,
         );
       }
-      final pages = <String>[];
+      final pages = <PdfTextPage>[];
       for (final page in doc.pages) {
         final raw = await page.loadText();
-        final text = raw?.fullText.trim() ?? '';
-        if (text.isNotEmpty) pages.add(text);
+        pages.add(PdfTextPage(page.pageNumber, raw?.fullText.trim() ?? ''));
       }
-      if (pages.isEmpty) {
+      if (pages.every((p) => p.text.isEmpty)) {
         return PdfTextExtraction(
           PdfExtractionStatus.noTextLayer,
           pageCount: count,
@@ -52,8 +51,9 @@ class _PdfiumTextExtractor implements PdfTextExtractor {
       }
       return PdfTextExtraction(
         PdfExtractionStatus.text,
-        text: pages.join('\n\n'),
+        text: pages.map((p) => p.text).join('\n\n'),
         pageCount: count,
+        pageTexts: pages,
       );
     } catch (_) {
       // Password protected, damaged or not a PDF.

@@ -226,6 +226,7 @@ class KnowledgeChunks extends Table {
   TextColumn get chunkText => text()();
   TextColumn get embedding => text().nullable()();
   TextColumn get embeddingModel => text().nullable()();
+  IntColumn get pageNumber => integer().nullable()();
 }
 
 // ============================================================================

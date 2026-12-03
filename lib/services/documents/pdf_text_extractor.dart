@@ -31,8 +31,15 @@ enum PdfExtractionStatus {
   unsupported,
 }
 
+class PdfTextPage {
+  final int pageNumber;
+  final String text;
+
+  PdfTextPage(this.pageNumber, this.text);
+}
+
 class PdfTextExtraction {
-  const PdfTextExtraction(this.status, {this.text = '', this.pageCount = 0});
+  const PdfTextExtraction(this.status, {this.text = '', this.pageCount = 0, this.pageTexts = const []});
 
   final PdfExtractionStatus status;
 
@@ -42,6 +49,9 @@ class PdfTextExtraction {
 
   /// Pages in the document; 0 when it could not be opened.
   final int pageCount;
+
+  /// Text extracted from each page, with page numbers.
+  final List<PdfTextPage> pageTexts;
 }
 
 /// Extracts text from PDF bytes.

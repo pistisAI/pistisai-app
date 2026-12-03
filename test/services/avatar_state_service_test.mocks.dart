@@ -40,56 +40,31 @@ import 'package:pistisai/services/hermes_manager/main_chat_timeline_record.dart'
 
 class _FakeMigrationStrategy_0 extends _i1.SmartFake
     implements _i2.MigrationStrategy {
-  _FakeMigrationStrategy_0(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeMigrationStrategy_0(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$LocalBrainManager_1 extends _i1.SmartFake
     implements _i3.$LocalBrainManager {
-  _Fake$LocalBrainManager_1(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$LocalBrainManager_1(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$UsersTable_2 extends _i1.SmartFake implements _i3.$UsersTable {
-  _Fake$UsersTable_2(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$UsersTable_2(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$ConversationsTable_3 extends _i1.SmartFake
     implements _i3.$ConversationsTable {
-  _Fake$ConversationsTable_3(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$ConversationsTable_3(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$MessagesTable_4 extends _i1.SmartFake
     implements _i3.$MessagesTable {
-  _Fake$MessagesTable_4(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$MessagesTable_4(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$MainChatTimelineRecordsTable_5 extends _i1.SmartFake
@@ -97,21 +72,13 @@ class _Fake$MainChatTimelineRecordsTable_5 extends _i1.SmartFake
   _Fake$MainChatTimelineRecordsTable_5(
     Object parent,
     Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  ) : super(parent, parentInvocation);
 }
 
 class _Fake$AgentLogsTable_6 extends _i1.SmartFake
     implements _i3.$AgentLogsTable {
-  _Fake$AgentLogsTable_6(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$AgentLogsTable_6(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$AgentActionAuditEntriesTable_7 extends _i1.SmartFake
@@ -119,499 +86,285 @@ class _Fake$AgentActionAuditEntriesTable_7 extends _i1.SmartFake
   _Fake$AgentActionAuditEntriesTable_7(
     Object parent,
     Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  ) : super(parent, parentInvocation);
 }
 
 class _Fake$AgentsTable_8 extends _i1.SmartFake implements _i3.$AgentsTable {
-  _Fake$AgentsTable_8(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$AgentsTable_8(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$AgentEventsTable_9 extends _i1.SmartFake
     implements _i3.$AgentEventsTable {
-  _Fake$AgentEventsTable_9(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$AgentEventsTable_9(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$SyncQueueTable_10 extends _i1.SmartFake
     implements _i3.$SyncQueueTable {
-  _Fake$SyncQueueTable_10(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$SyncQueueTable_10(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$FileIndexTable_11 extends _i1.SmartFake
     implements _i3.$FileIndexTable {
-  _Fake$FileIndexTable_11(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$FileIndexTable_11(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$FileContentCacheTable_12 extends _i1.SmartFake
     implements _i3.$FileContentCacheTable {
-  _Fake$FileContentCacheTable_12(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$FileContentCacheTable_12(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$KnowledgeFoldersTable_13 extends _i1.SmartFake
     implements _i3.$KnowledgeFoldersTable {
-  _Fake$KnowledgeFoldersTable_13(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$KnowledgeFoldersTable_13(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 class _Fake$KnowledgeChunksTable_14 extends _i1.SmartFake
     implements _i3.$KnowledgeChunksTable {
-  _Fake$KnowledgeChunksTable_14(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$KnowledgeChunksTable_14(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$LlmProvidersTable_15 extends _i1.SmartFake
+class _Fake$EgressLedgerTable_15 extends _i1.SmartFake
+    implements _i3.$EgressLedgerTable {
+  _Fake$EgressLedgerTable_15(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _Fake$LlmProvidersTable_16 extends _i1.SmartFake
     implements _i3.$LlmProvidersTable {
-  _Fake$LlmProvidersTable_15(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$LlmProvidersTable_16(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$ModelCapacityTable_16 extends _i1.SmartFake
+class _Fake$ModelCapacityTable_17 extends _i1.SmartFake
     implements _i3.$ModelCapacityTable {
-  _Fake$ModelCapacityTable_16(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$ModelCapacityTable_17(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$LlmRequestsTable_17 extends _i1.SmartFake
+class _Fake$LlmRequestsTable_18 extends _i1.SmartFake
     implements _i3.$LlmRequestsTable {
-  _Fake$LlmRequestsTable_17(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$LlmRequestsTable_18(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$AvatarProfilesTable_18 extends _i1.SmartFake
+class _Fake$AvatarProfilesTable_19 extends _i1.SmartFake
     implements _i3.$AvatarProfilesTable {
-  _Fake$AvatarProfilesTable_18(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$AvatarProfilesTable_19(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$AchievementsTable_19 extends _i1.SmartFake
+class _Fake$AchievementsTable_20 extends _i1.SmartFake
     implements _i3.$AchievementsTable {
-  _Fake$AchievementsTable_19(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$AchievementsTable_20(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$AvatarMemoryEntriesTable_20 extends _i1.SmartFake
+class _Fake$AvatarMemoryEntriesTable_21 extends _i1.SmartFake
     implements _i3.$AvatarMemoryEntriesTable {
-  _Fake$AvatarMemoryEntriesTable_20(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$AvatarMemoryEntriesTable_21(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$ClipboardHistoryTable_21 extends _i1.SmartFake
+class _Fake$ClipboardHistoryTable_22 extends _i1.SmartFake
     implements _i3.$ClipboardHistoryTable {
-  _Fake$ClipboardHistoryTable_21(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$ClipboardHistoryTable_22(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$ActionHistoryEntriesTable_22 extends _i1.SmartFake
+class _Fake$ActionHistoryEntriesTable_23 extends _i1.SmartFake
     implements _i3.$ActionHistoryEntriesTable {
-  _Fake$ActionHistoryEntriesTable_22(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$ActionHistoryEntriesTable_23(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$MacrosTable_23 extends _i1.SmartFake implements _i3.$MacrosTable {
-  _Fake$MacrosTable_23(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+class _Fake$MacrosTable_24 extends _i1.SmartFake implements _i3.$MacrosTable {
+  _Fake$MacrosTable_24(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$AvatarPersonalityProfilesTable_24 extends _i1.SmartFake
+class _Fake$AvatarPersonalityProfilesTable_25 extends _i1.SmartFake
     implements _i3.$AvatarPersonalityProfilesTable {
-  _Fake$AvatarPersonalityProfilesTable_24(
+  _Fake$AvatarPersonalityProfilesTable_25(
     Object parent,
     Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  ) : super(parent, parentInvocation);
 }
 
-class _Fake$EvolutionHistoryTableTable_25 extends _i1.SmartFake
+class _Fake$EvolutionHistoryTableTable_26 extends _i1.SmartFake
     implements _i3.$EvolutionHistoryTableTable {
-  _Fake$EvolutionHistoryTableTable_25(
+  _Fake$EvolutionHistoryTableTable_26(
     Object parent,
     Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  ) : super(parent, parentInvocation);
 }
 
-class _Fake$ConversationDepthMetricsTable_26 extends _i1.SmartFake
+class _Fake$ConversationDepthMetricsTable_27 extends _i1.SmartFake
     implements _i3.$ConversationDepthMetricsTable {
-  _Fake$ConversationDepthMetricsTable_26(
+  _Fake$ConversationDepthMetricsTable_27(
     Object parent,
     Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  ) : super(parent, parentInvocation);
 }
 
-class _Fake$ConversationMemoriesTable_27 extends _i1.SmartFake
+class _Fake$ConversationMemoriesTable_28 extends _i1.SmartFake
     implements _i3.$ConversationMemoriesTable {
-  _Fake$ConversationMemoriesTable_27(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$ConversationMemoriesTable_28(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$AgentThoughtsTable_28 extends _i1.SmartFake
+class _Fake$AgentThoughtsTable_29 extends _i1.SmartFake
     implements _i3.$AgentThoughtsTable {
-  _Fake$AgentThoughtsTable_28(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$AgentThoughtsTable_29(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$ConscienceDecisionsTable_29 extends _i1.SmartFake
+class _Fake$ConscienceDecisionsTable_30 extends _i1.SmartFake
     implements _i3.$ConscienceDecisionsTable {
-  _Fake$ConscienceDecisionsTable_29(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$ConscienceDecisionsTable_30(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$AgentIdentitiesTable_30 extends _i1.SmartFake
+class _Fake$AgentIdentitiesTable_31 extends _i1.SmartFake
     implements _i3.$AgentIdentitiesTable {
-  _Fake$AgentIdentitiesTable_30(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$AgentIdentitiesTable_31(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$CoordinatorStatesTable_31 extends _i1.SmartFake
+class _Fake$CoordinatorStatesTable_32 extends _i1.SmartFake
     implements _i3.$CoordinatorStatesTable {
-  _Fake$CoordinatorStatesTable_31(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$CoordinatorStatesTable_32(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _Fake$CoordinatorVotesTable_32 extends _i1.SmartFake
+class _Fake$CoordinatorVotesTable_33 extends _i1.SmartFake
     implements _i3.$CoordinatorVotesTable {
-  _Fake$CoordinatorVotesTable_32(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _Fake$CoordinatorVotesTable_33(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeGeneratedDatabase_33 extends _i1.SmartFake
+class _FakeGeneratedDatabase_34 extends _i1.SmartFake
     implements _i2.GeneratedDatabase {
-  _FakeGeneratedDatabase_33(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeGeneratedDatabase_34(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeDriftDatabaseOptions_34 extends _i1.SmartFake
+class _FakeDriftDatabaseOptions_35 extends _i1.SmartFake
     implements _i2.DriftDatabaseOptions {
-  _FakeDriftDatabaseOptions_34(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeDriftDatabaseOptions_35(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeStreamQueryUpdateRules_35 extends _i1.SmartFake
+class _FakeStreamQueryUpdateRules_36 extends _i1.SmartFake
     implements _i2.StreamQueryUpdateRules {
-  _FakeStreamQueryUpdateRules_35(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeStreamQueryUpdateRules_36(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeDatabaseConnection_36 extends _i1.SmartFake
+class _FakeDatabaseConnection_37 extends _i1.SmartFake
     implements _i2.DatabaseConnection {
-  _FakeDatabaseConnection_36(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeDatabaseConnection_37(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeQueryExecutor_37 extends _i1.SmartFake implements _i4.QueryExecutor {
-  _FakeQueryExecutor_37(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+class _FakeQueryExecutor_38 extends _i1.SmartFake implements _i4.QueryExecutor {
+  _FakeQueryExecutor_38(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeStreamQueryStore_38 extends _i1.SmartFake
+class _FakeStreamQueryStore_39 extends _i1.SmartFake
     implements _i5.StreamQueryStore {
-  _FakeStreamQueryStore_38(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeStreamQueryStore_39(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeDatabaseConnectionUser_39 extends _i1.SmartFake
+class _FakeDatabaseConnectionUser_40 extends _i1.SmartFake
     implements _i2.DatabaseConnectionUser {
-  _FakeDatabaseConnectionUser_39(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeDatabaseConnectionUser_40(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeAvatarPersonalityProfile_40 extends _i1.SmartFake
+class _FakeAvatarPersonalityProfile_41 extends _i1.SmartFake
     implements _i3.AvatarPersonalityProfile {
-  _FakeAvatarPersonalityProfile_40(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeAvatarPersonalityProfile_41(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeMigrator_41 extends _i1.SmartFake implements _i2.Migrator {
-  _FakeMigrator_41(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+class _FakeMigrator_42 extends _i1.SmartFake implements _i2.Migrator {
+  _FakeMigrator_42(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeFuture_42<T> extends _i1.SmartFake implements _i6.Future<T> {
-  _FakeFuture_42(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+class _FakeFuture_43<T> extends _i1.SmartFake implements _i6.Future<T> {
+  _FakeFuture_43(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeInsertStatement_43<T1 extends _i2.Table, D1> extends _i1.SmartFake
+class _FakeInsertStatement_44<T1 extends _i2.Table, D1> extends _i1.SmartFake
     implements _i2.InsertStatement<T1, D1> {
-  _FakeInsertStatement_43(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeInsertStatement_44(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeUpdateStatement_44<T extends _i2.Table, D> extends _i1.SmartFake
+class _FakeUpdateStatement_45<T extends _i2.Table, D> extends _i1.SmartFake
     implements _i2.UpdateStatement<T, D> {
-  _FakeUpdateStatement_44(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeUpdateStatement_45(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeSimpleSelectStatement_45<T1 extends _i2.HasResultSet, D>
-    extends _i1.SmartFake implements _i2.SimpleSelectStatement<T1, D> {
-  _FakeSimpleSelectStatement_45(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+class _FakeSimpleSelectStatement_46<T1 extends _i2.HasResultSet, D>
+    extends _i1.SmartFake
+    implements _i2.SimpleSelectStatement<T1, D> {
+  _FakeSimpleSelectStatement_46(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeJoinedSelectStatement_46<FirstT extends _i2.HasResultSet, FirstD>
-    extends _i1.SmartFake implements _i2.JoinedSelectStatement<FirstT, FirstD> {
-  _FakeJoinedSelectStatement_46(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+class _FakeJoinedSelectStatement_47<FirstT extends _i2.HasResultSet, FirstD>
+    extends _i1.SmartFake
+    implements _i2.JoinedSelectStatement<FirstT, FirstD> {
+  _FakeJoinedSelectStatement_47(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeBaseSelectStatement_47<Row> extends _i1.SmartFake
+class _FakeBaseSelectStatement_48<Row> extends _i1.SmartFake
     implements _i2.BaseSelectStatement<Row> {
-  _FakeBaseSelectStatement_47(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeBaseSelectStatement_48(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeDeleteStatement_48<T1 extends _i2.Table, D1> extends _i1.SmartFake
+class _FakeDeleteStatement_49<T1 extends _i2.Table, D1> extends _i1.SmartFake
     implements _i2.DeleteStatement<T1, D1> {
-  _FakeDeleteStatement_48(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeDeleteStatement_49(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeSelectable_49<T> extends _i1.SmartFake implements _i2.Selectable<T> {
-  _FakeSelectable_49(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+class _FakeSelectable_50<T> extends _i1.SmartFake implements _i2.Selectable<T> {
+  _FakeSelectable_50(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeGenerationContext_50 extends _i1.SmartFake
+class _FakeGenerationContext_51 extends _i1.SmartFake
     implements _i2.GenerationContext {
-  _FakeGenerationContext_50(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeGenerationContext_51(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeExtendedAvatarProfile_51 extends _i1.SmartFake
+class _FakeExtendedAvatarProfile_52 extends _i1.SmartFake
     implements _i7.ExtendedAvatarProfile {
-  _FakeExtendedAvatarProfile_51(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeExtendedAvatarProfile_52(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
-class _FakeEvolutionDecision_52 extends _i1.SmartFake
+class _FakeEvolutionDecision_53 extends _i1.SmartFake
     implements _i7.EvolutionDecision {
-  _FakeEvolutionDecision_52(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
+  _FakeEvolutionDecision_53(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
 }
 
 /// A class which mocks [LocalBrain].
@@ -623,55 +376,42 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   }
 
   @override
-  int get schemaVersion => (super.noSuchMethod(
-        Invocation.getter(#schemaVersion),
-        returnValue: 0,
-      ) as int);
+  int get schemaVersion =>
+      (super.noSuchMethod(Invocation.getter(#schemaVersion), returnValue: 0)
+          as int);
 
   @override
   _i2.MigrationStrategy get migration => (super.noSuchMethod(
-        Invocation.getter(#migration),
-        returnValue: _FakeMigrationStrategy_0(
-          this,
-          Invocation.getter(#migration),
-        ),
-      ) as _i2.MigrationStrategy);
+    Invocation.getter(#migration),
+    returnValue: _FakeMigrationStrategy_0(this, Invocation.getter(#migration)),
+  ) as _i2.MigrationStrategy);
 
   @override
   _i3.$LocalBrainManager get managers => (super.noSuchMethod(
-        Invocation.getter(#managers),
-        returnValue: _Fake$LocalBrainManager_1(
-          this,
-          Invocation.getter(#managers),
-        ),
-      ) as _i3.$LocalBrainManager);
+    Invocation.getter(#managers),
+    returnValue: _Fake$LocalBrainManager_1(this, Invocation.getter(#managers)),
+  ) as _i3.$LocalBrainManager);
 
   @override
   _i3.$UsersTable get users => (super.noSuchMethod(
-        Invocation.getter(#users),
-        returnValue: _Fake$UsersTable_2(
-          this,
-          Invocation.getter(#users),
-        ),
-      ) as _i3.$UsersTable);
+    Invocation.getter(#users),
+    returnValue: _Fake$UsersTable_2(this, Invocation.getter(#users)),
+  ) as _i3.$UsersTable);
 
   @override
   _i3.$ConversationsTable get conversations => (super.noSuchMethod(
-        Invocation.getter(#conversations),
-        returnValue: _Fake$ConversationsTable_3(
-          this,
-          Invocation.getter(#conversations),
-        ),
-      ) as _i3.$ConversationsTable);
+    Invocation.getter(#conversations),
+    returnValue: _Fake$ConversationsTable_3(
+      this,
+      Invocation.getter(#conversations),
+    ),
+  ) as _i3.$ConversationsTable);
 
   @override
   _i3.$MessagesTable get messages => (super.noSuchMethod(
-        Invocation.getter(#messages),
-        returnValue: _Fake$MessagesTable_4(
-          this,
-          Invocation.getter(#messages),
-        ),
-      ) as _i3.$MessagesTable);
+    Invocation.getter(#messages),
+    returnValue: _Fake$MessagesTable_4(this, Invocation.getter(#messages)),
+  ) as _i3.$MessagesTable);
 
   @override
   _i3.$MainChatTimelineRecordsTable get mainChatTimelineRecords =>
@@ -685,12 +425,9 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
 
   @override
   _i3.$AgentLogsTable get agentLogs => (super.noSuchMethod(
-        Invocation.getter(#agentLogs),
-        returnValue: _Fake$AgentLogsTable_6(
-          this,
-          Invocation.getter(#agentLogs),
-        ),
-      ) as _i3.$AgentLogsTable);
+    Invocation.getter(#agentLogs),
+    returnValue: _Fake$AgentLogsTable_6(this, Invocation.getter(#agentLogs)),
+  ) as _i3.$AgentLogsTable);
 
   @override
   _i3.$AgentActionAuditEntriesTable get agentActionAuditEntries =>
@@ -704,135 +441,135 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
 
   @override
   _i3.$AgentsTable get agents => (super.noSuchMethod(
-        Invocation.getter(#agents),
-        returnValue: _Fake$AgentsTable_8(
-          this,
-          Invocation.getter(#agents),
-        ),
-      ) as _i3.$AgentsTable);
+    Invocation.getter(#agents),
+    returnValue: _Fake$AgentsTable_8(this, Invocation.getter(#agents)),
+  ) as _i3.$AgentsTable);
 
   @override
   _i3.$AgentEventsTable get agentEvents => (super.noSuchMethod(
-        Invocation.getter(#agentEvents),
-        returnValue: _Fake$AgentEventsTable_9(
-          this,
-          Invocation.getter(#agentEvents),
-        ),
-      ) as _i3.$AgentEventsTable);
+    Invocation.getter(#agentEvents),
+    returnValue: _Fake$AgentEventsTable_9(
+      this,
+      Invocation.getter(#agentEvents),
+    ),
+  ) as _i3.$AgentEventsTable);
 
   @override
   _i3.$SyncQueueTable get syncQueue => (super.noSuchMethod(
-        Invocation.getter(#syncQueue),
-        returnValue: _Fake$SyncQueueTable_10(
-          this,
-          Invocation.getter(#syncQueue),
-        ),
-      ) as _i3.$SyncQueueTable);
+    Invocation.getter(#syncQueue),
+    returnValue: _Fake$SyncQueueTable_10(this, Invocation.getter(#syncQueue)),
+  ) as _i3.$SyncQueueTable);
 
   @override
   _i3.$FileIndexTable get fileIndex => (super.noSuchMethod(
-        Invocation.getter(#fileIndex),
-        returnValue: _Fake$FileIndexTable_11(
-          this,
-          Invocation.getter(#fileIndex),
-        ),
-      ) as _i3.$FileIndexTable);
+    Invocation.getter(#fileIndex),
+    returnValue: _Fake$FileIndexTable_11(this, Invocation.getter(#fileIndex)),
+  ) as _i3.$FileIndexTable);
 
   @override
   _i3.$FileContentCacheTable get fileContentCache => (super.noSuchMethod(
-        Invocation.getter(#fileContentCache),
-        returnValue: _Fake$FileContentCacheTable_12(
-          this,
-          Invocation.getter(#fileContentCache),
-        ),
-      ) as _i3.$FileContentCacheTable);
+    Invocation.getter(#fileContentCache),
+    returnValue: _Fake$FileContentCacheTable_12(
+      this,
+      Invocation.getter(#fileContentCache),
+    ),
+  ) as _i3.$FileContentCacheTable);
 
   @override
   _i3.$KnowledgeFoldersTable get knowledgeFolders => (super.noSuchMethod(
-        Invocation.getter(#knowledgeFolders),
-        returnValue: _Fake$KnowledgeFoldersTable_13(
-          this,
-          Invocation.getter(#knowledgeFolders),
-        ),
-      ) as _i3.$KnowledgeFoldersTable);
+    Invocation.getter(#knowledgeFolders),
+    returnValue: _Fake$KnowledgeFoldersTable_13(
+      this,
+      Invocation.getter(#knowledgeFolders),
+    ),
+  ) as _i3.$KnowledgeFoldersTable);
 
   @override
   _i3.$KnowledgeChunksTable get knowledgeChunks => (super.noSuchMethod(
-        Invocation.getter(#knowledgeChunks),
-        returnValue: _Fake$KnowledgeChunksTable_14(
-          this,
-          Invocation.getter(#knowledgeChunks),
-        ),
-      ) as _i3.$KnowledgeChunksTable);
+    Invocation.getter(#knowledgeChunks),
+    returnValue: _Fake$KnowledgeChunksTable_14(
+      this,
+      Invocation.getter(#knowledgeChunks),
+    ),
+  ) as _i3.$KnowledgeChunksTable);
+
+  @override
+  _i3.$EgressLedgerTable get egressLedger => (super.noSuchMethod(
+    Invocation.getter(#egressLedger),
+    returnValue: _Fake$EgressLedgerTable_15(
+      this,
+      Invocation.getter(#egressLedger),
+    ),
+  ) as _i3.$EgressLedgerTable);
 
   @override
   _i3.$LlmProvidersTable get llmProviders => (super.noSuchMethod(
-        Invocation.getter(#llmProviders),
-        returnValue: _Fake$LlmProvidersTable_15(
-          this,
-          Invocation.getter(#llmProviders),
-        ),
-      ) as _i3.$LlmProvidersTable);
+    Invocation.getter(#llmProviders),
+    returnValue: _Fake$LlmProvidersTable_16(
+      this,
+      Invocation.getter(#llmProviders),
+    ),
+  ) as _i3.$LlmProvidersTable);
 
   @override
   _i3.$ModelCapacityTable get modelCapacity => (super.noSuchMethod(
-        Invocation.getter(#modelCapacity),
-        returnValue: _Fake$ModelCapacityTable_16(
-          this,
-          Invocation.getter(#modelCapacity),
-        ),
-      ) as _i3.$ModelCapacityTable);
+    Invocation.getter(#modelCapacity),
+    returnValue: _Fake$ModelCapacityTable_17(
+      this,
+      Invocation.getter(#modelCapacity),
+    ),
+  ) as _i3.$ModelCapacityTable);
 
   @override
   _i3.$LlmRequestsTable get llmRequests => (super.noSuchMethod(
-        Invocation.getter(#llmRequests),
-        returnValue: _Fake$LlmRequestsTable_17(
-          this,
-          Invocation.getter(#llmRequests),
-        ),
-      ) as _i3.$LlmRequestsTable);
+    Invocation.getter(#llmRequests),
+    returnValue: _Fake$LlmRequestsTable_18(
+      this,
+      Invocation.getter(#llmRequests),
+    ),
+  ) as _i3.$LlmRequestsTable);
 
   @override
   _i3.$AvatarProfilesTable get avatarProfiles => (super.noSuchMethod(
-        Invocation.getter(#avatarProfiles),
-        returnValue: _Fake$AvatarProfilesTable_18(
-          this,
-          Invocation.getter(#avatarProfiles),
-        ),
-      ) as _i3.$AvatarProfilesTable);
+    Invocation.getter(#avatarProfiles),
+    returnValue: _Fake$AvatarProfilesTable_19(
+      this,
+      Invocation.getter(#avatarProfiles),
+    ),
+  ) as _i3.$AvatarProfilesTable);
 
   @override
   _i3.$AchievementsTable get achievements => (super.noSuchMethod(
-        Invocation.getter(#achievements),
-        returnValue: _Fake$AchievementsTable_19(
-          this,
-          Invocation.getter(#achievements),
-        ),
-      ) as _i3.$AchievementsTable);
+    Invocation.getter(#achievements),
+    returnValue: _Fake$AchievementsTable_20(
+      this,
+      Invocation.getter(#achievements),
+    ),
+  ) as _i3.$AchievementsTable);
 
   @override
   _i3.$AvatarMemoryEntriesTable get avatarMemoryEntries => (super.noSuchMethod(
-        Invocation.getter(#avatarMemoryEntries),
-        returnValue: _Fake$AvatarMemoryEntriesTable_20(
-          this,
-          Invocation.getter(#avatarMemoryEntries),
-        ),
-      ) as _i3.$AvatarMemoryEntriesTable);
+    Invocation.getter(#avatarMemoryEntries),
+    returnValue: _Fake$AvatarMemoryEntriesTable_21(
+      this,
+      Invocation.getter(#avatarMemoryEntries),
+    ),
+  ) as _i3.$AvatarMemoryEntriesTable);
 
   @override
   _i3.$ClipboardHistoryTable get clipboardHistory => (super.noSuchMethod(
-        Invocation.getter(#clipboardHistory),
-        returnValue: _Fake$ClipboardHistoryTable_21(
-          this,
-          Invocation.getter(#clipboardHistory),
-        ),
-      ) as _i3.$ClipboardHistoryTable);
+    Invocation.getter(#clipboardHistory),
+    returnValue: _Fake$ClipboardHistoryTable_22(
+      this,
+      Invocation.getter(#clipboardHistory),
+    ),
+  ) as _i3.$ClipboardHistoryTable);
 
   @override
   _i3.$ActionHistoryEntriesTable get actionHistoryEntries =>
       (super.noSuchMethod(
         Invocation.getter(#actionHistoryEntries),
-        returnValue: _Fake$ActionHistoryEntriesTable_22(
+        returnValue: _Fake$ActionHistoryEntriesTable_23(
           this,
           Invocation.getter(#actionHistoryEntries),
         ),
@@ -840,18 +577,15 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
 
   @override
   _i3.$MacrosTable get macros => (super.noSuchMethod(
-        Invocation.getter(#macros),
-        returnValue: _Fake$MacrosTable_23(
-          this,
-          Invocation.getter(#macros),
-        ),
-      ) as _i3.$MacrosTable);
+    Invocation.getter(#macros),
+    returnValue: _Fake$MacrosTable_24(this, Invocation.getter(#macros)),
+  ) as _i3.$MacrosTable);
 
   @override
   _i3.$AvatarPersonalityProfilesTable get avatarPersonalityProfiles =>
       (super.noSuchMethod(
         Invocation.getter(#avatarPersonalityProfiles),
-        returnValue: _Fake$AvatarPersonalityProfilesTable_24(
+        returnValue: _Fake$AvatarPersonalityProfilesTable_25(
           this,
           Invocation.getter(#avatarPersonalityProfiles),
         ),
@@ -861,7 +595,7 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i3.$EvolutionHistoryTableTable get evolutionHistoryTable =>
       (super.noSuchMethod(
         Invocation.getter(#evolutionHistoryTable),
-        returnValue: _Fake$EvolutionHistoryTableTable_25(
+        returnValue: _Fake$EvolutionHistoryTableTable_26(
           this,
           Invocation.getter(#evolutionHistoryTable),
         ),
@@ -871,7 +605,7 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i3.$ConversationDepthMetricsTable get conversationDepthMetrics =>
       (super.noSuchMethod(
         Invocation.getter(#conversationDepthMetrics),
-        returnValue: _Fake$ConversationDepthMetricsTable_26(
+        returnValue: _Fake$ConversationDepthMetricsTable_27(
           this,
           Invocation.getter(#conversationDepthMetrics),
         ),
@@ -881,7 +615,7 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i3.$ConversationMemoriesTable get conversationMemories =>
       (super.noSuchMethod(
         Invocation.getter(#conversationMemories),
-        returnValue: _Fake$ConversationMemoriesTable_27(
+        returnValue: _Fake$ConversationMemoriesTable_28(
           this,
           Invocation.getter(#conversationMemories),
         ),
@@ -889,48 +623,48 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
 
   @override
   _i3.$AgentThoughtsTable get agentThoughts => (super.noSuchMethod(
-        Invocation.getter(#agentThoughts),
-        returnValue: _Fake$AgentThoughtsTable_28(
-          this,
-          Invocation.getter(#agentThoughts),
-        ),
-      ) as _i3.$AgentThoughtsTable);
+    Invocation.getter(#agentThoughts),
+    returnValue: _Fake$AgentThoughtsTable_29(
+      this,
+      Invocation.getter(#agentThoughts),
+    ),
+  ) as _i3.$AgentThoughtsTable);
 
   @override
   _i3.$ConscienceDecisionsTable get conscienceDecisions => (super.noSuchMethod(
-        Invocation.getter(#conscienceDecisions),
-        returnValue: _Fake$ConscienceDecisionsTable_29(
-          this,
-          Invocation.getter(#conscienceDecisions),
-        ),
-      ) as _i3.$ConscienceDecisionsTable);
+    Invocation.getter(#conscienceDecisions),
+    returnValue: _Fake$ConscienceDecisionsTable_30(
+      this,
+      Invocation.getter(#conscienceDecisions),
+    ),
+  ) as _i3.$ConscienceDecisionsTable);
 
   @override
   _i3.$AgentIdentitiesTable get agentIdentities => (super.noSuchMethod(
-        Invocation.getter(#agentIdentities),
-        returnValue: _Fake$AgentIdentitiesTable_30(
-          this,
-          Invocation.getter(#agentIdentities),
-        ),
-      ) as _i3.$AgentIdentitiesTable);
+    Invocation.getter(#agentIdentities),
+    returnValue: _Fake$AgentIdentitiesTable_31(
+      this,
+      Invocation.getter(#agentIdentities),
+    ),
+  ) as _i3.$AgentIdentitiesTable);
 
   @override
   _i3.$CoordinatorStatesTable get coordinatorStates => (super.noSuchMethod(
-        Invocation.getter(#coordinatorStates),
-        returnValue: _Fake$CoordinatorStatesTable_31(
-          this,
-          Invocation.getter(#coordinatorStates),
-        ),
-      ) as _i3.$CoordinatorStatesTable);
+    Invocation.getter(#coordinatorStates),
+    returnValue: _Fake$CoordinatorStatesTable_32(
+      this,
+      Invocation.getter(#coordinatorStates),
+    ),
+  ) as _i3.$CoordinatorStatesTable);
 
   @override
   _i3.$CoordinatorVotesTable get coordinatorVotes => (super.noSuchMethod(
-        Invocation.getter(#coordinatorVotes),
-        returnValue: _Fake$CoordinatorVotesTable_32(
-          this,
-          Invocation.getter(#coordinatorVotes),
-        ),
-      ) as _i3.$CoordinatorVotesTable);
+    Invocation.getter(#coordinatorVotes),
+    returnValue: _Fake$CoordinatorVotesTable_33(
+      this,
+      Invocation.getter(#coordinatorVotes),
+    ),
+  ) as _i3.$CoordinatorVotesTable);
 
   @override
   Iterable<_i2.TableInfo<_i2.Table, Object?>> get allTables =>
@@ -941,208 +675,167 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
 
   @override
   List<_i2.DatabaseSchemaEntity> get allSchemaEntities => (super.noSuchMethod(
-        Invocation.getter(#allSchemaEntities),
-        returnValue: <_i2.DatabaseSchemaEntity>[],
-      ) as List<_i2.DatabaseSchemaEntity>);
+    Invocation.getter(#allSchemaEntities),
+    returnValue: <_i2.DatabaseSchemaEntity>[],
+  ) as List<_i2.DatabaseSchemaEntity>);
 
   @override
   _i2.GeneratedDatabase get attachedDatabase => (super.noSuchMethod(
-        Invocation.getter(#attachedDatabase),
-        returnValue: _FakeGeneratedDatabase_33(
-          this,
-          Invocation.getter(#attachedDatabase),
-        ),
-      ) as _i2.GeneratedDatabase);
+    Invocation.getter(#attachedDatabase),
+    returnValue: _FakeGeneratedDatabase_34(
+      this,
+      Invocation.getter(#attachedDatabase),
+    ),
+  ) as _i2.GeneratedDatabase);
 
   @override
   _i2.DriftDatabaseOptions get options => (super.noSuchMethod(
-        Invocation.getter(#options),
-        returnValue: _FakeDriftDatabaseOptions_34(
-          this,
-          Invocation.getter(#options),
-        ),
-      ) as _i2.DriftDatabaseOptions);
+    Invocation.getter(#options),
+    returnValue: _FakeDriftDatabaseOptions_35(
+      this,
+      Invocation.getter(#options),
+    ),
+  ) as _i2.DriftDatabaseOptions);
 
   @override
   _i2.StreamQueryUpdateRules get streamUpdateRules => (super.noSuchMethod(
-        Invocation.getter(#streamUpdateRules),
-        returnValue: _FakeStreamQueryUpdateRules_35(
-          this,
-          Invocation.getter(#streamUpdateRules),
-        ),
-      ) as _i2.StreamQueryUpdateRules);
+    Invocation.getter(#streamUpdateRules),
+    returnValue: _FakeStreamQueryUpdateRules_36(
+      this,
+      Invocation.getter(#streamUpdateRules),
+    ),
+  ) as _i2.StreamQueryUpdateRules);
 
   @override
   _i2.DatabaseConnection get connection => (super.noSuchMethod(
-        Invocation.getter(#connection),
-        returnValue: _FakeDatabaseConnection_36(
-          this,
-          Invocation.getter(#connection),
-        ),
-      ) as _i2.DatabaseConnection);
+    Invocation.getter(#connection),
+    returnValue: _FakeDatabaseConnection_37(
+      this,
+      Invocation.getter(#connection),
+    ),
+  ) as _i2.DatabaseConnection);
 
   @override
   _i2.SqlTypes get typeMapping => (super.noSuchMethod(
-        Invocation.getter(#typeMapping),
-        returnValue: _i8.dummyValue<_i2.SqlTypes>(
-          this,
-          Invocation.getter(#typeMapping),
-        ),
-      ) as _i2.SqlTypes);
+    Invocation.getter(#typeMapping),
+    returnValue: _i8.dummyValue<_i2.SqlTypes>(
+      this,
+      Invocation.getter(#typeMapping),
+    ),
+  ) as _i2.SqlTypes);
 
   @override
   _i4.QueryExecutor get executor => (super.noSuchMethod(
-        Invocation.getter(#executor),
-        returnValue: _FakeQueryExecutor_37(
-          this,
-          Invocation.getter(#executor),
-        ),
-      ) as _i4.QueryExecutor);
+    Invocation.getter(#executor),
+    returnValue: _FakeQueryExecutor_38(this, Invocation.getter(#executor)),
+  ) as _i4.QueryExecutor);
 
   @override
   _i5.StreamQueryStore get streamQueries => (super.noSuchMethod(
-        Invocation.getter(#streamQueries),
-        returnValue: _FakeStreamQueryStore_38(
-          this,
-          Invocation.getter(#streamQueries),
-        ),
-      ) as _i5.StreamQueryStore);
+    Invocation.getter(#streamQueries),
+    returnValue: _FakeStreamQueryStore_39(
+      this,
+      Invocation.getter(#streamQueries),
+    ),
+  ) as _i5.StreamQueryStore);
 
   @override
   _i2.DatabaseConnectionUser get resolvedEngine => (super.noSuchMethod(
-        Invocation.getter(#resolvedEngine),
-        returnValue: _FakeDatabaseConnectionUser_39(
-          this,
-          Invocation.getter(#resolvedEngine),
-        ),
-      ) as _i2.DatabaseConnectionUser);
+    Invocation.getter(#resolvedEngine),
+    returnValue: _FakeDatabaseConnectionUser_40(
+      this,
+      Invocation.getter(#resolvedEngine),
+    ),
+  ) as _i2.DatabaseConnectionUser);
 
   @override
   _i6.Future<void> ensureHubChannelTables() => (super.noSuchMethod(
-        Invocation.method(
-          #ensureHubChannelTables,
-          [],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#ensureHubChannelTables, []),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
-  _i6.Future<List<_i9.MainChatTimelineRecord>> loadMainChatTimelineRecords(
-          {String? conversationId}) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #loadMainChatTimelineRecords,
-          [],
-          {#conversationId: conversationId},
-        ),
-        returnValue: _i6.Future<List<_i9.MainChatTimelineRecord>>.value(
-            <_i9.MainChatTimelineRecord>[]),
-      ) as _i6.Future<List<_i9.MainChatTimelineRecord>>);
+  _i6.Future<List<_i9.MainChatTimelineRecord>> loadMainChatTimelineRecords({
+    String? conversationId,
+  }) => (super.noSuchMethod(
+    Invocation.method(#loadMainChatTimelineRecords, [], {
+      #conversationId: conversationId,
+    }),
+    returnValue: _i6.Future<List<_i9.MainChatTimelineRecord>>.value(
+      <_i9.MainChatTimelineRecord>[],
+    ),
+  ) as _i6.Future<List<_i9.MainChatTimelineRecord>>);
 
   @override
-  _i6.Future<List<_i10.MainChatTimelineEvent>> loadMainChatTimelineEvents(
-          {String? conversationId}) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #loadMainChatTimelineEvents,
-          [],
-          {#conversationId: conversationId},
-        ),
-        returnValue: _i6.Future<List<_i10.MainChatTimelineEvent>>.value(
-            <_i10.MainChatTimelineEvent>[]),
-      ) as _i6.Future<List<_i10.MainChatTimelineEvent>>);
+  _i6.Future<List<_i10.MainChatTimelineEvent>> loadMainChatTimelineEvents({
+    String? conversationId,
+  }) => (super.noSuchMethod(
+    Invocation.method(#loadMainChatTimelineEvents, [], {
+      #conversationId: conversationId,
+    }),
+    returnValue: _i6.Future<List<_i10.MainChatTimelineEvent>>.value(
+      <_i10.MainChatTimelineEvent>[],
+    ),
+  ) as _i6.Future<List<_i10.MainChatTimelineEvent>>);
 
   @override
   _i6.Future<void> appendMainChatTimelineEvents(
     Iterable<_i10.MainChatTimelineEvent>? events, {
     required String? sourceDeviceId,
     String? conversationId,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #appendMainChatTimelineEvents,
-          [events],
-          {
-            #sourceDeviceId: sourceDeviceId,
-            #conversationId: conversationId,
-          },
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #appendMainChatTimelineEvents,
+      [events],
+      {#sourceDeviceId: sourceDeviceId, #conversationId: conversationId},
+    ),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> clearMainChatTimelineRecords() => (super.noSuchMethod(
-        Invocation.method(
-          #clearMainChatTimelineRecords,
-          [],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#clearMainChatTimelineRecords, []),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<_i3.ModelCapacityData?> getModelCapacity(String? modelId) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getModelCapacity,
-          [modelId],
-        ),
+        Invocation.method(#getModelCapacity, [modelId]),
         returnValue: _i6.Future<_i3.ModelCapacityData?>.value(),
       ) as _i6.Future<_i3.ModelCapacityData?>);
 
   @override
   _i6.Future<List<_i3.ModelCapacityData>> getAllModelCapacities() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllModelCapacities,
-          [],
-        ),
+        Invocation.method(#getAllModelCapacities, []),
         returnValue: _i6.Future<List<_i3.ModelCapacityData>>.value(
-            <_i3.ModelCapacityData>[]),
+          <_i3.ModelCapacityData>[],
+        ),
       ) as _i6.Future<List<_i3.ModelCapacityData>>);
 
   @override
   _i6.Stream<List<_i3.ModelCapacityData>> watchAllModelCapacities() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #watchAllModelCapacities,
-          [],
-        ),
+        Invocation.method(#watchAllModelCapacities, []),
         returnValue: _i6.Stream<List<_i3.ModelCapacityData>>.empty(),
       ) as _i6.Stream<List<_i3.ModelCapacityData>>);
 
   @override
-  _i6.Future<void> updateUsage(
-    String? modelId,
-    int? concurrentChange,
-  ) =>
+  _i6.Future<void> updateUsage(String? modelId, int? concurrentChange) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #updateUsage,
-          [
-            modelId,
-            concurrentChange,
-          ],
-        ),
+        Invocation.method(#updateUsage, [modelId, concurrentChange]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
-  _i6.Future<void> syncUsageFromHeader(
-    String? modelId,
-    int? remaining,
-  ) =>
+  _i6.Future<void> syncUsageFromHeader(String? modelId, int? remaining) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #syncUsageFromHeader,
-          [
-            modelId,
-            remaining,
-          ],
-        ),
+        Invocation.method(#syncUsageFromHeader, [modelId, remaining]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1150,41 +843,30 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<List<_i3.Conversation>> getConversations(String? userId) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getConversations,
-          [userId],
+        Invocation.method(#getConversations, [userId]),
+        returnValue: _i6.Future<List<_i3.Conversation>>.value(
+          <_i3.Conversation>[],
         ),
-        returnValue:
-            _i6.Future<List<_i3.Conversation>>.value(<_i3.Conversation>[]),
       ) as _i6.Future<List<_i3.Conversation>>);
 
   @override
   _i6.Future<List<_i3.Message>> getMessages(String? conversationId) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getMessages,
-          [conversationId],
-        ),
+        Invocation.method(#getMessages, [conversationId]),
         returnValue: _i6.Future<List<_i3.Message>>.value(<_i3.Message>[]),
       ) as _i6.Future<List<_i3.Message>>);
 
   @override
   _i6.Future<int> addMessage(_i3.MessagesCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #addMessage,
-          [entry],
-        ),
+        Invocation.method(#addMessage, [entry]),
         returnValue: _i6.Future<int>.value(0),
       ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> createConversation(_i3.ConversationsCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #createConversation,
-          [entry],
-        ),
+        Invocation.method(#createConversation, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1192,48 +874,33 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<void> upsertAgent(_i3.AgentsCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #upsertAgent,
-          [entry],
-        ),
+        Invocation.method(#upsertAgent, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.Agent>> getAllAgents() => (super.noSuchMethod(
-        Invocation.method(
-          #getAllAgents,
-          [],
-        ),
-        returnValue: _i6.Future<List<_i3.Agent>>.value(<_i3.Agent>[]),
-      ) as _i6.Future<List<_i3.Agent>>);
+    Invocation.method(#getAllAgents, []),
+    returnValue: _i6.Future<List<_i3.Agent>>.value(<_i3.Agent>[]),
+  ) as _i6.Future<List<_i3.Agent>>);
 
   @override
   _i6.Future<_i3.Agent?> getAgentById(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #getAgentById,
-          [id],
-        ),
-        returnValue: _i6.Future<_i3.Agent?>.value(),
-      ) as _i6.Future<_i3.Agent?>);
+    Invocation.method(#getAgentById, [id]),
+    returnValue: _i6.Future<_i3.Agent?>.value(),
+  ) as _i6.Future<_i3.Agent?>);
 
   @override
   _i6.Future<int> deleteOldAgents(Duration? age) => (super.noSuchMethod(
-        Invocation.method(
-          #deleteOldAgents,
-          [age],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#deleteOldAgents, [age]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> addAgentEvent(_i3.AgentEventsCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #addAgentEvent,
-          [entry],
-        ),
+        Invocation.method(#addAgentEvent, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1241,21 +908,14 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<List<_i3.AgentEvent>> getUnsyncedEvents({int? limit = 100}) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getUnsyncedEvents,
-          [],
-          {#limit: limit},
-        ),
+        Invocation.method(#getUnsyncedEvents, [], {#limit: limit}),
         returnValue: _i6.Future<List<_i3.AgentEvent>>.value(<_i3.AgentEvent>[]),
       ) as _i6.Future<List<_i3.AgentEvent>>);
 
   @override
   _i6.Future<void> markEventsSynced(List<String>? eventIds) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #markEventsSynced,
-          [eventIds],
-        ),
+        Invocation.method(#markEventsSynced, [eventIds]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1264,32 +924,21 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i6.Future<List<_i3.AgentEvent>> getEventsByType(
     String? eventType, {
     int? limit = 100,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getEventsByType,
-          [eventType],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.AgentEvent>>.value(<_i3.AgentEvent>[]),
-      ) as _i6.Future<List<_i3.AgentEvent>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getEventsByType, [eventType], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.AgentEvent>>.value(<_i3.AgentEvent>[]),
+  ) as _i6.Future<List<_i3.AgentEvent>>);
 
   @override
   _i6.Future<int> deleteOldSyncedEvents(Duration? age) => (super.noSuchMethod(
-        Invocation.method(
-          #deleteOldSyncedEvents,
-          [age],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#deleteOldSyncedEvents, [age]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> indexFile(_i3.FileIndexCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #indexFile,
-          [entry],
-        ),
+        Invocation.method(#indexFile, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1297,10 +946,7 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<void> indexFilesBatch(List<_i3.FileIndexCompanion>? entries) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #indexFilesBatch,
-          [entries],
-        ),
+        Invocation.method(#indexFilesBatch, [entries]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1309,106 +955,70 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i6.Future<List<_i3.FileIndexData>> searchFilesByName(
     String? query, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #searchFilesByName,
-          [query],
-          {#limit: limit},
-        ),
-        returnValue:
-            _i6.Future<List<_i3.FileIndexData>>.value(<_i3.FileIndexData>[]),
-      ) as _i6.Future<List<_i3.FileIndexData>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#searchFilesByName, [query], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.FileIndexData>>.value(
+      <_i3.FileIndexData>[],
+    ),
+  ) as _i6.Future<List<_i3.FileIndexData>>);
 
   @override
   _i6.Future<List<_i3.FileIndexData>> searchFilesByPath(
     String? query, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #searchFilesByPath,
-          [query],
-          {#limit: limit},
-        ),
-        returnValue:
-            _i6.Future<List<_i3.FileIndexData>>.value(<_i3.FileIndexData>[]),
-      ) as _i6.Future<List<_i3.FileIndexData>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#searchFilesByPath, [query], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.FileIndexData>>.value(
+      <_i3.FileIndexData>[],
+    ),
+  ) as _i6.Future<List<_i3.FileIndexData>>);
 
   @override
   _i6.Future<List<_i3.FileIndexData>> getFilesByExtension(
     String? ext, {
     int? limit = 100,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getFilesByExtension,
-          [ext],
-          {#limit: limit},
-        ),
-        returnValue:
-            _i6.Future<List<_i3.FileIndexData>>.value(<_i3.FileIndexData>[]),
-      ) as _i6.Future<List<_i3.FileIndexData>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getFilesByExtension, [ext], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.FileIndexData>>.value(
+      <_i3.FileIndexData>[],
+    ),
+  ) as _i6.Future<List<_i3.FileIndexData>>);
 
   @override
   _i6.Future<int> getIndexedFileCount() => (super.noSuchMethod(
-        Invocation.method(
-          #getIndexedFileCount,
-          [],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#getIndexedFileCount, []),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<int> getIndexedDirectoryCount() => (super.noSuchMethod(
-        Invocation.method(
-          #getIndexedDirectoryCount,
-          [],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#getIndexedDirectoryCount, []),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<int> clearFileIndex() => (super.noSuchMethod(
-        Invocation.method(
-          #clearFileIndex,
-          [],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#clearFileIndex, []),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<_i3.FileIndexData?> getFileByPath(String? path) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getFileByPath,
-          [path],
-        ),
+        Invocation.method(#getFileByPath, [path]),
         returnValue: _i6.Future<_i3.FileIndexData?>.value(),
       ) as _i6.Future<_i3.FileIndexData?>);
 
   @override
   _i6.Future<int> deleteFileFromIndex(String? path) => (super.noSuchMethod(
-        Invocation.method(
-          #deleteFileFromIndex,
-          [path],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#deleteFileFromIndex, [path]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
-  _i6.Future<void> cacheFileContent(
-    String? filePath,
-    String? content,
-  ) =>
+  _i6.Future<void> cacheFileContent(String? filePath, String? content) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #cacheFileContent,
-          [
-            filePath,
-            content,
-          ],
-        ),
+        Invocation.method(#cacheFileContent, [filePath, content]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1416,29 +1026,20 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<_i3.FileContentCacheData?> getCachedContent(String? filePath) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getCachedContent,
-          [filePath],
-        ),
+        Invocation.method(#getCachedContent, [filePath]),
         returnValue: _i6.Future<_i3.FileContentCacheData?>.value(),
       ) as _i6.Future<_i3.FileContentCacheData?>);
 
   @override
   _i6.Future<int> clearOldCache(Duration? age) => (super.noSuchMethod(
-        Invocation.method(
-          #clearOldCache,
-          [age],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#clearOldCache, [age]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> enqueueSync(_i3.SyncQueueCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #enqueueSync,
-          [entry],
-        ),
+        Invocation.method(#enqueueSync, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1446,70 +1047,46 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<List<_i3.SyncQueueData>> getPendingSyncItems({int? limit = 100}) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getPendingSyncItems,
-          [],
-          {#limit: limit},
+        Invocation.method(#getPendingSyncItems, [], {#limit: limit}),
+        returnValue: _i6.Future<List<_i3.SyncQueueData>>.value(
+          <_i3.SyncQueueData>[],
         ),
-        returnValue:
-            _i6.Future<List<_i3.SyncQueueData>>.value(<_i3.SyncQueueData>[]),
       ) as _i6.Future<List<_i3.SyncQueueData>>);
 
   @override
   _i6.Future<int> dequeueSync(int? id) => (super.noSuchMethod(
-        Invocation.method(
-          #dequeueSync,
-          [id],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#dequeueSync, [id]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> incrementRetry(int? id) => (super.noSuchMethod(
-        Invocation.method(
-          #incrementRetry,
-          [id],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#incrementRetry, [id]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<int> clearOldSyncQueue(Duration? age) => (super.noSuchMethod(
-        Invocation.method(
-          #clearOldSyncQueue,
-          [age],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#clearOldSyncQueue, [age]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> logAgent(
     String? level,
     String? message, {
     String? context,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #logAgent,
-          [
-            level,
-            message,
-          ],
-          {#context: context},
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#logAgent, [level, message], {#context: context}),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.AgentLog>> getRecentLogs({int? limit = 100}) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getRecentLogs,
-          [],
-          {#limit: limit},
-        ),
+        Invocation.method(#getRecentLogs, [], {#limit: limit}),
         returnValue: _i6.Future<List<_i3.AgentLog>>.value(<_i3.AgentLog>[]),
       ) as _i6.Future<List<_i3.AgentLog>>);
 
@@ -1517,129 +1094,92 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i6.Future<List<_i3.AgentLog>> getLogsByLevel(
     String? level, {
     int? limit = 100,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getLogsByLevel,
-          [level],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.AgentLog>>.value(<_i3.AgentLog>[]),
-      ) as _i6.Future<List<_i3.AgentLog>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getLogsByLevel, [level], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.AgentLog>>.value(<_i3.AgentLog>[]),
+  ) as _i6.Future<List<_i3.AgentLog>>);
 
   @override
   _i6.Future<int> clearOldLogs(Duration? age) => (super.noSuchMethod(
-        Invocation.method(
-          #clearOldLogs,
-          [age],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#clearOldLogs, [age]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<int> insertAgentActionAudit(
-          _i3.AgentActionAuditEntriesCompanion? entry) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #insertAgentActionAudit,
-          [entry],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    _i3.AgentActionAuditEntriesCompanion? entry,
+  ) => (super.noSuchMethod(
+    Invocation.method(#insertAgentActionAudit, [entry]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
-  _i6.Future<List<_i3.AgentActionAuditEntry>> getAgentActionAuditEntries(
-          {int? limit = 500}) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getAgentActionAuditEntries,
-          [],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.AgentActionAuditEntry>>.value(
-            <_i3.AgentActionAuditEntry>[]),
-      ) as _i6.Future<List<_i3.AgentActionAuditEntry>>);
+  _i6.Future<List<_i3.AgentActionAuditEntry>> getAgentActionAuditEntries({
+    int? limit = 500,
+  }) => (super.noSuchMethod(
+    Invocation.method(#getAgentActionAuditEntries, [], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.AgentActionAuditEntry>>.value(
+      <_i3.AgentActionAuditEntry>[],
+    ),
+  ) as _i6.Future<List<_i3.AgentActionAuditEntry>>);
 
   @override
   _i6.Future<int> clearOldAgentActionAuditEntries(Duration? age) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #clearOldAgentActionAuditEntries,
-          [age],
-        ),
+        Invocation.method(#clearOldAgentActionAuditEntries, [age]),
         returnValue: _i6.Future<int>.value(0),
       ) as _i6.Future<int>);
 
   @override
   _i6.Future<List<_i3.AvatarProfile>> getAllAvatarProfiles() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllAvatarProfiles,
-          [],
+        Invocation.method(#getAllAvatarProfiles, []),
+        returnValue: _i6.Future<List<_i3.AvatarProfile>>.value(
+          <_i3.AvatarProfile>[],
         ),
-        returnValue:
-            _i6.Future<List<_i3.AvatarProfile>>.value(<_i3.AvatarProfile>[]),
       ) as _i6.Future<List<_i3.AvatarProfile>>);
 
   @override
   _i6.Future<_i3.AvatarProfile?> getActiveAvatarProfile() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getActiveAvatarProfile,
-          [],
-        ),
+        Invocation.method(#getActiveAvatarProfile, []),
         returnValue: _i6.Future<_i3.AvatarProfile?>.value(),
       ) as _i6.Future<_i3.AvatarProfile?>);
 
   @override
   _i6.Future<void> updateAvatarProfile(_i3.AvatarProfilesCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #updateAvatarProfile,
-          [entry],
-        ),
+        Invocation.method(#updateAvatarProfile, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> awardXP(int? amount) => (super.noSuchMethod(
-        Invocation.method(
-          #awardXP,
-          [amount],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#awardXP, [amount]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.Achievement>> getAllAchievements() => (super.noSuchMethod(
-        Invocation.method(
-          #getAllAchievements,
-          [],
-        ),
-        returnValue:
-            _i6.Future<List<_i3.Achievement>>.value(<_i3.Achievement>[]),
-      ) as _i6.Future<List<_i3.Achievement>>);
+    Invocation.method(#getAllAchievements, []),
+    returnValue: _i6.Future<List<_i3.Achievement>>.value(<_i3.Achievement>[]),
+  ) as _i6.Future<List<_i3.Achievement>>);
 
   @override
   _i6.Future<List<_i3.Achievement>> getUnlockedAchievements() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getUnlockedAchievements,
-          [],
+        Invocation.method(#getUnlockedAchievements, []),
+        returnValue: _i6.Future<List<_i3.Achievement>>.value(
+          <_i3.Achievement>[],
         ),
-        returnValue:
-            _i6.Future<List<_i3.Achievement>>.value(<_i3.Achievement>[]),
       ) as _i6.Future<List<_i3.Achievement>>);
 
   @override
   _i6.Future<void> insertAchievement(_i3.AchievementsCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #insertAchievement,
-          [entry],
-        ),
+        Invocation.method(#insertAchievement, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1647,77 +1187,59 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<void> unlockAchievement(String? achievementId) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #unlockAchievement,
-          [achievementId],
-        ),
+        Invocation.method(#unlockAchievement, [achievementId]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> insertAvatarMemoryEntry(
-          _i3.AvatarMemoryEntriesCompanion? entry) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #insertAvatarMemoryEntry,
-          [entry],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    _i3.AvatarMemoryEntriesCompanion? entry,
+  ) => (super.noSuchMethod(
+    Invocation.method(#insertAvatarMemoryEntry, [entry]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.AvatarMemoryEntry>> getAllAvatarMemoryEntries() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllAvatarMemoryEntries,
-          [],
-        ),
+        Invocation.method(#getAllAvatarMemoryEntries, []),
         returnValue: _i6.Future<List<_i3.AvatarMemoryEntry>>.value(
-            <_i3.AvatarMemoryEntry>[]),
+          <_i3.AvatarMemoryEntry>[],
+        ),
       ) as _i6.Future<List<_i3.AvatarMemoryEntry>>);
 
   @override
   _i6.Future<List<_i3.AvatarMemoryEntry>> searchMemoriesByTag(String? tag) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #searchMemoriesByTag,
-          [tag],
-        ),
+        Invocation.method(#searchMemoriesByTag, [tag]),
         returnValue: _i6.Future<List<_i3.AvatarMemoryEntry>>.value(
-            <_i3.AvatarMemoryEntry>[]),
+          <_i3.AvatarMemoryEntry>[],
+        ),
       ) as _i6.Future<List<_i3.AvatarMemoryEntry>>);
 
   @override
   _i6.Future<int> deleteOldAvatarMemories(DateTime? cutoff) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #deleteOldAvatarMemories,
-          [cutoff],
-        ),
+        Invocation.method(#deleteOldAvatarMemories, [cutoff]),
         returnValue: _i6.Future<int>.value(0),
       ) as _i6.Future<int>);
 
   @override
   _i6.Future<List<_i3.ConversationMemory>> getMemoriesForConversation(
-          String? conversationId) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getMemoriesForConversation,
-          [conversationId],
-        ),
-        returnValue: _i6.Future<List<_i3.ConversationMemory>>.value(
-            <_i3.ConversationMemory>[]),
-      ) as _i6.Future<List<_i3.ConversationMemory>>);
+    String? conversationId,
+  ) => (super.noSuchMethod(
+    Invocation.method(#getMemoriesForConversation, [conversationId]),
+    returnValue: _i6.Future<List<_i3.ConversationMemory>>.value(
+      <_i3.ConversationMemory>[],
+    ),
+  ) as _i6.Future<List<_i3.ConversationMemory>>);
 
   @override
   _i6.Future<void> insertMemory(_i3.ConversationMemoriesCompanion? memory) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #insertMemory,
-          [memory],
-        ),
+        Invocation.method(#insertMemory, [memory]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1725,56 +1247,43 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<List<_i3.ConversationMemory>> getAllMemoriesWithEmbeddings() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllMemoriesWithEmbeddings,
-          [],
-        ),
+        Invocation.method(#getAllMemoriesWithEmbeddings, []),
         returnValue: _i6.Future<List<_i3.ConversationMemory>>.value(
-            <_i3.ConversationMemory>[]),
+          <_i3.ConversationMemory>[],
+        ),
       ) as _i6.Future<List<_i3.ConversationMemory>>);
 
   @override
   _i6.Future<List<_i3.ConversationMemory>> searchMemoriesByContent(
-          String? searchTerm) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #searchMemoriesByContent,
-          [searchTerm],
-        ),
-        returnValue: _i6.Future<List<_i3.ConversationMemory>>.value(
-            <_i3.ConversationMemory>[]),
-      ) as _i6.Future<List<_i3.ConversationMemory>>);
+    String? searchTerm,
+  ) => (super.noSuchMethod(
+    Invocation.method(#searchMemoriesByContent, [searchTerm]),
+    returnValue: _i6.Future<List<_i3.ConversationMemory>>.value(
+      <_i3.ConversationMemory>[],
+    ),
+  ) as _i6.Future<List<_i3.ConversationMemory>>);
 
   @override
   _i6.Future<int> deleteMemoriesForConversation(String? conversationId) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #deleteMemoriesForConversation,
-          [conversationId],
-        ),
+        Invocation.method(#deleteMemoriesForConversation, [conversationId]),
         returnValue: _i6.Future<int>.value(0),
       ) as _i6.Future<int>);
 
   @override
-  _i6.Future<List<_i3.ConversationMemory>> getRecentMemories(
-          {int? limit = 50}) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getRecentMemories,
-          [],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.ConversationMemory>>.value(
-            <_i3.ConversationMemory>[]),
-      ) as _i6.Future<List<_i3.ConversationMemory>>);
+  _i6.Future<List<_i3.ConversationMemory>> getRecentMemories({
+    int? limit = 50,
+  }) => (super.noSuchMethod(
+    Invocation.method(#getRecentMemories, [], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.ConversationMemory>>.value(
+      <_i3.ConversationMemory>[],
+    ),
+  ) as _i6.Future<List<_i3.ConversationMemory>>);
 
   @override
   _i6.Future<void> insertClipboardEntry(_i3.ClipboardHistoryCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #insertClipboardEntry,
-          [entry],
-        ),
+        Invocation.method(#insertClipboardEntry, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -1782,235 +1291,166 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<List<_i3.ClipboardHistoryData>> getAllClipboardEntries() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllClipboardEntries,
-          [],
-        ),
+        Invocation.method(#getAllClipboardEntries, []),
         returnValue: _i6.Future<List<_i3.ClipboardHistoryData>>.value(
-            <_i3.ClipboardHistoryData>[]),
+          <_i3.ClipboardHistoryData>[],
+        ),
       ) as _i6.Future<List<_i3.ClipboardHistoryData>>);
 
   @override
   _i6.Future<int> deleteClipboardEntry(int? id) => (super.noSuchMethod(
-        Invocation.method(
-          #deleteClipboardEntry,
-          [id],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#deleteClipboardEntry, [id]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<int> clearClipboardHistory() => (super.noSuchMethod(
-        Invocation.method(
-          #clearClipboardHistory,
-          [],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#clearClipboardHistory, []),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> insertActionHistoryEntry(
-          _i3.ActionHistoryEntriesCompanion? entry) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #insertActionHistoryEntry,
-          [entry],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    _i3.ActionHistoryEntriesCompanion? entry,
+  ) => (super.noSuchMethod(
+    Invocation.method(#insertActionHistoryEntry, [entry]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.ActionHistoryEntry>> getAllActionHistoryEntries() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllActionHistoryEntries,
-          [],
-        ),
+        Invocation.method(#getAllActionHistoryEntries, []),
         returnValue: _i6.Future<List<_i3.ActionHistoryEntry>>.value(
-            <_i3.ActionHistoryEntry>[]),
+          <_i3.ActionHistoryEntry>[],
+        ),
       ) as _i6.Future<List<_i3.ActionHistoryEntry>>);
 
   @override
   _i6.Future<int> clearActionHistory() => (super.noSuchMethod(
-        Invocation.method(
-          #clearActionHistory,
-          [],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#clearActionHistory, []),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> insertMacro(_i3.MacrosCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #insertMacro,
-          [entry],
-        ),
+        Invocation.method(#insertMacro, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.Macro>> getAllMacros() => (super.noSuchMethod(
-        Invocation.method(
-          #getAllMacros,
-          [],
-        ),
-        returnValue: _i6.Future<List<_i3.Macro>>.value(<_i3.Macro>[]),
-      ) as _i6.Future<List<_i3.Macro>>);
+    Invocation.method(#getAllMacros, []),
+    returnValue: _i6.Future<List<_i3.Macro>>.value(<_i3.Macro>[]),
+  ) as _i6.Future<List<_i3.Macro>>);
 
   @override
   _i6.Future<_i3.Macro?> getMacroById(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #getMacroById,
-          [id],
-        ),
-        returnValue: _i6.Future<_i3.Macro?>.value(),
-      ) as _i6.Future<_i3.Macro?>);
+    Invocation.method(#getMacroById, [id]),
+    returnValue: _i6.Future<_i3.Macro?>.value(),
+  ) as _i6.Future<_i3.Macro?>);
 
   @override
   _i6.Future<void> updateMacroLastUsed(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #updateMacroLastUsed,
-          [id],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#updateMacroLastUsed, [id]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<int> deleteMacro(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #deleteMacro,
-          [id],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#deleteMacro, [id]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<List<dynamic>> getAllProviders() => (super.noSuchMethod(
-        Invocation.method(
-          #getAllProviders,
-          [],
-        ),
-        returnValue: _i6.Future<List<dynamic>>.value(<dynamic>[]),
-      ) as _i6.Future<List<dynamic>>);
+    Invocation.method(#getAllProviders, []),
+    returnValue: _i6.Future<List<dynamic>>.value(<dynamic>[]),
+  ) as _i6.Future<List<dynamic>>);
 
   @override
   _i6.Future<_i2.QueryRow?> getProviderById(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #getProviderById,
-          [id],
-        ),
-        returnValue: _i6.Future<_i2.QueryRow?>.value(),
-      ) as _i6.Future<_i2.QueryRow?>);
+    Invocation.method(#getProviderById, [id]),
+    returnValue: _i6.Future<_i2.QueryRow?>.value(),
+  ) as _i6.Future<_i2.QueryRow?>);
 
   @override
   _i6.Future<_i2.QueryRow?> getDefaultProvider() => (super.noSuchMethod(
-        Invocation.method(
-          #getDefaultProvider,
-          [],
-        ),
-        returnValue: _i6.Future<_i2.QueryRow?>.value(),
-      ) as _i6.Future<_i2.QueryRow?>);
+    Invocation.method(#getDefaultProvider, []),
+    returnValue: _i6.Future<_i2.QueryRow?>.value(),
+  ) as _i6.Future<_i2.QueryRow?>);
 
   @override
   _i6.Future<List<dynamic>> getProvidersByType(String? type) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getProvidersByType,
-          [type],
-        ),
+        Invocation.method(#getProvidersByType, [type]),
         returnValue: _i6.Future<List<dynamic>>.value(<dynamic>[]),
       ) as _i6.Future<List<dynamic>>);
 
   @override
   _i6.Future<void> upsertProvider(Map<String, dynamic>? data) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #upsertProvider,
-          [data],
-        ),
+        Invocation.method(#upsertProvider, [data]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<int> deleteProvider(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #deleteProvider,
-          [id],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#deleteProvider, [id]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> setDefaultProvider(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #setDefaultProvider,
-          [id],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#setDefaultProvider, [id]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<bool> hasProviders() => (super.noSuchMethod(
-        Invocation.method(
-          #hasProviders,
-          [],
-        ),
-        returnValue: _i6.Future<bool>.value(false),
-      ) as _i6.Future<bool>);
+    Invocation.method(#hasProviders, []),
+    returnValue: _i6.Future<bool>.value(false),
+  ) as _i6.Future<bool>);
 
   @override
   _i6.Future<_i3.AvatarPersonalityProfile> getAvatarProfile() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAvatarProfile,
-          [],
-        ),
+        Invocation.method(#getAvatarProfile, []),
         returnValue: _i6.Future<_i3.AvatarPersonalityProfile>.value(
-            _FakeAvatarPersonalityProfile_40(
-          this,
-          Invocation.method(
-            #getAvatarProfile,
-            [],
+          _FakeAvatarPersonalityProfile_41(
+            this,
+            Invocation.method(#getAvatarProfile, []),
           ),
-        )),
+        ),
       ) as _i6.Future<_i3.AvatarPersonalityProfile>);
 
   @override
   _i6.Future<void> updateAvatarTraits(Map<String, double>? traits) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #updateAvatarTraits,
-          [traits],
-        ),
+        Invocation.method(#updateAvatarTraits, [traits]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> updateAgentName(String? name) => (super.noSuchMethod(
-        Invocation.method(
-          #updateAgentName,
-          [name],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#updateAgentName, [name]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> updateEvolutionStage(String? stage) => (super.noSuchMethod(
-        Invocation.method(
-          #updateEvolutionStage,
-          [stage],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#updateEvolutionStage, [stage]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> recordEvolution({
@@ -2019,127 +1459,97 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
     required String? triggerReason,
     required String? context,
     required String? confirmedBy,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #recordEvolution,
-          [],
-          {
-            #fromStage: fromStage,
-            #toStage: toStage,
-            #triggerReason: triggerReason,
-            #context: context,
-            #confirmedBy: confirmedBy,
-          },
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#recordEvolution, [], {
+      #fromStage: fromStage,
+      #toStage: toStage,
+      #triggerReason: triggerReason,
+      #context: context,
+      #confirmedBy: confirmedBy,
+    }),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.EvolutionHistory>> getEvolutionHistory() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getEvolutionHistory,
-          [],
-        ),
+        Invocation.method(#getEvolutionHistory, []),
         returnValue: _i6.Future<List<_i3.EvolutionHistory>>.value(
-            <_i3.EvolutionHistory>[]),
+          <_i3.EvolutionHistory>[],
+        ),
       ) as _i6.Future<List<_i3.EvolutionHistory>>);
 
   @override
   _i6.Future<void> addConversationDepthMetrics(
-          _i3.ConversationDepthMetricsCompanion? metric) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #addConversationDepthMetrics,
-          [metric],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    _i3.ConversationDepthMetricsCompanion? metric,
+  ) => (super.noSuchMethod(
+    Invocation.method(#addConversationDepthMetrics, [metric]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> upsertConversationDepthMetrics(
-          _i3.ConversationDepthMetricsCompanion? metric) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #upsertConversationDepthMetrics,
-          [metric],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    _i3.ConversationDepthMetricsCompanion? metric,
+  ) => (super.noSuchMethod(
+    Invocation.method(#upsertConversationDepthMetrics, [metric]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.ConversationDepthMetric>> getAllDepthMetrics() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllDepthMetrics,
-          [],
-        ),
+        Invocation.method(#getAllDepthMetrics, []),
         returnValue: _i6.Future<List<_i3.ConversationDepthMetric>>.value(
-            <_i3.ConversationDepthMetric>[]),
+          <_i3.ConversationDepthMetric>[],
+        ),
       ) as _i6.Future<List<_i3.ConversationDepthMetric>>);
 
   @override
   _i6.Future<void> updateAvatarProgress({
     required int? conversationCount,
     required double? depthScore,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #updateAvatarProgress,
-          [],
-          {
-            #conversationCount: conversationCount,
-            #depthScore: depthScore,
-          },
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#updateAvatarProgress, [], {
+      #conversationCount: conversationCount,
+      #depthScore: depthScore,
+    }),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<bool> unlockAchievementById(String? achievementId) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #unlockAchievementById,
-          [achievementId],
-        ),
+        Invocation.method(#unlockAchievementById, [achievementId]),
         returnValue: _i6.Future<bool>.value(false),
       ) as _i6.Future<bool>);
 
   @override
   _i6.Future<List<_i3.ConversationDepthMetric>> getDepthMetrics() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getDepthMetrics,
-          [],
-        ),
+        Invocation.method(#getDepthMetrics, []),
         returnValue: _i6.Future<List<_i3.ConversationDepthMetric>>.value(
-            <_i3.ConversationDepthMetric>[]),
+          <_i3.ConversationDepthMetric>[],
+        ),
       ) as _i6.Future<List<_i3.ConversationDepthMetric>>);
 
   @override
   _i6.Future<List<_i3.ConversationDepthMetric>> getDepthMetricsForConversation(
-          String? conversationId) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getDepthMetricsForConversation,
-          [conversationId],
-        ),
-        returnValue: _i6.Future<List<_i3.ConversationDepthMetric>>.value(
-            <_i3.ConversationDepthMetric>[]),
-      ) as _i6.Future<List<_i3.ConversationDepthMetric>>);
+    String? conversationId,
+  ) => (super.noSuchMethod(
+    Invocation.method(#getDepthMetricsForConversation, [conversationId]),
+    returnValue: _i6.Future<List<_i3.ConversationDepthMetric>>.value(
+      <_i3.ConversationDepthMetric>[],
+    ),
+  ) as _i6.Future<List<_i3.ConversationDepthMetric>>);
 
   @override
   _i6.Future<void> insertThought(_i3.AgentThoughtsCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #insertThought,
-          [entry],
-        ),
+        Invocation.method(#insertThought, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -2148,123 +1558,85 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i6.Future<List<_i3.AgentThought>> getThoughtsByAgent(
     String? agent, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getThoughtsByAgent,
-          [agent],
-          {#limit: limit},
-        ),
-        returnValue:
-            _i6.Future<List<_i3.AgentThought>>.value(<_i3.AgentThought>[]),
-      ) as _i6.Future<List<_i3.AgentThought>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getThoughtsByAgent, [agent], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.AgentThought>>.value(<_i3.AgentThought>[]),
+  ) as _i6.Future<List<_i3.AgentThought>>);
 
   @override
   _i6.Future<List<_i3.AgentThought>> getThoughtsByChannel(
     String? channel, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getThoughtsByChannel,
-          [channel],
-          {#limit: limit},
-        ),
-        returnValue:
-            _i6.Future<List<_i3.AgentThought>>.value(<_i3.AgentThought>[]),
-      ) as _i6.Future<List<_i3.AgentThought>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getThoughtsByChannel, [channel], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.AgentThought>>.value(<_i3.AgentThought>[]),
+  ) as _i6.Future<List<_i3.AgentThought>>);
 
   @override
   _i6.Future<List<_i3.AgentThought>> getRecentThoughts({int? limit = 50}) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getRecentThoughts,
-          [],
-          {#limit: limit},
+        Invocation.method(#getRecentThoughts, [], {#limit: limit}),
+        returnValue: _i6.Future<List<_i3.AgentThought>>.value(
+          <_i3.AgentThought>[],
         ),
-        returnValue:
-            _i6.Future<List<_i3.AgentThought>>.value(<_i3.AgentThought>[]),
       ) as _i6.Future<List<_i3.AgentThought>>);
 
   @override
   _i6.Future<List<_i3.AgentThought>> getThoughtsByType(
     String? thoughtType, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getThoughtsByType,
-          [thoughtType],
-          {#limit: limit},
-        ),
-        returnValue:
-            _i6.Future<List<_i3.AgentThought>>.value(<_i3.AgentThought>[]),
-      ) as _i6.Future<List<_i3.AgentThought>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getThoughtsByType, [thoughtType], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.AgentThought>>.value(<_i3.AgentThought>[]),
+  ) as _i6.Future<List<_i3.AgentThought>>);
 
   @override
   _i6.Future<void> insertDecision(_i3.ConscienceDecisionsCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #insertDecision,
-          [entry],
-        ),
+        Invocation.method(#insertDecision, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
-  _i6.Future<List<_i3.ConscienceDecision>> getPendingDecisions(
-          {int? limit = 50}) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getPendingDecisions,
-          [],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.ConscienceDecision>>.value(
-            <_i3.ConscienceDecision>[]),
-      ) as _i6.Future<List<_i3.ConscienceDecision>>);
+  _i6.Future<List<_i3.ConscienceDecision>> getPendingDecisions({
+    int? limit = 50,
+  }) => (super.noSuchMethod(
+    Invocation.method(#getPendingDecisions, [], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.ConscienceDecision>>.value(
+      <_i3.ConscienceDecision>[],
+    ),
+  ) as _i6.Future<List<_i3.ConscienceDecision>>);
 
   @override
   _i6.Future<List<_i3.ConscienceDecision>> getDecisionsByStatus(
     String? status, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getDecisionsByStatus,
-          [status],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.ConscienceDecision>>.value(
-            <_i3.ConscienceDecision>[]),
-      ) as _i6.Future<List<_i3.ConscienceDecision>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getDecisionsByStatus, [status], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.ConscienceDecision>>.value(
+      <_i3.ConscienceDecision>[],
+    ),
+  ) as _i6.Future<List<_i3.ConscienceDecision>>);
 
   @override
   _i6.Future<List<_i3.ConscienceDecision>> getDecisionsByRiskLevel(
     String? riskLevel, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getDecisionsByRiskLevel,
-          [riskLevel],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.ConscienceDecision>>.value(
-            <_i3.ConscienceDecision>[]),
-      ) as _i6.Future<List<_i3.ConscienceDecision>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getDecisionsByRiskLevel, [riskLevel], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.ConscienceDecision>>.value(
+      <_i3.ConscienceDecision>[],
+    ),
+  ) as _i6.Future<List<_i3.ConscienceDecision>>);
 
   @override
   _i6.Future<List<_i3.ConscienceDecision>> getAllDecisions({int? limit = 50}) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllDecisions,
-          [],
-          {#limit: limit},
-        ),
+        Invocation.method(#getAllDecisions, [], {#limit: limit}),
         returnValue: _i6.Future<List<_i3.ConscienceDecision>>.value(
-            <_i3.ConscienceDecision>[]),
+          <_i3.ConscienceDecision>[],
+        ),
       ) as _i6.Future<List<_i3.ConscienceDecision>>);
 
   @override
@@ -2273,38 +1645,28 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
     String? verdict,
     String? reviewer,
     String? reasoning,
-  ) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #updateDecisionVerdict,
-          [
-            id,
-            verdict,
-            reviewer,
-            reasoning,
-          ],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+  ) => (super.noSuchMethod(
+    Invocation.method(#updateDecisionVerdict, [
+      id,
+      verdict,
+      reviewer,
+      reasoning,
+    ]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<_i3.ConscienceDecision?> getDecisionById(String? id) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getDecisionById,
-          [id],
-        ),
+        Invocation.method(#getDecisionById, [id]),
         returnValue: _i6.Future<_i3.ConscienceDecision?>.value(),
       ) as _i6.Future<_i3.ConscienceDecision?>);
 
   @override
   _i6.Future<void> insertAgentIdentity(_i3.AgentIdentitiesCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #insertAgentIdentity,
-          [entry],
-        ),
+        Invocation.method(#insertAgentIdentity, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -2312,530 +1674,352 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   @override
   _i6.Future<List<_i3.AgentIdentity>> getAllAgentIdentities() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAllAgentIdentities,
-          [],
+        Invocation.method(#getAllAgentIdentities, []),
+        returnValue: _i6.Future<List<_i3.AgentIdentity>>.value(
+          <_i3.AgentIdentity>[],
         ),
-        returnValue:
-            _i6.Future<List<_i3.AgentIdentity>>.value(<_i3.AgentIdentity>[]),
       ) as _i6.Future<List<_i3.AgentIdentity>>);
 
   @override
   _i6.Future<_i3.AgentIdentity?> getAgentIdentityById(String? id) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAgentIdentityById,
-          [id],
-        ),
+        Invocation.method(#getAgentIdentityById, [id]),
         returnValue: _i6.Future<_i3.AgentIdentity?>.value(),
       ) as _i6.Future<_i3.AgentIdentity?>);
 
   @override
   _i6.Future<List<_i3.AgentIdentity>> getAgentIdentitiesByRole(String? role) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getAgentIdentitiesByRole,
-          [role],
+        Invocation.method(#getAgentIdentitiesByRole, [role]),
+        returnValue: _i6.Future<List<_i3.AgentIdentity>>.value(
+          <_i3.AgentIdentity>[],
         ),
-        returnValue:
-            _i6.Future<List<_i3.AgentIdentity>>.value(<_i3.AgentIdentity>[]),
       ) as _i6.Future<List<_i3.AgentIdentity>>);
 
   @override
   _i6.Future<List<_i3.AgentIdentity>> getActiveAgentIdentities() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getActiveAgentIdentities,
-          [],
+        Invocation.method(#getActiveAgentIdentities, []),
+        returnValue: _i6.Future<List<_i3.AgentIdentity>>.value(
+          <_i3.AgentIdentity>[],
         ),
-        returnValue:
-            _i6.Future<List<_i3.AgentIdentity>>.value(<_i3.AgentIdentity>[]),
       ) as _i6.Future<List<_i3.AgentIdentity>>);
 
   @override
   _i6.Future<void> updateAgentIdentity(_i3.AgentIdentitiesCompanion? entry) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #updateAgentIdentity,
-          [entry],
-        ),
+        Invocation.method(#updateAgentIdentity, [entry]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<int> deleteAgentIdentity(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #deleteAgentIdentity,
-          [id],
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+    Invocation.method(#deleteAgentIdentity, [id]),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<void> setActiveAgent(String? id) => (super.noSuchMethod(
-        Invocation.method(
-          #setActiveAgent,
-          [id],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#setActiveAgent, [id]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<_i3.AgentIdentity?> getPrimaryAgentIdentity() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getPrimaryAgentIdentity,
-          [],
-        ),
+        Invocation.method(#getPrimaryAgentIdentity, []),
         returnValue: _i6.Future<_i3.AgentIdentity?>.value(),
       ) as _i6.Future<_i3.AgentIdentity?>);
 
   @override
   _i6.Future<void> insertCoordinatorState(
-          _i3.CoordinatorStatesCompanion? entry) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #insertCoordinatorState,
-          [entry],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    _i3.CoordinatorStatesCompanion? entry,
+  ) => (super.noSuchMethod(
+    Invocation.method(#insertCoordinatorState, [entry]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<_i3.CoordinatorState?> getCoordinatorStateById(String? id) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #getCoordinatorStateById,
-          [id],
-        ),
+        Invocation.method(#getCoordinatorStateById, [id]),
         returnValue: _i6.Future<_i3.CoordinatorState?>.value(),
       ) as _i6.Future<_i3.CoordinatorState?>);
 
   @override
   _i6.Future<_i3.CoordinatorState?> getCoordinatorStateByDecisionId(
-          String? decisionId) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getCoordinatorStateByDecisionId,
-          [decisionId],
-        ),
-        returnValue: _i6.Future<_i3.CoordinatorState?>.value(),
-      ) as _i6.Future<_i3.CoordinatorState?>);
+    String? decisionId,
+  ) => (super.noSuchMethod(
+    Invocation.method(#getCoordinatorStateByDecisionId, [decisionId]),
+    returnValue: _i6.Future<_i3.CoordinatorState?>.value(),
+  ) as _i6.Future<_i3.CoordinatorState?>);
 
   @override
-  _i6.Future<List<_i3.CoordinatorState>> getOpenCoordinatorStates(
-          {int? limit = 50}) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getOpenCoordinatorStates,
-          [],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.CoordinatorState>>.value(
-            <_i3.CoordinatorState>[]),
-      ) as _i6.Future<List<_i3.CoordinatorState>>);
+  _i6.Future<List<_i3.CoordinatorState>> getOpenCoordinatorStates({
+    int? limit = 50,
+  }) => (super.noSuchMethod(
+    Invocation.method(#getOpenCoordinatorStates, [], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.CoordinatorState>>.value(
+      <_i3.CoordinatorState>[],
+    ),
+  ) as _i6.Future<List<_i3.CoordinatorState>>);
 
   @override
   _i6.Future<List<_i3.CoordinatorState>> getCoordinatorStatesByStatus(
     String? status, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getCoordinatorStatesByStatus,
-          [status],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.CoordinatorState>>.value(
-            <_i3.CoordinatorState>[]),
-      ) as _i6.Future<List<_i3.CoordinatorState>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getCoordinatorStatesByStatus, [status], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.CoordinatorState>>.value(
+      <_i3.CoordinatorState>[],
+    ),
+  ) as _i6.Future<List<_i3.CoordinatorState>>);
 
   @override
   _i6.Future<void> updateCoordinatorState(
     String? id,
     _i3.CoordinatorStatesCompanion? entry,
-  ) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #updateCoordinatorState,
-          [
-            id,
-            entry,
-          ],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+  ) => (super.noSuchMethod(
+    Invocation.method(#updateCoordinatorState, [id, entry]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> insertCoordinatorVote(
-          _i3.CoordinatorVotesCompanion? entry) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #insertCoordinatorVote,
-          [entry],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    _i3.CoordinatorVotesCompanion? entry,
+  ) => (super.noSuchMethod(
+    Invocation.method(#insertCoordinatorVote, [entry]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<_i3.CoordinatorVote>> getCoordinatorVotes(
     String? coordinatorId, {
     int? limit = 50,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getCoordinatorVotes,
-          [coordinatorId],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.CoordinatorVote>>.value(
-            <_i3.CoordinatorVote>[]),
-      ) as _i6.Future<List<_i3.CoordinatorVote>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#getCoordinatorVotes, [coordinatorId], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.CoordinatorVote>>.value(
+      <_i3.CoordinatorVote>[],
+    ),
+  ) as _i6.Future<List<_i3.CoordinatorVote>>);
 
   @override
-  _i6.Future<List<_i3.CoordinatorState>> getAllCoordinatorStates(
-          {int? limit = 50}) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #getAllCoordinatorStates,
-          [],
-          {#limit: limit},
-        ),
-        returnValue: _i6.Future<List<_i3.CoordinatorState>>.value(
-            <_i3.CoordinatorState>[]),
-      ) as _i6.Future<List<_i3.CoordinatorState>>);
+  _i6.Future<List<_i3.CoordinatorState>> getAllCoordinatorStates({
+    int? limit = 50,
+  }) => (super.noSuchMethod(
+    Invocation.method(#getAllCoordinatorStates, [], {#limit: limit}),
+    returnValue: _i6.Future<List<_i3.CoordinatorState>>.value(
+      <_i3.CoordinatorState>[],
+    ),
+  ) as _i6.Future<List<_i3.CoordinatorState>>);
 
   @override
   _i6.Future<Map<String, List<Map<String, dynamic>>>> exportAllTablesAsMaps() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #exportAllTablesAsMaps,
-          [],
-        ),
+        Invocation.method(#exportAllTablesAsMaps, []),
         returnValue: _i6.Future<Map<String, List<Map<String, dynamic>>>>.value(
-            <String, List<Map<String, dynamic>>>{}),
+          <String, List<Map<String, dynamic>>>{},
+        ),
       ) as _i6.Future<Map<String, List<Map<String, dynamic>>>>);
 
   @override
   _i6.Future<Map<String, int>> countAllTableRows() => (super.noSuchMethod(
-        Invocation.method(
-          #countAllTableRows,
-          [],
-        ),
-        returnValue: _i6.Future<Map<String, int>>.value(<String, int>{}),
-      ) as _i6.Future<Map<String, int>>);
+    Invocation.method(#countAllTableRows, []),
+    returnValue: _i6.Future<Map<String, int>>.value(<String, int>{}),
+  ) as _i6.Future<Map<String, int>>);
 
   @override
-  _i6.Future<Map<String, int>> deleteAllAgentData(
-          {bool? reseedDefaults = true}) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #deleteAllAgentData,
-          [],
-          {#reseedDefaults: reseedDefaults},
-        ),
-        returnValue: _i6.Future<Map<String, int>>.value(<String, int>{}),
-      ) as _i6.Future<Map<String, int>>);
+  _i6.Future<Map<String, int>> deleteAllAgentData({
+    bool? reseedDefaults = true,
+  }) => (super.noSuchMethod(
+    Invocation.method(#deleteAllAgentData, [], {
+      #reseedDefaults: reseedDefaults,
+    }),
+    returnValue: _i6.Future<Map<String, int>>.value(<String, int>{}),
+  ) as _i6.Future<Map<String, int>>);
 
   @override
   _i6.Future<bool> isUserContentEmpty() => (super.noSuchMethod(
-        Invocation.method(
-          #isUserContentEmpty,
-          [],
-        ),
-        returnValue: _i6.Future<bool>.value(false),
-      ) as _i6.Future<bool>);
+    Invocation.method(#isUserContentEmpty, []),
+    returnValue: _i6.Future<bool>.value(false),
+  ) as _i6.Future<bool>);
 
   @override
   _i2.Migrator createMigrator() => (super.noSuchMethod(
-        Invocation.method(
-          #createMigrator,
-          [],
-        ),
-        returnValue: _FakeMigrator_41(
-          this,
-          Invocation.method(
-            #createMigrator,
-            [],
-          ),
-        ),
-      ) as _i2.Migrator);
+    Invocation.method(#createMigrator, []),
+    returnValue: _FakeMigrator_42(this, Invocation.method(#createMigrator, [])),
+  ) as _i2.Migrator);
 
   @override
   _i6.Future<void> beforeOpen(
     _i4.QueryExecutor? executor,
     _i2.OpeningDetails? details,
-  ) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #beforeOpen,
-          [
-            executor,
-            details,
-          ],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+  ) => (super.noSuchMethod(
+    Invocation.method(#beforeOpen, [executor, details]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> close() => (super.noSuchMethod(
-        Invocation.method(
-          #close,
-          [],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#close, []),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<Ret> computeWithDatabase<Ret, DB extends _i2.GeneratedDatabase>({
     required _i6.FutureOr<Ret> Function(DB)? computation,
     required DB Function(_i2.DatabaseConnection)? connect,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #computeWithDatabase,
-          [],
-          {
+  }) => (super.noSuchMethod(
+    Invocation.method(#computeWithDatabase, [], {
+      #computation: computation,
+      #connect: connect,
+    }),
+    returnValue:
+        _i8.ifNotNull(
+          _i8.dummyValueOrNull<Ret>(
+            this,
+            Invocation.method(#computeWithDatabase, [], {
+              #computation: computation,
+              #connect: connect,
+            }),
+          ),
+          (Ret v) => _i6.Future<Ret>.value(v),
+        ) ??
+        _FakeFuture_43<Ret>(
+          this,
+          Invocation.method(#computeWithDatabase, [], {
             #computation: computation,
             #connect: connect,
-          },
+          }),
         ),
-        returnValue: _i8.ifNotNull(
-              _i8.dummyValueOrNull<Ret>(
-                this,
-                Invocation.method(
-                  #computeWithDatabase,
-                  [],
-                  {
-                    #computation: computation,
-                    #connect: connect,
-                  },
-                ),
-              ),
-              (Ret v) => _i6.Future<Ret>.value(v),
-            ) ??
-            _FakeFuture_42<Ret>(
-              this,
-              Invocation.method(
-                #computeWithDatabase,
-                [],
-                {
-                  #computation: computation,
-                  #connect: connect,
-                },
-              ),
-            ),
-      ) as _i6.Future<Ret>);
+  ) as _i6.Future<Ret>);
 
   @override
   _i6.Stream<T> createStream<T extends Object>(
-          _i5.QueryStreamFetcher<T>? stmt) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #createStream,
-          [stmt],
-        ),
-        returnValue: _i6.Stream<T>.empty(),
-      ) as _i6.Stream<T>);
+    _i5.QueryStreamFetcher<T>? stmt,
+  ) => (super.noSuchMethod(
+    Invocation.method(#createStream, [stmt]),
+    returnValue: _i6.Stream<T>.empty(),
+  ) as _i6.Stream<T>);
 
   @override
-  T alias<T, D>(
-    _i2.ResultSetImplementation<T, D>? table,
-    String? alias,
-  ) =>
+  T alias<T, D>(_i2.ResultSetImplementation<T, D>? table, String? alias) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #alias,
-          [
-            table,
-            alias,
-          ],
-        ),
+        Invocation.method(#alias, [table, alias]),
         returnValue: _i8.dummyValue<T>(
           this,
-          Invocation.method(
-            #alias,
-            [
-              table,
-              alias,
-            ],
-          ),
+          Invocation.method(#alias, [table, alias]),
         ),
       ) as T);
 
   @override
   void markTablesUpdated(Iterable<_i2.TableInfo<_i2.Table, dynamic>>? tables) =>
       super.noSuchMethod(
-        Invocation.method(
-          #markTablesUpdated,
-          [tables],
-        ),
+        Invocation.method(#markTablesUpdated, [tables]),
         returnValueForMissingStub: null,
       );
 
   @override
   void notifyUpdates(Set<_i2.TableUpdate>? updates) => super.noSuchMethod(
-        Invocation.method(
-          #notifyUpdates,
-          [updates],
-        ),
-        returnValueForMissingStub: null,
-      );
+    Invocation.method(#notifyUpdates, [updates]),
+    returnValueForMissingStub: null,
+  );
 
   @override
-  _i6.Stream<Set<_i2.TableUpdate>> tableUpdates(
-          [_i2.TableUpdateQuery? query = const _i2.TableUpdateQuery.any()]) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #tableUpdates,
-          [query],
-        ),
-        returnValue: _i6.Stream<Set<_i2.TableUpdate>>.empty(),
-      ) as _i6.Stream<Set<_i2.TableUpdate>>);
+  _i6.Stream<Set<_i2.TableUpdate>> tableUpdates([
+    _i2.TableUpdateQuery? query = const _i2.TableUpdateQuery.any(),
+  ]) => (super.noSuchMethod(
+    Invocation.method(#tableUpdates, [query]),
+    returnValue: _i6.Stream<Set<_i2.TableUpdate>>.empty(),
+  ) as _i6.Stream<Set<_i2.TableUpdate>>);
 
   @override
   _i6.Future<T> doWhenOpened<T>(
-          _i6.FutureOr<T> Function(_i4.QueryExecutor)? fn) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #doWhenOpened,
-          [fn],
-        ),
-        returnValue: _i8.ifNotNull(
-              _i8.dummyValueOrNull<T>(
-                this,
-                Invocation.method(
-                  #doWhenOpened,
-                  [fn],
-                ),
-              ),
-              (T v) => _i6.Future<T>.value(v),
-            ) ??
-            _FakeFuture_42<T>(
-              this,
-              Invocation.method(
-                #doWhenOpened,
-                [fn],
-              ),
-            ),
-      ) as _i6.Future<T>);
+    _i6.FutureOr<T> Function(_i4.QueryExecutor)? fn,
+  ) => (super.noSuchMethod(
+    Invocation.method(#doWhenOpened, [fn]),
+    returnValue:
+        _i8.ifNotNull(
+          _i8.dummyValueOrNull<T>(this, Invocation.method(#doWhenOpened, [fn])),
+          (T v) => _i6.Future<T>.value(v),
+        ) ??
+        _FakeFuture_43<T>(this, Invocation.method(#doWhenOpened, [fn])),
+  ) as _i6.Future<T>);
 
   @override
   _i2.InsertStatement<T, D> into<T extends _i2.Table, D>(
-          _i2.TableInfo<T, D>? table) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #into,
-          [table],
-        ),
-        returnValue: _FakeInsertStatement_43<T, D>(
-          this,
-          Invocation.method(
-            #into,
-            [table],
-          ),
-        ),
-      ) as _i2.InsertStatement<T, D>);
+    _i2.TableInfo<T, D>? table,
+  ) => (super.noSuchMethod(
+    Invocation.method(#into, [table]),
+    returnValue: _FakeInsertStatement_44<T, D>(
+      this,
+      Invocation.method(#into, [table]),
+    ),
+  ) as _i2.InsertStatement<T, D>);
 
   @override
   _i2.UpdateStatement<Tbl, R> update<Tbl extends _i2.Table, R>(
-          _i2.TableInfo<Tbl, R>? table) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #update,
-          [table],
-        ),
-        returnValue: _FakeUpdateStatement_44<Tbl, R>(
-          this,
-          Invocation.method(
-            #update,
-            [table],
-          ),
-        ),
-      ) as _i2.UpdateStatement<Tbl, R>);
+    _i2.TableInfo<Tbl, R>? table,
+  ) => (super.noSuchMethod(
+    Invocation.method(#update, [table]),
+    returnValue: _FakeUpdateStatement_45<Tbl, R>(
+      this,
+      Invocation.method(#update, [table]),
+    ),
+  ) as _i2.UpdateStatement<Tbl, R>);
 
   @override
   _i2.SimpleSelectStatement<T, R> select<T extends _i2.HasResultSet, R>(
     _i2.ResultSetImplementation<T, R>? table, {
     bool? distinct = false,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #select,
-          [table],
-          {#distinct: distinct},
-        ),
-        returnValue: _FakeSimpleSelectStatement_45<T, R>(
-          this,
-          Invocation.method(
-            #select,
-            [table],
-            {#distinct: distinct},
-          ),
-        ),
-      ) as _i2.SimpleSelectStatement<T, R>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#select, [table], {#distinct: distinct}),
+    returnValue: _FakeSimpleSelectStatement_46<T, R>(
+      this,
+      Invocation.method(#select, [table], {#distinct: distinct}),
+    ),
+  ) as _i2.SimpleSelectStatement<T, R>);
 
   @override
   _i2.JoinedSelectStatement<T, R> selectOnly<T extends _i2.HasResultSet, R>(
     _i2.ResultSetImplementation<T, R>? table, {
     bool? distinct = false,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #selectOnly,
-          [table],
-          {#distinct: distinct},
-        ),
-        returnValue: _FakeJoinedSelectStatement_46<T, R>(
-          this,
-          Invocation.method(
-            #selectOnly,
-            [table],
-            {#distinct: distinct},
-          ),
-        ),
-      ) as _i2.JoinedSelectStatement<T, R>);
+  }) => (super.noSuchMethod(
+    Invocation.method(#selectOnly, [table], {#distinct: distinct}),
+    returnValue: _FakeJoinedSelectStatement_47<T, R>(
+      this,
+      Invocation.method(#selectOnly, [table], {#distinct: distinct}),
+    ),
+  ) as _i2.JoinedSelectStatement<T, R>);
 
   @override
   _i2.BaseSelectStatement<_i2.TypedResult> selectExpressions(
-          Iterable<_i2.Expression<Object>>? columns) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #selectExpressions,
-          [columns],
-        ),
-        returnValue: _FakeBaseSelectStatement_47<_i2.TypedResult>(
-          this,
-          Invocation.method(
-            #selectExpressions,
-            [columns],
-          ),
-        ),
-      ) as _i2.BaseSelectStatement<_i2.TypedResult>);
+    Iterable<_i2.Expression<Object>>? columns,
+  ) => (super.noSuchMethod(
+    Invocation.method(#selectExpressions, [columns]),
+    returnValue: _FakeBaseSelectStatement_48<_i2.TypedResult>(
+      this,
+      Invocation.method(#selectExpressions, [columns]),
+    ),
+  ) as _i2.BaseSelectStatement<_i2.TypedResult>);
 
   @override
   _i2.DeleteStatement<T, D> delete<T extends _i2.Table, D>(
-          _i2.TableInfo<T, D>? table) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #delete,
-          [table],
-        ),
-        returnValue: _FakeDeleteStatement_48<T, D>(
-          this,
-          Invocation.method(
-            #delete,
-            [table],
-          ),
-        ),
-      ) as _i2.DeleteStatement<T, D>);
+    _i2.TableInfo<T, D>? table,
+  ) => (super.noSuchMethod(
+    Invocation.method(#delete, [table]),
+    returnValue: _FakeDeleteStatement_49<T, D>(
+      this,
+      Invocation.method(#delete, [table]),
+    ),
+  ) as _i2.DeleteStatement<T, D>);
 
   @override
   _i6.Future<int> customUpdate(
@@ -2843,37 +2027,28 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
     List<_i2.Variable<Object>>? variables = const [],
     Set<_i2.ResultSetImplementation<dynamic, dynamic>>? updates,
     _i2.UpdateKind? updateKind,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #customUpdate,
-          [query],
-          {
-            #variables: variables,
-            #updates: updates,
-            #updateKind: updateKind,
-          },
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #customUpdate,
+      [query],
+      {#variables: variables, #updates: updates, #updateKind: updateKind},
+    ),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<int> customInsert(
     String? query, {
     List<_i2.Variable<Object>>? variables = const [],
     Set<_i2.ResultSetImplementation<dynamic, dynamic>>? updates,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #customInsert,
-          [query],
-          {
-            #variables: variables,
-            #updates: updates,
-          },
-        ),
-        returnValue: _i6.Future<int>.value(0),
-      ) as _i6.Future<int>);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #customInsert,
+      [query],
+      {#variables: variables, #updates: updates},
+    ),
+    returnValue: _i6.Future<int>.value(0),
+  ) as _i6.Future<int>);
 
   @override
   _i6.Future<List<_i2.QueryRow>> customWriteReturning(
@@ -2881,89 +2056,61 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
     List<_i2.Variable<Object>>? variables = const [],
     Set<_i2.ResultSetImplementation<dynamic, dynamic>>? updates,
     _i2.UpdateKind? updateKind,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #customWriteReturning,
-          [query],
-          {
-            #variables: variables,
-            #updates: updates,
-            #updateKind: updateKind,
-          },
-        ),
-        returnValue: _i6.Future<List<_i2.QueryRow>>.value(<_i2.QueryRow>[]),
-      ) as _i6.Future<List<_i2.QueryRow>>);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #customWriteReturning,
+      [query],
+      {#variables: variables, #updates: updates, #updateKind: updateKind},
+    ),
+    returnValue: _i6.Future<List<_i2.QueryRow>>.value(<_i2.QueryRow>[]),
+  ) as _i6.Future<List<_i2.QueryRow>>);
 
   @override
   _i2.Selectable<_i2.QueryRow> customSelect(
     String? query, {
     List<_i2.Variable<Object>>? variables = const [],
     Set<_i2.ResultSetImplementation<dynamic, dynamic>>? readsFrom = const {},
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #customSelect,
-          [query],
-          {
-            #variables: variables,
-            #readsFrom: readsFrom,
-          },
-        ),
-        returnValue: _FakeSelectable_49<_i2.QueryRow>(
-          this,
-          Invocation.method(
-            #customSelect,
-            [query],
-            {
-              #variables: variables,
-              #readsFrom: readsFrom,
-            },
-          ),
-        ),
-      ) as _i2.Selectable<_i2.QueryRow>);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #customSelect,
+      [query],
+      {#variables: variables, #readsFrom: readsFrom},
+    ),
+    returnValue: _FakeSelectable_50<_i2.QueryRow>(
+      this,
+      Invocation.method(
+        #customSelect,
+        [query],
+        {#variables: variables, #readsFrom: readsFrom},
+      ),
+    ),
+  ) as _i2.Selectable<_i2.QueryRow>);
 
   @override
   _i2.Selectable<_i2.QueryRow> customSelectQuery(
     String? query, {
     List<_i2.Variable<Object>>? variables = const [],
     Set<_i2.ResultSetImplementation<dynamic, dynamic>>? readsFrom = const {},
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #customSelectQuery,
-          [query],
-          {
-            #variables: variables,
-            #readsFrom: readsFrom,
-          },
-        ),
-        returnValue: _FakeSelectable_49<_i2.QueryRow>(
-          this,
-          Invocation.method(
-            #customSelectQuery,
-            [query],
-            {
-              #variables: variables,
-              #readsFrom: readsFrom,
-            },
-          ),
-        ),
-      ) as _i2.Selectable<_i2.QueryRow>);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #customSelectQuery,
+      [query],
+      {#variables: variables, #readsFrom: readsFrom},
+    ),
+    returnValue: _FakeSelectable_50<_i2.QueryRow>(
+      this,
+      Invocation.method(
+        #customSelectQuery,
+        [query],
+        {#variables: variables, #readsFrom: readsFrom},
+      ),
+    ),
+  ) as _i2.Selectable<_i2.QueryRow>);
 
   @override
-  _i6.Future<void> customStatement(
-    String? statement, [
-    List<dynamic>? args,
-  ]) =>
+  _i6.Future<void> customStatement(String? statement, [List<dynamic>? args]) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #customStatement,
-          [
-            statement,
-            args,
-          ],
-        ),
+        Invocation.method(#customStatement, [statement, args]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -2972,67 +2119,45 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i6.Future<T> transaction<T>(
     _i6.Future<T> Function()? action, {
     bool? requireNew = false,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #transaction,
-          [action],
-          {#requireNew: requireNew},
-        ),
-        returnValue: _i8.ifNotNull(
-              _i8.dummyValueOrNull<T>(
-                this,
-                Invocation.method(
-                  #transaction,
-                  [action],
-                  {#requireNew: requireNew},
-                ),
-              ),
-              (T v) => _i6.Future<T>.value(v),
-            ) ??
-            _FakeFuture_42<T>(
-              this,
-              Invocation.method(
-                #transaction,
-                [action],
-                {#requireNew: requireNew},
-              ),
+  }) => (super.noSuchMethod(
+    Invocation.method(#transaction, [action], {#requireNew: requireNew}),
+    returnValue:
+        _i8.ifNotNull(
+          _i8.dummyValueOrNull<T>(
+            this,
+            Invocation.method(
+              #transaction,
+              [action],
+              {#requireNew: requireNew},
             ),
-      ) as _i6.Future<T>);
+          ),
+          (T v) => _i6.Future<T>.value(v),
+        ) ??
+        _FakeFuture_43<T>(
+          this,
+          Invocation.method(#transaction, [action], {#requireNew: requireNew}),
+        ),
+  ) as _i6.Future<T>);
 
   @override
   _i6.Future<T> exclusively<T>(_i6.Future<T> Function()? action) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #exclusively,
-          [action],
-        ),
-        returnValue: _i8.ifNotNull(
+        Invocation.method(#exclusively, [action]),
+        returnValue:
+            _i8.ifNotNull(
               _i8.dummyValueOrNull<T>(
                 this,
-                Invocation.method(
-                  #exclusively,
-                  [action],
-                ),
+                Invocation.method(#exclusively, [action]),
               ),
               (T v) => _i6.Future<T>.value(v),
             ) ??
-            _FakeFuture_42<T>(
-              this,
-              Invocation.method(
-                #exclusively,
-                [action],
-              ),
-            ),
+            _FakeFuture_43<T>(this, Invocation.method(#exclusively, [action])),
       ) as _i6.Future<T>);
 
   @override
   _i6.Future<void> batch(_i6.FutureOr<void> Function(_i2.Batch)? runInBatch) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #batch,
-          [runInBatch],
-        ),
+        Invocation.method(#batch, [runInBatch]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -3041,142 +2166,105 @@ class MockLocalBrain extends _i1.Mock implements _i3.LocalBrain {
   _i6.Future<T> runWithInterceptor<T>(
     _i6.Future<T> Function()? action, {
     required _i2.QueryInterceptor? interceptor,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #runWithInterceptor,
-          [action],
-          {#interceptor: interceptor},
-        ),
-        returnValue: _i8.ifNotNull(
-              _i8.dummyValueOrNull<T>(
-                this,
-                Invocation.method(
-                  #runWithInterceptor,
-                  [action],
-                  {#interceptor: interceptor},
-                ),
-              ),
-              (T v) => _i6.Future<T>.value(v),
-            ) ??
-            _FakeFuture_42<T>(
-              this,
-              Invocation.method(
-                #runWithInterceptor,
-                [action],
-                {#interceptor: interceptor},
-              ),
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #runWithInterceptor,
+      [action],
+      {#interceptor: interceptor},
+    ),
+    returnValue:
+        _i8.ifNotNull(
+          _i8.dummyValueOrNull<T>(
+            this,
+            Invocation.method(
+              #runWithInterceptor,
+              [action],
+              {#interceptor: interceptor},
             ),
-      ) as _i6.Future<T>);
+          ),
+          (T v) => _i6.Future<T>.value(v),
+        ) ??
+        _FakeFuture_43<T>(
+          this,
+          Invocation.method(
+            #runWithInterceptor,
+            [action],
+            {#interceptor: interceptor},
+          ),
+        ),
+  ) as _i6.Future<T>);
 
   @override
   _i2.GenerationContext $write(
     _i2.Component? component, {
     bool? hasMultipleTables,
     int? startIndex,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #$write,
-          [component],
-          {
-            #hasMultipleTables: hasMultipleTables,
-            #startIndex: startIndex,
-          },
-        ),
-        returnValue: _FakeGenerationContext_50(
-          this,
-          Invocation.method(
-            #$write,
-            [component],
-            {
-              #hasMultipleTables: hasMultipleTables,
-              #startIndex: startIndex,
-            },
-          ),
-        ),
-      ) as _i2.GenerationContext);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #$write,
+      [component],
+      {#hasMultipleTables: hasMultipleTables, #startIndex: startIndex},
+    ),
+    returnValue: _FakeGenerationContext_51(
+      this,
+      Invocation.method(
+        #$write,
+        [component],
+        {#hasMultipleTables: hasMultipleTables, #startIndex: startIndex},
+      ),
+    ),
+  ) as _i2.GenerationContext);
 
   @override
   _i2.GenerationContext $writeInsertable(
     _i2.TableInfo<_i2.Table, dynamic>? table,
     _i2.Insertable<dynamic>? insertable, {
     int? startIndex,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #$writeInsertable,
-          [
-            table,
-            insertable,
-          ],
-          {#startIndex: startIndex},
-        ),
-        returnValue: _FakeGenerationContext_50(
-          this,
-          Invocation.method(
-            #$writeInsertable,
-            [
-              table,
-              insertable,
-            ],
-            {#startIndex: startIndex},
-          ),
-        ),
-      ) as _i2.GenerationContext);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #$writeInsertable,
+      [table, insertable],
+      {#startIndex: startIndex},
+    ),
+    returnValue: _FakeGenerationContext_51(
+      this,
+      Invocation.method(
+        #$writeInsertable,
+        [table, insertable],
+        {#startIndex: startIndex},
+      ),
+    ),
+  ) as _i2.GenerationContext);
 
   @override
   _i2.GenerationContext $writeUpdateInsertable(
     _i2.TableInfo<_i2.Table, dynamic>? table,
     _i2.Insertable<dynamic>? insertable, {
     int? startIndex,
-  }) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #$writeUpdateInsertable,
-          [
-            table,
-            insertable,
-          ],
-          {#startIndex: startIndex},
-        ),
-        returnValue: _FakeGenerationContext_50(
-          this,
-          Invocation.method(
-            #$writeUpdateInsertable,
-            [
-              table,
-              insertable,
-            ],
-            {#startIndex: startIndex},
-          ),
-        ),
-      ) as _i2.GenerationContext);
+  }) => (super.noSuchMethod(
+    Invocation.method(
+      #$writeUpdateInsertable,
+      [table, insertable],
+      {#startIndex: startIndex},
+    ),
+    returnValue: _FakeGenerationContext_51(
+      this,
+      Invocation.method(
+        #$writeUpdateInsertable,
+        [table, insertable],
+        {#startIndex: startIndex},
+      ),
+    ),
+  ) as _i2.GenerationContext);
 
   @override
-  String $expandVar(
-    int? start,
-    int? amount,
-  ) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #$expandVar,
-          [
-            start,
-            amount,
-          ],
-        ),
-        returnValue: _i8.dummyValue<String>(
-          this,
-          Invocation.method(
-            #$expandVar,
-            [
-              start,
-              amount,
-            ],
-          ),
-        ),
-      ) as String);
+  String $expandVar(int? start, int? amount) => (super.noSuchMethod(
+    Invocation.method(#$expandVar, [start, amount]),
+    returnValue: _i8.dummyValue<String>(
+      this,
+      Invocation.method(#$expandVar, [start, amount]),
+    ),
+  ) as String);
 }
 
 /// A class which mocks [PersonalityEngine].
@@ -3189,66 +2277,43 @@ class MockPersonalityEngine extends _i1.Mock implements _i11.PersonalityEngine {
 
   @override
   _i6.Future<_i7.ExtendedAvatarProfile> getPersonality() => (super.noSuchMethod(
-        Invocation.method(
-          #getPersonality,
-          [],
-        ),
-        returnValue: _i6.Future<_i7.ExtendedAvatarProfile>.value(
-            _FakeExtendedAvatarProfile_51(
-          this,
-          Invocation.method(
-            #getPersonality,
-            [],
-          ),
-        )),
-      ) as _i6.Future<_i7.ExtendedAvatarProfile>);
+    Invocation.method(#getPersonality, []),
+    returnValue: _i6.Future<_i7.ExtendedAvatarProfile>.value(
+      _FakeExtendedAvatarProfile_52(
+        this,
+        Invocation.method(#getPersonality, []),
+      ),
+    ),
+  ) as _i6.Future<_i7.ExtendedAvatarProfile>);
 
   @override
   _i6.Future<void> updatePersonality(_i7.PersonalityTraits? traits) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #updatePersonality,
-          [traits],
-        ),
+        Invocation.method(#updatePersonality, [traits]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> updateAgentName(String? name) => (super.noSuchMethod(
-        Invocation.method(
-          #updateAgentName,
-          [name],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#updateAgentName, [name]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<_i7.EvolutionDecision> validateEvolutionRequest(
     String? requestedStage,
     String? reason,
-  ) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #validateEvolutionRequest,
-          [
-            requestedStage,
-            reason,
-          ],
-        ),
-        returnValue:
-            _i6.Future<_i7.EvolutionDecision>.value(_FakeEvolutionDecision_52(
-          this,
-          Invocation.method(
-            #validateEvolutionRequest,
-            [
-              requestedStage,
-              reason,
-            ],
-          ),
-        )),
-      ) as _i6.Future<_i7.EvolutionDecision>);
+  ) => (super.noSuchMethod(
+    Invocation.method(#validateEvolutionRequest, [requestedStage, reason]),
+    returnValue: _i6.Future<_i7.EvolutionDecision>.value(
+      _FakeEvolutionDecision_53(
+        this,
+        Invocation.method(#validateEvolutionRequest, [requestedStage, reason]),
+      ),
+    ),
+  ) as _i6.Future<_i7.EvolutionDecision>);
 }
 
 /// A class which mocks [EvolutionTracker].
@@ -3262,10 +2327,7 @@ class MockEvolutionTracker extends _i1.Mock implements _i12.EvolutionTracker {
   @override
   _i6.Future<void> trackConversation(_i13.Conversation? conversation) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #trackConversation,
-          [conversation],
-        ),
+        Invocation.method(#trackConversation, [conversation]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -3273,41 +2335,29 @@ class MockEvolutionTracker extends _i1.Mock implements _i12.EvolutionTracker {
   @override
   _i6.Future<double> calculateComplexity(List<_i14.Message>? messages) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #calculateComplexity,
-          [messages],
-        ),
+        Invocation.method(#calculateComplexity, [messages]),
         returnValue: _i6.Future<double>.value(0.0),
       ) as _i6.Future<double>);
 
   @override
   _i6.Future<double> calculateEmotionalDepth(List<_i14.Message>? messages) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #calculateEmotionalDepth,
-          [messages],
-        ),
+        Invocation.method(#calculateEmotionalDepth, [messages]),
         returnValue: _i6.Future<double>.value(0.0),
       ) as _i6.Future<double>);
 
   @override
   _i6.Future<double> calculateNovelty(List<_i14.Message>? messages) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #calculateNovelty,
-          [messages],
-        ),
+        Invocation.method(#calculateNovelty, [messages]),
         returnValue: _i6.Future<double>.value(0.0),
       ) as _i6.Future<double>);
 
   @override
   _i6.Future<bool> hasEvolutionPatterns() => (super.noSuchMethod(
-        Invocation.method(
-          #hasEvolutionPatterns,
-          [],
-        ),
-        returnValue: _i6.Future<bool>.value(false),
-      ) as _i6.Future<bool>);
+    Invocation.method(#hasEvolutionPatterns, []),
+    returnValue: _i6.Future<bool>.value(false),
+  ) as _i6.Future<bool>);
 }
 
 /// A class which mocks [MarkdownSyncService].
@@ -3322,41 +2372,29 @@ class MockMarkdownSyncService extends _i1.Mock
   @override
   _i6.Future<void> syncPersonality(_i7.ExtendedAvatarProfile? profile) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #syncPersonality,
-          [profile],
-        ),
+        Invocation.method(#syncPersonality, [profile]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> syncMemory() => (super.noSuchMethod(
-        Invocation.method(
-          #syncMemory,
-          [],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#syncMemory, []),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> syncContext() => (super.noSuchMethod(
-        Invocation.method(
-          #syncContext,
-          [],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#syncContext, []),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<void> syncAll(_i7.ExtendedAvatarProfile? profile) =>
       (super.noSuchMethod(
-        Invocation.method(
-          #syncAll,
-          [profile],
-        ),
+        Invocation.method(#syncAll, [profile]),
         returnValue: _i6.Future<void>.value(),
         returnValueForMissingStub: _i6.Future<void>.value(),
       ) as _i6.Future<void>);
@@ -3364,38 +2402,26 @@ class MockMarkdownSyncService extends _i1.Mock
   @override
   _i6.Future<_i7.ExtendedAvatarProfile?> loadPersonalityFromMarkdown() =>
       (super.noSuchMethod(
-        Invocation.method(
-          #loadPersonalityFromMarkdown,
-          [],
-        ),
+        Invocation.method(#loadPersonalityFromMarkdown, []),
         returnValue: _i6.Future<_i7.ExtendedAvatarProfile?>.value(),
       ) as _i6.Future<_i7.ExtendedAvatarProfile?>);
 
   @override
   _i6.Future<bool> hasMarkdownBackup() => (super.noSuchMethod(
-        Invocation.method(
-          #hasMarkdownBackup,
-          [],
-        ),
-        returnValue: _i6.Future<bool>.value(false),
-      ) as _i6.Future<bool>);
+    Invocation.method(#hasMarkdownBackup, []),
+    returnValue: _i6.Future<bool>.value(false),
+  ) as _i6.Future<bool>);
 
   @override
   _i6.Future<void> clearMarkdownFiles() => (super.noSuchMethod(
-        Invocation.method(
-          #clearMarkdownFiles,
-          [],
-        ),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+    Invocation.method(#clearMarkdownFiles, []),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   _i6.Future<List<String>> listExistingMarkdownFiles() => (super.noSuchMethod(
-        Invocation.method(
-          #listExistingMarkdownFiles,
-          [],
-        ),
-        returnValue: _i6.Future<List<String>>.value(<String>[]),
-      ) as _i6.Future<List<String>>);
+    Invocation.method(#listExistingMarkdownFiles, []),
+    returnValue: _i6.Future<List<String>>.value(<String>[]),
+  ) as _i6.Future<List<String>>);
 }
