@@ -50,6 +50,7 @@ flutter test \
   test/screens/settings/knowledge_settings_screen_test.dart \
   test/widgets/chat/knowledge_sources_test.dart \
   test/acceptance/j2_documents_cited_test.dart \
+  test/acceptance/j5_scanned_invoice_approval_test.dart \
   test/services/agent_backup_restore_refresh_test.dart \
   test/widgets/agent_backup_dialogs_test.dart \
   test/screens/config/agent_backup_restore_wiring_test.dart \
