@@ -127,10 +127,17 @@ jobs:
           BRANCH="chore/version-bump-${VERSION}-${GITHUB_SHA:0:7}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # The checkout is detached at github.sha. Give gh a local `main` to
-          # return to: `gh pr close --delete-branch` switches back to it, and
-          # without it the close ends on "pathspec 'main' did not match any
-          # file(s) known to git", which hid the real outcome (#1308).
+          # Give gh a local `main` to return to: `gh pr close --delete-branch`
+          # switches back to it, and without it the close ends on "pathspec
+          # 'main' did not match any file(s) known to git", which hid the real
+          # outcome (#1308).
+          #
+          # Detach first. The checkout is normally detached at github.sha, but on
+          # a runner where HEAD is attached to main, writing that ref fails with
+          # "cannot force update the branch 'main' used by worktree" (exit 128)
+          # and the run dies before it opens the PR, leaving main's version
+          # bumped with no tag (seen 2026-12-02, run 46794161485).
+          git checkout --detach HEAD
           git branch -f main HEAD
           git checkout -b "$BRANCH"
           git add assets/version.json pubspec.yaml
