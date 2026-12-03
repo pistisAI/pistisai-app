@@ -36,7 +36,7 @@ For details, see [CI Runner Security](CI_RUNNER_SECURITY.md).
 ## Commands
 
 ```bash
-# Re-run the web deploy for the highest release tag (needs production approval)
+# Re-run the web deploy for the highest release tag (no approval step: the tag is the gate)
 gh workflow run "🌐 Web Deploy" --ref vX.Y.Z+BUILD
 
 # Android APKs only (the default)
