@@ -77,6 +77,7 @@ flutter test \
   test/services/deployment_profile_test.dart \
   test/services/router_server_test.dart \
   test/services/egress_guard_test.dart \
+  test/services/egress_recording_proxy_test.dart \
   test/services/egress_ledger_service_test.dart \
   test/services/cloud_outbound_policy_test.dart \
   test/widgets/settings/deployment_profile_tile_test.dart \
