@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/models/log_entry.dart';
 import 'package:pistisai/services/logging_service.dart';
@@ -17,6 +16,8 @@ LogEntry _entry({
       severity: severity,
       source: source,
       message: message,
+      // Adding the missing stackTrace parameter
+      stackTrace: '',
     );
 
 void main() {
