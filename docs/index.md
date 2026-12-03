@@ -6,11 +6,13 @@ Pistisai is the upstream product in this repository: a Flutter desktop/web hub f
 
 Pistisai is a local-first companion and desktop capability layer for agent runtimes. It provides a secure agent channel, avatar/voice companion, desktop control, vision, agent runtime management, and multi-device sync. Sign-in is for the tunnel and for sync only: free plans use Cloudflare Access in front of `pistisai.app`; Business/Enterprise use customer VPN or Tailscale. Local desktop use needs no sign-in. Sign-in does not use Supabase.
 
+**Product sentence (consistent across all docs):** Pistisai is a local-first companion and desktop capability layer for agent runtimes.
+
 ## What It Does
 
 - **Secure Agent Channel** — Connects to your chosen agent runtime (Hermes, OpenClaw, or a compatible custom gateway). The setup wizard selects the runtime — no universal default.
 - **Avatar & Voice Companion (Phase 2)** — Persistent personality, evolution state, long-term memory, visual presence, and voice conversation in a sidecar window. The code is in the app, but it is deferred until chat works well and is not part of the current core scope.
-- **Desktop Control** — Explicit, device-scoped, permissioned, and auditable desktop inspection and operation.
+- **Desktop Control** — Explicit, device-scoped, permissioned, and auditable desktop inspection and operation. Backends not implemented yet, so no screen or input works today. See [Desktop Control Architecture](architecture/DESKTOP_CONTROL.md).
 - **Vision System** — Screenshots, region capture, camera input, and OCR for visual context.
 - **Secure Device Mesh** — Tailscale-first private connectivity across devices, with optional cloud connector containers joined to your tailnet.
 - **Multi-Runtime** — Agent runtime management for Hermes, OpenClaw, and compatible custom gateways.
