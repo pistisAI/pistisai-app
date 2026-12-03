@@ -6,12 +6,19 @@
 //   clean first start -> onboarding -> one chat -> conversations (list, Trash,
 //   open conversation) -> audit entry -> encrypted agent backup -> local data
 //   wipe -> restore -> the same conversations, Trash and audit log are there,
-//   also after a restart.
+//   also after a restart -> export (a JSON file on disk holding the chat) ->
+//   delete everything (database rows, conversation files, capture files and
+//   the conversation key are gone; a second export holds no chat).
+//
+// This is the CI acceptance test of journey J6 (#1337): backup, wipe,
+// restore, export, delete.
 //
 // What is real: the Drift database (a SQLite file in a temp directory), the
 // onboarding wizard service, the chat service and its Hermes client, the
 // channel store, the audit service, the backup service (Argon2id + AES-GCM),
-// the wipe service and the restore reload steps.
+// the wipe service and the restore reload steps, the export and delete-all
+// service (LocalAgentDataPortabilityService, wired like lib/di/locator.dart),
+// the encrypted conversation file store and the app capture folder.
 //
 // What is a fake: the Hermes runtime. A loopback HTTP server answers only the
 // endpoints the app calls (see [_FakeHermes]). No real Hermes runs here, and
@@ -36,6 +43,7 @@ import 'package:pistisai/database/local_brain_key_store.dart';
 import 'package:pistisai/di/locator.dart' as di;
 import 'package:pistisai/models/conversation.dart';
 import 'package:pistisai/services/agent_action_audit_service.dart';
+import 'package:pistisai/services/app_temp_files.dart';
 import 'package:pistisai/services/agent_backup_reload.dart';
 import 'package:pistisai/services/agent_backup_service.dart';
 import 'package:pistisai/services/agent_session/conversation_trash.dart';
@@ -110,8 +118,9 @@ class _FakeHermes {
       });
     }
     if (request.method == 'POST' && path.endsWith('/chat/stream')) {
-      final body = jsonDecode(await utf8.decoder.bind(request).join())
-          as Map<String, dynamic>;
+      final body = jsonDecode(
+        await utf8.decoder.bind(request).join(),
+      ) as Map<String, dynamic>;
       final message = body['message'] as String;
       messagesReceived.add(message);
       response
@@ -173,12 +182,11 @@ class _View {
     DriftChannelStore store,
   ) async {
     final stored = await store.loadAll();
-    List<String> texts(Conversation c) =>
-        [for (final m in c.messages) '${m.role.name}:${m.content}'];
+    List<String> texts(Conversation c) => [
+      for (final m in c.messages) '${m.role.name}:${m.content}',
+    ];
     return _View(
-      {
-        for (final c in chat.activeChannels) c.channelId: texts(c),
-      },
+      {for (final c in chat.activeChannels) c.channelId: texts(c)},
       {for (final c in chat.trashedChannels) c.channelId: c.trashedAt},
       chat.currentConversation?.channelId,
       await store.selectedChannelId(),
@@ -188,7 +196,8 @@ class _View {
   Set<String> storedIds = {};
 
   @override
-  String toString() => 'active=$active trashed=$trashed open=$openId '
+  String toString() =>
+      'active=$active trashed=$trashed open=$openId '
       'selected=$selectedId stored=$storedIds';
 }
 
@@ -197,15 +206,19 @@ Future<void> _until(bool Function() done, {String? what}) async {
   while (!done() && DateTime.now().isBefore(deadline)) {
     await Future<void>.delayed(const Duration(milliseconds: 25));
   }
-  expect(done(), isTrue,
-      reason: 'timed out waiting for ${what ?? 'condition'}');
+  expect(
+    done(),
+    isTrue,
+    reason: 'timed out waiting for ${what ?? 'condition'}',
+  );
 }
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('first start, chat, backup, wipe, restore: nothing is lost',
-      (tester) async {
+  testWidgets('first start, chat, backup, wipe, restore: nothing is lost', (
+    tester,
+  ) async {
     // The integration binding may install a fake HTTP client; this test talks
     // to a real loopback server.
     HttpOverrides.global = null;
@@ -249,27 +262,36 @@ void main() {
       storage: InMemorySetupStatusStorage(),
     );
     SetupWizardService newWizard() => SetupWizardService(
-          ProviderDiscoveryService(),
-          setupStatus,
-          ProviderConfigurationManager(),
-          settings: settings,
-          botInstaller: HermesBotInstallService(isWeb: () => true),
-        );
+      ProviderDiscoveryService(),
+      setupStatus,
+      ProviderConfigurationManager(),
+      settings: settings,
+      botInstaller: HermesBotInstallService(isWeb: () => true),
+    );
     final wizard = newWizard();
-    expect(await wizard.shouldShowWizard(), isTrue,
-        reason: 'a clean install shows onboarding');
+    expect(
+      await wizard.shouldShowWizard(),
+      isTrue,
+      reason: 'a clean install shows onboarding',
+    );
     wizard.selectConnectionMethod(ConnectionMethod.hermes);
     wizard.selectHermesLocation(HermesLocation.local);
     wizard.setHermesUrl(fake.url);
     final probe = await wizard.testConnection(fake.url);
     expect(probe?.isConnected, isTrue, reason: 'onboarding reaches Hermes');
     expect(wizard.connectionVerified, isTrue);
-    expect(await wizard.completeSetup(), isTrue,
-        reason: wizard.state.errorMessage);
+    expect(
+      await wizard.completeSetup(),
+      isTrue,
+      reason: wizard.state.errorMessage,
+    );
     expect(await settings.isHermesEnabled(), isTrue);
     expect(await settings.getHermesUrl(), fake.url);
-    expect(await newWizard().shouldShowWizard(), isFalse,
-        reason: 'onboarding is not shown again');
+    expect(
+      await newWizard().shouldShowWizard(),
+      isFalse,
+      reason: 'onboarding is not shown again',
+    );
 
     // ----------------------------------------------------------------- chat
     final temp = Directory('${appDir.path}/legacy-files')..createSync();
@@ -283,12 +305,12 @@ void main() {
     connection.switchBackend(BackendType.hermes);
 
     ConversationStorageService newStorage() => ConversationStorageService(
-          channelStore: DriftChannelStore(brain),
-          localStorage: LocalConversationStorage(
-            documentsDirectory: () async => temp,
-            keyVault: vault,
-          ),
-        );
+      channelStore: DriftChannelStore(brain),
+      localStorage: LocalConversationStorage(
+        documentsDirectory: () async => temp,
+        keyVault: vault,
+      ),
+    );
     Future<StreamingChatService> startChat() async {
       final chat = StreamingChatService(
         connection,
@@ -313,8 +335,9 @@ void main() {
     await _until(
       () =>
           !chat.isLoading &&
-          chat.currentConversation!.messages.any((m) =>
-              m.content == 'Fake Hermes reply to: Hello from the e2e test'),
+          chat.currentConversation!.messages.any(
+            (m) => m.content == 'Fake Hermes reply to: Hello from the e2e test',
+          ),
       what: 'the fake Hermes reply',
     );
     expect(fake.messagesReceived, ['Hello from the e2e test']);
@@ -328,8 +351,9 @@ void main() {
     await _until(
       () =>
           !chat.isLoading &&
-          chat.currentConversation!.messages.any((m) =>
-              m.content == 'Fake Hermes reply to: A question about taxes'),
+          chat.currentConversation!.messages.any(
+            (m) => m.content == 'Fake Hermes reply to: A question about taxes',
+          ),
       what: 'the reply in the Taxes conversation',
     );
     await chat.startNewChannel();
@@ -351,19 +375,26 @@ void main() {
     final auditBefore = await audit.list();
     final auditActionsBefore = auditBefore.map((e) => e.action).toSet();
     expect(auditActionsBefore, contains('e2e_marker'));
-    expect(auditActionsBefore, contains('tool.started'),
-        reason: 'the chat turn must have written a tool audit entry');
+    expect(
+      auditActionsBefore,
+      contains('tool.started'),
+      reason: 'the chat turn must have written a tool audit entry',
+    );
 
     final store = DriftChannelStore(brain);
     final before = await _View.of(chat, store);
-    expect(before.active.keys,
-        containsAll(<String>[Conversation.pistisaiChannelId, taxes]));
+    expect(
+      before.active.keys,
+      containsAll(<String>[Conversation.pistisaiChannelId, taxes]),
+    );
     expect(before.trashed.keys, [plans]);
     expect(before.trashed[plans], isNotNull);
     expect(before.selectedId, taxes);
     expect(before.active[taxes], contains('user:A question about taxes'));
-    expect(before.active[Conversation.pistisaiChannelId],
-        contains('user:Hello from the e2e test'));
+    expect(
+      before.active[Conversation.pistisaiChannelId],
+      contains('user:Hello from the e2e test'),
+    );
     // ignore: avoid_print
     print('E2E before backup: $before');
 
@@ -377,12 +408,16 @@ void main() {
     // The audit log as it is at the backup point: the zero-loss reference.
     final auditAtBackup = await audit.list();
     expect(auditAtBackup.map((e) => e.action), contains('tool.started'));
-    final snapshot =
-        await backupService.createSnapshot(passphrase: _passphrase);
+    final snapshot = await backupService.createSnapshot(
+      passphrase: _passphrase,
+    );
     await backupFile.writeAsString(snapshot);
     expect(AgentBackupService.isEncrypted(snapshot), isTrue);
-    expect(snapshot, isNot(contains('Hello from the e2e test')),
-        reason: 'the file must not hold readable chat text');
+    expect(
+      snapshot,
+      isNot(contains('Hello from the e2e test')),
+      reason: 'the file must not hold readable chat text',
+    );
     expect(snapshot, isNot(contains('Taxes')));
 
     // ----------------------------------------------------------------- wipe
@@ -396,15 +431,18 @@ void main() {
     expect(wipe.verifiedEmpty, isTrue, reason: '${wipe.verification}');
     expect(await store.loadAll(), isEmpty, reason: 'channel rows are gone');
     expect(chat.trashedChannels, isEmpty);
-    expect(chat.activeChannels.map((c) => c.channelId),
-        [Conversation.pistisaiChannelId]);
+    expect(chat.activeChannels.map((c) => c.channelId), [
+      Conversation.pistisaiChannelId,
+    ]);
     expect(
       chat.currentConversation!.messages.map((m) => m.content),
       isNot(contains('Hello from the e2e test')),
     );
     final auditAfterWipe = (await audit.list()).map((e) => e.action).toList();
-    expect(auditAfterWipe,
-        contains(LocalAgentDataPortabilityService.wipeAuditAction));
+    expect(
+      auditAfterWipe,
+      contains(LocalAgentDataPortabilityService.wipeAuditAction),
+    );
 
     // -------------------------------------------------------------- restore
     final fromDisk = await backupFile.readAsString();
@@ -427,17 +465,26 @@ void main() {
     );
     expect(manifest.encrypted, isTrue);
     final refresh = await restoreService.refreshRunningApp();
-    expect(refresh.reloaded, contains(AgentBackupParts.chat),
-        reason: '${refresh.failed}');
+    expect(
+      refresh.reloaded,
+      contains(AgentBackupParts.chat),
+      reason: '${refresh.failed}',
+    );
 
     // ------------------------------------------------- what must have survived
     final restored = await _View.of(chat, store);
     // ignore: avoid_print
     print('E2E after restore:  $restored');
-    expect(restored.active, before.active,
-        reason: 'every conversation and every message is back');
-    expect(restored.trashed, before.trashed,
-        reason: 'Trash and trashedAt are back');
+    expect(
+      restored.active,
+      before.active,
+      reason: 'every conversation and every message is back',
+    );
+    expect(
+      restored.trashed,
+      before.trashed,
+      reason: 'Trash and trashedAt are back',
+    );
     expect(restored.selectedId, before.selectedId);
     expect(restored.openId, before.openId);
     expect(restored.storedIds, before.storedIds);
@@ -446,37 +493,47 @@ void main() {
     // in the backup is back: the test fails if any one is missing. Entries are
     // compared by content (ids are local counters and are not kept).
     String entryKey(AgentActionAuditEntry e) => [
-          e.timestamp.millisecondsSinceEpoch,
-          e.action,
-          e.dataTouched,
-          e.authorizationStatus,
-          e.outcome,
-          e.agentId,
-          e.authorizedBy,
-          e.detailsJson,
-        ].join('|');
+      e.timestamp.millisecondsSinceEpoch,
+      e.action,
+      e.dataTouched,
+      e.authorizationStatus,
+      e.outcome,
+      e.agentId,
+      e.authorizedBy,
+      e.detailsJson,
+    ].join('|');
     final auditEntriesAfterRestore = await audit.list();
-    final auditAfterRestore =
-        auditEntriesAfterRestore.map((e) => e.action).toList();
+    final auditAfterRestore = auditEntriesAfterRestore
+        .map((e) => e.action)
+        .toList();
     expect(auditAfterRestore, containsAll(auditAfterWipe));
     expect(
-        auditAfterRestore
-            .where((a) => a == LocalAgentDataPortabilityService.wipeAuditAction)
-            .length,
-        1,
-        reason: 'the post-wipe record is kept once, not duplicated');
+      auditAfterRestore
+          .where((a) => a == LocalAgentDataPortabilityService.wipeAuditAction)
+          .length,
+      1,
+      reason: 'the post-wipe record is kept once, not duplicated',
+    );
     final restoredKeys = auditEntriesAfterRestore.map(entryKey).toList();
     final lostEntries = [
       for (final e in auditAtBackup)
         if (!restoredKeys.contains(entryKey(e))) '${e.action} @ ${e.timestamp}',
     ];
     // ignore: avoid_print
-    print('E2E audit entries in the backup: ${auditAtBackup.length}, '
-        'missing after restore: $lostEntries');
-    expect(lostEntries, isEmpty,
-        reason: 'every audit entry of the verified backup must be restored');
-    expect(auditEntriesAfterRestore.length, auditAtBackup.length + 1,
-        reason: 'backup entries plus the one post-wipe record, no duplicates');
+    print(
+      'E2E audit entries in the backup: ${auditAtBackup.length}, '
+      'missing after restore: $lostEntries',
+    );
+    expect(
+      lostEntries,
+      isEmpty,
+      reason: 'every audit entry of the verified backup must be restored',
+    );
+    expect(
+      auditEntriesAfterRestore.length,
+      auditAtBackup.length + 1,
+      reason: 'backup entries plus the one post-wipe record, no duplicates',
+    );
 
     // A restart sees the same thing.
     disposeChat();
@@ -490,18 +547,189 @@ void main() {
     // The restored chat still works against the runtime.
     await chat.sendMessage('After the restore');
     await _until(
-      () => chat.currentConversation!.messages
-          .any((m) => m.content == 'Fake Hermes reply to: After the restore'),
+      () => chat.currentConversation!.messages.any(
+        (m) => m.content == 'Fake Hermes reply to: After the restore',
+      ),
       what: 'a reply after the restore',
     );
     // The turn starts one transcript read afterwards. Let it finish before the
     // chat service is disposed, or its result lands on a disposed service.
     await _until(
-      () => fake.requests
-          .contains('GET /api/sessions/${fake.lastSessionId}/messages'),
+      () => fake.requests.contains(
+        'GET /api/sessions/${fake.lastSessionId}/messages',
+      ),
       what: 'the transcript read after the turn',
     );
     await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    // ----------------------------------------------------------- J6: export
+    // The service is wired as in lib/di/locator.dart: conversations come from
+    // the channel store, and the delete clears the channel store, the
+    // encrypted conversation file store and the app capture folder.
+    final localConversations = LocalConversationStorage(
+      documentsDirectory: () async => temp,
+      keyVault: vault,
+    );
+    final tempBase = Directory('${appDir.path}/os-temp')..createSync();
+    final supportBase = Directory('${appDir.path}/os-support')..createSync();
+    AppTempFiles.baseDirectoryOverride = () async => tempBase;
+    AppTempFiles.fallbackBaseDirectoryOverride = () async => supportBase;
+    addTearDown(() {
+      AppTempFiles.baseDirectoryOverride = null;
+      AppTempFiles.fallbackBaseDirectoryOverride = null;
+    });
+    final portabilityAll = LocalAgentDataPortabilityService(
+      brain: brain,
+      exportConversations: () async {
+        final stored = await store.loadAll();
+        return <String, dynamic>{
+          'export_date': DateTime.now().toIso8601String(),
+          'total_conversations': stored.length,
+          'conversations': stored.map((c) => c.toJson()).toList(),
+        };
+      },
+      clearConversations: () async {
+        await store.clear();
+        await localConversations.clearAll();
+      },
+      listRemainingConversationFiles:
+          localConversations.listExistingConversationDataPaths,
+      resetChatState: () => chat.resetAfterLocalDataWipe(),
+      clearPlainFiles: [AppTempFiles.deleteAll],
+      listRemainingPlainFiles: [AppTempFiles.listRemaining],
+      audit: audit,
+    );
+
+    final exportJson = await portabilityAll.exportAllToJson();
+    final exportFile = File(
+      '${appDir.path}/${portabilityAll.generateExportFilename()}',
+    );
+    await exportFile.writeAsString(exportJson);
+    expect(exportFile.existsSync(), isTrue, reason: 'the export file exists');
+    final exported =
+        jsonDecode(await exportFile.readAsString()) as Map<String, dynamic>;
+    expect(exported['format'], LocalAgentDataPortabilityService.exportFormat);
+    expect(exported['version'], LocalAgentDataPortabilityService.exportVersion);
+    final conversationsFile =
+        exported['conversationsFile'] as Map<String, dynamic>;
+    final exportedConversations =
+        (conversationsFile['conversations'] as List<dynamic>)
+            .cast<Map<String, dynamic>>();
+    final exportedText = jsonEncode(exportedConversations);
+    expect(exportedText, contains('Hello from the e2e test'));
+    expect(
+      exportedText,
+      contains('Fake Hermes reply to: Hello from the e2e test'),
+    );
+    expect(exportedText, contains('A question about taxes'));
+    expect(
+      exportedText,
+      contains('After the restore'),
+      reason: 'the export holds the newest message too',
+    );
+    expect(exportedText, contains('Taxes'));
+    expect(
+      exportedText,
+      contains('Old plans'),
+      reason: 'a conversation in Trash is exported too',
+    );
+    expect(
+      exportedConversations.length,
+      conversationsFile['total_conversations'],
+    );
+    expect(
+      exportedConversations.length,
+      (await store.loadAll()).length,
+      reason: 'every stored conversation is exported',
+    );
+    final exportedAudit =
+        (exported['tables']
+                as Map<String, dynamic>)['agent_action_audit_entries']
+            as List<dynamic>;
+    expect(
+      exportedAudit.map((e) => (e as Map)['action']),
+      contains('e2e_marker'),
+      reason: 'the audit log is part of the export',
+    );
+
+    // ----------------------------------------------------------- J6: delete
+    // Real files the delete must remove: the encrypted conversation file with
+    // its key, and a capture in the app capture folder. A file of another
+    // program in the same temp folder must stay.
+    await localConversations.saveConversations(chat.activeChannels.toList());
+    final captureFile = File(await AppTempFiles.newPath('capture', 'png'));
+    await captureFile.writeAsBytes([1, 2, 3]);
+    final foreignFile = File('${tempBase.path}/other_program.tmp')
+      ..writeAsStringSync('not ours');
+    final filesBefore = await localConversations
+        .listExistingConversationDataPaths();
+    expect(filesBefore, isNotEmpty, reason: 'a conversation file exists');
+    expect(
+      File(filesBefore.first).readAsStringSync(),
+      isNot(contains('Hello from the e2e test')),
+      reason: 'the conversation file is encrypted',
+    );
+    expect(captureFile.existsSync(), isTrue);
+    expect(vault.store, isNotEmpty, reason: 'the conversation key is stored');
+    expect(await store.loadAll(), isNotEmpty);
+
+    final deleted = await portabilityAll.deleteAllLocalAgentData();
+    expect(deleted.verifiedEmpty, isTrue, reason: '${deleted.verification}');
+    expect(deleted.conversationsCleared, isTrue);
+    expect(deleted.verification.remainingConversationFiles, isEmpty);
+    expect(deleted.verification.remainingPlainFiles, isEmpty);
+    // Checked independently of the service's own report.
+    for (final path in filesBefore) {
+      expect(File(path).existsSync(), isFalse, reason: '$path must be gone');
+    }
+    expect(
+      await localConversations.listExistingConversationDataPaths(),
+      isEmpty,
+    );
+    expect(captureFile.existsSync(), isFalse);
+    expect(
+      captureFile.parent.existsSync(),
+      isFalse,
+      reason: 'the capture folder is gone',
+    );
+    expect(
+      foreignFile.existsSync(),
+      isTrue,
+      reason: 'files of other programs are left alone',
+    );
+    expect(vault.store, isEmpty, reason: 'the conversation key is deleted');
+    expect(await store.loadAll(), isEmpty, reason: 'channel rows are gone');
+    final countsAfter = await brain.countAllTableRows();
+    for (final name in LocalBrain.userContentTableNames) {
+      if (name == 'agent_action_audit_entries') continue;
+      expect(countsAfter[name] ?? 0, 0, reason: 'table $name is empty');
+    }
+    expect((await audit.list()).map((e) => e.action).toSet(), {
+      LocalAgentDataPortabilityService.wipeAuditAction,
+    }, reason: 'only the delete record is left in the audit log');
+    expect(chat.trashedChannels, isEmpty);
+    expect(
+      chat.currentConversation!.messages.map((m) => m.content),
+      isNot(contains('Hello from the e2e test')),
+    );
+    // An export after the delete holds none of the chat.
+    final exportAfter = await portabilityAll.exportAllToJson();
+    for (final text in [
+      'Hello from the e2e test',
+      'A question about taxes',
+      'Taxes',
+      'Old plans',
+      'After the restore',
+    ]) {
+      expect(exportAfter, isNot(contains(text)), reason: '"$text" is deleted');
+    }
+    // ignore: avoid_print
+    print(
+      'E2E J6 export: ${exportedConversations.length} conversations, '
+      '${exportFile.lengthSync()} bytes; delete verifiedEmpty='
+      '${deleted.verifiedEmpty}',
+    );
+
     disposeChat();
     // ignore: avoid_print
     print('E2E OK. Fake Hermes saw: ${fake.requests.toSet().toList()..sort()}');

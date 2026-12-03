@@ -2,7 +2,8 @@ name: "🖥️ Desktop E2E"
 
 # First start, onboarding, one chat, encrypted agent backup, local data wipe,
 # restore, then a check that conversations, Trash and the audit log are
-# intact (#1191). Runs the Flutter integration test on Linux desktop under a
+# intact; then export to a JSON file and delete all local data, with the files
+# checked on disk (#1191, journey J6 #1337). Runs the Flutter integration test on Linux desktop under a
 # virtual display. The Hermes runtime is a loopback fake. No secrets, no
 # network beyond loopback (apart from fetching dependencies), and nothing is
 # deployed.

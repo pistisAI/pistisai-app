@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Desktop end-to-end test (#1191): first start, onboarding, one chat, encrypted
+# Desktop end-to-end test (#1191, journey J6 #1337): first start, onboarding, one chat, encrypted
 # agent backup, local data wipe, restore, then a check that conversations,
-# Trash and the audit log are intact.
+# Trash and the audit log are intact; then export to a file and delete all local data.
 #
 # Runs the Flutter integration test on Linux desktop. Without a display it uses
 # xvfb-run. The Hermes runtime is a loopback fake; nothing leaves 127.0.0.1.
