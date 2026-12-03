@@ -106,6 +106,7 @@ import 'package:pistisai/services/voice/voice_conversation_service.dart';
 import 'package:pistisai/services/desktop_control/window_manager_service.dart';
 import 'package:pistisai/services/popout/popout_manager.dart';
 import 'package:pistisai/services/auto_update_service.dart';
+import 'package:pistisai/services/logging/logging_manager.dart';
 import 'package:pistisai/services/logging_service.dart';
 import 'package:pistisai/services/skill_service.dart';
 import 'package:pistisai/services/cron_service.dart';
@@ -683,6 +684,14 @@ Future<void> setupCoreServices() async {
     AppConfig.verboseLog('[ServiceLocator] Initializing LoggingService...');
     final loggingService = LoggingService();
     serviceLocator.registerSingleton<LoggingService>(loggingService);
+
+    // Initialize Logging Manager for desktop platforms
+    if (!kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS)) {
+      AppConfig.verboseLog('[ServiceLocator] Initializing LoggingManager...');
+      final loggingManager = LoggingManager();
+      await loggingManager.init();
+      serviceLocator.registerSingleton<LoggingManager>(loggingManager);
+    }
 
     // Skill service — reads local Hermes skill files
     AppConfig.verboseLog('[ServiceLocator] Initializing SkillService...');

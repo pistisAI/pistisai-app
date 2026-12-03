@@ -1,8 +1,10 @@
 import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/models/log_entry.dart';
 import 'package:pistisai/services/logging_service.dart';
+import 'package:pistisai/services/logging/rotating_log_service.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 
 LogEntry _entry({
   required String id,
@@ -17,6 +19,8 @@ LogEntry _entry({
       severity: severity,
       source: source,
       message: message,
+      // Adding the missing stackTrace parameter
+      stackTrace: '',
     );
 
 void main() {
