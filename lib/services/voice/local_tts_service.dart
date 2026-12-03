@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:pistisai/services/app_temp_files.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Local TTS service using Piper TTS HTTP endpoint.
 class LocalTtsService {
   final String _baseUrl = 'http://127.0.0.1:8645';
-  final http.Client _client = http.Client();
+  final http.Client _client = EgressGuard.live.wrapClient();
 
   bool _available = false;
   bool get isAvailable => _available;

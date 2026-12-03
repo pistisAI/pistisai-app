@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../brand/brand.dart';
 import '../brand/brand_config.dart';
+import '../config/app_config.dart';
 import 'cloud_egress.dart';
 
 /// Why [EgressGuard] allowed or refused a request. Holds a host and a
@@ -94,15 +95,34 @@ class EgressGuard {
     return hosts;
   }
 
-  /// [thirdPartyHosts] plus the hosts of [brand] (the baked brand by default).
-  static Set<String> defaultRegisteredHosts([BrandConfig? brand]) => <String>{
-    ...thirdPartyHosts,
-    ...brandHosts(brand),
-  };
+  /// [thirdPartyHosts] plus the hosts of [brand] (the baked brand by default)
+  /// plus the Cloudflare Access team host the build actually uses
+  /// ([AppConfig.cloudflareAccessTeamDomain], which a
+  /// `--dart-define=CF_ACCESS_TEAM_DOMAIN` can override). [accessTeamDomain]
+  /// replaces that lookup, for tests.
+  static Set<String> defaultRegisteredHosts([
+    BrandConfig? brand,
+    String? accessTeamDomain,
+  ]) {
+    final access = (accessTeamDomain ?? AppConfig.cloudflareAccessTeamDomain)
+        .trim()
+        .toLowerCase();
+    return <String>{
+      ...thirdPartyHosts,
+      ...brandHosts(brand),
+      if (access.isNotEmpty) access,
+    };
+  }
 
   /// Process-wide guard used by the shared client factories. Replace it in
   /// tests; wire [onDecision] to a ledger once one exists.
   static EgressGuard instance = EgressGuard(onDecision: _logRefusal);
+
+  /// A guard that asks [instance] at request time. Long-lived clients (a Dio
+  /// held in a field, a client built before the locator replaces [instance])
+  /// use this one, so they always follow the current guard, its ledger and its
+  /// user-configured hosts.
+  static final EgressGuard live = _LiveEgressGuard();
 
   final Set<String> _registered;
   final Set<String> Function()? _userHosts;
@@ -146,6 +166,13 @@ class EgressGuard {
       // A failing sink must never turn into a sent or a lost request.
     }
     return decision;
+  }
+
+  /// For clients that cannot take a wrapper (`dart:io` `HttpClient`): checks
+  /// [uri] and throws [EgressBlockedException] when it is refused.
+  void ensureAllowed(Uri uri) {
+    final decision = check(uri);
+    if (!decision.allowed) throw EgressBlockedException(decision.host);
   }
 
   /// An [http.Client] that refuses requests this guard does not allow.
@@ -198,4 +225,15 @@ class GuardedHttpClient extends http.BaseClient {
 
   @override
   void close() => _inner.close();
+}
+
+/// Delegates every decision to [EgressGuard.instance]. See [EgressGuard.live].
+class _LiveEgressGuard extends EgressGuard {
+  _LiveEgressGuard() : super(registeredHosts: const <String>{});
+
+  @override
+  EgressDecision evaluate(Uri uri) => EgressGuard.instance.evaluate(uri);
+
+  @override
+  EgressDecision check(Uri uri) => EgressGuard.instance.check(uri);
 }

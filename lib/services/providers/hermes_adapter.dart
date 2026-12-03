@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../providers/base_provider.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Hermes Agent provider adapter.
 ///
@@ -33,7 +34,7 @@ class HermesProviderAdapter implements LlmProvider {
 
   @override
   Stream<StreamEvent> streamCompletion(CompletionRequest request) async* {
-    _client ??= http.Client();
+    _client ??= EgressGuard.live.wrapClient();
 
     final body = jsonEncode({
       'model': request.model == 'default' ? 'hermes-agent' : request.model,
@@ -93,7 +94,7 @@ class HermesProviderAdapter implements LlmProvider {
 
   @override
   Future<CompletionResponse> complete(CompletionRequest request) async {
-    _client ??= http.Client();
+    _client ??= EgressGuard.live.wrapClient();
 
     final body = jsonEncode({
       'model': request.model == 'default' ? 'hermes-agent' : request.model,

@@ -6,6 +6,7 @@ import 'auth_service.dart';
 import 'cloud_egress.dart';
 import '../config/app_config.dart';
 import '../utils/file_download_helper.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Admin Center service for managing users, payments, subscriptions, and reports.
 /// Provides role-based access control and permission management.
@@ -32,7 +33,7 @@ class AdminCenterService extends ChangeNotifier {
     required this._authService,
     Dio? dio,
     this._cloudAllowed,
-  })  : _dio = dio ?? Dio() {
+  })  : _dio = dio ?? EgressGuard.live.guardedDio() {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
   }

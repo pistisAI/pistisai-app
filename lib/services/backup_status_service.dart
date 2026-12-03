@@ -4,6 +4,7 @@ import '../config/app_config.dart';
 import '../models/backup_status.dart';
 import 'auth_service.dart';
 import 'cloud_egress.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Why the backup status could not be shown.
 enum BackupStatusFailure { unauthorized, forbidden, cloudOff, network }
@@ -34,7 +35,7 @@ class BackupStatusService {
     required this._authService,
     Dio? dio,
     this._cloudAllowed,
-  })  : _dio = dio ?? Dio() {
+  })  : _dio = dio ?? EgressGuard.live.guardedDio() {
     if (dio == null) {
       _dio.options.baseUrl = AppConfig.adminApiBaseUrl;
     }

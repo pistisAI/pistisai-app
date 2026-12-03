@@ -9,6 +9,7 @@ import 'package:pistisai/config/app_config.dart';
 import 'package:pistisai/services/account_deletion_service.dart';
 import 'package:pistisai/services/egress_guard.dart';
 import 'package:pistisai/services/egress_ledger_service.dart';
+import 'package:pistisai/services/user_endpoint_hosts.dart';
 import 'package:pistisai/services/admin_data_flush_service.dart';
 import 'package:pistisai/services/admin_service.dart';
 import 'package:pistisai/services/agent_backup_reload.dart';
@@ -824,6 +825,7 @@ Future<void> setupCoreServices() async {
 
     // Verify all core services are registered
     _verifyCoreServicesRegistered();
+    await _refreshUserEndpointHosts();
 
     // Only mark as registered if we got this far without exceptions
     _coreServicesRegistered = true;
@@ -856,6 +858,7 @@ void _registerEgressLedger(LocalBrain brain) {
   final ledger = EgressLedgerService(database: brain);
   serviceLocator.registerSingleton<EgressLedgerService>(ledger);
   EgressGuard.instance = EgressGuard(
+    userHosts: UserEndpointHosts.instance.call,
     onDecision: (decision) {
       if (!decision.allowed) {
         debugPrint('[EgressGuard] refused host ${decision.host}');
@@ -870,6 +873,7 @@ Future<void> _registerWebFallbackCoreServices() async {
     serviceLocator.registerSingleton<LocalBrain>(LocalBrain());
   }
   _registerEgressLedger(serviceLocator.get<LocalBrain>());
+  await _refreshUserEndpointHosts();
 
   if (!serviceLocator.isRegistered<TokenStorageService>()) {
     final tokenStorageService = TokenStorageService();
@@ -1472,5 +1476,31 @@ Future<HermesInstaller?> _createHermesInstaller() async {
   } catch (error) {
     debugPrint('[Locator] Hermes installer unavailable: $error');
     return null;
+  }
+}
+
+/// Reads the saved endpoint settings into [UserEndpointHosts] so the egress
+/// guard allows the gateway, Hermes and provider URLs the user configured.
+/// Reads settings only; best effort, never throws.
+Future<void> _refreshUserEndpointHosts() async {
+  try {
+    final urls = <String?>[AppConfig.gatewayUrl];
+    if (serviceLocator.isRegistered<SettingsPreferenceService>()) {
+      final settings = serviceLocator.get<SettingsPreferenceService>();
+      urls
+        ..add(await settings.getGatewayUrl())
+        ..add(await settings.getHermesUrl());
+    }
+    if (serviceLocator.isRegistered<ProviderConfigurationManager>()) {
+      final providers = await serviceLocator
+          .get<ProviderConfigurationManager>()
+          .getAllProviders();
+      for (final provider in providers) {
+        if (provider is ProviderConfiguration) urls.add(provider.baseUrl);
+      }
+    }
+    UserEndpointHosts.instance.replacePersisted(urls);
+  } catch (e) {
+    debugPrint('[ServiceLocator] user endpoint hosts not refreshed: $e');
   }
 }

@@ -4,6 +4,7 @@ import '../config/app_config.dart';
 import '../models/admin_role_model.dart';
 import 'auth_service.dart';
 import 'cloud_egress.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Comprehensive administrative service for Pistisai
 ///
@@ -51,7 +52,7 @@ class AdminService extends ChangeNotifier {
     required this._authService,
     this._cloudAllowed,
     Dio? dio,
-  })  : _dio = dio ?? Dio() {
+  })  : _dio = dio ?? EgressGuard.live.guardedDio() {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
   }

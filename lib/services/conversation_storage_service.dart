@@ -9,6 +9,7 @@ import 'agent_session/channel_store.dart';
 import 'auth_service.dart';
 import 'cloud_egress.dart';
 import 'local_conversation_storage.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Security exception for unauthorized access attempts
 class SecurityException implements Exception {
@@ -42,7 +43,7 @@ class ConversationStorageService {
     Dio? dio,
     LocalConversationStorage? localStorage,
     this._channelStore,
-  })  : _dio = dio ?? Dio(),
+  })  : _dio = dio ?? EgressGuard.live.guardedDio(),
         _localStorage = localStorage ?? LocalConversationStorage() {
     if (dio == null) _setupDio();
   }

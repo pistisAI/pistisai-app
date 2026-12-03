@@ -9,6 +9,7 @@ import 'package:pistisai/services/provider_discovery_service.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
 
 import 'local_model_capability.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Outcome of harness-first detection for local-model capability (#1220 Q35).
 class LocalModelHarnessDetection {
@@ -42,7 +43,7 @@ Future<LocalModelHarnessDetection> detectLocalModelHarness({
   SettingsPreferenceService? settings,
   Future<List<int>> Function()? listServePorts,
 }) async {
-  final httpClient = client ?? http.Client();
+  final httpClient = client ?? EgressGuard.live.wrapClient();
   final ownsClient = client == null;
   try {
     final hermes = await _detectHermesManaged(

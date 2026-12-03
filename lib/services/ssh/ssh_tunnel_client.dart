@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../../models/tunnel_config.dart';
 import 'websocket_ssh_socket.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// SSH tunnel client for establishing reverse proxy connections over WebSocket
 ///
@@ -12,7 +13,7 @@ import 'websocket_ssh_socket.dart';
 /// to bypass restrictive firewalls.
 class SSHTunnelClient with ChangeNotifier {
   final TunnelConfig _config;
-  final Dio _dio = Dio();
+  final Dio _dio = EgressGuard.live.guardedDio();
 
   SSHClient? _sshClient;
   dynamic _forwarder; // SSH forwarder for reverse tunneling

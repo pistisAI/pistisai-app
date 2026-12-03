@@ -11,6 +11,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:pistisai/services/knowledge/knowledge_embedding_client.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Which local server provides the embeddings.
 enum KnowledgeEmbeddingProvider { ollama, lmStudio }
@@ -58,7 +59,7 @@ Future<KnowledgeEmbeddingSelection?> detectLoopbackEmbedding({
   Duration embedTimeout = const Duration(seconds: 30),
   int maxProbes = 3,
 }) async {
-  final client = httpClient ?? http.Client();
+  final client = httpClient ?? EgressGuard.live.wrapClient();
   try {
     final ollama = ollamaBase ?? defaultOllamaBase;
     if (isLoopbackUri(ollama)) {

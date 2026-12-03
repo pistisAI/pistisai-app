@@ -60,6 +60,20 @@ void main() {
       expect(hosts.intersection(EgressGuard.thirdPartyHosts), isEmpty);
     });
 
+    test('an overridden Access team host is registered too', () {
+      final hosts = EgressGuard.defaultRegisteredHosts(
+        null,
+        'Team.Override.Example.org',
+      );
+      expect(hosts, contains('team.override.example.org'));
+      final guard = EgressGuard(registeredHosts: hosts);
+      expect(
+        guard.evaluate(Uri.parse('https://team.override.example.org/')).reason,
+        EgressReason.registered,
+      );
+      expect(EgressGuard.brandHosts(), isNot(contains('team.override.example.org')));
+    });
+
     test('the default guard allows brand and third-party hosts', () {
       final guard = EgressGuard();
       final api = Uri.parse(activeBrand.apiBaseUrl);

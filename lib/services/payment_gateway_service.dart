@@ -6,6 +6,7 @@ import '../models/subscription_model.dart';
 import '../models/refund_model.dart';
 import 'auth_service.dart';
 import 'cloud_egress.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Payment Gateway Service for Admin Center
 ///
@@ -39,7 +40,7 @@ class PaymentGatewayService extends ChangeNotifier {
     required this._authService,
     this._cloudAllowed,
     Dio? dio,
-  })  : _dio = dio ?? Dio() {
+  })  : _dio = dio ?? EgressGuard.live.guardedDio() {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
   }

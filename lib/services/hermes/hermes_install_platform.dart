@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:pistisai/services/hermes/hermes_install_platform_stub.dart'
     if (dart.library.io) 'package:pistisai/services/hermes/hermes_install_platform_io.dart'
     as impl;
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Outcome of running one external command.
 class HermesProcessResult {
@@ -125,7 +126,7 @@ Future<HermesHealth?> probeHermesHealth(
   String? apiKey,
   http.Client? client,
 }) async {
-  final http_ = client ?? http.Client();
+  final http_ = client ?? EgressGuard.live.wrapClient();
   try {
     final response = await http_
         .get(Uri.parse('http://$host:$port/health'))

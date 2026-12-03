@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../config/app_config.dart';
 import 'auth_service.dart';
 import 'cloud_egress.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Why a self-service account deletion did not happen.
 enum AccountDeletionFailure {
@@ -51,7 +52,7 @@ class AccountDeletionService {
     required this._authService,
     Dio? dio,
     this._cloudAllowed,
-  })  : _dio = dio ?? Dio() {
+  })  : _dio = dio ?? EgressGuard.live.guardedDio() {
     _dio.options.baseUrl = AppConfig.apiBaseUrl;
     _dio.options.connectTimeout = AppConfig.gatewayTimeout;
     _dio.options.receiveTimeout = AppConfig.gatewayTimeout;

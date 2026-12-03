@@ -6,6 +6,7 @@ import '../config/app_config.dart';
 import 'auth_service.dart';
 import 'device_identity_service.dart';
 import 'tailscale_address.dart';
+import 'package:pistisai/services/egress_guard.dart';
 
 /// Best-effort platform/device descriptors for cloud registration.
 class PlatformInfo {
@@ -85,7 +86,7 @@ class CloudConnectorService {
     this._cloudAllowed,
     TailscaleAddressLookup? tailscaleAddress,
   })  : _tailscaleAddress = tailscaleAddress ?? detectLocalTailscaleAddress,
-        _httpClient = httpClient ?? http.Client(),
+        _httpClient = httpClient ?? EgressGuard.live.wrapClient(),
         _baseUrl = baseUrl ?? AppConfig.apiBaseUrl;
 
   /// Whether the user chose the cloud. When absent or false, no request is

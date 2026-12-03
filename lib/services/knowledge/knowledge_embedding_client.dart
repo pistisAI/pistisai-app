@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:pistisai/services/egress_guard.dart';
 
 /// True for an http(s) URI whose host is this machine (loopback). Every
 /// embedding request is checked against this; nothing else is ever contacted.
@@ -51,7 +52,7 @@ class OllamaEmbeddingClient implements KnowledgeEmbeddingClient {
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 30),
   })  : _baseUri = baseUri,
-        _http = httpClient ?? http.Client() {
+        _http = httpClient ?? EgressGuard.live.wrapClient() {
     if (!isLoopbackHost(baseUri.host) ||
         (baseUri.scheme != 'http' && baseUri.scheme != 'https')) {
       throw ArgumentError.value(
@@ -130,7 +131,7 @@ class OpenAiCompatEmbeddingClient implements KnowledgeEmbeddingClient {
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 30),
   })  : _baseUri = baseUri,
-        _http = httpClient ?? http.Client() {
+        _http = httpClient ?? EgressGuard.live.wrapClient() {
     if (!isLoopbackUri(baseUri)) {
       throw ArgumentError.value(
         baseUri.toString(),
