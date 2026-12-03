@@ -1725,9 +1725,8 @@
     }
   },
   "hermesInstallProgress": "Installation de Hermes en cours. Cela peut prendre plusieurs minutes. Vous pouvez annuler \u00e0 tout moment.",
-  "hermesStepPython": "Python trouv\u00e9",
-  "hermesStepVenv": "Environnement priv\u00e9 pr\u00eat",
-  "hermesStepInstall": "Paquets install\u00e9s",
+  "hermesStepClone": "Hermes t\u00e9l\u00e9charg\u00e9",
+  "hermesStepSetup": "D\u00e9pendances install\u00e9es",
   "hermesStepVerifyVersion": "Version install\u00e9e v\u00e9rifi\u00e9e",
   "hermesStepStart": "Hermes d\u00e9marr\u00e9",
   "hermesStepHealth": "Contr\u00f4le de sant\u00e9 sur cet ordinateur",
@@ -1758,19 +1757,9 @@
   },
   "hermesReportNotReady": "Pas pr\u00eat.",
   "hermesFailUnsupported": "L'installation de Hermes est disponible uniquement dans l'application de bureau.",
-  "hermesFailPython": "Python {min} jusqu'\u00e0 {max} exclus est requis et n'a pas \u00e9t\u00e9 trouv\u00e9. Installez-le, puis r\u00e9essayez.",
-  "@hermesFailPython": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "hermesFailVenv": "L'environnement priv\u00e9 pour Hermes n'a pas pu \u00eatre cr\u00e9\u00e9.",
-  "hermesFailInstall": "Les paquets Hermes n'ont pas pu \u00eatre install\u00e9s.",
+  "hermesFailClone": "Hermes n'a pas pu \u00eatre t\u00e9l\u00e9charg\u00e9 depuis GitHub. V\u00e9rifiez votre connexion Internet, puis r\u00e9essayez.",
+  "hermesFailCommit": "Le Hermes t\u00e9l\u00e9charg\u00e9 ne correspond pas \u00e0 la version attendue. Rien n'a \u00e9t\u00e9 install\u00e9.",
+  "hermesFailSetup": "Les d\u00e9pendances de Hermes n'ont pas pu \u00eatre install\u00e9es.",
   "hermesFailVersion": "Hermes n'est pas la version prise en charge {version}.",
   "@hermesFailVersion": {
     "placeholders": {

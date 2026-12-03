@@ -39,7 +39,9 @@ done
 [ -n "$venv" ] || { echo "--venv DIR is required" >&2; exit 2; }
 [ -n "$state" ] || { echo "--state-dir DIR is required" >&2; exit 2; }
 
-if [ ! -x "$venv/bin/hermes" ]; then
+launcher="$venv/hermes-agent/.hermes/bin/hermes"
+tools="$venv/tools"
+if [ ! -x "$launcher" ]; then
   echo "FAIL: Hermes is not installed in $venv" >&2
   exit 1
 fi
@@ -65,7 +67,7 @@ log="$state/gateway.log"
 
 # Plugin: same files the app installer copies.
 cp -R "$root/assets/pistisai/hermes/plugins/pistisai" "$home/plugins/pistisai"
-if ! HERMES_HOME="$home" "$venv/bin/hermes" plugins enable pistisai \
+if ! HERMES_HOME="$home" "$launcher" plugins enable pistisai \
   --no-allow-tool-override >"$state/plugin-enable.log" 2>&1; then
   echo "FAIL: could not enable the pistisai plugin" >&2
   cat "$state/plugin-enable.log" >&2
@@ -77,15 +79,16 @@ if [ -n "${ACCEPTANCE_MODEL_API_KEY:-}" ]; then
   : "${ACCEPTANCE_MODEL_ID:?ACCEPTANCE_MODEL_ID (the pinned model id) is required when a model key is set}"
   : "${ACCEPTANCE_MODEL_BASE_URL:?ACCEPTANCE_MODEL_BASE_URL is required when a model key is set}"
   # Merge, not overwrite: keeps the plugins section that `plugins enable` wrote.
-  # The venv python has PyYAML because hermes-agent depends on it.
-  "$venv/bin/python" -I "$root/scripts/hermes/merge_model_config.py" "$home/config.yaml"
+  # The app-owned store python (stage 3) carries the YAML module.
+  tools_python="$(find "$tools" -maxdepth 4 -type f -name python3 -path '*/bin/*' 2>/dev/null | head -n 1)"
+  "${tools_python:-python3}" -I "$root/scripts/hermes/merge_model_config.py" "$home/config.yaml"
   model_route="configured"
 fi
 
 key="psk_$(python3 -I -c 'import secrets; print(secrets.token_hex(32))')"
 HERMES_HOME="$home" API_SERVER_ENABLED=true API_SERVER_KEY="$key" \
   API_SERVER_HOST="$host" API_SERVER_PORT="$port" \
-  nohup "$venv/bin/hermes" gateway run >"$log" 2>&1 &
+  nohup "$launcher" gateway run >"$log" 2>&1 &
 pid=$!
 
 body=""

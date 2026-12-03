@@ -270,15 +270,12 @@ class _HermesInstallStepState extends State<HermesInstallStep> {
       case HermesInstallFailureKind.notConfirmed:
       case HermesInstallFailureKind.unsupportedPlatform:
         return l10n.hermesFailUnsupported;
-      case HermesInstallFailureKind.pythonMissing:
-        return l10n.hermesFailPython(
-          report.pin.pythonMin,
-          report.pin.pythonMaxExclusive,
-        );
-      case HermesInstallFailureKind.venvFailed:
-        return l10n.hermesFailVenv;
-      case HermesInstallFailureKind.installFailed:
-        return l10n.hermesFailInstall;
+      case HermesInstallFailureKind.cloneFailed:
+        return l10n.hermesFailClone;
+      case HermesInstallFailureKind.commitMismatch:
+        return l10n.hermesFailCommit;
+      case HermesInstallFailureKind.setupFailed:
+        return l10n.hermesFailSetup;
       case HermesInstallFailureKind.versionMismatch:
         return l10n.hermesFailVersion(report.pin.version);
       case HermesInstallFailureKind.startFailed:
@@ -294,12 +291,10 @@ class _HermesInstallStepState extends State<HermesInstallStep> {
 
   String _stepLabel(AppLocalizations l10n, HermesStepId id) {
     switch (id) {
-      case HermesStepId.python:
-        return l10n.hermesStepPython;
-      case HermesStepId.venv:
-        return l10n.hermesStepVenv;
-      case HermesStepId.install:
-        return l10n.hermesStepInstall;
+      case HermesStepId.clone:
+        return l10n.hermesStepClone;
+      case HermesStepId.setup:
+        return l10n.hermesStepSetup;
       case HermesStepId.verifyVersion:
         return l10n.hermesStepVerifyVersion;
       case HermesStepId.start:

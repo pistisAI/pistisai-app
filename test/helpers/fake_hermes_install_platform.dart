@@ -16,7 +16,6 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   /// Answers by substring of the full command line, first match wins.
   final List<(String, HermesProcessResult)> script =
       <(String, HermesProcessResult)>[];
-  String wheelHash = kFakeHermesCommit;
   String? existingHermes;
   bool startOk = true;
   void Function(String commandLine)? onRun;
@@ -24,15 +23,13 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   @override
   bool get isSupported => supported;
   @override
-  Future<String> resolveSupportDirectory() async => '/app/hermes';
-  @override
-  String get hermesHome => '/home/.hermes';
-  @override
   String join(String a, String b) => '$a/$b';
   @override
-  String venvPython(String venvDir) => '$venvDir/bin/python';
+  Future<String> resolveSupportDirectory() async => '/app/hermes';
   @override
-  String venvHermes(String venvDir) => '$venvDir/bin/hermes';
+  String installHermes(String installDir) => '$installDir/.hermes/bin/hermes';
+  @override
+  String setupScript(String installDir) => '$installDir/setup-hermes.sh';
   @override
   Future<bool> fileExists(String path) async => files.contains(path);
   @override
@@ -40,18 +37,10 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   @override
   Future<void> deletePath(String path) async => deleted.add(path);
   @override
-  Future<String> sha256OfFile(String path) async => wheelHash;
-  @override
-  Future<List<String>> listFiles(String directory, String suffix) async =>
-      <String>['$directory/hermes_agent-0.23.6-py3-none-any.whl'];
-  @override
-  List<List<String>> pythonCandidates() => const <List<String>>[
-    <String>['python3.12'],
-  ];
-  @override
   Future<String?> findExistingHermes() async => existingHermes;
   @override
-  Future<String> prepareApiKey() async => 'psk_test_key_0123456789';
+  Future<String> prepareApiKey(String homeDir) async =>
+      'psk_test_key_0123456789';
 
   @override
   Future<HermesProcessResult> run(

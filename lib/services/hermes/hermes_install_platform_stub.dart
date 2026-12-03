@@ -11,19 +11,16 @@ class _UnsupportedPlatform implements HermesInstallPlatform {
   bool get isSupported => false;
 
   @override
-  Future<String> resolveSupportDirectory() async => '';
-
-  @override
-  String get hermesHome => '';
-
-  @override
   String join(String a, String b) => '$a/$b';
 
   @override
-  String venvPython(String venvDir) => '';
+  Future<String> resolveSupportDirectory() async => '';
 
   @override
-  String venvHermes(String venvDir) => '';
+  String installHermes(String installDir) => '';
+
+  @override
+  String setupScript(String installDir) => '';
 
   @override
   Future<bool> fileExists(String path) async => false;
@@ -33,16 +30,6 @@ class _UnsupportedPlatform implements HermesInstallPlatform {
 
   @override
   Future<void> deletePath(String path) async {}
-
-  @override
-  Future<String> sha256OfFile(String path) async => '';
-
-  @override
-  Future<List<String>> listFiles(String directory, String suffix) async =>
-      const <String>[];
-
-  @override
-  List<List<String>> pythonCandidates() => const <List<String>>[];
 
   @override
   Future<String?> findExistingHermes() async => null;
@@ -67,5 +54,5 @@ class _UnsupportedPlatform implements HermesInstallPlatform {
   }) async => null;
 
   @override
-  Future<String> prepareApiKey() async => '';
+  Future<String> prepareApiKey(String homeDir) async => '';
 }

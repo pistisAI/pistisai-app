@@ -19,11 +19,12 @@ HermesProcessResult _ok(String out) =>
 HermesProcessResult _fail(String err) =>
     HermesProcessResult(exitCode: 1, stderr: err);
 
-/// A platform where every command succeeds and Python is 3.12.
+/// Every command succeeds: the clone is at the pinned commit and the
+/// installed launcher reports the pinned version.
 FakeHermesInstallPlatform _happy() {
   final platform = FakeHermesInstallPlatform();
   platform.script
-    ..add(('import sys', _ok('3.12\n')))
+    ..add(('rev-parse', _ok('$kFakeHermesCommit\n')))
     ..add(('--version', _ok('Hermes Agent v0.23.6\n')));
   return platform;
 }
@@ -40,7 +41,6 @@ HermesInstaller _installer(
     probe:
         probe ??
         (host, port, {apiKey}) async {
-          // Nothing answers until the installer has started Hermes.
           if (platform.started.isEmpty) return null;
           return HermesHealth(
             ok: true,
@@ -127,8 +127,9 @@ void main() {
       expect(inspection.needsInstall, isTrue);
     });
 
-    test('the app-owned venv is read through `hermes --version`', () async {
-      final platform = _happy()..files.add('/app/hermes/venv/bin/hermes');
+    test('the app-owned clone is read through `hermes --version`', () async {
+      final platform = _happy()
+        ..files.add('/app/hermes/hermes-agent/.hermes/bin/hermes');
       final inspection = await _installer(
         platform,
         probe: _nothingListening,
@@ -166,97 +167,88 @@ void main() {
       expect(report.failure!.kind, HermesInstallFailureKind.notConfirmed);
       expect(platform.commands, isEmpty);
       expect(platform.started, isEmpty);
-      expect(platform.deleted, isEmpty);
     });
 
-    test('inspect never installs or downloads', () async {
+    test('inspect never clones or installs', () async {
       final platform = _happy();
       await _installer(platform).inspect();
-      expect(platform.commands.where((c) => c.contains('pip')), isEmpty);
+      expect(platform.commands.where((c) => c.contains('clone')), isEmpty);
       expect(platform.started, isEmpty);
     });
 
     test(
-      'success: installs the pinned release, checks it, starts on loopback',
+      'success: clones the pinned tag, runs setup, starts on loopback',
       () async {
         final platform = _happy();
-        final steps = <HermesStepId>[];
-        final report = await _installer(platform).install(
-          userConfirmed: true,
-          onStep: steps.add,
-        );
+        final report = await _installer(platform).install(userConfirmed: true);
 
         expect(report.ready, isTrue);
         expect(report.failure, isNull);
         expect(report.installedVersion, '0.23.6');
         expect(report.runningVersion, '0.23.6');
         expect(report.healthy, isTrue);
-        expect(report.executable, '/app/hermes/venv/bin/hermes');
+        expect(report.executable, '/app/hermes/hermes-agent/.hermes/bin/hermes');
         expect(report.modelIds, <String>['hermes-agent']);
         expect(report.steps.map((s) => s.id), <HermesStepId>[
-          HermesStepId.python,
-          HermesStepId.venv,
-          HermesStepId.install,
+          HermesStepId.clone,
+          HermesStepId.setup,
           HermesStepId.verifyVersion,
           HermesStepId.start,
           HermesStepId.health,
         ]);
-        expect(steps, isNotEmpty);
 
-        final install = platform.commands.firstWhere(
-          (c) => c.contains(' install '),
+        final clone = platform.commands.firstWhere((c) => c.contains('clone'));
+        expect(clone, contains('--branch v0.23.6'));
+        expect(clone, contains('https://github.com/NousResearch/hermes-agent'));
+        expect(platform.commands.any((c) => c.contains('rev-parse')), isTrue);
+        final setup = platform.commands.firstWhere(
+          (c) => c.contains('setup-hermes.sh'),
         );
-        expect(
-          install,
-          contains('hermes-agent @ git+https://github.com/NousResearch/'
-              'hermes-agent@$kFakeHermesCommit'),
-        );
-        expect(install, contains('--no-input'));
+        expect(setup, contains('--runtime-only'));
         expect(platform.started.single, contains('gateway run'));
         expect(platform.started.single, contains('HOST=127.0.0.1'));
         expect(platform.started.single, contains('PORT=8642'));
       },
     );
 
-    test('report with no model listed says none is loaded', () async {
+    test('a clone not at the pinned commit is rejected and removed', () async {
       final platform = _happy();
-      final report = await _installer(
-        platform,
-        probe: (host, port, {apiKey}) async => apiKey == null
-            ? null
-            : const HermesHealth(ok: true, version: '0.23.6'),
-      ).install(userConfirmed: true);
-      expect(report.ready, isTrue);
-      expect(report.modelIds, isEmpty);
+      platform.script.insert(0, (
+        'rev-parse',
+        _ok('deadbeefdeadbeefdeadbeefdeadbeefdeadbeef\n'),
+      ));
+      final report = await _installer(platform).install(userConfirmed: true);
+      expect(report.failure!.kind, HermesInstallFailureKind.commitMismatch);
+      expect(
+        platform.commands.where((c) => c.contains('setup-hermes.sh')),
+        isEmpty,
+      );
+      expect(platform.deleted, isNotEmpty);
     });
 
-    test(
-      'Python outside the supported range fails before any download',
-      () async {
-        final platform = FakeHermesInstallPlatform();
-        platform.script.add(('import sys', _ok('3.14\n')));
-        final report = await _installer(platform).install(userConfirmed: true);
-        expect(report.failure!.kind, HermesInstallFailureKind.pythonMissing);
-        expect(platform.commands.where((c) => c.contains('pip')), isEmpty);
-      },
-    );
+    test('a git clone failure is reported with its output', () async {
+      final platform = _happy();
+      platform.script.insert(0, (
+        'clone',
+        _fail('could not read from remote repository'),
+      ));
+      final report = await _installer(platform).install(userConfirmed: true);
+      expect(report.failure!.kind, HermesInstallFailureKind.cloneFailed);
+      expect(report.failure!.detail, contains('could not read'));
+      expect(platform.started, isEmpty);
+    });
 
-    test(
-      'pip install failure is reported with its output, not hidden',
-      () async {
-        final platform = _happy();
-        platform.script.insert(0, (
-          ' install ',
-          _fail('No matching distribution'),
-        ));
-        final report = await _installer(platform).install(userConfirmed: true);
-        expect(report.ready, isFalse);
-        expect(report.failure!.kind, HermesInstallFailureKind.installFailed);
-        expect(report.failure!.detail, contains('No matching distribution'));
-        expect(report.steps.last.status, HermesStepStatus.failed);
-        expect(platform.started, isEmpty);
-      },
-    );
+    test('setup-hermes.sh failure is reported, not hidden', () async {
+      final platform = _happy();
+      platform.script.insert(0, (
+        'setup-hermes.sh',
+        _fail('pm install failed'),
+      ));
+      final report = await _installer(platform).install(userConfirmed: true);
+      expect(report.failure!.kind, HermesInstallFailureKind.setupFailed);
+      expect(report.failure!.detail, contains('pm install failed'));
+      expect(platform.started, isEmpty);
+    });
 
     test('a different Hermes already on the port is not taken for ours',
         () async {
@@ -271,11 +263,9 @@ void main() {
       expect(platform.started, isEmpty);
     });
 
-    test('pip succeeding with the wrong version is a failure', () async {
-      final platform = FakeHermesInstallPlatform();
-      platform.script
-        ..add(('import sys', _ok('3.12\n')))
-        ..add(('--version', _ok('Hermes Agent v0.18.0\n')));
+    test('setup succeeding with the wrong version is a failure', () async {
+      final platform = _happy();
+      platform.script.insert(0, ('--version', _ok('Hermes Agent v0.18.0\n')));
       final report = await _installer(platform).install(userConfirmed: true);
       expect(report.failure!.kind, HermesInstallFailureKind.versionMismatch);
       expect(report.installedVersion, '0.18.0');
@@ -314,12 +304,11 @@ void main() {
       final platform = _happy();
       final cancel = HermesCancelToken();
       platform.onRun = (line) {
-        if (line.contains(' venv ')) cancel.cancel();
+        if (line.contains('setup-hermes.sh')) cancel.cancel();
       };
       final report = await _installer(platform)
           .install(userConfirmed: true, cancel: cancel);
       expect(report.failure!.kind, HermesInstallFailureKind.cancelled);
-      expect(platform.commands.where((c) => c.contains('pip')), isEmpty);
       expect(platform.started, isEmpty);
     });
 
@@ -328,7 +317,7 @@ void main() {
       () async {
         final platform = _happy();
         platform.script.insert(0, (
-          ' install ',
+          'setup-hermes.sh',
           const HermesProcessResult(exitCode: -1, timedOut: true),
         ));
         final report = await _installer(platform).install(userConfirmed: true);

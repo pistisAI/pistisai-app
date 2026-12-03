@@ -9631,23 +9631,17 @@ abstract class AppLocalizations {
   /// **'Installing Hermes. This can take several minutes. You can cancel at any time.'**
   String get hermesInstallProgress;
 
-  /// No description provided for @hermesStepPython.
+  /// No description provided for @hermesStepClone.
   ///
   /// In en, this message translates to:
-  /// **'Python found'**
-  String get hermesStepPython;
+  /// **'Downloaded Hermes'**
+  String get hermesStepClone;
 
-  /// No description provided for @hermesStepVenv.
+  /// No description provided for @hermesStepSetup.
   ///
   /// In en, this message translates to:
-  /// **'Private environment ready'**
-  String get hermesStepVenv;
-
-  /// No description provided for @hermesStepInstall.
-  ///
-  /// In en, this message translates to:
-  /// **'Packages installed'**
-  String get hermesStepInstall;
+  /// **'Installed dependencies'**
+  String get hermesStepSetup;
 
   /// No description provided for @hermesStepVerifyVersion.
   ///
@@ -9703,23 +9697,23 @@ abstract class AppLocalizations {
   /// **'Installing Hermes is available in the desktop app only.'**
   String get hermesFailUnsupported;
 
-  /// No description provided for @hermesFailPython.
+  /// No description provided for @hermesFailClone.
   ///
   /// In en, this message translates to:
-  /// **'Python {min} up to, but not including, {max} is required and was not found. Install it, then try again.'**
-  String hermesFailPython(String min, String max);
+  /// **'Hermes could not be downloaded from GitHub. Check your internet connection, then try again.'**
+  String get hermesFailClone;
 
-  /// No description provided for @hermesFailVenv.
+  /// No description provided for @hermesFailCommit.
   ///
   /// In en, this message translates to:
-  /// **'The private environment for Hermes could not be created.'**
-  String get hermesFailVenv;
+  /// **'The downloaded Hermes does not match the expected version. Nothing was installed.'**
+  String get hermesFailCommit;
 
-  /// No description provided for @hermesFailInstall.
+  /// No description provided for @hermesFailSetup.
   ///
   /// In en, this message translates to:
-  /// **'The Hermes packages could not be installed.'**
-  String get hermesFailInstall;
+  /// **'Hermes dependencies could not be installed.'**
+  String get hermesFailSetup;
 
   /// No description provided for @hermesFailVersion.
   ///

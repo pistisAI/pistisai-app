@@ -10,12 +10,16 @@ enum HermesInstallFailureKind {
   notConfirmed,
   unsupportedPlatform,
 
-  /// No Python in the supported range was found.
-  pythonMissing,
-  venvFailed,
-  installFailed,
+  /// `git clone` of the pinned tag failed.
+  cloneFailed,
 
-  /// pip finished but the installed version is not the pinned one.
+  /// The clone is not at the pinned commit.
+  commitMismatch,
+
+  /// The repo's own `setup-hermes.sh` failed.
+  setupFailed,
+
+  /// Setup finished but the installed version is not the pinned one.
   versionMismatch,
   startFailed,
   healthTimeout,
@@ -33,9 +37,8 @@ class HermesInstallFailure {
 }
 
 enum HermesStepId {
-  python,
-  venv,
-  install,
+  clone,
+  setup,
   verifyVersion,
   start,
   health,
@@ -112,7 +115,7 @@ class HermesInspection {
   final String? installedVersion;
   final String? executable;
 
-  /// Installed by this app in its own venv.
+  /// Installed by this app in its own clone.
   final bool appManaged;
 
   /// A gateway answers `/health` on loopback.
@@ -130,9 +133,11 @@ class HermesInspection {
 
 /// Detects, installs and checks the one supported Hermes version.
 ///
-/// Network use is limited to `pip` downloading the pinned package and its
-/// dependencies from PyPI, and only after [install] is called with
-/// `userConfirmed: true`. [inspect] reads files and asks loopback only.
+/// The install clones the pinned Git tag and runs that repo's own
+/// `setup-hermes.sh` in `--runtime-only` mode into the app's private
+/// directory (its own `HERMES_HOME` and tool store). [inspect] reads files and
+/// asks loopback only; the network is used only when [install] runs, after
+/// `userConfirmed: true`.
 class HermesInstaller {
   HermesInstaller({
     required this.platform,
@@ -156,12 +161,30 @@ class HermesInstaller {
   final HermesHealthProbe _probe;
   final Future<void> Function(Duration) _delay;
 
-  static const Duration _venvCap = Duration(minutes: 3);
-  static const Duration _pipCap = Duration(minutes: 20);
+  static const Duration _cloneCap = Duration(minutes: 5);
+  static const Duration _setupCap = Duration(minutes: 20);
   static const Duration _quickCap = Duration(seconds: 30);
 
-  Future<String> _venvDir() async =>
-      platform.join(await platform.resolveSupportDirectory(), 'venv');
+  Future<String> _supportDir() => platform.resolveSupportDirectory();
+
+  Future<String> _homeDir() async =>
+      platform.join(await _supportDir(), 'home');
+
+  Future<String> _toolsDir() async =>
+      platform.join(await _supportDir(), 'tools');
+
+  Future<String> _installDir() async =>
+      platform.join(await _supportDir(), 'hermes-agent');
+
+  Future<String> _hermesExe() async =>
+      platform.installHermes(await _installDir());
+
+  /// The environment the app-owned Hermes runs under: its own `HERMES_HOME`
+  /// and tool store, so it never touches the user's `~/.hermes`.
+  Future<Map<String, String>> _runtimeEnv() async => <String, String>{
+    'HERMES_HOME': await _homeDir(),
+    'HERMES_RUNTIME_DIR': await _toolsDir(),
+  };
 
   /// Look at this computer. Installs nothing, downloads nothing.
   Future<HermesInspection> inspect() async {
@@ -172,25 +195,19 @@ class HermesInstaller {
         supported: false,
       );
     }
-    final venvDir = await _venvDir();
-    final venvHermes = platform.venvHermes(venvDir);
+    final hermesExe = await _hermesExe();
     String? executable;
     String? version;
     var appManaged = false;
 
-    if (await platform.fileExists(venvHermes)) {
-      executable = venvHermes;
+    if (await platform.fileExists(hermesExe)) {
+      executable = hermesExe;
       appManaged = true;
-      version = await _packageVersion(venvDir);
+      version = await _readVersion(executable, appManaged: true);
     } else {
       executable = await platform.findExistingHermes();
       if (executable != null) {
-        final result = await platform.run(executable, const <String>[
-          '--version',
-        ], timeout: _quickCap);
-        version = result.succeeded
-            ? HermesVersion.findIn('${result.stdout}\n${result.stderr}')
-            : null;
+        version = await _readVersion(executable, appManaged: false);
       }
     }
 
@@ -211,15 +228,14 @@ class HermesInstaller {
     );
   }
 
-  /// Version of the installed Hermes inside [venvDir], read without network.
-  ///
-  /// Reads `hermes --version` rather than importlib.metadata: a source install
-  /// does not set a real package version in metadata (Hermes stamps its version
-  /// from git), so the CLI output is the source of truth.
-  Future<String?> _packageVersion(String venvDir) async {
-    final result = await platform.run(platform.venvHermes(venvDir), <String>[
-      '--version',
-    ], timeout: _quickCap);
+  /// Version reported by [executable], read without network.
+  Future<String?> _readVersion(String executable, {required bool appManaged}) async {
+    final result = await platform.run(
+      executable,
+      const <String>['--version'],
+      environment: appManaged ? await _runtimeEnv() : null,
+      timeout: _quickCap,
+    );
     if (!result.succeeded) {
       return null;
     }
@@ -270,6 +286,10 @@ class HermesInstaller {
     }
 
     final clock = Stopwatch()..start();
+
+    final installDir = await _installDir();
+    final hermesExe = platform.installHermes(installDir);
+    final setupScript = platform.setupScript(installDir);
 
     /// The failure for a command that did not finish, or null when it did.
     HermesReadinessReport? interrupted(
@@ -330,101 +350,82 @@ class HermesInstaller {
       return null;
     }
 
-    // 1. Python in the supported range.
-    onStep?.call(HermesStepId.python);
-    var stop = budgetOrCancel(HermesStepId.python);
+    // 1. Clone the pinned release tag.
+    onStep?.call(HermesStepId.clone);
+    var stop = budgetOrCancel(HermesStepId.clone);
     if (stop != null) return stop;
-    final python = await _findPython(stepTimeout(_quickCap)!, cancel);
-    if (python == null) {
-      return fail(
-        HermesInstallFailureKind.pythonMissing,
-        'Python ${pin.pythonMin} to below ${pin.pythonMaxExclusive} is '
-        'required and was not found. Install it, then try again.',
-        step: HermesStepId.python,
-      );
-    }
-    steps.add(
-      HermesStepResult(
-        HermesStepId.python,
-        HermesStepStatus.done,
-        python.join(' '),
-      ),
-    );
-
-    // 2. Venv owned by the app.
-    final venvDir = await _venvDir();
-    final venvPython = platform.venvPython(venvDir);
-    final venvHermes = platform.venvHermes(venvDir);
-    onStep?.call(HermesStepId.venv);
-    stop = budgetOrCancel(HermesStepId.venv);
-    if (stop != null) return stop;
-    if (await platform.fileExists(venvPython)) {
-      steps.add(
-        HermesStepResult(HermesStepId.venv, HermesStepStatus.skipped, venvDir),
-      );
-    } else {
-      await platform.createDirectory(venvDir);
-      final made = await platform.run(
-        python.first,
-        <String>[...python.skip(1), '-m', 'venv', venvDir],
-        timeout: stepTimeout(_venvCap)!,
-        cancel: cancel,
-      );
-      stop = interrupted(made, HermesStepId.venv);
-      if (stop != null) return stop;
-      if (!made.succeeded) {
-        return fail(
-          HermesInstallFailureKind.venvFailed,
-          tail(made),
-          step: HermesStepId.venv,
-        );
-      }
-      steps.add(
-        HermesStepResult(HermesStepId.venv, HermesStepStatus.done, venvDir),
-      );
-    }
-
-    // 3. Install the pinned release from its GitHub tag. There is no PyPI
-    //    wheel anymore (Hermes refuses non-Nix wheel/sdist builds), so pip
-    //    installs straight from the pinned commit. The commit hash is the
-    //    integrity anchor; pip then installs the package and its dependencies.
-    final pipBase = <String>[
-      '-m',
-      'pip',
-      '--disable-pip-version-check',
-      '--no-input',
-    ];
-    onStep?.call(HermesStepId.install);
-    stop = budgetOrCancel(HermesStepId.install);
-    if (stop != null) return stop;
-    final installed = await platform.run(
-      venvPython,
+    await platform.deletePath(installDir);
+    final cloned = await platform.run(
+      'git',
       <String>[
-        ...pipBase,
-        'install',
-        '--quiet',
-        pin.requirement,
-        ...pin.extraRequirements,
+        'clone',
+        '--depth',
+        '1',
+        '--branch',
+        pin.tag,
+        pin.repoUrl,
+        installDir,
       ],
-      timeout: stepTimeout(_pipCap)!,
+      timeout: stepTimeout(_cloneCap)!,
       cancel: cancel,
     );
-    stop = interrupted(installed, HermesStepId.install);
+    stop = interrupted(cloned, HermesStepId.clone);
     if (stop != null) return stop;
-    if (!installed.succeeded) {
+    if (!cloned.succeeded) {
       return fail(
-        HermesInstallFailureKind.installFailed,
-        tail(installed),
-        step: HermesStepId.install,
+        HermesInstallFailureKind.cloneFailed,
+        tail(cloned),
+        step: HermesStepId.clone,
       );
     }
     steps.add(
-      HermesStepResult(HermesStepId.install, HermesStepStatus.done, venvDir),
+      HermesStepResult(HermesStepId.clone, HermesStepStatus.done, pin.tag),
     );
 
-    // 6. Read the version back; never trust that pip did what we asked.
+    // 2. The clone must be at the pinned commit (the integrity anchor).
+    final head = await platform.run(
+      'git',
+      <String>['-C', installDir, 'rev-parse', 'HEAD'],
+      timeout: _quickCap,
+      cancel: cancel,
+    );
+    if (!head.succeeded || head.stdout.trim() != pin.commit) {
+      await platform.deletePath(installDir);
+      return fail(
+        HermesInstallFailureKind.commitMismatch,
+        'Cloned ${head.stdout.trim()} but expected ${pin.commit}. '
+        'Nothing was installed.',
+        step: HermesStepId.clone,
+      );
+    }
+
+    // 3. Run the repo's own setup script, non-interactive and app-private.
+    onStep?.call(HermesStepId.setup);
+    stop = budgetOrCancel(HermesStepId.setup);
+    if (stop != null) return stop;
+    final made = await platform.run(
+      'bash',
+      <String>[setupScript, '--runtime-only'],
+      environment: await _runtimeEnv(),
+      timeout: stepTimeout(_setupCap)!,
+      cancel: cancel,
+    );
+    stop = interrupted(made, HermesStepId.setup);
+    if (stop != null) return stop;
+    if (!made.succeeded) {
+      return fail(
+        HermesInstallFailureKind.setupFailed,
+        tail(made),
+        step: HermesStepId.setup,
+      );
+    }
+    steps.add(
+      HermesStepResult(HermesStepId.setup, HermesStepStatus.done, installDir),
+    );
+
+    // 4. Read the version back; never trust that setup did what we asked.
     onStep?.call(HermesStepId.verifyVersion);
-    final version = await _packageVersion(venvDir);
+    final version = await _readVersion(hermesExe, appManaged: true);
     if (version != pin.version) {
       return fail(
         HermesInstallFailureKind.versionMismatch,
@@ -432,7 +433,7 @@ class HermesInstaller {
         'supported version is ${pin.version}.',
         step: HermesStepId.verifyVersion,
         installed: version,
-        executable: venvHermes,
+        executable: hermesExe,
       );
     }
     steps.add(
@@ -443,18 +444,20 @@ class HermesInstaller {
       ),
     );
 
-    // 7. Start it on loopback, unless that exact version already runs.
+    // 5. Start it on loopback, unless that exact version already runs.
     onStep?.call(HermesStepId.start);
     stop = budgetOrCancel(HermesStepId.start);
     if (stop != null) return stop;
-    final apiKey = await platform.prepareApiKey();
+    final env = await _runtimeEnv();
+    final apiKey = await platform.prepareApiKey(env['HERMES_HOME']!);
     final before = await _probe(pin.apiHost, pin.apiPort);
     if (before != null && before.ok && before.version == pin.version) {
       steps.add(
         HermesStepResult(
           HermesStepId.start,
           HermesStepStatus.skipped,
-          'Hermes ${pin.version} already answers on ${pin.apiHost}:${pin.apiPort}',
+          'Hermes ${pin.version} already answers on '
+          '${pin.apiHost}:${pin.apiPort}',
         ),
       );
     } else if (before != null) {
@@ -465,14 +468,14 @@ class HermesInstaller {
         'Stop it, then try again.',
         step: HermesStepId.start,
         installed: version,
-        executable: venvHermes,
+        executable: hermesExe,
       );
     } else {
       final pid = await platform.startDetached(
-        venvHermes,
+        hermesExe,
         const <String>['gateway', 'run'],
         environment: <String, String>{
-          'HERMES_HOME': platform.hermesHome,
+          ...env,
           'API_SERVER_ENABLED': 'true',
           'API_SERVER_KEY': apiKey,
           'API_SERVER_HOST': pin.apiHost,
@@ -485,7 +488,7 @@ class HermesInstaller {
           'Hermes could not be started.',
           step: HermesStepId.start,
           installed: version,
-          executable: venvHermes,
+          executable: hermesExe,
         );
       }
       steps.add(
@@ -493,7 +496,7 @@ class HermesInstaller {
       );
     }
 
-    // 8. Health check on loopback.
+    // 6. Health check on loopback.
     onStep?.call(HermesStepId.health);
     final attempts = healthInterval.inMilliseconds <= 0
         ? 1
@@ -508,7 +511,7 @@ class HermesInstaller {
           'Install cancelled by the user.',
           step: HermesStepId.health,
           installed: version,
-          executable: venvHermes,
+          executable: hermesExe,
         );
       }
       health = await _probe(pin.apiHost, pin.apiPort, apiKey: apiKey);
@@ -525,7 +528,7 @@ class HermesInstaller {
         '${healthTimeout.inSeconds} seconds.',
         step: HermesStepId.health,
         installed: version,
-        executable: venvHermes,
+        executable: hermesExe,
       );
     }
     if (health.version != pin.version) {
@@ -535,7 +538,7 @@ class HermesInstaller {
         'supported version is ${pin.version}.',
         step: HermesStepId.health,
         installed: version,
-        executable: venvHermes,
+        executable: hermesExe,
       );
     }
     steps.add(
@@ -550,44 +553,10 @@ class HermesInstaller {
       pin: pin,
       steps: List<HermesStepResult>.unmodifiable(steps),
       installedVersion: version,
-      executable: venvHermes,
+      executable: hermesExe,
       healthy: true,
       runningVersion: health.version,
       modelIds: health.modelIds,
     );
-  }
-
-  /// First launcher whose Python is inside the supported range.
-  Future<List<String>?> _findPython(
-    Duration timeout,
-    HermesCancelToken? cancel,
-  ) async {
-    for (final candidate in platform.pythonCandidates()) {
-      final result = await platform.run(
-        candidate.first,
-        <String>[
-          ...candidate.skip(1),
-          '-I',
-          '-c',
-          "import sys; print('%d.%d' % sys.version_info[:2])",
-        ],
-        timeout: timeout,
-        cancel: cancel,
-      );
-      if (!result.succeeded) {
-        continue;
-      }
-      final have = HermesVersion.tryParse(result.stdout.trim());
-      final low = HermesVersion.tryParse(pin.pythonMin);
-      final high = HermesVersion.tryParse(pin.pythonMaxExclusive);
-      if (have != null &&
-          low != null &&
-          high != null &&
-          have.compareTo(low) >= 0 &&
-          have.compareTo(high) < 0) {
-        return candidate;
-      }
-    }
-    return null;
   }
 }

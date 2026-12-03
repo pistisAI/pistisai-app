@@ -11,11 +11,10 @@ const String kSupportedHermesAsset =
 ///
 /// The pin follows the GitHub release channel
 /// (github.com/NousResearch/hermes-agent/releases): [version] is the release
-/// number, [commit] is the exact commit that tag resolves to, and [source] is
-/// the release page. Because Hermes no longer publishes a PyPI wheel its
-/// `setup.py` refuses non-Nix wheel/sdist builds), the installer points pip at
-/// `git+https://github.com/NousResearch/hermes-agent@<commit>` and the commit
-/// hash is the integrity anchor that the wheel signature used to be.
+/// number, [commit] is the exact commit that [tag] resolves to, and [source]
+/// is the release page. The installer clones [tag] and runs the clone's own
+/// `setup-hermes.sh`; the commit hash is the integrity anchor (the installer
+/// verifies the clone is at [commit] before running setup).
 class HermesPin {
   const HermesPin({
     required this.package,
@@ -111,13 +110,11 @@ class HermesPin {
     return HermesPin.fromJsonString(source);
   }
 
-  /// The `git+https` source pip installs from: the pinned commit, which is
-  /// immutable and is the integrity anchor for what gets installed.
-  String get gitUrl =>
-      'git+https://github.com/NousResearch/hermes-agent@$commit';
+  /// The GitHub repository the release is cloned from.
+  String get repoUrl => 'https://github.com/NousResearch/hermes-agent';
 
-  /// `pip install` requirement for the pinned commit.
-  String get requirement => '$package @ $gitUrl';
+  /// The release tag to clone, e.g. `v0.23.6`.
+  String get tag => 'v$version';
 
   /// How an installed version relates to this pin.
   HermesVersionRelation compare(String? installed) {

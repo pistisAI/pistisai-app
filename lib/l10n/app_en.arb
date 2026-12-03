@@ -3795,9 +3795,8 @@
     }
   },
   "hermesInstallProgress": "Installing Hermes. This can take several minutes. You can cancel at any time.",
-  "hermesStepPython": "Python found",
-  "hermesStepVenv": "Private environment ready",
-  "hermesStepInstall": "Packages installed",
+  "hermesStepClone": "Downloaded Hermes",
+  "hermesStepSetup": "Installed dependencies",
   "hermesStepVerifyVersion": "Installed version checked",
   "hermesStepStart": "Hermes started",
   "hermesStepHealth": "Health check on this computer",
@@ -3828,19 +3827,9 @@
   },
   "hermesReportNotReady": "Not ready.",
   "hermesFailUnsupported": "Installing Hermes is available in the desktop app only.",
-  "hermesFailPython": "Python {min} up to, but not including, {max} is required and was not found. Install it, then try again.",
-  "@hermesFailPython": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "hermesFailVenv": "The private environment for Hermes could not be created.",
-  "hermesFailInstall": "The Hermes packages could not be installed.",
+  "hermesFailClone": "Hermes could not be downloaded from GitHub. Check your internet connection, then try again.",
+  "hermesFailCommit": "The downloaded Hermes does not match the expected version. Nothing was installed.",
+  "hermesFailSetup": "Hermes dependencies could not be installed.",
   "hermesFailVersion": "Hermes is not the supported version {version}.",
   "@hermesFailVersion": {
     "placeholders": {

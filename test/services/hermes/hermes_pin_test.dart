@@ -38,11 +38,8 @@ void main() {
           pin.source,
           contains('github.com/NousResearch/hermes-agent/releases'),
         );
-        expect(
-          pin.requirement,
-          'hermes-agent @ git+https://github.com/NousResearch/hermes-agent@'
-          '${pin.commit}',
-        );
+        expect(pin.tag, 'v${onDisk.version}');
+        expect(pin.repoUrl, 'https://github.com/NousResearch/hermes-agent');
         expect(HermesVersion.tryParse(pin.version), isNotNull);
         expect(pin.apiHost, '127.0.0.1', reason: 'loopback only');
       },
@@ -53,6 +50,8 @@ void main() {
       expect(pin.package, 'hermes-agent');
       expect(pin.version, '0.23.6');
       expect(pin.commit, _commit);
+      expect(pin.tag, 'v0.23.6');
+      expect(pin.repoUrl, 'https://github.com/NousResearch/hermes-agent');
       expect(pin.source, contains('releases/tag/v0.23.6'));
       expect(pin.pythonMin, '3.11');
       expect(pin.pythonMaxExclusive, '3.14');

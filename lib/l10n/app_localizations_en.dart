@@ -5631,13 +5631,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Installing Hermes. This can take several minutes. You can cancel at any time.';
 
   @override
-  String get hermesStepPython => 'Python found';
+  String get hermesStepClone => 'Downloaded Hermes';
 
   @override
-  String get hermesStepVenv => 'Private environment ready';
-
-  @override
-  String get hermesStepInstall => 'Packages installed';
+  String get hermesStepSetup => 'Installed dependencies';
 
   @override
   String get hermesStepVerifyVersion => 'Installed version checked';
@@ -5675,16 +5672,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Installing Hermes is available in the desktop app only.';
 
   @override
-  String hermesFailPython(String min, String max) {
-    return 'Python $min up to, but not including, $max is required and was not found. Install it, then try again.';
-  }
+  String get hermesFailClone =>
+      'Hermes could not be downloaded from GitHub. Check your internet connection, then try again.';
 
   @override
-  String get hermesFailVenv =>
-      'The private environment for Hermes could not be created.';
+  String get hermesFailCommit =>
+      'The downloaded Hermes does not match the expected version. Nothing was installed.';
 
   @override
-  String get hermesFailInstall => 'The Hermes packages could not be installed.';
+  String get hermesFailSetup => 'Hermes dependencies could not be installed.';
 
   @override
   String hermesFailVersion(String version) {

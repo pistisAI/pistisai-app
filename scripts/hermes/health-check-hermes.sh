@@ -23,7 +23,8 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$venv" ] || { echo "--venv DIR is required" >&2; exit 2; }
 
-if [ ! -x "$venv/bin/hermes" ]; then
+launcher="$venv/hermes-agent/.hermes/bin/hermes"
+if [ ! -x "$launcher" ]; then
   echo "FAIL: Hermes is not installed in $venv" >&2
   exit 1
 fi
@@ -54,7 +55,7 @@ trap cleanup EXIT
 key="psk_$(python3 -I -c 'import secrets; print(secrets.token_hex(32))')"
 HERMES_HOME="$home" API_SERVER_ENABLED=true API_SERVER_KEY="$key" \
   API_SERVER_HOST="$host" API_SERVER_PORT="$port" \
-  "$venv/bin/hermes" gateway run >"$log" 2>&1 &
+  "$launcher" gateway run >"$log" 2>&1 &
 pid=$!
 
 body=""
