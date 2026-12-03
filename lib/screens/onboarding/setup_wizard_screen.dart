@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../config/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pistisai/services/connection_manager_service.dart';
 import 'package:pistisai/services/onboarding/setup_wizard_service.dart';
 import 'package:pistisai/utils/logger.dart';
 import 'package:pistisai/screens/onboarding/steps/welcome_step.dart';
@@ -259,6 +262,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                         }
 
                         _lastErrorSnackbarMessage = null;
+                        _applyHermesToLiveConnection(wizard);
 
                         // Leave the wizard immediately after marking setup
                         // done. Local Hermes used to stay on this same
@@ -283,5 +287,19 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
         ],
       ),
     );
+  }
+
+  /// The connection manager built its Hermes client at start, before this
+  /// wizard saved the URL and key. Give it the saved values now: a client
+  /// without the key is refused (HTTP 401) when chat opens a session.
+  void _applyHermesToLiveConnection(SetupWizardService wizard) {
+    if (wizard.state.selectedMethod != ConnectionMethod.hermes) return;
+    if (!serviceLocator.isRegistered<ConnectionManagerService>()) return;
+    final connection = serviceLocator<ConnectionManagerService>();
+    connection.configureHermesRuntime(
+      url: wizard.state.hermesUrl ?? '',
+      apiKey: wizard.state.hermesApiKey,
+    );
+    unawaited(connection.testConnection());
   }
 }
