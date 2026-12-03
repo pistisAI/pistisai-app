@@ -3885,5 +3885,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "egressLedgerTileTitle": "Network activity log",
+  "egressLedgerTileSubtitle": "See which hosts this app contacted or refused to contact.",
+  "egressLedgerTitle": "Network activity log",
+  "egressLedgerLocalNote": "This list is stored only on this device and is never sent anywhere or exported. Each entry holds the host name, the reason and the time, nothing else. Only the most recent entries are kept.",
+  "egressLedgerRefresh": "Refresh",
+  "egressLedgerFilterAll": "All",
+  "egressLedgerFilterAllowed": "Allowed",
+  "egressLedgerFilterBlocked": "Blocked",
+  "egressLedgerAllowed": "Allowed",
+  "egressLedgerBlocked": "Blocked",
+  "egressLedgerEmpty": "No network activity has been recorded yet.",
+  "egressLedgerEmptyFiltered": "No entries match this filter.",
+  "egressLedgerLoadFailed": "Could not read the log from this device.",
+  "egressLedgerReasonLocal": "This computer or local network",
+  "egressLedgerReasonRegistered": "Registered host",
+  "egressLedgerReasonUserConfigured": "Endpoint you configured",
+  "egressLedgerReasonUnregistered": "Not registered, so refused"
 }

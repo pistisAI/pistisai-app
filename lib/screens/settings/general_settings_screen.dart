@@ -71,6 +71,16 @@ class GeneralSettingsScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 const MicrosoftSpeechTile(),
                 const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.fact_check_outlined),
+                    title: Text(l10n.egressLedgerTileTitle),
+                    subtitle: Text(l10n.egressLedgerTileSubtitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/settings/egress-ledger'),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 // Only visible while signed in to a cloud account
                 const AccountDeletionTile(),
                 const SizedBox(height: 8),

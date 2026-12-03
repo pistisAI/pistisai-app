@@ -1808,5 +1808,22 @@
         "type": "String"
       }
     }
-  }
+  },
+  "egressLedgerTileTitle": "Journal de l'activit\u00e9 r\u00e9seau",
+  "egressLedgerTileSubtitle": "Voir quels h\u00f4tes cette application a contact\u00e9s ou refus\u00e9 de contacter.",
+  "egressLedgerTitle": "Journal de l'activit\u00e9 r\u00e9seau",
+  "egressLedgerLocalNote": "Cette liste est conserv\u00e9e uniquement sur cet appareil et n'est jamais envoy\u00e9e ni export\u00e9e. Chaque entr\u00e9e contient le nom de l'h\u00f4te, la raison et l'heure, rien d'autre. Seules les entr\u00e9es les plus r\u00e9centes sont conserv\u00e9es.",
+  "egressLedgerRefresh": "Actualiser",
+  "egressLedgerFilterAll": "Tout",
+  "egressLedgerFilterAllowed": "Autoris\u00e9s",
+  "egressLedgerFilterBlocked": "Bloqu\u00e9s",
+  "egressLedgerAllowed": "Autoris\u00e9",
+  "egressLedgerBlocked": "Bloqu\u00e9",
+  "egressLedgerEmpty": "Aucune activit\u00e9 r\u00e9seau n'a encore \u00e9t\u00e9 enregistr\u00e9e.",
+  "egressLedgerEmptyFiltered": "Aucune entr\u00e9e ne correspond \u00e0 ce filtre.",
+  "egressLedgerLoadFailed": "Impossible de lire le journal sur cet appareil.",
+  "egressLedgerReasonLocal": "Cet ordinateur ou le r\u00e9seau local",
+  "egressLedgerReasonRegistered": "H\u00f4te enregistr\u00e9",
+  "egressLedgerReasonUserConfigured": "Point d'acc\u00e8s que vous avez configur\u00e9",
+  "egressLedgerReasonUnregistered": "Non enregistr\u00e9, donc refus\u00e9"
 }

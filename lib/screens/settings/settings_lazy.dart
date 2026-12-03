@@ -19,6 +19,7 @@ import 'about_settings_screen.dart';
 import 'vision_settings_screen.dart';
 import 'bookkeeping_screen.dart';
 import 'knowledge_settings_screen.dart';
+import 'egress_ledger_screen.dart';
 import 'llm_provider_settings_screen.dart';
 import '../../config/app_config.dart';
 
@@ -206,6 +207,17 @@ final settingsRoutes = [
       return MaterialPage(
         key: state.pageKey,
         child: const KnowledgeSettingsScreen(),
+      );
+    },
+  ),
+
+  GoRoute(
+    path: '/settings/egress-ledger',
+    name: 'settings-egress-ledger',
+    pageBuilder: (context, state) {
+      return MaterialPage(
+        key: state.pageKey,
+        child: const EgressLedgerScreen(),
       );
     },
   ),
