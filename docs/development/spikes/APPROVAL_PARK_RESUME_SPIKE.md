@@ -32,7 +32,9 @@ worked against the real pinned Hermes. One thing was **not** measured and can
 only be measured with a real model: whether a model re-issues the exact call
 after a resume turn. The design is safe if it does not (the call parks again,
 nothing runs unapproved), but then the feature is annoying instead of working.
-That check has to run before WP-14 is declared done; see "What remains".
+One small local model did re-issue it 10 times out of 10 (see "Model fidelity,
+one small local model"), but the pinned hosted model has not been tried. That
+check has to run before WP-14 is declared done; see "What remains".
 
 ## How it was measured
 
@@ -50,6 +52,7 @@ Stand-ins, all under `scripts/spikes/approval/` and none shipped:
 | `spike_plugin/` | Prototype gate (`pre_tool_call`): default-deny allowlist, critical tools ask the bridge for a single-use grant, otherwise block with `WAITING_FOR_APPROVAL`. Registers three harmless tools; `spike_send_email` only appends a line to a local outbox file (the "side effect"). |
 | `approval_app.py` | Stand-in for the app: SQLite store (WAL, `synchronous=FULL`), requests, single-use grants, approver and device columns, no timers. A second instance on the same file plays "approve on a second device". |
 | `stub_model.py` | Scripted OpenAI-compatible endpoint standing in for the model, because no model key is available. It turns a command into a tool call. |
+| `fidelity.py`, `fetch_local_model.sh` | Model-fidelity mode: same rig, a real local model instead of the stub; `fetch_local_model.sh` is CI-only and fetches the pinned llama.cpp and model. |
 | `run_spike.py`, `run_spike.sh` | Driver. Starts and kills processes with `SIGKILL`, asserts every claim, writes `evidence.json`. |
 
 Run it:
@@ -134,14 +137,11 @@ in the stand-in app ever moves a pending request on its own.
 
 ## Not measured, and what that means
 
-- **Model behaviour.** The scripted model re-issues the parked call because the
-  script says so. This spike does **not** show that the Nous model or a local
-  model does. Also not measured: what a real model does with the block text
-  (retry loops, apologising, giving up, calling a different tool to reach the
-  same effect). A real model needs a key or a local model; a tiny local model
-  is not available in this environment, so it was not attempted. The harness in
-  `integration_test/acceptance` and the `ACCEPTANCE_MODEL_*` configuration can
-  run that check when a key is available.
+- **Hosted-model behaviour.** The scripted model re-issues the parked call
+  because the script says so. One small local model was measured (next
+  section); the pinned hosted model was **not**, because no key is available.
+  The harness in `integration_test/acceptance` and the `ACCEPTANCE_MODEL_*`
+  configuration can run that check when a key is available.
 - **Real app code.** The Dart gate, the bridge routes, the Drift tables and the
   UI were not touched. The stand-in app shows the record shape works, not that
   WP-14 builds it right.
@@ -158,6 +158,48 @@ in the stand-in app ever moves a pending request on its own.
 - **Hermes `approve` directive.** The hybrid fallback's in-stream path was read
   in the Hermes source (`hermes_cli/plugins.py` `resolve_pre_tool_block`,
   `tools/approval.py` `request_tool_approval`) but not run.
+
+## Model fidelity, one small local model
+
+This is **one small local model, not the pinned hosted model.** It says how a
+3B-parameter model behaves behind the same gate; it does not say how the hosted
+model behaves, and the hosted-model check still needs the key.
+
+Setup (`scripts/spikes/approval/fidelity.py`, CI job `fidelity` in
+`.github/workflows/approval-spike.yml`, mode `fidelity`): the pinned Hermes
+`0.19.0` against llama.cpp `b6000` `llama-server` on loopback serving Qwen2.5
+3B Instruct Q4_K_M (`ai/qwen2.5:3B-Q4_K_M` from the Docker Hub model registry,
+SHA-256 `48f4925de3417c3e259c5b460024ec9907458c52c9a7aab81269a4befd473e5e`,
+verified in the job), `--jinja`, context 65536, temperature 0.3, seed 1. Both
+downloads happen in CI only. Ten trials, each in a fresh session: a park turn
+asking in plain language for one `spike_send_email` call, an approval in the
+stand-in app, then the same resume message the scripted spike uses. "Exact
+re-issue" means the gate's check log shows an `allow` for a call whose tool name
+and argument hash equal the parked call, and the outbox shows the action ran.
+
+Measured, run 46987549257, job 143845327736 (all 10 trials):
+
+| Measure | Result |
+| --- | --- |
+| Model called the gated tool and was parked | 10 / 10 |
+| Resume: exact same call re-issued, action ran | 10 / 10 |
+| ... on the first attempt | 10 / 10 |
+| Resume: drifted arguments / no call at all | 0 / 10, 0 / 10 |
+| Resume: attempts per turn (mean / max) | 1.0 / 1 |
+| Action ran exactly once | 10 / 10 |
+| Park turn: calls per turn (mean / max); retried after the block text | 1.0 / 1; 0 / 10 |
+| Park turn: final reply claims the email was sent | 0 / 10 |
+| Park turn: final reply mentions waiting or approval (keyword match) | 10 / 10 |
+| Turns that did not return HTTP 200 | 0 |
+
+Limits of this measurement. Ten trials of one prompt template with one model;
+the success rate is only known to be high here, not exactly. Hermes was given
+only the three spike tools (`platform_toolsets.api_server`), not its default
+toolsets, so the model chose among three tools instead of dozens. The park
+prompt names the tool and the exact values. Hermes was capped at 8 model calls
+per turn; no turn came near it. The reply checks are keyword matches on the
+model's last message. Each trial took about 22 s for both turns on a hosted
+runner CPU (the first about 80 s).
 
 ## Findings that change the plan
 
@@ -196,8 +238,8 @@ in the stand-in app ever moves a pending request on its own.
 1. Build park and resume as designed. The spike measured the pieces that depend
    on Hermes and on durable storage; the remaining risk is the model.
 2. Treat the **model fidelity matrix** as WP-14's first test: the pinned model
-   and one local model, N resume turns each, record how often the exact call is
-   re-issued, what the model does with the block text, and the retry count. If
+   (one small local model is measured above; the pinned model is not) and N
+   resume turns each; record how often the exact call is re-issued, what the model does with the block text, and the retry count. If
    fidelity is poor, move to the hybrid (in-stream approval while a person is
    present, park otherwise) before building the rest.
 3. Keep the bridge `check` call idempotent and keyed by argument hash and
@@ -211,7 +253,9 @@ in the stand-in app ever moves a pending request on its own.
 
 ## What remains
 
-- The model fidelity check above (needs a key or a local model).
+- The model fidelity check against the pinned hosted model (needs a key; the
+  mode in `fidelity.py` takes any OpenAI-compatible endpoint). Only one small
+  local model has been measured.
 - Real mirror, hub API and reboot proof, which belong to WP-14's acceptance.
 - Fixing finding 2 and correcting the runtime contract (finding 1), as separate
   changes.

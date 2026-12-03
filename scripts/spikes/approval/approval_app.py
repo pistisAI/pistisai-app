@@ -18,6 +18,7 @@ Endpoints (Bearer token, loopback only):
   POST /check              {session_id, tool, args}  -> {decision, request_id}
   GET  /requests[?state=]  list (what every mirror would render)
   GET  /requests/<id>
+  GET  /checks[?session=<id>]  every gate question asked, in order (fidelity record)
   POST /requests/<id>/decide  {decision: approve|deny, approver, device, reason}
   POST /requests/<id>/cancel  {approver, device}
   POST /ingest             replay the plugin's spool directory
@@ -27,7 +28,6 @@ import hashlib
 import json
 import os
 import sqlite3
-import sys
 import threading
 import time
 import uuid
@@ -43,6 +43,11 @@ CREATE TABLE IF NOT EXISTS approval_requests (
   requested_at REAL NOT NULL, decided_at REAL,
   approver TEXT, device TEXT, reason TEXT,
   grant_consumed_at REAL, source TEXT NOT NULL DEFAULT 'bridge'
+);
+CREATE TABLE IF NOT EXISTS check_log (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, session_id TEXT,
+  tool TEXT NOT NULL, args_hash TEXT NOT NULL, args_json TEXT NOT NULL,
+  decision TEXT NOT NULL, request_id TEXT
 );
 """
 
@@ -84,6 +89,25 @@ class Store:
              args_hash(tool, args), at or time.time(), source))
         return rid
 
+    def _log_check(self, session_id, tool, args, h, answer):
+        self.db.execute(
+            "INSERT INTO check_log (at, session_id, tool, args_hash, args_json, decision,"
+            " request_id) VALUES (?,?,?,?,?,?,?)",
+            (time.time(), session_id, tool, h, json.dumps(args, sort_keys=True),
+             answer["decision"], answer["request_id"]))
+
+    def checks(self, session_id=None):
+        """Every call the gate was asked about, in order (the model-fidelity record)."""
+        q, a = "SELECT * FROM check_log", ()
+        if session_id:
+            q, a = q + " WHERE session_id=?", (session_id,)
+        out = []
+        for r in self.db.execute(q + " ORDER BY seq", a):
+            d = dict(r)
+            d["args"] = json.loads(d.pop("args_json"))
+            out.append(d)
+        return out
+
     def check(self, session_id, tool, args):
         h = args_hash(tool, args)
         with _LOCK:
@@ -95,14 +119,18 @@ class Store:
                 if row:  # single use: consume atomically with the allow answer
                     self.db.execute("UPDATE approval_requests SET grant_consumed_at=? WHERE id=?",
                                     (time.time(), row["id"]))
+                    answer = {"decision": "allow", "request_id": row["id"]}
+                    self._log_check(session_id, tool, args, h, answer)
                     self.db.execute("COMMIT")
-                    return {"decision": "allow", "request_id": row["id"]}
+                    return answer
                 row = self.db.execute(
                     "SELECT id FROM approval_requests WHERE args_hash=? AND state='pending'"
                     " AND session_id=?", (h, session_id)).fetchone()
                 rid = row["id"] if row else self._insert(session_id, tool, args, "bridge")
+                answer = {"decision": "park", "request_id": rid}
+                self._log_check(session_id, tool, args, h, answer)
                 self.db.execute("COMMIT")
-                return {"decision": "park", "request_id": rid}
+                return answer
             except Exception:
                 self.db.execute("ROLLBACK")
                 raise
@@ -179,6 +207,9 @@ def make_handler(store, token):
             if path == "/requests":
                 state = qs.split("=", 1)[1] if qs.startswith("state=") else None
                 return self._send(200, {"requests": store.list(state)})
+            if path == "/checks":
+                sid = qs.split("=", 1)[1] if qs.startswith("session=") else None
+                return self._send(200, {"checks": store.checks(sid)})
             if path.startswith("/requests/"):
                 r = store.get(path.rsplit("/", 1)[1])
                 return self._send(200 if r else 404, r or {"error": "not_found"})
@@ -228,7 +259,8 @@ def main():
     d = os.path.join(a.hermes_home, "spike")
     os.makedirs(d, exist_ok=True)
     tmp = os.path.join(d, "bridge.json.tmp")
-    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
         json.dump({"version": 1, "url": f"http://127.0.0.1:{port}", "token": token}, f)
     os.replace(tmp, os.path.join(d, "bridge.json"))
     print(f"approval_app listening on 127.0.0.1:{port}", flush=True)
@@ -236,4 +268,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
