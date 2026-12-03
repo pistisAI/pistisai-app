@@ -2,11 +2,10 @@
  * Destination Service
  *
  * Handles backup destinations that survive the host, providing off-host storage
- * for critical backup files. Integrates with cloud storage providers and 
+ * for critical backup files. Integrates with cloud storage providers and
  * network file systems.
  */
 
-import fs from 'fs';
 import path from 'path';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
@@ -28,7 +27,7 @@ export class DestinationService {
     if (!this.enabled) {
       return [];
     }
-    
+
     try {
       logger.debug('📋 [DestinationService] Listing destinations');
       return this.destinations.map(dest => ({
@@ -58,19 +57,19 @@ export class DestinationService {
     }
 
     const results = [];
-    
+
     for (const dest of this.destinations) {
       if (dest.enabled === false) {
         continue;
       }
-      
+
       try {
         logger.info('🔵 [DestinationService] Copying backup to destination', {
           backupId,
           destination: dest.name,
           type: dest.type,
         });
-        
+
         let result;
         switch (dest.type) {
           case 's3':
@@ -82,14 +81,14 @@ export class DestinationService {
           default:
             throw new Error(`Unsupported destination type: ${dest.type}`);
         }
-        
+
         results.push({
           destinationId: dest.id,
           destinationName: dest.name,
           success: true,
           result,
         });
-        
+
         logger.info('✅ [DestinationService] Backup copied to destination', {
           backupId,
           destination: dest.name,
@@ -100,7 +99,7 @@ export class DestinationService {
           destination: dest.name,
           error: error.message,
         });
-        
+
         results.push({
           destinationId: dest.id,
           destinationName: dest.name,
@@ -109,7 +108,7 @@ export class DestinationService {
         });
       }
     }
-    
+
     return results;
   }
 
@@ -124,7 +123,7 @@ export class DestinationService {
   async _copyToS3(backupFilePath, dest, backupId) {
     const fileName = path.basename(backupFilePath);
     const s3Path = `${dest.prefix || ''}${backupId}/${fileName}`;
-    
+
     // Using aws-cli for simplicity; in production, consider using AWS SDK
     const args = [
       's3',
@@ -134,22 +133,22 @@ export class DestinationService {
       '--region',
       dest.region || 'us-east-1',
     ];
-    
+
     if (dest.endpoint) {
       args.push('--endpoint-url', dest.endpoint);
     }
-    
+
     // Add any additional aws-cli flags
     if (dest.flags) {
       args.push(...dest.flags);
     }
-    
+
     const env = {
       ...process.env,
       AWS_ACCESS_KEY_ID: dest.accessKeyId,
       AWS_SECRET_ACCESS_KEY: dest.secretAccessKey,
     };
-    
+
     const result = await execFileAsync('aws', args, { env });
     return { s3Path, ...result };
   }
@@ -165,7 +164,7 @@ export class DestinationService {
   async _copyViaSCP(backupFilePath, dest, backupId) {
     const fileName = path.basename(backupFilePath);
     const remotePath = `${dest.path}/${backupId}/${fileName}`;
-    
+
     // Ensure remote directory exists
     await execFileAsync('ssh', [
       '-i', dest.privateKey,
@@ -173,7 +172,7 @@ export class DestinationService {
       `${dest.user}@${dest.host}`,
       `mkdir -p "${path.dirname(remotePath)}"`,
     ]);
-    
+
     // Copy file
     const args = [
       '-i', dest.privateKey,
@@ -181,7 +180,7 @@ export class DestinationService {
       backupFilePath,
       `${dest.user}@${dest.host}:${remotePath}`,
     ];
-    
+
     const result = await execFileAsync('scp', args);
     return { remotePath, ...result };
   }
@@ -198,17 +197,17 @@ export class DestinationService {
     if (!dest) {
       throw new Error(`Destination not found: ${destinationId}`);
     }
-    
+
     if (dest.enabled === false) {
       throw new Error(`Destination is disabled: ${dest.name}`);
     }
-    
+
     try {
       logger.info('🔵 [DestinationService] Restoring backup from destination', {
         backupId,
         destination: dest.name,
       });
-      
+
       let restoredFilePath;
       switch (dest.type) {
         case 's3':
@@ -220,13 +219,13 @@ export class DestinationService {
         default:
           throw new Error(`Unsupported destination type: ${dest.type}`);
       }
-      
+
       logger.info('✅ [DestinationService] Backup restored from destination', {
         backupId,
         destination: dest.name,
         restoredFilePath,
       });
-      
+
       return restoredFilePath;
     } catch (error) {
       logger.error('🔴 [DestinationService] Failed to restore backup from destination', {
@@ -249,7 +248,7 @@ export class DestinationService {
   async _restoreFromS3(dest, backupId, backupFileName) {
     const s3Path = `${dest.prefix || ''}${backupId}/${backupFileName}`;
     const localPath = path.join('/tmp', backupFileName);
-    
+
     const args = [
       's3',
       'cp',
@@ -258,17 +257,17 @@ export class DestinationService {
       '--region',
       dest.region || 'us-east-1',
     ];
-    
+
     if (dest.endpoint) {
       args.push('--endpoint-url', dest.endpoint);
     }
-    
+
     const env = {
       ...process.env,
       AWS_ACCESS_KEY_ID: dest.accessKeyId,
       AWS_SECRET_ACCESS_KEY: dest.secretAccessKey,
     };
-    
+
     await execFileAsync('aws', args, { env });
     return localPath;
   }
@@ -284,14 +283,14 @@ export class DestinationService {
   async _restoreViaSCP(dest, backupId, backupFileName) {
     const remotePath = `${dest.path}/${backupId}/${backupFileName}`;
     const localPath = path.join('/tmp', backupFileName);
-    
+
     const args = [
       '-i', dest.privateKey,
       `-P${dest.port || 22}`,
       `${dest.user}@${dest.host}:${remotePath}`,
       localPath,
     ];
-    
+
     await execFileAsync('scp', args);
     return localPath;
   }
