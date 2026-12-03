@@ -1,0 +1,15 @@
+{
+  "destinations": [
+    {
+      "id": "s3-primary",
+      "name": "Primary S3 Bucket",
+      "type": "s3",
+      "enabled": true,
+      "bucket": "pistisai-backups",
+      "region": "us-east-1",
+      "accessKeyId": "EXAMPLE_ACCESS_KEY",
+      "secretAccessKey": "EXAMPLE_SECRET_KEY",
+      "prefix": "backups/"
+    }
+  ]
+}

@@ -87,6 +87,7 @@ import adminMetricsRoutes from './routes/admin-metrics.js';
 import alertConfigurationRoutes from './routes/alert-configuration.js';
 import authAuditRoutes from './routes/auth-audit.js';
 import backupRecoveryRoutes from './routes/backup-recovery.js';
+import destinationRoutes from './routes/destination.js';
 import bridgePollingRoutes from './routes/bridge-polling-routes.js';
 import cacheMetricsRoutes from './routes/cache-metrics.js';
 import deprecationRoutes from './routes/deprecation.js';
@@ -131,6 +132,7 @@ import { authenticateJWT } from './middleware/auth.js';
 import serviceVersionHandler from './routes/service-version.js';
 import { addTierInfo } from './middleware/tier-check.js';
 import { HealthCheckService } from './services/health-check.js';
+import { getBackupRecoveryService } from './services/backup-recovery-service.js';
 import {
   setDbMigrator,
   dbHealthHandler,
@@ -337,6 +339,7 @@ registerRoutes('/admin-metrics', adminMetricsRoutes);
 registerRoutes('/alert-configuration', alertConfigurationRoutes);
 registerRoutes('/auth-audit', authAuditRoutes);
 registerRoutes('/backup-recovery', backupRecoveryRoutes);
+registerRoutes('/destination', destinationRoutes);
 registerRoutes('/bridge-polling', bridgePollingRoutes);
 registerRoutes('/cache-metrics', cacheMetricsRoutes);
 registerRoutes('/deprecation', deprecationRoutes);
@@ -816,6 +819,27 @@ async function startServer() {
       logger.error('Failed to initialize server', { error: error.message });
       isInitializing = false; // Allow health checks to proceed with degraded status
       // Keep listening so we can report errors via health endpoint, but don't exit
+    }
+
+    // Wire the backup scheduler so an idle deployment still creates
+    // backups (#1404). Interval is configurable via BACKUP_SCHEDULE_INTERVAL_MINUTES
+    // (default 60 minutes); set to 0 to disable.
+    try {
+      const intervalMinutes = parseInt(
+        process.env.BACKUP_SCHEDULE_INTERVAL_MINUTES ?? '60',
+        10,
+      );
+      if (Number.isFinite(intervalMinutes) && intervalMinutes > 0) {
+        await getBackupRecoveryService().scheduleBackups(intervalMinutes);
+      } else {
+        logger.info(
+          'Backup scheduler disabled (BACKUP_SCHEDULE_INTERVAL_MINUTES <= 0)',
+        );
+      }
+    } catch (error) {
+      logger.error('Failed to start backup scheduler', {
+        error: error.message,
+      });
     }
   });
 }
