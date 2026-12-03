@@ -243,31 +243,29 @@ describe("BackupRecoveryService Cleanup", () => {
     // Run cleanup
     await service._cleanupOldBackups();
 
-    // maxBackups=2 ⇒ exactly 2 backups remain, even though all three were
-    // past retention. This is the regression #1433 was tracking: the
-    // previous retention-only purge left only the newest verified (1).
-    expect(service.backupMetadata.size).toBe(2);
+    // Retention is a promise: all three are past 30 days, so the only backup
+    // that may survive is the newest verified one. maxBackups caps what is
+    // kept *inside* the window; it never extends a backup's life past it.
+    expect(service.backupMetadata.size).toBe(1);
+    expect(service.backupMetadata.has(oldBackupId3)).toBe(true);
+    expect(service.backupMetadata.has(oldBackupId1)).toBe(false);
+    expect(service.backupMetadata.has(oldBackupId2)).toBe(false);
+    expect(fs.existsSync(oldBackupFile1)).toBe(false);
+    expect(fs.existsSync(oldBackupFile2)).toBe(false);
 
     // The newest verified (old-backups-3) is preserved — the purge must
     // never delete it, even when it is past retention.
     expect(service.backupMetadata.has(oldBackupId3)).toBe(true);
     expect(fs.existsSync(oldBackupFile3)).toBe(true);
 
-    // The oldest record (old-backups-1, 40 days old) is dropped so we end
-    // up at exactly `maxBackups`. This is the bit that proves the purge
-    // is still deleting when every backup is past retention — the
-    // failure mode #1433 set out to fix.
+    // The oldest record (old-backups-1, 40 days old) is dropped.
     expect(service.backupMetadata.has(oldBackupId1)).toBe(false);
     expect(fs.existsSync(oldBackupFile1)).toBe(false);
 
-    // The second-oldest (old-backups-2) is the one we kept to fill the
-    // remaining slot. The "newest verified + newest of the rest" rule.
-    expect(service.backupMetadata.has(oldBackupId2)).toBe(true);
-    expect(fs.existsSync(oldBackupFile2)).toBe(true);
-
-    // Sanity: only the two expected ids remain.
-    expect(Array.from(service.backupMetadata.keys()).sort()).toEqual(
-      [oldBackupId2, oldBackupId3].sort(),
-    );
+    // Only the newest verified survives: nothing else has a claim, because
+    // none of them is inside the retention window.
+    expect(service.backupMetadata.has(oldBackupId2)).toBe(false);
+    expect(fs.existsSync(oldBackupFile2)).toBe(false);
+    expect(Array.from(service.backupMetadata.keys())).toEqual([oldBackupId3]);
   });
 });

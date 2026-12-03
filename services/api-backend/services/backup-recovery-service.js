@@ -1033,16 +1033,15 @@ reasons.push('file_missing');
   /**
    * Cleanup old backups.
    *
-   * Policy (per #1409):
-   *  - The newest VERIFIED backup is mandatory; it is never deleted.
-   *  - We keep up to `maxBackups` backups in total. If we have fewer than
-   *    `maxBackups` we keep them all; otherwise we keep the `maxBackups`
-   *    newest, with the newest verified pinned to the keeper set.
-   *  - The purge still removes everything that is past the retention period
-   *    AND is not required to satisfy the `maxBackups` cap. Retention is
-   *    therefore a soft preference: a user with `maxBackups=2` and three
-   *    old backups keeps the two newest (including the newest verified)
-   *    rather than being stranded with zero.
+   * Policy (per #1409, owner decision 2026-12-03):
+   *  - Retention is a promise: nothing older than `retentionDays` survives,
+   *    with exactly one exception.
+   *  - The newest VERIFIED backup is mandatory and is never deleted, even
+   *    when it is itself older than the retention period — that is the only
+   *    way a user is never left with zero backups.
+   *  - Inside the retention window we keep at most `maxBackups`, newest first.
+   *    `maxBackups` caps what survives within retention; it never extends a
+   *    backup's life past the retention the user set.
    *
    * @private
    * @returns {Promise<void>}
@@ -1060,19 +1059,20 @@ reasons.push('file_missing');
       const newestVerified =
         verifiedBackups.length > 0 ? verifiedBackups[0] : null;
 
-      // Build the keeper set: newest verified + the newest others, up to
-      // `maxBackups` total. This is what the purge will leave behind.
+      // Keepers: the newest backups still inside the retention window, capped
+      // at `maxBackups`, plus the newest verified one whatever its age.
+      // Nothing else survives — retention is a promise, not a preference.
+      const now = Date.now();
+      const retentionMs = this.retentionDays * MS_PER_DAY;
       const toKeep = new Set();
-      if (newestVerified) {
-        toKeep.add(newestVerified.backupId);
-      }
       for (const backup of backups) {
-        if (toKeep.size >= this.maxBackups) {
-          break;
-        }
-        if (!toKeep.has(backup.backupId)) {
+        if (toKeep.size >= this.maxBackups) break;
+        if (now - new Date(backup.startTime).getTime() <= retentionMs) {
           toKeep.add(backup.backupId);
         }
+      }
+      if (newestVerified) {
+        toKeep.add(newestVerified.backupId);
       }
 
       // Delete everything not in the keeper set.
