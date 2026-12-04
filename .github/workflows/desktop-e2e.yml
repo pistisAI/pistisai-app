@@ -8,19 +8,26 @@ name: "🖥️ Desktop E2E"
 # network beyond loopback (apart from fetching dependencies), and nothing is
 # deployed.
 #
-# This workflow is a required acceptance gate for journey J6 (#1337). It used
-# to be `paths:`-filtered, so it would never run on most PRs and therefore
-# could never satisfy branch protection. Now it runs on every PR, but the
-# heavy xvfb job is gated by a first `changed` job that decides relevance
-# from the file diff. Irrelevant PRs finish green in well under 60s (a
-# small `ubuntu-24.04` runner that just diffs names); relevant PRs
-# (changes under lib/, integration_test/, test/helpers/, pubspec,
-# linux/, scripts/run_desktop_e2e.sh, or this workflow) execute the real
-# Flutter desktop integration test under xvfb exactly as before.
+# This workflow is a Tier B acceptance gate for journey J6 (#1337). It used
+# to be `paths:`-filtered (so it would never run on most PRs and therefore
+# could never satisfy branch protection) and then ran on every PR gated by
+# a fast `changed` relevance job. It now lives off every-PR CI: the only
+# automatic triggers are a nightly canary (schedule, 01:01 UTC) and the
+# release tag (push: tags: v*). workflow_dispatch remains for ad-hoc runs.
+# The internal relevance gate is kept so a manual dispatch on a PR-style
+# ref still diffs the PR head; on schedule and tag push there is no diff,
+# the gate falls through to `__MANUAL__`, and the heavy xvfb job runs in
+# full. The release process must verify this workflow (plus the two other
+# Tier B workflows) is green on the tag's commit before declaring the
+# release — see docs/development/release/RELEASE_WORKFLOW.md.
 
 on:
-  pull_request:
+  schedule:
+    - cron: "1 1 * * *"
   workflow_dispatch:
+  push:
+    tags:
+      - "v*"
 
 concurrency:
   group: desktop-e2e-${{ github.ref }}
@@ -50,30 +57,35 @@ jobs:
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ] && [ -n "${BASE_SHA:-}" ]; then
             changed="$(git diff --name-only "${BASE_SHA}...HEAD" || true)"
+            patterns=(
+              '^lib/'
+              '^integration_test/'
+              '^test/helpers/'
+              '^pubspec\.yaml$'
+              '^pubspec\.lock$'
+              '^linux/'
+              '^scripts/run_desktop_e2e\.sh$'
+              '^\.github/workflows/desktop-e2e\.yml$'
+            )
+            relevant="false"
+            for p in "${patterns[@]}"; do
+              if printf '%s\n' "$changed" | grep -Eq "$p"; then
+                relevant="true"
+                break
+              fi
+            done
           else
-            # workflow_dispatch (or anything else): there is no diff, so run
-            # the heavy job — the operator explicitly asked for it.
-            changed="__MANUAL__"
+            # workflow_dispatch, schedule, or push:tags — no PR diff to
+            # compute. The operator / cron / tag push explicitly asked for
+            # the heavy job; the relevance gate does not apply. (Bug fix:
+            # this branch used to set `changed="__MANUAL__"` and re-run the
+            # pattern loop, which never matched anything and silently
+            # skipped the heavy job on every non-PR trigger.)
+            relevant="true"
+            changed="__NO_DIFF__"
           fi
           echo "Changed files:"
           printf '%s\n' "$changed"
-          patterns=(
-            '^lib/'
-            '^integration_test/'
-            '^test/helpers/'
-            '^pubspec\.yaml$'
-            '^pubspec\.lock$'
-            '^linux/'
-            '^scripts/run_desktop_e2e\.sh$'
-            '^\.github/workflows/desktop-e2e\.yml$'
-          )
-          relevant="false"
-          for p in "${patterns[@]}"; do
-            if printf '%s\n' "$changed" | grep -Eq "$p"; then
-              relevant="true"
-              break
-            fi
-          done
           echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
 
   desktop-e2e:

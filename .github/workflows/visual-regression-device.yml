@@ -18,23 +18,25 @@ name: "🖥️ Visual Regression (device-level)"
 # the device run gets its own budget and its own failure path, and the widget
 # gate stays short and deterministic.
 #
+# Triggers: nightly canary (schedule, 03:05 UTC) and the release tag
+# (push: tags: v*). workflow_dispatch remains for ad-hoc runs. There is no
+# `pull_request` trigger: the widget leg in visual-regression.yml is the
+# PR gate; this Tier B workflow is the release gate and the nightly
+# canary. The release process must verify this workflow (plus the two other
+# Tier B workflows) is green on the tag's commit before declaring the
+# release — see docs/development/release/RELEASE_WORKFLOW.md.
+#
 # `continue-on-error: true` on the test step means a red run here does not
 # turn the workflow red; the result is reported as a job annotation and the
 # artifacts (goldens, actual renders, failures/ diffs) still upload.
 
 on:
-  pull_request:
-    paths:
-      - "lib/**"
-      - "integration_test/**"
-      - "test/**"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - "linux/**"
-      - "scripts/**"
-      - ".github/workflows/visual-regression.yml"
-      - ".github/workflows/visual-regression-device.yml"
+  schedule:
+    - cron: "5 3 * * *"
   workflow_dispatch:
+  push:
+    tags:
+      - "v*"
 
 concurrency:
   group: visual-regression-device-${{ github.ref }}

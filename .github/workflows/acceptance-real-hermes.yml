@@ -47,22 +47,12 @@ name: "Acceptance (real Hermes)"
 # endpoint.
 
 on:
-  pull_request:
-    paths:
-      - "lib/**"
-      - "assets/pistisai/**"
-      - "integration_test/**"
-      - "test/acceptance/**"
-      - "test/helpers/egress_audit.dart"
-      - "scripts/hermes/**"
-      - "scripts/run_acceptance_real_hermes.sh"
-      - ".github/actions/hermes-service/**"
-      - ".github/workflows/acceptance-real-hermes.yml"
-      - "pubspec.yaml"
-      - "pubspec.lock"
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
+  push:
+    tags:
+      - "v*"
 
 concurrency:
   group: acceptance-real-hermes-${{ github.ref }}
