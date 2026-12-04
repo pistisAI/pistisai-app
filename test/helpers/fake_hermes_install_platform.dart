@@ -1,4 +1,6 @@
 import 'package:pistisai/services/hermes/hermes_install_platform.dart';
+import 'package:pistisai/services/hermes/hermes_install_platform_io.dart' if (dart.library.html) 'package:pistisai/services/hermes/hermes_install_platform_stub.dart';
+import 'package:pistisai/services/hermes/hermes_local_agent_api.dart';
 
 const String kFakeHermesTag = 'v0.23.6';
 
@@ -9,30 +11,17 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   final bool supported;
   bool _isWindows;
   
-  bool get isWindows => _isWindows;
-  set isWindows(bool value) {
-    _isWindows = value;
-  }
-  final List<String> commands = <String>[];
-  final List<String> started = <String>[];
-  final Set<String> files = <String>{};
-  final Set<String> deleted = <String>{};
-
-  /// Answers by substring of the full command line, first match wins.
-  final List<(String, HermesProcessResult)> script =
-      <(String, HermesProcessResult)>[];
-  String? existingHermes;
-  bool startOk = true;
-  void Function(String commandLine)? onRun;
-
   @override
   bool get isSupported => supported;
+  
+  bool get isWindows => _isWindows;
+  set isWindows(bool value) => _isWindows = value;
   
   @override
   String join(String a, String b) => '$a${isWindows ? '\\' : '/'}$b';
   
   @override
-  Future<String> resolveSupportDirectory() async => isWindows ? 'C:\\Users\\Test\\AppData\\Roaming\\pistisai\\hermes' : '/app/hermes';
+  Future<String> resolveSupportDirectory() async => isWindows ? r'C:\Users\Test\AppData\Roaming\pistisai\hermes' : '/app/hermes';
   
   @override
   String installHermes(String installDir) => isWindows
@@ -53,14 +42,31 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
           ],
         )
       : ('bash', <String>['$installDir/setup-hermes.sh', '--runtime-only']);
+
+  final List<String> commands = <String>[];
+  final List<String> started = <String>[];
+  final Set<String> files = <String>{};
+  final Set<String> deleted = <String>{};
+
+  /// Answers by substring of the full command line, first match wins.
+  final List<(String, HermesProcessResult)> script =
+      <(String, HermesProcessResult)>[];
+  String? existingHermes;
+  bool startOk = true;
+  void Function(String commandLine)? onRun;
+
   @override
   Future<bool> fileExists(String path) async => files.contains(path);
+  
   @override
   Future<void> createDirectory(String path) async {}
+  
   @override
   Future<void> deletePath(String path) async => deleted.add(path);
+  
   @override
   Future<String?> findExistingHermes() async => existingHermes;
+  
   @override
   Future<String> prepareApiKey(String homeDir) async =>
       'psk_test_key_0123456789';
