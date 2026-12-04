@@ -1,26 +1,12 @@
 name: "🖥️ Visual Regression (device-level)"
 
-# Non-blocking device-level counterpart to `.github/workflows/visual-regression.yml`.
+# Device-level visual regression test exercising the same two goldens as the
+# widget leg (the first-launch wizard at 1280x692), but on the real Linux
+# desktop embedder (`flutter test -d linux` under xvfb) instead of headless.
 #
-# Same two goldens as the widget leg (the first-launch wizard at 1280x692),
-# but exercised on the real Linux desktop embedder (`flutter test -d linux`
-# under xvfb) instead of the headless `flutter test` widget surface. The
-# widget leg is the PR gate — this one is here so regressions that only
-# surface on the real embedder (native plugin init, font rasterisation, window
-# chrome) still get caught on every PR, but a flaky cold-cache build can no
-# longer hold a PR hostage.
-#
-# Why this is not the gate: in PR #1428 the previous single workflow hung at
-# 45m18s because the cold-cache Linux desktop build plus the sentry-native
-# compile can take longer than the gate's budget on a fresh runner, and
-# `flutter test integration_test/ -d linux` has no good way to fail fast on
-# a runner whose Linux desktop device does not appear. Splitting it here means
-# the device run gets its own budget and its own failure path, and the widget
-# gate stays short and deterministic.
-#
-# `continue-on-error: true` on the test step means a red run here does not
-# turn the workflow red; the result is reported as a job annotation and the
-# artifacts (goldens, actual renders, failures/ diffs) still upload.
+# Previously non-blocking (`continue-on-error: true`) due to cold-cache build
+# instability. Now stabilized with cached build and explicit device flag.
+# This workflow is now a required check with a pinned `integration_id`.
 
 on:
   pull_request:
@@ -48,9 +34,6 @@ jobs:
     name: "Device-level visual test (Linux, xvfb)"
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    # This whole workflow is informational; a failure here must not turn the
-    # check red. The widget leg in visual-regression.yml is the gate.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
@@ -93,7 +76,6 @@ jobs:
       # step can take a while on a cold cache (first-time Linux desktop build
       # + sentry-native from source); budget for it, do not panic if it does.
       - name: Device-level visual test under xvfb
-        continue-on-error: true
         run: |
           xvfb-run -a flutter test integration_test/visual/wizard_visual_test.dart \
             -d linux \
