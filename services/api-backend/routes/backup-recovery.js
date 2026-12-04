@@ -347,7 +347,7 @@ router.delete(
         userId: req.user?.sub,
       });
 
-      await backupService.deleteBackup(backupId);
+      await backupService.deletePersistedBackup(backupId);
 
       logger.info('✅ [BackupRecovery] Backup deleted successfully', {
         correlationId,
