@@ -24,8 +24,7 @@ HermesProcessResult _fail(String err) =>
 /// installed launcher reports the pinned version.
 FakeHermesInstallPlatform _happy() {
   final platform = FakeHermesInstallPlatform();
-  platform.script
-    ..add(('--version', _ok('Hermes Agent v0.23.6\n')));
+  platform.script.add(('--version', _ok('Hermes Agent v0.23.6\n')));
   return platform;
 }
 

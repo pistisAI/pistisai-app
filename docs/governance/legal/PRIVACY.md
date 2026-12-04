@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 1 December 2026 · Effective: 1 December 2026_
+_Last updated: 4 December 2026 · Effective: 4 December 2026_
 
 > The public copy of this policy is at
 > [https://example.com/privacy](https://example.com/privacy) (`web/privacy.html`).
@@ -153,11 +153,12 @@ When you click **Check Now** in the update section of Settings, the app asks Git
 download page opens a GitHub link; GitHub sees your IP address for those requests.
 Images in release notes load only when you click them.
 
-When you click **Install** for Hermes in the setup wizard, the app runs `pip` on this
-computer to download the Hermes package (`hermes-agent`) and the Python packages it
-needs from the Python Package Index (`pypi.org` and `files.pythonhosted.org`); those
-services see your IP address and the package names requested. Nothing is downloaded
-unless you click Install, and the app sends nothing about you or your data in that request.
+When you click **Install** for Hermes in the setup wizard, the app downloads the vendor's
+installer (`install.sh`) from `hermes-agent.nousresearch.com` and runs it on this
+computer; that host and any package registries the installer contacts (for example
+`pypi.org` and `files.pythonhosted.org` to fetch the Python packages the gateway needs)
+see your IP address and the files requested. Nothing is downloaded unless you click
+Install, and the app sends nothing about you or your data in that request.
 
 ### 2.4 Spoken replies
 

@@ -72,6 +72,7 @@ class EgressGuard {
     'api.github.com',
     'api.moonshot.cn',
     'generativelanguage.googleapis.com',
+    'hermes-agent.nousresearch.com',
     'open.bigmodel.cn',
   };
 
