@@ -209,4 +209,65 @@ void main() {
       {1, 3},
     );
   });
+
+  test('a paginated chunk propagates its page number to the source (#1427)',
+      () async {
+    await indexDocs();
+    // Inject a single paginated hit into the context's search, so we can
+    // observe the source built from it without depending on real PDFs.
+    KnowledgeChatContext paged() => KnowledgeChatContext(
+          isEnabled: () async => true,
+          cloudAllowed: () async => true,
+          search: (q, limit) async => const [
+            KnowledgeSearchResult(
+              text: 'The quarterly invoice total is 4200 dollars.',
+              filePath: '/docs/rapport.pdf',
+              chunkIndex: 0,
+              startOffset: 0,
+              endOffset: 44,
+              score: 1,
+              pageNumber: 4,
+            ),
+          ],
+        );
+    final turn = await paged().prepare('quarterly invoice');
+    expect(turn.sources, hasLength(1));
+    expect(turn.sources.single.pageNumber, 4);
+    expect(turn.sources.single.fileName, 'rapport.pdf');
+  });
+
+  test('a non-paginated chunk leaves pageNumber null on the source (#1427)',
+      () async {
+    await indexDocs();
+    final turn = await context().prepare('what is the quarterly invoice total');
+    expect(turn.sources, hasLength(1));
+    expect(turn.sources.single.pageNumber, isNull);
+  });
+
+  test('a source with a page number keeps it through the JSON round trip',
+      () {
+    const source = KnowledgeSource(
+      number: 1,
+      fileName: 'rapport.pdf',
+      startOffset: 1200,
+      endOffset: 1800,
+      pageNumber: 7,
+    );
+    final back = KnowledgeSource.fromJson(source.toJson());
+    expect(back.pageNumber, 7);
+    expect(back.fileName, 'rapport.pdf');
+  });
+
+  test('a source without a page number omits the field in JSON (#1427)', () {
+    const source = KnowledgeSource(
+      number: 1,
+      fileName: 'notes.md',
+      startOffset: 0,
+      endOffset: 40,
+    );
+    final json = source.toJson();
+    expect(json.containsKey('page'), isFalse);
+    final back = KnowledgeSource.fromJson(json);
+    expect(back.pageNumber, isNull);
+  });
 }

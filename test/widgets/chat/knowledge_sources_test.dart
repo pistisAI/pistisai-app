@@ -38,6 +38,12 @@ const _a = KnowledgeSource(
     number: 1, fileName: 'offer.txt', startOffset: 0, endOffset: 120);
 const _b = KnowledgeSource(
     number: 2, fileName: 'notes.md', startOffset: 40, endOffset: 300);
+const _paged = KnowledgeSource(
+    number: 1,
+    fileName: 'rapport.pdf',
+    startOffset: 1500,
+    endOffset: 2200,
+    pageNumber: 4);
 
 void main() {
   testWidgets('lists each source sent and marks which [n] the reply uses',
@@ -101,5 +107,46 @@ void main() {
     final sources = KnowledgeSources.sourcesOf(back);
     expect(sources.single.fileName, 'offer.txt');
     expect(sources.single.endOffset, 120);
+  });
+
+  testWidgets('a paginated source renders the page, not the character range',
+      (tester) async {
+    await tester.pumpWidget(
+        _host(_reply('The section is on [1].', sources: [_paged])));
+    expect(
+      find.text('[1] rapport.pdf, p. 4 (cited in the reply)'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('characters'), findsNothing);
+  });
+
+  testWidgets('a non-paginated source renders exactly as today (#1427)',
+      (tester) async {
+    await tester
+        .pumpWidget(_host(_reply('The total is 4200 [1].', sources: [_a])));
+    expect(
+      find.text('[1] offer.txt, characters 0-120 (cited in the reply)'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('p. '), findsNothing);
+  });
+
+  testWidgets('a paginated source renders in French', (tester) async {
+    await tester.pumpWidget(
+        _host(_reply('La section est [1].', sources: [_paged]),
+            locale: const Locale('fr')));
+    expect(
+      find.text('[1] rapport.pdf, p. 4 (citée dans la réponse)'),
+      findsOneWidget,
+    );
+  });
+
+  test('a paginated source keeps the page number through the JSON round trip',
+      () {
+    final json = _reply('x [1]', sources: [_paged]).toJson();
+    final back = Message.fromJson(json);
+    final sources = KnowledgeSources.sourcesOf(back);
+    expect(sources.single.fileName, 'rapport.pdf');
+    expect(sources.single.pageNumber, 4);
   });
 }

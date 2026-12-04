@@ -9175,6 +9175,12 @@ abstract class AppLocalizations {
   /// **'[{n}] {file}, characters {start}-{end}'**
   String knowledgeSourceLine(int n, String file, int start, int end);
 
+  /// Citation line for a passage that comes from a paginated source (a PDF); replaces the character-range form.
+  ///
+  /// In en, this message translates to:
+  /// **'[{n}] {file}, p. {page}'**
+  String knowledgeSourceLineWithPage(int n, String file, int page);
+
   /// No description provided for @knowledgeSourceCited.
   ///
   /// In en, this message translates to:

@@ -90,7 +90,7 @@ class KnowledgeSources extends StatelessWidget {
               key: ValueKey<String>('knowledge-source-${s.number}'),
               padding: const EdgeInsets.only(top: 2),
               child: SelectableText(
-                '${l10n.knowledgeSourceLine(s.number, s.fileName, s.startOffset, s.endOffset)}'
+                '${s.pageNumber != null ? l10n.knowledgeSourceLineWithPage(s.number, s.fileName, s.pageNumber!) : l10n.knowledgeSourceLine(s.number, s.fileName, s.startOffset, s.endOffset)}'
                 ' (${cited.contains(s.number) ? l10n.knowledgeSourceCited : l10n.knowledgeSourceNotCited})',
                 style: small,
               ),
