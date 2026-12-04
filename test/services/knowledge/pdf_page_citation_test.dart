@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
-import 'package:pistisai/services/documents/pdf_text_extractor.dart';
 import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
