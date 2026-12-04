@@ -13,14 +13,15 @@
 // (KnowledgeChatContext.citedNumbers). What is not real: the model's reply
 // string, which a deterministic stand-in produces by citing `[n]` markers.
 //
-// The journey is specified as "cited to file and page". Today the code cites
-// to file + character range (`KnowledgeSource.fileName` + `characters N-M`),
-// which pins the exact text and is strictly finer than a page number. No page
-// number is stored anywhere: PDF pages are concatenated during extraction with
-// no page-boundary bookkeeping, and text/markdown files have no pages. This
-// test therefore pins the implemented seam — every `[n]` in the answer must
-// resolve to a real file whose cited character range contains the text the
-// retrieval actually returned. A citation that fails to resolve fails the test.
+// The journey is specified as "cited to file and page". A PDF source carries
+// a page number (#1427); the prompt header names the page so the model can
+// cite it, and the source's pageNumber is what the user sees under the
+// reply. Text and markdown sources have no pages — they keep the
+// character-range header so the seam previous tests pin is unchanged.
+// Every `[n]` in the answer still resolves to a real file whose cited
+// range contains the text the retrieval actually returned. A citation that
+// fails to resolve fails the test, including a citation whose page is
+// missing or wrong.
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -28,6 +29,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/database/drift_local_brain.dart';
 import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
 import 'package:pistisai/services/knowledge/knowledge_chat_context.dart';
+
+import '../helpers/minimal_pdf.dart';
 
 /// Collapses runs of whitespace so offsets survive the `.trim()` the chat
 /// context applies to passages on their way into the prompt.
@@ -283,5 +286,81 @@ void main() {
         throwsA(isA<TestFailure>()),
       );
     });
+  });
+
+  test(
+      'a paginated PDF answer cites the right page in the prompt and '
+      'resolves to that page (#1427)', () async {
+    // The PDF has a known page layout: a short cover (page 1) and a longer
+    // body (page 2) carrying the only occurrence of the marker word. The
+    // page-2 attribution must survive ingestion and reach the prompt the
+    // model sees; if it does not, this test fails — that is the regression
+    // guard the acceptance criteria ask for. The PDF-aware assertions
+    // below replace the plaintext-only verifyCitations helper used for
+    // the text/markdown sources elsewhere in this file.
+    await File('${docs.path}/report.pdf').writeAsBytes(
+      buildMinimalPdf([
+        'Cover page. Pricing summary follows on the next page.',
+        'Quarterly rent nine hundred dollars. The invoice total is 4200.',
+      ]),
+    );
+    expect(await service.addFolder(docs.path), KnowledgeAddResult.added);
+    final report = await service.indexAll();
+    expect(report.indexed, 1);
+
+    const question = 'What is the quarterly rent and the invoice total?';
+    final turn = await chatContext().prepare(question);
+    expect(turn.notice, isNull);
+    expect(turn.sources, hasLength(1));
+
+    // The single source is the PDF on page 2. The prompt the model reads
+    // names the page (not a character range, which only the user sees
+    // under the reply); the source carries the page the answer must cite.
+    // All three assertions below fail when the page attribution is dropped
+    // (pageNumber null, prompt missing `p. 2`, prompt containing the old
+    // `characters N-M` header), so the journey "cited to file and page"
+    // cannot be silently regressed.
+    final source = turn.sources.single;
+    expect(source.fileName, 'report.pdf');
+    expect(
+      source.pageNumber,
+      isNotNull,
+      reason: 'a PDF source must carry the page it was indexed from '
+          'so the model can cite it (#1427)',
+    );
+    expect(source.pageNumber, 2);
+    expect(
+      turn.prompt,
+      contains('[1] report.pdf, p. 2'),
+      reason: 'the model-facing header names the page the citation '
+          'should use, not a character range',
+    );
+    expect(
+      turn.prompt,
+      isNot(contains('characters ')),
+      reason: 'a paginated source drops the character range from the '
+          'model-facing header — the page replaces it',
+    );
+
+    // Round-trip through toJson/fromJson — what gets stored on the message
+    // metadata the user sees under the reply, and what the witness can
+    // check. The page must survive.
+    final back = KnowledgeSource.fromJson(source.toJson());
+    expect(back.pageNumber, 2);
+    expect(back.fileName, source.fileName);
+
+    // The retrieval hit (the chunk the model would be quoting) must point
+    // at the same page, and its text must be the page-2 content the model
+    // is being asked to cite. A page-attribution regression shows up
+    // here as a hit on the wrong page.
+    final hits = (await service.search(question, limit: 4)).results;
+    expect(hits, hasLength(1));
+    expect(hits.single.pageNumber, 2);
+    expect(
+      hits.single.text,
+      contains('Quarterly rent nine hundred dollars'),
+      reason: 'the search hit must carry the page-2 content the citation '
+          'points at',
+    );
   });
 }

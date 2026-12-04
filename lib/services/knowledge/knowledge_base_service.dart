@@ -502,8 +502,19 @@ class KnowledgeBaseService {
         );
         switch (extraction.status) {
           case PdfExtractionStatus.text:
+            // Strip NUL bytes from the joined text and from each page's text
+            // before the page-offset table is computed (#1427). The joined
+            // text is built from `pageTexts`, so stripping only the joined
+            // text shrinks `text` but leaves `page.text.length` unchanged,
+            // which skews the per-page start offsets and attributes chunks
+            // to the page before the one their text actually sits on.
+            // Stripping on both sides keeps the offsets aligned with the
+            // bytes the chunker will index.
             text = extraction.text.replaceAll('\u0000', '');
-            pageTexts = extraction.pageTexts;
+            pageTexts = [
+              for (final p in extraction.pageTexts)
+                PdfTextPage(p.pageNumber, p.text.replaceAll('\u0000', '')),
+            ];
           case PdfExtractionStatus.noTextLayer:
             // Remembered with no chunks so the next run skips it as
             // unchanged and the settings screen can list it.
@@ -539,15 +550,12 @@ class KnowledgeBaseService {
         pageStarts.add(joinedCursor);
         joinedCursor += page.text.length + 2; // '\n\n' between pages
       }
-      int? pageFor(int start, int end) {
-        if (pageStarts.isEmpty) return null;
-        final mid = (start + end) ~/ 2;
-        var idx = 0;
-        for (var p = 0; p < pageStarts.length; p++) {
-          if (pageStarts[p] <= mid) idx = p;
-        }
-        return pageTexts[idx].pageNumber;
-      }
+      int? pageFor(int start, int end) => pageForSpan(
+            pageStarts: pageStarts,
+            pageTexts: pageTexts,
+            start: start,
+            end: end,
+          );
 
       final rows = <KnowledgeChunksCompanion>[];
       for (var i = 0; i < spans.length; i++) {
@@ -818,5 +826,30 @@ class KnowledgeBaseService {
       start = next > start ? next : end;
     }
     return spans;
+  }
+
+  /// Maps a character range in the joined text back to the PDF page whose
+  /// range contains the range's midpoint (#1427).
+  ///
+  /// [pageStarts] is the per-page start offset in the joined text (one entry
+  /// per page, in reading order); [pageTexts] is the per-page text and the
+  /// PDF page number it came from. Both lists must be the same length and
+  /// already aligned with the joined text — i.e. built from the same string
+  /// the chunker sees, after any NUL stripping. Returns null when there are
+  /// no pages.
+  static int? pageForSpan({
+    required List<int> pageStarts,
+    required List<PdfTextPage> pageTexts,
+    required int start,
+    required int end,
+  }) {
+    if (pageStarts.isEmpty || pageTexts.isEmpty) return null;
+    if (pageStarts.length != pageTexts.length) return null;
+    final mid = (start + end) ~/ 2;
+    var idx = 0;
+    for (var p = 0; p < pageStarts.length; p++) {
+      if (pageStarts[p] <= mid) idx = p;
+    }
+    return pageTexts[idx].pageNumber;
   }
 }
