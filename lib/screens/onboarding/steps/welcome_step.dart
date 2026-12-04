@@ -15,7 +15,7 @@ class WelcomeStep extends StatelessWidget {
   final HardwareCapabilityService? capabilityService;
 
   /// Content stops growing past this width so wide windows stay readable.
-  static const double _maxContentWidth = 960;
+  static const double _maxContentWidth = 1200;
 
   /// Below this width the feature cards stack in a single column.
   static const double _stackedBelowWidth = 480;
@@ -129,7 +129,7 @@ class _FeatureCards extends StatelessWidget {
 
   /// Narrowest a card may get before the grid drops a column.
   static const double _minCardWidth = 150;
-  static const double _maxCardWidth = 220;
+  static const double _maxCardWidth = 280;
 
   @override
   Widget build(BuildContext context) {
