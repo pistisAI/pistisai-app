@@ -1,39 +1,34 @@
 name: "🖥️ Visual Regression (device-level)"
 
-# Non-blocking device-level counterpart to `.github/workflows/visual-regression.yml`.
+# Required PR gate for the device-level visual regression leg (#1443).
 #
-# Same two goldens as the widget leg (the first-launch wizard at 1280x692),
-# but exercised on the real Linux desktop embedder (`flutter test -d linux`
-# under xvfb) instead of the headless `flutter test` widget surface. The
-# widget leg is the PR gate — this one is here so regressions that only
-# surface on the real embedder (native plugin init, font rasterisation, window
-# chrome) still get caught on every PR, but a flaky cold-cache build can no
-# longer hold a PR hostage.
+# The widget leg in `.github/workflows/visual-regression.yml` is the cheap
+# headless golden (the first-launch wizard at 1280x692 from #1225). This
+# workflow is its device-level counterpart: same two goldens, but exercised
+# on the real Linux desktop embedder (`flutter test -d linux` under xvfb)
+# instead of the headless `flutter test` widget surface. The widget leg
+# catches layout overflow deterministically; this leg catches regressions
+# that only surface on the real embedder (native plugin init, font
+# rasterisation, window chrome).
 #
-# Why this is not the gate: in PR #1428 the previous single workflow hung at
-# 45m18s because the cold-cache Linux desktop build plus the sentry-native
-# compile can take longer than the gate's budget on a fresh runner, and
-# `flutter test integration_test/ -d linux` has no good way to fail fast on
-# a runner whose Linux desktop device does not appear. Splitting it here means
-# the device run gets its own budget and its own failure path, and the widget
-# gate stays short and deterministic.
+# PR #1428 hung at 45m18s because the cold-cache Linux desktop build plus
+# the sentry-native compile can run longer than a short PR gate's budget on
+# a fresh runner, and `flutter test integration_test/ -d linux` has no good
+# way to fail fast on a runner whose Linux desktop device does not appear.
+# The widget leg remains the fast PR gate; this device leg is required on
+# PRs that touch UI code, but irrelevant PRs finish in well under 60s on a
+# small ubuntu-24.04 runner that just diffs names.
 #
-# `continue-on-error: true` on the test step means a red run here does not
-# turn the workflow red; the result is reported as a job annotation and the
-# artifacts (goldens, actual renders, failures/ diffs) still upload.
+# Run on every pull_request (no `paths:` filter — a required check that
+# never runs is never satisfied). The first `changed` job decides, from
+# the PR diff against the base SHA, whether any UI-affecting path was
+# touched. The heavy xvfb job depends on it and only runs when
+# `needs.changed.outputs.relevant == 'true'`. The widget leg stays
+# short and deterministic; this leg carries the real-embedder coverage
+# without deadlocking backend/docs PRs.
 
 on:
   pull_request:
-    paths:
-      - "lib/**"
-      - "integration_test/**"
-      - "test/**"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - "linux/**"
-      - "scripts/**"
-      - ".github/workflows/visual-regression.yml"
-      - ".github/workflows/visual-regression-device.yml"
   workflow_dispatch:
 
 concurrency:
@@ -44,13 +39,63 @@ permissions:
   contents: read
 
 jobs:
+  changed:
+    name: "Detect relevant changes"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      relevant: ${{ steps.check.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
+
+      - name: Decide relevance from the PR diff
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA:   ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "${BASE_SHA:-}" ]; then
+            changed="$(git diff --name-only "${BASE_SHA}...HEAD" || true)"
+          else
+            # workflow_dispatch (or anything else): there is no diff, so run
+            # the heavy job — the operator explicitly asked for it.
+            changed="__MANUAL__"
+          fi
+          echo "Changed files:"
+          printf '%s\n' "$changed"
+          patterns=(
+            '^lib/'
+            '^integration_test/'
+            '^test/'
+            '^pubspec\.yaml$'
+            '^pubspec\.lock$'
+            '^linux/'
+            '^scripts/'
+            '^\.github/workflows/visual-regression\.yml$'
+            '^\.github/workflows/visual-regression-device\.yml$'
+          )
+          relevant="false"
+          for p in "${patterns[@]}"; do
+            if printf '%s\n' "$changed" | grep -Eq "$p"; then
+              relevant="true"
+              break
+            fi
+          done
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+
   visual-regression-device:
     name: "Device-level visual test (Linux, xvfb)"
+    needs: changed
+    if: needs.changed.outputs.relevant == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    # This whole workflow is informational; a failure here must not turn the
-    # check red. The widget leg in visual-regression.yml is the gate.
-    continue-on-error: true
+    # Real PR gate (#1443): the three swallow points from the previous
+    # version — `continue-on-error: true` on the job, `continue-on-error:
+    # true` on the test step, and a final `exit 0` step — are removed. A
+    # golden mismatch now fails the job and therefore the check.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
@@ -92,8 +137,9 @@ jobs:
       # goldens compared via the LocalFileComparator the runner injects. This
       # step can take a while on a cold cache (first-time Linux desktop build
       # + sentry-native from source); budget for it, do not panic if it does.
+      # A mismatch here fails the job — there is no `continue-on-error` and
+      # no `exit 0` shadow step behind it.
       - name: Device-level visual test under xvfb
-        continue-on-error: true
         run: |
           xvfb-run -a flutter test integration_test/visual/wizard_visual_test.dart \
             -d linux \
@@ -101,7 +147,8 @@ jobs:
 
       # Always archive the visual evidence: committed goldens, the actual
       # renders, and flutter's failures/ diff images. Whether the test step
-      # passed or failed, the artifact lands.
+      # passed or failed, the artifact lands so a regression is diagnosable
+      # from the artifact alone.
       - name: Upload goldens and diffs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
@@ -112,18 +159,3 @@ jobs:
             integration_test/visual/goldens/
             integration_test/visual/failures/
             integration_test/goldens/actual/
-
-      # Always end green: a red device run is informational, not a gate.
-      # `job.status` is a runner-side context, not user input — still routed
-      # through env: so the shell never sees a `${{ }}` interpolation.
-      - name: Mark informational outcome
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-        run: |
-          if [ "${JOB_STATUS}" = "success" ]; then
-            echo "Device-level visual test passed."
-          else
-            echo "Device-level visual test did not pass (${JOB_STATUS}); see artifacts. The widget gate in visual-regression.yml is the real PR gate."
-          fi
-          exit 0
