@@ -239,37 +239,42 @@ The `pg_dump` and `psql` major version must match the server's (CI uses 17,
 the version in `docker-compose.yml`). Without `RESTORE_ROUNDTRIP=1` the test
 fails on purpose instead of being skipped.
 
-## Retention policy — defined in code, not in force
+## Retention policy — local volume, no host-surviving destination
 
-**Status on 2026-12-02: no backup destination that survives the host exists, so
-no retention policy is in force.** `BACKUP_DIR` is `/app/backups`, a named
-Docker volume on the same VPS as the database. Losing the host loses the
-database and every "backup" with it. Dokploy's own Volume Backups cannot run
-either: they require an S3 destination and
-`GET /api/trpc/destination.all` returns `[]` on the production instance.
+**Status on 2026-12-02: no backup destination that survives the host exists.**
+`BACKUP_DIR` is `/app/backups`, a named Docker volume on the same VPS as the
+database. Losing the host loses the database and every "backup" with it.
+Dokploy's own Volume Backups cannot run either: they require an S3 destination
+and `GET /api/trpc/destination.all` returns `[]` on the production instance.
+`config/destinations.json` exists since #1409, but it ships a placeholder S3
+entry (`EXAMPLE_ACCESS_KEY`), not a configured destination.
 
-The rule below is what will apply the moment a host-surviving destination
-exists. Its effective date is the date the first backup verifies there — no
+The rule below is in force for the local volume. On a host-surviving
+destination its effective date is the date the first backup verifies there — no
 planned date is written in advance (owner decision, 2026-12-02).
 
 ### What the code does today
 
 `services/api-backend/services/backup-recovery-service.js`:
 
-- `BACKUP_RETENTION_DAYS` defaults to **30** (line 104-106), `MAX_BACKUPS` to
-  **10** (line 107-108). The 90-day figure this policy is written against is not
-  configured anywhere yet.
-- `_cleanupOldBackups()` (line 963) deletes backups older than
-  `retentionDays`, then keeps only the newest `maxBackups`.
-- It is called once, from `createFullBackup()` (line 367). **There is no
-  scheduler**, so an idle deployment never purges and never backs up.
+- `BACKUP_RETENTION_DAYS` defaults to **30** (line 113-116), `MAX_BACKUPS` to
+  **10**. The 90-day figure this policy is written against is not configured
+  anywhere yet.
+- `_cleanupOldBackups()` (line 1072) keeps the newest backups still inside the
+  retention window, capped at `maxBackups`, **plus the newest verified backup
+  whatever its age**, and deletes everything else.
+- It runs from `createFullBackup()` (line 434) and on the scheduler
+  (`scheduleBackups()`, line 284), started in `server.js:824`.
+  `BACKUP_SCHEDULE_INTERVAL_MINUTES` defaults to **60**; `<= 0` disables it. An
+  idle deployment therefore still backs up and purges unless that variable says
+  not to.
 
-### A hazard to close before enabling
+### The last verified backup is undeletable
 
-The purge is age-first and unconditional: if every retained backup is older
-than the retention window, **all of them are deleted, including the last one
-that verified**. Making the newest verified backup undeletable is a
-precondition for turning this on, not a nicety.
+Closed by #1409: the keeper set always contains the newest verified backup, so
+a purge can no longer leave zero verified backups. Pinned by
+`test/api-backend/backup-cleanup-preserve-verified.test.js` and
+`test/api-backend/backup-scheduler.test.js`.
 
 ### Verification procedure
 
