@@ -845,6 +845,29 @@ reasons.push('file_missing');
   }
 
   /**
+   * Delete a backup that may exist only on disk.
+   *
+   * `deleteBackup` above deliberately works on the in-memory map and does not
+   * load persisted metadata (see its comment and #1433). That is right for the
+   * cleanup loop, which must not resurrect records it already decided to drop,
+   * but it leaves an operator-facing delete broken on a cold process: the
+   * singleton is constructed once at startup with an empty map, so
+   * `DELETE /backup/:backupId` answered "Backup not found" for every backup on
+   * disk until some other request happened to load the state.
+   *
+   * This entry point loads the persisted state first, then deletes. The HTTP
+   * route uses it; in-process callers that already hold the state (cleanup)
+   * keep calling `deleteBackup`.
+   *
+   * @param {string} backupId - Backup ID
+   * @returns {Promise<void>}
+   */
+  async deletePersistedBackup(backupId) {
+    await this._ensureLoaded();
+    await this.deleteBackup(backupId);
+  }
+
+  /**
    * Spawn a command and stream its stdout through zlib gzip to a file
    * @private
    * @param {string} command - Command to spawn
