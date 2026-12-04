@@ -5,8 +5,12 @@
 playwright-report/
 test-results/
 
-# Hermes runtime state (created by Hermes Agent sessions)
-.hermes/
+# Hermes runtime state (created by Hermes Agent sessions).
+# Whitelist .hermes/environment.json so `hermes verify` can load the
+# recipe the repo actually uses (hybrid Flutter + Node API backend);
+# everything else under .hermes/ (runtime artifacts) stays ignored.
+.hermes/**
+!.hermes/environment.json
 
 # Node.js
 node_modules/
