@@ -1,21 +1,30 @@
 name: "🎨 Visual Regression"
 
-# Pixel goldens of the first-launch wizard (#1225). A cheap widget golden runs
-# headless and a device-level golden runs the real desktop embedder under xvfb.
-# Any failure uploads the goldens, the actual renders, and flutter's `failures/`
-# diff images so a visual regression is diagnosable from the artifact alone.
+# Cheap headless widget goldens of the first-launch wizard at the window size
+# that overflowed in #1225 (1280x692). Runs on `flutter test` — no display,
+# deterministic FlutterTest font, byte-stable across Linux runners.
+#
+# The device-level leg that previously hung at 45m18s (PR #1428) lives in
+# `.github/workflows/visual-regression-device.yml` and is non-blocking: it
+# exercises the same two goldens on the real Linux desktop embedder, but the
+# cold-cache build of the desktop bundle plus the first-boot sentry-native
+# compile can run longer than this PR gate's timeout, so it is no longer
+# required. The widget leg below is what actually catches the #1225 regression
+# (overflow exceptions + the local-model row off-screen).
+#
+# Any failure uploads the committed goldens and flutter's `failures/` diff
+# images so a visual regression is diagnosable from the artifact alone.
 
 on:
   pull_request:
     paths:
       - "lib/**"
-      - "integration_test/**"
       - "test/**"
       - "pubspec.yaml"
       - "pubspec.lock"
-      - "linux/**"
       - "scripts/**"
       - ".github/workflows/visual-regression.yml"
+      - ".github/workflows/visual-regression-device.yml"
   workflow_dispatch:
 
 concurrency:
@@ -27,29 +36,13 @@ permissions:
 
 jobs:
   visual-regression:
-    name: "Visual regression (Linux, xvfb)"
+    name: "Visual regression (widget goldens)"
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           submodules: recursive
-
-      - name: Ensure cnativeapi native sources
-        shell: bash
-        run: bash scripts/ci/ensure_cnativeapi_sources.sh
-
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq \
-            clang cmake ninja-build pkg-config xvfb \
-            libgtk-3-dev liblzma-dev libstdc++-12-dev \
-            libayatana-appindicator3-dev libsecret-1-dev \
-            libcurl4-openssl-dev libnotify-dev libjsoncpp-dev \
-            libsqlite3-dev libgstreamer1.0-dev \
-            libgstreamer-plugins-base1.0-dev \
-            fonts-dejavu-core fonts-liberation fonts-noto-core
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
         with:
@@ -66,22 +59,15 @@ jobs:
       # the verified download instead of fetching it again (#1303).
       - uses: ./.github/actions/sqlite3-prebuilt-cache
 
-      # Cheap, headless, deterministic (FlutterTest font): runs on every PR via
-      # the regular `flutter test` too. Caught directly here first so the
-      # device-level run does not mask the more expensive failure.
+      # Cheap, headless, deterministic (FlutterTest font). This is the real
+      # gate: it asserts the wizard lays out cleanly at 1280x692 (catching
+      # #1225's overflow) and that the local-model row is reachable, then
+      # compares the two committed pixel goldens byte-for-byte.
       - name: Widget golden guard (1280x692)
         run: flutter test test/screens/onboarding/wizard_overflow_golden_test.dart
 
-      # Device-level: real desktop embedder under a virtual display, committed
-      # goldens compared via the LocalFileComparator the runner injects.
-      - name: Device-level visual test under xvfb
-        run: |
-          xvfb-run -a flutter test integration_test/visual/wizard_visual_test.dart \
-            -d linux \
-            --dart-define=BRAND=pistisai
-
-      # Always archive the visual evidence: committed goldens, the actual
-      # renders (flutter drive path), and flutter's failures/ diff images.
+      # Always archive the visual evidence: committed goldens and flutter's
+      # failures/ diff images.
       - name: Upload goldens and diffs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
@@ -91,6 +77,3 @@ jobs:
           path: |
             test/screens/onboarding/goldens/
             test/screens/onboarding/failures/
-            integration_test/visual/goldens/
-            integration_test/visual/failures/
-            integration_test/goldens/actual/
