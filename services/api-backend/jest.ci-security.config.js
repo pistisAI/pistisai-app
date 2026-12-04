@@ -68,6 +68,9 @@ export default {
     // every backup is past the retention period).
     '**/test/api-backend/backup-scheduler.test.js',
     '**/test/api-backend/backup-cleanup-preserve-verified.test.js',
+    // #1433/#1442: the operator delete loads persisted state before deleting,
+    // so a restarted backend can still DELETE a backup that exists on disk.
+    '**/test/api-backend/backup-delete-cold-process-1433.test.js',
   ],
   testPathIgnorePatterns: [
     ...base.testPathIgnorePatterns,
