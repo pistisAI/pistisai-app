@@ -92,6 +92,12 @@ fi
 tmp_installer="$(mktemp)"
 trap 'rm -f "$tmp_installer"' EXIT
 
+# Check Python version compatibility before downloading
+if ! python3 scripts/hermes/check_python_version.py; then
+  echo "FAIL: System Python version is incompatible with Hermes requirements." >&2
+  exit 1
+fi
+
 echo "Downloading $INSTALL_URL"
 if ! curl -fsSL --connect-timeout 15 --max-time 600 \
     -o "$tmp_installer" "$INSTALL_URL"; then
