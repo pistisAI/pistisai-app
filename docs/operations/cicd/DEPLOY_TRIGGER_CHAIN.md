@@ -31,6 +31,37 @@ The environment and its policy are repository settings that only the owner can c
 4. Leave **Wait timer** off. Do not add environment secrets: the deploy secrets stay repository secrets (their names are in [Dokploy](../../deployment/DOKPLOY.md)).
 5. Check on the first real release: both deploy runs must start their image build without stopping at **Review deployments**, and a dispatch on a branch must still fail in its first job.
 
+## Tier A / Tier B CI split (owner decision, 2026-12-04)
+
+CI is split into two tiers so a test we do not rely on does not slow every PR:
+
+- **Tier A (every-PR, fast):** analyze, unit tests, smoke, J3 Triage vs real IMAP (`triage-real-imap.yml`), and the fast headless acceptance tests J2 / J4 / J5.
+- **Tier B (nightly canary + release tag, NOT every PR):**
+  - `desktop-e2e.yml` — J6, ~25 min cold-cache.
+  - `visual-regression-device.yml` — device visual leg, ~25 min.
+  - `acceptance-real-hermes.yml` — real-Hermes acceptance legs.
+
+  These three workflows have no `pull_request` trigger. They run on `schedule`
+  (staggered 01:01, 03:05, 04:17 UTC) and on the release tag push
+  (`push: tags: v*`). `workflow_dispatch` remains for ad-hoc runs. The
+  internal relevance gate in `desktop-e2e.yml` is kept — on schedule and tag
+  push there is no PR diff, the gate falls through to the heavy job.
+
+**Tier B is the release gate.** The release may not be tagged (and
+`scripts/release/create_github_release.sh` will refuse to publish) until all
+three Tier B workflows are green on the tag's commit. Verify with
+`scripts/release/verify_tier_b.sh <tag-commit-sha>`, or directly:
+
+```bash
+gh run list --commit <sha> --workflow desktop-e2e.yml
+gh run list --commit <sha> --workflow visual-regression-device.yml
+gh run list --commit <sha> --workflow acceptance-real-hermes.yml
+```
+
+Each row's `status` must be `completed` and `conclusion` must be `success`.
+See [RELEASE_WORKFLOW](../../development/release/RELEASE_WORKFLOW.md) for the
+full release steps.
+
 ## Releasing
 
 1. Run **Auto Version Bump** (`workflow_dispatch`) on a green `main`. It pushes `vX.Y.Z+BUILD`.

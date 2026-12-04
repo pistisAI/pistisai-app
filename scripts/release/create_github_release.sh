@@ -252,6 +252,48 @@ EOF
     echo "$notes_file"
 }
 
+# Resolve the commit SHA of the tag-to-be (or tag-already) before we create
+# anything. The release may not be tagged (or, equivalently, the GitHub
+# release may not be published) until the three Tier B workflows are green
+# on that commit — see docs/development/release/RELEASE_WORKFLOW.md and
+# scripts/release/verify_tier_b.sh. The verification polls for up to 25 min;
+# a tag push fires the Tier B workflows on the same commit, so a freshly
+# pushed tag usually reports within one poll cycle.
+verify_tier_b() {
+    local sha="$1"
+    local verifier="$SCRIPT_DIR/verify_tier_b.sh"
+    if [[ ! -x "$verifier" ]]; then
+        print_error "Tier B verifier not found or not executable: $verifier"
+        exit 1
+    fi
+    print_status "Verifying Tier B release gate on $sha ..."
+    if "$verifier" "$sha"; then
+        print_success "Tier B release gate is green on $sha"
+    else
+        print_error "Tier B release gate is NOT green on $sha; refusing to release."
+        print_error "Re-run scripts/release/verify_tier_b.sh $sha for detail."
+        exit 1
+    fi
+}
+
+# Get the commit a tag points at. If the tag already exists remotely we use
+# the upstream SHA; if it does not yet exist we resolve HEAD (this script
+# pushes the tag right after this call, so HEAD becomes the tag's commit).
+# `--verify-tag` only ever follows real git refs — never an attacker-supplied
+# tag name — and the SHA is later passed back to the verifier, which only
+# accepts a 7-40 char hex string.
+resolve_tag_commit() {
+    local tag="$1"
+    local remote_sha=""
+    if remote_sha=$(git ls-remote --tags origin "refs/tags/$tag" 2>/dev/null \
+                      | awk '{print $1}' | head -n 1) \
+       && [[ -n "$remote_sha" ]]; then
+        printf '%s' "$remote_sha"
+        return 0
+    fi
+    git rev-parse HEAD
+}
+
 # Create GitHub release
 create_release() {
     local version="$1"
@@ -273,11 +315,31 @@ create_release() {
         git tag -a "$tag" -m "Pistisai v$version"
     fi
 
-    # Push tag (force push if recreating)
+    # Push tag (force push if recreating). The tag push is what fires the
+    # three Tier B workflows on this commit, so the Tier B verification has
+    # to come after this — a check before the push would look at runs that
+    # cannot exist yet (Tier B is not a `pull_request` trigger; only
+    # `schedule`, `workflow_dispatch`, or this `push: tags: v*`).
     if [[ "$FORCE_RECREATE" == "true" ]]; then
         git push origin "$tag" --force
     else
         git push origin "$tag"
+    fi
+
+    # Tier B release gate: the release may not be tagged (or, equivalently,
+    # the GitHub release may not be published) until the three Tier B
+    # workflows are green on the tag's commit. We just pushed the tag, so
+    # the runs exist (or will exist shortly); the verifier polls for them.
+    # Skip only with --skip-tier-b (the operator's explicit acknowledgement
+    # that they are cutting a release without the full Tier B signal —
+    # never the default).
+    if [[ "${SKIP_TIER_B:-false}" != "true" ]]; then
+        local tag_commit
+        tag_commit=$(resolve_tag_commit "$tag")
+        [[ -n "$tag_commit" ]] || { print_error "Could not resolve a commit for $tag"; exit 1; }
+        verify_tier_b "$tag_commit"
+    else
+        print_warning "--skip-tier-b set; NOT verifying Tier B release gate on $tag"
     fi
 
     # Collect all release assets from Phase 3 builds
@@ -325,11 +387,21 @@ create_release() {
 parse_arguments() {
     FORCE_RECREATE="false"
     PRINT_TARGET="false"
+    SKIP_TIER_B="false"
 
     while [[ $# -gt 0 ]]; do
         case $1 in
             --force)
                 FORCE_RECREATE="true"
+                shift
+                ;;
+            --skip-tier-b)
+                # Explicit operator override: do NOT wait for Tier B green on
+                # the tag's commit before publishing the release. The release
+                # process defaults to requiring the gate; pass this only when
+                # you understand you are cutting a release without the full
+                # Tier B signal.
+                SKIP_TIER_B="true"
                 shift
                 ;;
             --print-target)
@@ -342,6 +414,8 @@ parse_arguments() {
                 echo ""
                 echo "Options:"
                 echo "  --force          Recreate release if it already exists"
+                echo "  --skip-tier-b    Skip the Tier B release-gate verification"
+                echo "                  (do not use unless you know the gate is not green)"
                 echo "  --print-target   Print owner/repo and exit"
                 echo "  --help, -h       Show this help message"
                 echo ""
