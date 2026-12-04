@@ -4,9 +4,15 @@ const String kFakeHermesTag = 'v0.23.6';
 
 /// Runs nothing on the machine: every command is answered by [script].
 class FakeHermesInstallPlatform implements HermesInstallPlatform {
-  FakeHermesInstallPlatform({this.supported = true});
+  FakeHermesInstallPlatform({this.supported = true, bool isWindows = false}) : _isWindows = isWindows;
 
   final bool supported;
+  bool _isWindows;
+  
+  bool get isWindows => _isWindows;
+  set isWindows(bool value) {
+    _isWindows = value;
+  }
   final List<String> commands = <String>[];
   final List<String> started = <String>[];
   final Set<String> files = <String>{};
@@ -21,15 +27,32 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
 
   @override
   bool get isSupported => supported;
+  
   @override
-  String join(String a, String b) => '$a/$b';
+  String join(String a, String b) => '$a${isWindows ? '\\' : '/'}$b';
+  
   @override
-  Future<String> resolveSupportDirectory() async => '/app/hermes';
+  Future<String> resolveSupportDirectory() async => isWindows ? 'C:\\Users\\Test\\AppData\\Roaming\\pistisai\\hermes' : '/app/hermes';
+  
   @override
-  String installHermes(String installDir) => '$installDir/.hermes/bin/hermes';
+  String installHermes(String installDir) => isWindows
+      ? '$installDir\\.hermes\\bin\\hermes.cmd'
+      : '$installDir/.hermes/bin/hermes';
+      
   @override
-  (String, List<String>) setupCommand(String installDir) =>
-      ('bash', <String>['$installDir/setup-hermes.sh', '--runtime-only']);
+  (String, List<String>) setupCommand(String installDir) => isWindows
+      ? (
+          'powershell',
+          <String>[
+            '-NoProfile',
+            '-ExecutionPolicy',
+            'Bypass',
+            '-File',
+            '$installDir\\setup-hermes.ps1',
+            '-RuntimeOnly',
+          ],
+        )
+      : ('bash', <String>['$installDir/setup-hermes.sh', '--runtime-only']);
   @override
   Future<bool> fileExists(String path) async => files.contains(path);
   @override
