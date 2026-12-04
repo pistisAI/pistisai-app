@@ -81,6 +81,16 @@ class GeneralSettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.bug_report),
+                    title: Text(l10n.debugSettings),
+                    subtitle: Text(l10n.debugExportLogsDescription),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/settings/debug'),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 // Only visible while signed in to a cloud account
                 const AccountDeletionTile(),
                 const SizedBox(height: 8),

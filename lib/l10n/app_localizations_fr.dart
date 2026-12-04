@@ -2881,6 +2881,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get debugAuto => 'automatique';
 
   @override
+  String get debugSettings => 'Paramètres de débogage';
+
+  @override
+  String get debugExportLogs => 'Exporter les journaux';
+
+  @override
+  String get debugExportLogsDescription =>
+      'Exporter les journaux d\'application et les diagnostics pour le dépannage';
+
+  @override
   String wizardStepOf(int current, int total) {
     return 'Étape $current sur $total';
   }

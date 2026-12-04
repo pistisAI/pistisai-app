@@ -2840,6 +2840,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debugAuto => 'auto';
 
   @override
+  String get debugSettings => 'Debug Settings';
+
+  @override
+  String get debugExportLogs => 'Export Logs';
+
+  @override
+  String get debugExportLogsDescription =>
+      'Export application logs and diagnostics for troubleshooting';
+
+  @override
   String wizardStepOf(int current, int total) {
     return 'Step $current of $total';
   }

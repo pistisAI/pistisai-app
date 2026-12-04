@@ -7,6 +7,7 @@ import 'pricing_screen.dart';
 import '../avatar/avatar_customization_screen.dart';
 import '../desktop/file_operations_screen.dart';
 import '../avatar/achievements_screen.dart';
+import 'debug_settings_screen.dart';
 
 // Individual category screens
 import 'general_settings_screen.dart';
@@ -242,6 +243,18 @@ final settingsRoutes = [
       return MaterialPage(
         key: state.pageKey,
         child: const LLMProviderSettingsScreen(),
+      );
+    },
+  ),
+
+  GoRoute(
+    path: '/settings/debug',
+    name: 'settings-debug',
+    pageBuilder: (context, state) {
+      AppConfig.verboseLog('[Router] Building DebugSettingsScreen');
+      return MaterialPage(
+        key: state.pageKey,
+        child: const DebugSettingsScreen(),
       );
     },
   ),

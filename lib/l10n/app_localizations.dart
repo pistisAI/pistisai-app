@@ -4964,6 +4964,24 @@ abstract class AppLocalizations {
   /// **'auto'**
   String get debugAuto;
 
+  /// No description provided for @debugSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug Settings'**
+  String get debugSettings;
+
+  /// No description provided for @debugExportLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Logs'**
+  String get debugExportLogs;
+
+  /// No description provided for @debugExportLogsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Export application logs and diagnostics for troubleshooting'**
+  String get debugExportLogsDescription;
+
   /// No description provided for @wizardStepOf.
   ///
   /// In en, this message translates to:

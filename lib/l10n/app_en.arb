@@ -1777,6 +1777,9 @@
     }
   },
   "debugAuto": "auto",
+  "debugSettings": "Debug Settings",
+  "debugExportLogs": "Export Logs",
+  "debugExportLogsDescription": "Export application logs and diagnostics for troubleshooting",
   "wizardStepOf": "Step {current} of {total}",
   "@wizardStepOf": {
     "placeholders": {
