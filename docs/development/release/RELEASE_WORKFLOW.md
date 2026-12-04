@@ -95,20 +95,42 @@ git status
 
 ### Step 4: Create GitHub Release
 
+> **Release gate:** the release may not be tagged (and `create_github_release.sh`
+> will refuse to publish) until the three Tier B workflows are green on the
+> tag's commit. Tier B workflows are intentionally off every-PR CI and live on
+> nightly + release-tag triggers only:
+>
+> - `.github/workflows/desktop-e2e.yml` — J6, ~25 min cold-cache.
+> - `.github/workflows/visual-regression-device.yml` — device visual leg, ~25 min.
+> - `.github/workflows/acceptance-real-hermes.yml` — real-Hermes acceptance legs.
+>
+> Verify before tagging (one line per workflow, status success):
+>
+> ```bash
+> gh run list --commit <sha> --workflow desktop-e2e.yml
+> gh run list --commit <sha> --workflow visual-regression-device.yml
+> gh run list --commit <sha> --workflow acceptance-real-hermes.yml
+> ```
+>
+> Or, equivalently, run the bundled verifier (it polls for up to 25 min and
+> exits 0 only when all three are green):
+>
+> ```bash
+> scripts/release/verify_tier_b.sh <tag-commit-sha>
+> ```
+>
+> `create_github_release.sh` calls this verifier by default. It refuses to
+> push the tag, create the GitHub release, or upload assets unless the gate
+> is green. To override (you almost never want this) pass `--skip-tier-b`.
+
 1. **Create Release via GitHub CLI**:
 
    ```bash
-   # Create draft release
-   gh release create v1.5.60 --draft --title "Pistisai v1.5.60 - [Feature Name]" --notes-file release-notes.md
-   
-   # Or create release directly
-   gh release create v1.5.60 --title "Pistisai v1.5.60 - [Feature Name]" --notes "Release notes here"
-   ```
-
-2. **Get Release ID** (if using API):
-
-   ```bash
-   gh api repos/Pistisai/pistisai-app/releases/latest | jq '.id'
+   # scripts/release/create_github_release.sh will:
+   #   1. resolve the commit the tag will point at
+   #   2. wait for the three Tier B workflows to be green on that commit
+   #   3. push the tag and create the GitHub release with the assets
+   ./scripts/release/create_github_release.sh
    ```
 
 ### Step 5: Upload Assets to GitHub Release
@@ -254,6 +276,10 @@ gh run list --workflow=deploy-web.yml --limit 5
 - [ ] Version numbers consistent
 - [ ] Build artifacts verified
 - [ ] GitHub CLI authenticated
+- [ ] **Tier B release gate green on the tag's commit** —
+      `scripts/release/verify_tier_b.sh <tag-commit-sha>` exits 0
+      (the three Tier B workflows each report at least one run with
+      `status: success` on `<sha>`). See Step 4 above.
 
 ### Release Checklist
 
