@@ -29,6 +29,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The window size that overflowed on first launch (#1225).
 const Size _window = Size(1280, 692);
 
+/// Sizes called out in the #1225 acceptance criteria: wizard content must
+/// fit without horizontal clipping at the desktop default (1280x720), the
+/// mid-tier (1024x768), and the compact (900x600) windows.
+const Map<String, Size> _acceptanceSizes = <String, Size>{
+  '1280x720': Size(1280, 720),
+  '1024x768': Size(1024, 768),
+  '900x600': Size(900, 600),
+};
+
 /// A deterministic hardware service so the local-model row always renders the
 /// same "unknown, no harness" state a fresh install shows — never the real
 /// (and machine-dependent) probe result.
@@ -84,8 +93,12 @@ void main() {
     }
   }
 
-  Future<void> pumpWizard(WidgetTester tester, SetupWizardService wizard) async {
-    tester.view.physicalSize = _window;
+  Future<void> pumpWizard(
+    WidgetTester tester,
+    SetupWizardService wizard, {
+    Size size = _window,
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -152,4 +165,71 @@ void main() {
       matchesGoldenFile('goldens/wizard_welcome_local_model_row_1280x692.png'),
     );
   });
+
+  // #1225 acceptance: wizard fits without horizontal clipping at the
+  // desktop default (1280x720), the mid-tier (1024x768), and the compact
+  // (900x600) windows. The action buttons live outside the wizard page, so
+  // vertical scrolling inside the step never hides Back/Next.
+  for (final entry in _acceptanceSizes.entries) {
+    final label = entry.key;
+    final size = entry.value;
+
+    testWidgets('welcome step fits $label without horizontal clipping (top)',
+        (tester) async {
+      registerHardwareService();
+      addTearDown(unregisterHardwareService);
+
+      await pumpWizard(tester, newWizard(), size: size);
+
+      // No overflow exceptions (#1225) and title reachable at this size.
+      expect(tester.takeException(), isNull,
+          reason: 'Welcome step must not overflow at $label');
+      expect(find.text('Welcome to Pistisai'), findsOneWidget,
+          reason: 'Title must be reachable at $label');
+
+      await expectLater(
+        find.byType(SetupWizardScreen),
+        matchesGoldenFile(
+            'goldens/wizard_welcome_top_$label.png'),
+      );
+    });
+
+    testWidgets(
+        'local-model row reaches the visible viewport at $label (scrolled)',
+        (tester) async {
+      registerHardwareService();
+      addTearDown(unregisterHardwareService);
+
+      await pumpWizard(tester, newWizard(), size: size);
+
+      // The local-model row is the block that overflowed on first launch
+      // (#1225). Scroll it into view, then snapshot the whole window. The
+      // navigation row lives outside the scroll area, so Back/Next stay
+      // reachable at every acceptance size.
+      final vertical = find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.byType(LocalModelCapabilityCard),
+        300,
+        scrollable: vertical,
+        maxScrolls: 50,
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull,
+          reason: 'Welcome step must not overflow at $label');
+      expect(find.byType(LocalModelCapabilityCard), findsOneWidget,
+          reason: 'Local-model row must be reachable at $label');
+
+      await expectLater(
+        find.byType(SetupWizardScreen),
+        matchesGoldenFile(
+            'goldens/wizard_welcome_local_model_row_$label.png'),
+      );
+    });
+  }
 }
