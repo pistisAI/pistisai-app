@@ -1,34 +1,32 @@
 name: "🖥️ Visual Regression (device-level)"
 
-# Non-blocking device-level counterpart to `.github/workflows/visual-regression.yml`.
+# Device-level counterpart to `.github/workflows/visual-regression.yml`.
 #
-# Same two goldens as the widget leg (the first-launch wizard at 1280x692),
-# but exercised on the real Linux desktop embedder (`flutter test -d linux`
-# under xvfb) instead of the headless `flutter test` widget surface. The
-# widget leg is the PR gate — this one is here so regressions that only
-# surface on the real embedder (native plugin init, font rasterisation, window
-# chrome) still get caught on every PR, but a flaky cold-cache build can no
-# longer hold a PR hostage.
+# Same two screens as the widget leg (the first-launch wizard at 1280x692),
+# but rendered on the real Linux desktop embedder (`flutter test -d linux`
+# under xvfb) instead of the headless widget surface. The app sets no
+# `fontFamily` and relies on the platform default font, so the embedder
+# resolves fonts through fontconfig — different glyphs from the headless
+# widget leg, which is exactly what this leg exists to cover.
 #
-# Why this is not the gate: in PR #1428 the previous single workflow hung at
-# 45m18s because the cold-cache Linux desktop build plus the sentry-native
-# compile can take longer than the gate's budget on a fresh runner, and
-# `flutter test integration_test/ -d linux` has no good way to fail fast on
-# a runner whose Linux desktop device does not appear. Splitting it here means
-# the device run gets its own budget and its own failure path, and the widget
-# gate stays short and deterministic.
+# **These goldens are captured on this runner, not on a developer machine.**
+# A golden produced anywhere else disagrees with this environment by a few
+# percent of pixels across every line of text while the layout is identical
+# (measured: 6.47%, 57276px, row-profile correlation 0.998). If the render
+# legitimately changes, replace the PNGs with the `failures/*_testImage.png`
+# that this job uploads — that file *is* this environment's render.
 #
 # Triggers: nightly canary (schedule, 03:05 UTC) and the release tag
 # (push: tags: v*). workflow_dispatch remains for ad-hoc runs. There is no
-# `pull_request` trigger: the widget leg in visual-regression.yml is the
-# PR gate; this Tier B workflow is the release gate and the nightly
-# canary. The release process must verify this workflow (plus the two other
-# Tier B workflows) is green on the tag's commit before declaring the
-# release — see docs/development/release/RELEASE_WORKFLOW.md.
+# `pull_request` trigger: this is a Tier B gate, and heavy checks gate the
+# release rather than every PR (owner decision, 2026-12-04). The release
+# process must verify this workflow (plus the two other Tier B workflows) is
+# green on the tag's commit before declaring the release — see
+# docs/development/release/RELEASE_WORKFLOW.md and scripts/release/verify_tier_b.sh.
 #
-# `continue-on-error: true` on the test step means a red run here does not
-# turn the workflow red; the result is reported as a job annotation and the
-# artifacts (goldens, actual renders, failures/ diffs) still upload.
+# A failure here fails the job. It used to be `continue-on-error: true`, which
+# meant the workflow reported success for months while every run's test step
+# was red — a gate that could never fail is not a gate.
 
 on:
   schedule:
@@ -50,9 +48,6 @@ jobs:
     name: "Device-level visual test (Linux, xvfb)"
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    # This whole workflow is informational; a failure here must not turn the
-    # check red. The widget leg in visual-regression.yml is the gate.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
@@ -95,7 +90,6 @@ jobs:
       # step can take a while on a cold cache (first-time Linux desktop build
       # + sentry-native from source); budget for it, do not panic if it does.
       - name: Device-level visual test under xvfb
-        continue-on-error: true
         run: |
           xvfb-run -a flutter test integration_test/visual/wizard_visual_test.dart \
             -d linux \
@@ -114,18 +108,3 @@ jobs:
             integration_test/visual/goldens/
             integration_test/visual/failures/
             integration_test/goldens/actual/
-
-      # Always end green: a red device run is informational, not a gate.
-      # `job.status` is a runner-side context, not user input — still routed
-      # through env: so the shell never sees a `${{ }}` interpolation.
-      - name: Mark informational outcome
-        if: always()
-        env:
-          JOB_STATUS: ${{ job.status }}
-        run: |
-          if [ "${JOB_STATUS}" = "success" ]; then
-            echo "Device-level visual test passed."
-          else
-            echo "Device-level visual test did not pass (${JOB_STATUS}); see artifacts. The widget gate in visual-regression.yml is the real PR gate."
-          fi
-          exit 0
