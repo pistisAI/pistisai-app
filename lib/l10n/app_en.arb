@@ -3617,6 +3617,21 @@
       }
     }
   },
+  "knowledgeSourceLineWithPage": "[{n}] {file}, p. {page}",
+  "@knowledgeSourceLineWithPage": {
+    "description": "Citation line for a passage that comes from a paginated source (a PDF); replaces the character-range form.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "file": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "knowledgeSourceCited": "cited in the reply",
   "knowledgeSourceNotCited": "sent, not cited",
   "knowledgeUnknownMarkers": "The reply mentions {markers}, which were not among the passages sent.",

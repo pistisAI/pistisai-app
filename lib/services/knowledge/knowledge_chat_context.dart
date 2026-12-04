@@ -25,6 +25,7 @@ class KnowledgeSource {
     required this.fileName,
     required this.startOffset,
     required this.endOffset,
+    this.pageNumber,
   });
 
   factory KnowledgeSource.fromJson(Map<dynamic, dynamic> json) =>
@@ -33,6 +34,7 @@ class KnowledgeSource {
         fileName: json['file'] as String,
         startOffset: json['start'] as int,
         endOffset: json['end'] as int,
+        pageNumber: json['page'] as int?,
       );
 
   /// The `[n]` marker the agent was told to cite.
@@ -43,11 +45,17 @@ class KnowledgeSource {
   final int startOffset;
   final int endOffset;
 
+  /// Page in the source document the passage comes from, when the source has
+  /// pages (a PDF). Null for sources without pages (text, markdown). Older
+  /// metadata predates this field, so a missing JSON key reads back as null.
+  final int? pageNumber;
+
   Map<String, Object> toJson() => {
         'n': number,
         'file': fileName,
         'start': startOffset,
         'end': endOffset,
+        if (pageNumber case int p) 'page': p,
       };
 }
 
@@ -150,6 +158,7 @@ class KnowledgeChatContext {
         fileName: fileNameOf(hit.filePath),
         startOffset: hit.startOffset,
         endOffset: end,
+        pageNumber: hit.pageNumber,
       );
       sources.add(source);
       passages

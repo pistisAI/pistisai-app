@@ -5362,6 +5362,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String knowledgeSourceLineWithPage(int n, String file, int page) {
+    return '[$n] $file, p. $page';
+  }
+
+  @override
   String get knowledgeSourceCited => 'cited in the reply';
 
   @override

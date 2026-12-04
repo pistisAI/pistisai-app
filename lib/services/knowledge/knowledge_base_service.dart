@@ -527,6 +527,28 @@ class KnowledgeBaseService {
       }
       final spans = chunk(text,
           maxChars: limits.chunkChars, overlap: limits.chunkOverlapChars);
+      // Map every character offset in the joined text back to its PDF page
+      // (#1427). The chunker works on concatenated text, so chunk index is
+      // not a page index: for each chunk we look up the page its midpoint
+      // sits on. That survives the overlap region at page boundaries, so a
+      // chunk whose text is on page 2 is cited as page 2 even when the
+      // chunk's start overlaps the tail of page 1.
+      final pageStarts = <int>[];
+      var joinedCursor = 0;
+      for (final page in pageTexts) {
+        pageStarts.add(joinedCursor);
+        joinedCursor += page.text.length + 2; // '\n\n' between pages
+      }
+      int? pageFor(int start, int end) {
+        if (pageStarts.isEmpty) return null;
+        final mid = (start + end) ~/ 2;
+        var idx = 0;
+        for (var p = 0; p < pageStarts.length; p++) {
+          if (pageStarts[p] <= mid) idx = p;
+        }
+        return pageTexts[idx].pageNumber;
+      }
+
       final rows = <KnowledgeChunksCompanion>[];
       for (var i = 0; i < spans.length; i++) {
         final s = spans[i];
@@ -549,7 +571,7 @@ class KnowledgeBaseService {
           chunkText: piece,
           embedding: Value(vector == null ? null : jsonEncode(vector)),
           embeddingModel: Value(vector == null ? null : client?.model),
-          pageNumber: Value(pageTexts.isEmpty ? null : pageTexts[i].pageNumber),
+          pageNumber: Value(pageFor(s.start, s.end)),
         ));
       }
       await _brain.transaction(() async {

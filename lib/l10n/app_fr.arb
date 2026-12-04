@@ -1561,6 +1561,7 @@
   "knowledgeUseDocumentsSaveFailed": "Le r\u00e9glage n'a pas pu \u00eatre enregistr\u00e9.",
   "knowledgeSourcesTitle": "Sources envoy\u00e9es avec ce message",
   "knowledgeSourceLine": "[{n}] {file}, caract\u00e8res {start}-{end}",
+  "knowledgeSourceLineWithPage": "[{n}] {file}, p. {page}",
   "knowledgeSourceCited": "cit\u00e9e dans la r\u00e9ponse",
   "knowledgeSourceNotCited": "envoy\u00e9e, non cit\u00e9e",
   "knowledgeUnknownMarkers": "La r\u00e9ponse mentionne {markers}, qui ne faisaient pas partie des passages envoy\u00e9s.",
