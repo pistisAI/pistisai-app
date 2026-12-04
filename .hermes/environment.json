@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "recipe": {
+    "name": "Flutter desktop + Node API backend",
+    "kind": "flutter",
+    "bootstrap": [
+      "flutter pub get",
+      "npm --prefix services/api-backend install --no-audit --no-fund"
+    ],
+    "build": [],
+    "test": [
+      "flutter analyze lib/",
+      "bash scripts/ci/flutter_security_basic_tests.sh",
+      "npm --prefix services/api-backend run test:ci:security"
+    ],
+    "start": null,
+    "port": null,
+    "readinessPath": null,
+    "evidence": [
+      "Repo root package.json wraps the Node API backend in services/api-backend",
+      "App client is Flutter (lib/, integration_test/, pubspec.yaml)",
+      "Flutter test gate is scripts/ci/flutter_security_basic_tests.sh",
+      "Backend CI test command is test:ci:security in services/api-backend/package.json"
+    ]
+  },
+  "updatedAt": "2026-12-04T12:28:00Z"
+}
