@@ -4,14 +4,12 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pistisai/services/hermes/hermes_pin.dart';
 
-const String _commit =
-    'a6d60eda2aa6d0bf59189a79647ca8e35600a141';
-
 Map<String, Object?> _manifest({String version = '0.23.6'}) =>
     <String, Object?>{
       'package': 'hermes-agent',
       'version': version,
-      'commit': _commit,
+      'tag': 'v$version',
+      'channel': 'stable',
       'source':
           'https://github.com/NousResearch/hermes-agent/releases/tag/v$version',
       'python': <String, Object?>{'min': '3.11', 'maxExclusive': '3.14'},
@@ -33,7 +31,7 @@ void main() {
         );
         expect(pin.version, onDisk.version);
         expect(pin.package, 'hermes-agent');
-        expect(pin.commit, hasLength(40));
+        expect(pin.channel, anyOf('stable', 'main'));
         expect(
           pin.source,
           contains('github.com/NousResearch/hermes-agent/releases'),
@@ -49,8 +47,8 @@ void main() {
       final pin = HermesPin.fromJson(_manifest());
       expect(pin.package, 'hermes-agent');
       expect(pin.version, '0.23.6');
-      expect(pin.commit, _commit);
       expect(pin.tag, 'v0.23.6');
+      expect(pin.channel, 'stable');
       expect(pin.repoUrl, 'https://github.com/NousResearch/hermes-agent');
       expect(pin.source, contains('releases/tag/v0.23.6'));
       expect(pin.pythonMin, '3.11');
@@ -68,10 +66,12 @@ void main() {
         () => HermesPin.fromJson(_manifest(version: 'latest')),
         throwsFormatException,
       );
-      final badCommit = _manifest()..['commit'] = 'abc';
-      expect(() => HermesPin.fromJson(badCommit), throwsFormatException);
-      final noCommit = _manifest()..remove('commit');
-      expect(() => HermesPin.fromJson(noCommit), throwsFormatException);
+      final badTag = _manifest()..['tag'] = '0.23.6';
+      expect(() => HermesPin.fromJson(badTag), throwsFormatException);
+      final noTag = _manifest()..remove('tag');
+      expect(() => HermesPin.fromJson(noTag), throwsFormatException);
+      final badChannel = _manifest()..['channel'] = 'nightly';
+      expect(() => HermesPin.fromJson(badChannel), throwsFormatException);
       expect(
         () => HermesPin.fromJsonString(jsonEncode(<int>[1])),
         throwsFormatException,

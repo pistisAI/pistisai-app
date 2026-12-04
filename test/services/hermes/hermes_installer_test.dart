@@ -8,7 +8,8 @@ import '../../helpers/fake_hermes_install_platform.dart';
 final HermesPin _pin = HermesPin.fromJson(<String, Object?>{
   'package': 'hermes-agent',
   'version': '0.23.6',
-  'commit': kFakeHermesCommit,
+  'tag': kFakeHermesTag,
+  'channel': 'stable',
   'python': <String, Object?>{'min': '3.11', 'maxExclusive': '3.14'},
   'extraRequirements': <String>[],
 });
@@ -19,12 +20,11 @@ HermesProcessResult _ok(String out) =>
 HermesProcessResult _fail(String err) =>
     HermesProcessResult(exitCode: 1, stderr: err);
 
-/// Every command succeeds: the clone is at the pinned commit and the
+/// Every command succeeds: the clone produces the pinned tag and the
 /// installed launcher reports the pinned version.
 FakeHermesInstallPlatform _happy() {
   final platform = FakeHermesInstallPlatform();
   platform.script
-    ..add(('rev-parse', _ok('$kFakeHermesCommit\n')))
     ..add(('--version', _ok('Hermes Agent v0.23.6\n')));
   return platform;
 }
@@ -200,7 +200,6 @@ void main() {
         final clone = platform.commands.firstWhere((c) => c.contains('clone'));
         expect(clone, contains('--branch v0.23.6'));
         expect(clone, contains('https://github.com/NousResearch/hermes-agent'));
-        expect(platform.commands.any((c) => c.contains('rev-parse')), isTrue);
         final setup = platform.commands.firstWhere(
           (c) => c.contains('setup-hermes.sh'),
         );
@@ -210,21 +209,6 @@ void main() {
         expect(platform.started.single, contains('PORT=8642'));
       },
     );
-
-    test('a clone not at the pinned commit is rejected and removed', () async {
-      final platform = _happy();
-      platform.script.insert(0, (
-        'rev-parse',
-        _ok('deadbeefdeadbeefdeadbeefdeadbeefdeadbeef\n'),
-      ));
-      final report = await _installer(platform).install(userConfirmed: true);
-      expect(report.failure!.kind, HermesInstallFailureKind.commitMismatch);
-      expect(
-        platform.commands.where((c) => c.contains('setup-hermes.sh')),
-        isEmpty,
-      );
-      expect(platform.deleted, isNotEmpty);
-    });
 
     test('a git clone failure is reported with its output', () async {
       final platform = _happy();

@@ -2,8 +2,9 @@
   "schema": 1,
   "package": "hermes-agent",
   "version": "0.23.6",
+  "tag": "v0.23.6",
+  "channel": "stable",
   "source": "https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6",
-  "commit": "a6d60eda2aa6d0bf59189a79647ca8e35600a141",
   "python": {
     "min": "3.11",
     "maxExclusive": "3.14"

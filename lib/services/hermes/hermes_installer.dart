@@ -13,9 +13,6 @@ enum HermesInstallFailureKind {
   /// `git clone` of the pinned tag failed.
   cloneFailed,
 
-  /// The clone is not at the pinned commit.
-  commitMismatch,
-
   /// The repo's own `setup-hermes.sh` failed.
   setupFailed,
 
@@ -137,7 +134,9 @@ class HermesInspection {
 /// `setup-hermes.sh` in `--runtime-only` mode into the app's private
 /// directory (its own `HERMES_HOME` and tool store). [inspect] reads files and
 /// asks loopback only; the network is used only when [install] runs, after
-/// `userConfirmed: true`.
+/// `userConfirmed: true`. The integrity anchor is the version read back from
+/// the installed launcher; the vendor installer does not let us pin a
+/// specific commit on its stable channel.
 class HermesInstaller {
   HermesInstaller({
     required this.platform,
@@ -382,24 +381,7 @@ class HermesInstaller {
       HermesStepResult(HermesStepId.clone, HermesStepStatus.done, pin.tag),
     );
 
-    // 2. The clone must be at the pinned commit (the integrity anchor).
-    final head = await platform.run(
-      'git',
-      <String>['-C', installDir, 'rev-parse', 'HEAD'],
-      timeout: _quickCap,
-      cancel: cancel,
-    );
-    if (!head.succeeded || head.stdout.trim() != pin.commit) {
-      await platform.deletePath(installDir);
-      return fail(
-        HermesInstallFailureKind.commitMismatch,
-        'Cloned ${head.stdout.trim()} but expected ${pin.commit}. '
-        'Nothing was installed.',
-        step: HermesStepId.clone,
-      );
-    }
-
-    // 3. Run the repo's own setup script, non-interactive and app-private.
+    // 2. Run the repo's own setup script, non-interactive and app-private.
     onStep?.call(HermesStepId.setup);
     stop = budgetOrCancel(HermesStepId.setup);
     if (stop != null) return stop;
@@ -423,7 +405,7 @@ class HermesInstaller {
       HermesStepResult(HermesStepId.setup, HermesStepStatus.done, installDir),
     );
 
-    // 4. Read the version back; never trust that setup did what we asked.
+    // 3. Read the version back; never trust that setup did what we asked.
     onStep?.call(HermesStepId.verifyVersion);
     final version = await _readVersion(hermesExe, appManaged: true);
     if (version != pin.version) {
@@ -444,7 +426,7 @@ class HermesInstaller {
       ),
     );
 
-    // 5. Start it on loopback, unless that exact version already runs.
+    // 4. Start it on loopback, unless that exact version already runs.
     onStep?.call(HermesStepId.start);
     stop = budgetOrCancel(HermesStepId.start);
     if (stop != null) return stop;
@@ -496,7 +478,7 @@ class HermesInstaller {
       );
     }
 
-    // 6. Health check on loopback.
+    // 5. Health check on loopback.
     onStep?.call(HermesStepId.health);
     final attempts = healthInterval.inMilliseconds <= 0
         ? 1

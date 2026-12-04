@@ -17,7 +17,8 @@ import '../../helpers/fake_hermes_install_platform.dart';
 final HermesPin _pin = HermesPin.fromJson(<String, Object?>{
   'package': 'hermes-agent',
   'version': '0.23.6',
-  'commit': kFakeHermesCommit,
+  'tag': kFakeHermesTag,
+  'channel': 'stable',
   'python': <String, Object?>{'min': '3.11', 'maxExclusive': '3.14'},
   'extraRequirements': <String>[],
 });
@@ -42,15 +43,10 @@ HermesInstaller _installer(
 
 FakeHermesInstallPlatform _platform() {
   final platform = FakeHermesInstallPlatform();
-  platform.script
-    ..add((
-      'rev-parse',
-      const HermesProcessResult(exitCode: 0, stdout: '$kFakeHermesCommit\n'),
-    ))
-    ..add((
-      '--version',
-      const HermesProcessResult(exitCode: 0, stdout: 'Hermes Agent v0.23.6\n'),
-    ));
+  platform.script.add((
+    '--version',
+    const HermesProcessResult(exitCode: 0, stdout: 'Hermes Agent v0.23.6\n'),
+  ));
   return platform;
 }
 

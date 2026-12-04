@@ -272,8 +272,6 @@ class _HermesInstallStepState extends State<HermesInstallStep> {
         return l10n.hermesFailUnsupported;
       case HermesInstallFailureKind.cloneFailed:
         return l10n.hermesFailClone;
-      case HermesInstallFailureKind.commitMismatch:
-        return l10n.hermesFailCommit;
       case HermesInstallFailureKind.setupFailed:
         return l10n.hermesFailSetup;
       case HermesInstallFailureKind.versionMismatch:

@@ -9703,12 +9703,6 @@ abstract class AppLocalizations {
   /// **'Hermes could not be downloaded from GitHub. Check your internet connection, then try again.'**
   String get hermesFailClone;
 
-  /// No description provided for @hermesFailCommit.
-  ///
-  /// In en, this message translates to:
-  /// **'The downloaded Hermes does not match the expected version. Nothing was installed.'**
-  String get hermesFailCommit;
-
   /// No description provided for @hermesFailSetup.
   ///
   /// In en, this message translates to:

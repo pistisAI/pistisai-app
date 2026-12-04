@@ -1,7 +1,6 @@
 import 'package:pistisai/services/hermes/hermes_install_platform.dart';
 
-const String kFakeHermesCommit =
-    'a6d60eda2aa6d0bf59189a79647ca8e35600a141';
+const String kFakeHermesTag = 'v0.23.6';
 
 /// Runs nothing on the machine: every command is answered by [script].
 class FakeHermesInstallPlatform implements HermesInstallPlatform {

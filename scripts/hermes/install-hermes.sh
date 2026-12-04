@@ -1,20 +1,27 @@
 #!/usr/bin/env bash
-# Install exactly the Hermes release the product supports, into a private
-# directory, via the real channel: a shallow git clone at the pinned tag, then
-# the repo's own setup-hermes.sh in --runtime-only mode (no interactive steps,
-# no .env edit, no launchers in ~/.local/bin).
+# Install exactly the Hermes version the product supports, by running the
+# vendor's official installer from https://hermes-agent.nousresearch.com/
+# install.sh. The vendor installer knows how to fetch uv, the Python
+# interpreter, the Python deps and the tool binaries (Chromium, cua-driver,
+# ...). We pin its channel and the install location, then verify the result
+# with `hermes --version`.
 #
-# The version, tag and commit all come from
-# assets/pistisai/hermes/supported-hermes.json. The commit hash is the
-# integrity anchor: the script refuses to run setup unless the clone is at it.
+# Layout under DIR:
+#   DIR/hermes-agent                  the checkout (the installer's --dir)
+#   DIR/hermes-agent/.hermes/bin/hermes   the launcher
+#   DIR/home                          HERMES_HOME (the installer's private HOME)
+#   DIR/tools                         HERMES_RUNTIME_DIR (the installer's tool store)
 #
-# Layout under DIR: DIR/hermes-agent (the clone), DIR/home (HERMES_HOME),
-# DIR/tools (HERMES_RUNTIME_DIR); the launcher is
-# DIR/hermes-agent/.hermes/bin/hermes.
+# Integrity anchor: the VERSION STRING read back from `hermes --version`.
+# The vendor installer installs the latest stable of its channel and does
+# not let us pin a commit hash, so the pin in supported-hermes.json is the
+# release number, not a git commit. After install, this script reads the
+# launcher, parses the version, and fails loudly if it does not equal the
+# pinned version. cua-driver (desktop control, J5) is also checked.
 #
 # Usage: scripts/hermes/install-hermes.sh --venv DIR [--verify-only]
-# Env:   HERMES_MANIFEST  alternative manifest path (used by CI to prove the
-#                         check fails on a version that differs from the pin)
+# Env:   HERMES_MANIFEST    alternative manifest path
+#        HERMES_INSTALL_URL override the installer URL (CI / mirror)
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -32,6 +39,8 @@ done
 [ -n "$dir" ] || { echo "--venv DIR is required" >&2; exit 2; }
 [ -f "$manifest" ] || { echo "manifest not found: $manifest" >&2; exit 1; }
 
+INSTALL_URL="${HERMES_INSTALL_URL:-https://hermes-agent.nousresearch.com/install.sh}"
+
 field() {
   python3 -I - "$manifest" "$1" <<'PY'
 import json, sys
@@ -44,14 +53,12 @@ PY
 
 package="$(field package)"
 version="$(field version)"
-commit="$(field commit)"
-tag="v$version"
-repo_url="https://github.com/NousResearch/hermes-agent"
+channel="$(field channel)"
 
 # Fail loudly on a malformed manifest before doing anything.
 : "${package:?manifest \"package\" is empty}"
 : "${version:?manifest \"version\" is empty}"
-: "${commit:?manifest \"commit\" is empty}"
+: "${channel:?manifest \"channel\" is empty}"
 
 install_dir="$dir/hermes-agent"
 launcher="$install_dir/.hermes/bin/hermes"
@@ -79,19 +86,66 @@ if [ "$verify_only" -eq 1 ]; then
   exit $?
 fi
 
-echo "Cloning $package $tag ($commit) from $repo_url"
-rm -rf "$install_dir"
-git clone --depth 1 --branch "$tag" "$repo_url" "$install_dir"
+# Fetch the installer to a tempfile first, so a network failure cannot
+# half-install the gateway or leave a corrupt clone behind. The installer is
+# only run after a clean download succeeded.
+tmp_installer="$(mktemp)"
+trap 'rm -f "$tmp_installer"' EXIT
 
-echo "Verifying the clone is at the pinned commit"
-if [ "$(git -C "$install_dir" rev-parse HEAD)" != "$commit" ]; then
-  echo "FAIL: cloned commit $(git -C "$install_dir" rev-parse HEAD) does not match $commit" >&2
-  rm -rf "$install_dir"
+echo "Downloading $INSTALL_URL"
+if ! curl -fsSL --connect-timeout 15 --max-time 600 \
+    -o "$tmp_installer" "$INSTALL_URL"; then
+  cat <<EOF >&2
+FAIL: cannot download the Hermes installer from $INSTALL_URL.
+  Check: internet connectivity, the URL, or the configured proxy.
+  Nothing was created at $install_dir; nothing to undo.
+  Re-run this script once the network issue is resolved.
+EOF
+  exit 1
+fi
+chmod +x "$tmp_installer"
+
+echo "Running the vendor installer (channel=$channel, dir=$install_dir)"
+if ! HERMES_HOME="$home" \
+     HERMES_RUNTIME_DIR="$tools" \
+     HERMES_INSTALL_CHANNEL="$channel" \
+     bash "$tmp_installer" \
+       --dir "$install_dir" \
+       --channel "$channel" \
+       --non-interactive; then
+  cat <<EOF >&2
+FAIL: the Hermes installer exited non-zero.
+  Full installer log: $home/logs/install.log
+  The installer is idempotent on a fresh --dir; re-run this script once the
+  cause in the log is fixed. Nothing else was started in the meantime.
+EOF
   exit 1
 fi
 
-echo "Running the repo's setup-hermes.sh --runtime-only into the app-private home"
-HERMES_HOME="$home" HERMES_RUNTIME_DIR="$tools" \
-  bash "$install_dir/setup-hermes.sh" --runtime-only
-
 verify_version
+
+# cua-driver is a desktop-control product requirement (J5). The vendor
+# installer places it as ``tools/cua-driver-VERSION-PLATFORM/cua-driver``
+# under HERMES_RUNTIME_DIR (the path varies with the cua-driver version and
+# the host architecture), so we glob for it rather than hard-code a version.
+# On a real Linux desktop libXi.so.6 is provided by the libxi6 (apt) / libXi
+# (dnf) system package and cua-driver installs cleanly. On a bare container
+# (CI, no GUI libs) cua-driver silently cannot be installed and the vendor
+# installer only logs a warning, so we re-check the result here and treat a
+# missing cua-driver as a fatal condition rather than letting the install
+# report "ready" with no desktop control.
+shopt -s nullglob
+cua_drivers=("$tools"/cua-driver-*/cua-driver)
+shopt -u nullglob
+if [ "${#cua_drivers[@]}" -eq 0 ]; then
+  cat <<EOF >&2
+FAIL: cua-driver is not installed under $tools (no cua-driver-*/cua-driver).
+  Desktop control (J5) needs cua-driver, and the Hermes install itself
+  succeeded, but the desktop driver could not be placed.
+  Fix on Debian/Ubuntu:   sudo apt-get install libxi6
+  Fix on Fedora/RHEL:     sudo dnf install libXi
+  Then install the driver:  $launcher pm install cua-driver
+EOF
+  exit 1
+fi
+echo "OK: cua-driver is present at ${cua_drivers[0]}"

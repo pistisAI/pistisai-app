@@ -5676,10 +5676,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hermes could not be downloaded from GitHub. Check your internet connection, then try again.';
 
   @override
-  String get hermesFailCommit =>
-      'The downloaded Hermes does not match the expected version. Nothing was installed.';
-
-  @override
   String get hermesFailSetup => 'Hermes dependencies could not be installed.';
 
   @override

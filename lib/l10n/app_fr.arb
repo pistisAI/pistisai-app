@@ -1758,7 +1758,6 @@
   "hermesReportNotReady": "Pas pr\u00eat.",
   "hermesFailUnsupported": "L'installation de Hermes est disponible uniquement dans l'application de bureau.",
   "hermesFailClone": "Hermes n'a pas pu \u00eatre t\u00e9l\u00e9charg\u00e9 depuis GitHub. V\u00e9rifiez votre connexion Internet, puis r\u00e9essayez.",
-  "hermesFailCommit": "Le Hermes t\u00e9l\u00e9charg\u00e9 ne correspond pas \u00e0 la version attendue. Rien n'a \u00e9t\u00e9 install\u00e9.",
   "hermesFailSetup": "Les d\u00e9pendances de Hermes n'ont pas pu \u00eatre install\u00e9es.",
   "hermesFailVersion": "Hermes n'est pas la version prise en charge {version}.",
   "@hermesFailVersion": {

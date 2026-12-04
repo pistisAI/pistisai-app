@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Check that the pinned Hermes release is not behind the newest GitHub release.
+"""Check that the pinned Hermes release is not behind the newest Hermes tag.
 
 Reads ``assets/pistisai/hermes/supported-hermes.json`` and compares its
-``version`` against the newest release on github.com/NousResearch/hermes-agent.
-Exits non-zero (with a clear message) when the pin is behind, so a scheduled
-workflow can fail and open an issue.
+``version`` against the newest ``vX.Y.Z`` tag in
+github.com/NousResearch/hermes-agent. Exits non-zero (with a clear message)
+when the pin is behind, so a scheduled workflow can fail and open an issue.
 
-Offline-testable: pass ``--latest TAG`` (or ``--latest-from FILE`` with a
-GitHub API release JSON document) to skip the network call. ``--self-test``
-runs the comparison assertions and exits 0.
+Tags are filtered to ``vX.Y.Z`` semver tags only: the repository also carries
+date-based tags (``v2026.M.D``) and canary build tags which are not Hermes
+release versions, so they would always make any semver pin look "behind" if
+included.
+
+Offline-testable: pass ``--latest TAG`` to skip the network call.
+``--self-test`` runs the comparison assertions and exits 0.
 
 Usage:
   scripts/hermes/check_pin_freshness.py                 # live GitHub API
@@ -27,9 +31,13 @@ import urllib.request
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-GITHUB_API = (
-    "https://api.github.com/repos/NousResearch/hermes-agent/releases/latest"
+GITHUB_TAGS_API = (
+    "https://api.github.com/repos/NousResearch/hermes-agent/tags"
 )
+# Hermes version tags are `vX.Y.Z` (one- or two-digit major, never four).
+# The same repo also carries date stamps `vYYYY.M.D`, which we exclude so a
+# real Hermes release number cannot be beaten by a date stamp.
+SEMVER_TAG_RE = re.compile(r"^v(\d{1,2}(?:\.\d+){1,3})$")
 
 
 def parse_version(tag: str) -> tuple[int, ...] | None:
@@ -61,19 +69,64 @@ def read_pin_version(manifest_path: Path) -> str:
     return version
 
 
-def latest_tag_from(release: dict) -> str:
-    tag = release.get("tag_name")
-    if not isinstance(tag, str) or not tag:
-        raise ValueError("GitHub release JSON has no 'tag_name'")
-    return tag
+def fetch_tags() -> list[dict]:
+    """Every ``vX.Y.Z`` semver tag in the repo, across GitHub's pagination.
+
+    The default ``/tags`` page is 30 entries sorted newest-first, and the
+    first page is dominated by date and canary tags, so a real Hermes release
+    may not appear on it. Walk the ``Link: rel="next"`` header until exhausted
+    and keep the semver entries only.
+    """
+    tags: list[dict] = []
+    url: str | None = GITHUB_TAGS_API + "?per_page=100"
+    while url is not None:
+        request = urllib.request.Request(
+            url, headers={"Accept": "application/vnd.github+json"}
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            page = json.loads(response.read().decode())
+            link = response.headers.get("Link", "")
+        for entry in page:
+            if not isinstance(entry, dict):
+                continue
+            name = entry.get("name")
+            if isinstance(name, str) and SEMVER_TAG_RE.match(name):
+                tags.append(entry)
+        url = _next_link(link)
+    return tags
 
 
-def fetch_latest_release() -> dict:
-    request = urllib.request.Request(
-        GITHUB_API, headers={"Accept": "application/vnd.github+json"}
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.loads(response.read().decode())
+def _next_link(header: str) -> str | None:
+    """Parse the ``rel="next"`` URL out of a GitHub ``Link`` header, if any."""
+    if not header:
+        return None
+    for part in header.split(","):
+        section = part.split(";")
+        if len(section) < 2:
+            continue
+        if 'rel="next"' not in section[1]:
+            continue
+        url = section[0].strip().lstrip("<").rstrip(">")
+        return url
+    return None
+
+
+def newest_semver_tag(tags: list[dict]) -> str | None:
+    """Highest ``vX.Y.Z`` tag in the (typically newest-first) tag list."""
+    best: tuple[int, ...] | None = None
+    best_name: str | None = None
+    for entry in tags:
+        name = entry.get("name")
+        if not isinstance(name, str):
+            continue
+        match = SEMVER_TAG_RE.match(name)
+        if not match:
+            continue
+        parts = tuple(int(p) for p in match.group(1).split("."))
+        if best is None or parts > best:
+            best = parts
+            best_name = name
+    return best_name
 
 
 def self_test() -> None:
@@ -85,6 +138,16 @@ def self_test() -> None:
     assert compare_versions("0.23.6", "0.23.6") == 0
     assert compare_versions("v0.23.6", "0.23.6") == 0
     assert compare_versions("0.24.0", "0.23.6") > 0
+    # newest_semver_tag ignores date and canary tags.
+    fake_tags = [
+        {"name": "v2026.9.24"},
+        {"name": "v0.23.6"},
+        {"name": "v0.23.5"},
+        {"name": "canary.20261204T064749Z-v0.23.6"},
+        {"name": "abandoned-rc.1-v0.23.0"},
+    ]
+    assert newest_semver_tag(fake_tags) == "v0.23.6"
+    assert newest_semver_tag([{"name": "v2026.9.24"}]) is None
 
 
 def main(argv: list[str]) -> int:
@@ -98,9 +161,14 @@ def main(argv: list[str]) -> int:
         help="path to supported-hermes.json",
     )
     parser.add_argument("--self-test", action="store_true")
-    group = parser.add_mutually_exclusive_group()
-    group.add_argument("--latest", help="newest release tag (offline)")
-    group.add_argument("--latest-from", help="GitHub API release JSON file (offline)")
+    parser.add_argument(
+        "--latest",
+        help="newest semver tag (offline); skips the GitHub API call",
+    )
+    parser.add_argument(
+        "--tags-from",
+        help="GitHub API tag-list JSON file (offline); skips the network call",
+    )
     args = parser.parse_args(argv)
 
     if args.self_test:
@@ -109,26 +177,41 @@ def main(argv: list[str]) -> int:
         return 0
 
     pin = read_pin_version(Path(args.manifest))
-    if args.latest_from:
-        latest = latest_tag_from(
-            json.loads(Path(args.latest_from).read_text())
-        )
-    elif args.latest:
+    if args.latest:
         latest = args.latest
+        latest_source = f"--latest {latest}"
+    elif args.tags_from:
+        latest = newest_semver_tag(json.loads(Path(args.tags_from).read_text()))
+        latest_source = f"--tags-from {args.tags_from}"
+        if latest is None:
+            print(
+                f"FAIL: no vX.Y.Z semver tag found in {args.tags_from}",
+                file=sys.stderr,
+            )
+            return 1
     else:
-        latest = latest_tag_from(fetch_latest_release())
+        latest = newest_semver_tag(fetch_tags())
+        latest_source = "github.com/NousResearch/hermes-agent/tags"
+        if latest is None:
+            print(
+                "FAIL: no vX.Y.Z semver tag found at "
+                f"{latest_source}; cannot compare pin {pin}.",
+                file=sys.stderr,
+            )
+            return 1
 
+    print(f"newest semver tag at {latest_source}: {latest}")
     order = compare_versions(pin, latest)
     if order < 0:
         print(
-            f"FAIL: supported-Hermes pin {pin} is behind the newest GitHub "
-            f"release {latest}; update {args.manifest}",
+            f"FAIL: supported-Hermes pin {pin} is behind the newest semver "
+            f"tag {latest}; update {args.manifest}.",
             file=sys.stderr,
         )
         return 1
     print(
-        f"OK: supported-Hermes pin {pin} is not behind the newest GitHub "
-        f"release {latest}"
+        f"OK: supported-Hermes pin {pin} is not behind the newest semver "
+        f"tag {latest}."
     )
     return 0
 

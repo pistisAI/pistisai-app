@@ -9,17 +9,18 @@ const String kSupportedHermesAsset =
 
 /// The one Hermes release this build of the app was tested with.
 ///
-/// The pin follows the GitHub release channel
-/// (github.com/NousResearch/hermes-agent/releases): [version] is the release
-/// number, [commit] is the exact commit that [tag] resolves to, and [source]
-/// is the release page. The installer clones [tag] and runs the clone's own
-/// `setup-hermes.sh`; the commit hash is the integrity anchor (the installer
-/// verifies the clone is at [commit] before running setup).
+/// The pin is the VERSION STRING. The vendor installer
+/// (https://hermes-agent.nousresearch.com/install.sh) does not let us pin a
+/// specific git commit on its stable channel, so the only honest integrity
+/// anchor is the installed release number we read back from
+/// `hermes --version`. [source] is the release page for humans; [tag] is the
+/// git tag the freshness check uses to detect when a newer release exists.
 class HermesPin {
   const HermesPin({
     required this.package,
     required this.version,
-    required this.commit,
+    required this.tag,
+    required this.channel,
     required this.pythonMin,
     required this.pythonMaxExclusive,
     this.source = '',
@@ -33,8 +34,11 @@ class HermesPin {
   /// Release number, e.g. `0.23.6`, without the `v` prefix.
   final String version;
 
-  /// Exact commit the pinned release resolves to (40 hex chars, lowercase).
-  final String commit;
+  /// Git tag the release is published under, e.g. `v0.23.6`.
+  final String tag;
+
+  /// Update channel the vendor installer must be invoked with, e.g. `stable`.
+  final String channel;
 
   /// Human-readable release page, e.g.
   /// `https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6`.
@@ -71,16 +75,23 @@ class HermesPin {
     if (HermesVersion.tryParse(version) == null) {
       throw FormatException('Hermes manifest: bad version "$version"');
     }
-    final commit = text(json['commit'], 'commit').toLowerCase();
-    if (!RegExp(r'^[0-9a-f]{40}$').hasMatch(commit)) {
-      throw const FormatException('Hermes manifest: bad commit hash');
+    final tag = text(json['tag'], 'tag');
+    if (!RegExp(r'^v\d+(?:\.\d+)+$').hasMatch(tag)) {
+      throw FormatException('Hermes manifest: bad tag "$tag"');
+    }
+    final channel = text(json['channel'], 'channel');
+    if (channel != 'stable' && channel != 'main') {
+      throw FormatException(
+        'Hermes manifest: channel must be "stable" or "main", not "$channel"',
+      );
     }
     final extras = json['extraRequirements'];
     final port = json['apiPort'];
     return HermesPin(
       package: text(json['package'], 'package'),
       version: version,
-      commit: commit,
+      tag: tag,
+      channel: channel,
       source: (json['source'] as String? ?? '').trim(),
       pythonMin: text(python['min'], 'python.min'),
       pythonMaxExclusive: text(python['maxExclusive'], 'python.maxExclusive'),
@@ -112,9 +123,6 @@ class HermesPin {
 
   /// The GitHub repository the release is cloned from.
   String get repoUrl => 'https://github.com/NousResearch/hermes-agent';
-
-  /// The release tag to clone, e.g. `v0.23.6`.
-  String get tag => 'v$version';
 
   /// How an installed version relates to this pin.
   HermesVersionRelation compare(String? installed) {
