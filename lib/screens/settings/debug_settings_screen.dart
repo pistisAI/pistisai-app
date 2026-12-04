@@ -71,7 +71,7 @@ Locale: ${Platform.localeName}
       }
 
       final encoder = ZipEncoder();
-      final zipData = Uint8List.fromList(encoder.encode(archive) ?? <int>[]);
+      final zipData = Uint8List.fromList(encoder.encode(archive));
       
       // Save to documents directory
       final docsDir = await getApplicationDocumentsDirectory();

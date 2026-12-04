@@ -4,7 +4,6 @@ import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/screens/settings/debug_settings_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mockito/mockito.dart';
-import 'package:mockito/annotations.dart';
 
 class MockGoRouter extends Mock implements GoRouter {}
 

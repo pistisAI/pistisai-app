@@ -115,6 +115,8 @@ dependencies:
   record: ^7.1.1
   connectivity_plus: 7.0.0
   pdfrx_engine: 0.9.3
+  # Diagnostics log export (zip bundling) on the debug settings screen.
+  archive: ^4.5.2
 
 
 dev_dependencies:

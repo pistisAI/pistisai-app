@@ -831,6 +831,7 @@
   "debugNoneSelected": "Aucun",
   "debugModelsAvailable": "{count, plural, one{{count} mod\u00e8le disponible} other{{count} mod\u00e8les disponibles}}",
   "debugLastError": "Derni\u00e8re erreur : {error}",
+  "debugAuto": "automatique",
   "debugSettings": "Paramètres de débogage",
   "debugExportLogs": "Exporter les journaux",
   "debugExportLogsDescription": "Exporter les journaux d'application et les diagnostics pour le dépannage",
