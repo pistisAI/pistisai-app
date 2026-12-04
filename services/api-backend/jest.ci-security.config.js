@@ -63,6 +63,11 @@ export default {
     '**/test/api-backend/backup-status-1122.test.js',
     // #1122: backup status persists across restarts and records failures.
     '**/test/api-backend/backup-status-persistence-1122.test.js',
+    // #1433: backup scheduler interval and cleanup purge (newest verified
+    // must always be preserved; purge must still drop excess even when
+    // every backup is past the retention period).
+    '**/test/api-backend/backup-scheduler.test.js',
+    '**/test/api-backend/backup-cleanup-preserve-verified.test.js',
   ],
   testPathIgnorePatterns: [
     ...base.testPathIgnorePatterns,

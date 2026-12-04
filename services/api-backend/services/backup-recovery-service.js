@@ -96,6 +96,14 @@ function classifyBackupFailure(error) {
 const METADATA_FILE = 'backup-metadata.json';
 const METADATA_VERSION = 1;
 
+// Retention / limit units.
+// `retentionDays` and `maxBackups` are the only public knobs for the cleanup
+// policy; the millisecond and per-second conversions are defined here so the
+// service and the tests both compute against the same constants. Exporting
+// `MS_PER_DAY` lets the tests build "n days ago" dates without re-deriving
+// the conversion inline.
+export const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 /**
  * Backup and Recovery Service
  */
@@ -279,7 +287,11 @@ export class BackupRecoveryService {
       clearInterval(this._backupInterval);
     }
 
-    // Set up new backup interval
+    // Set up new backup interval. `intervalMinutes` is in minutes, so the
+    // raw interval stays in ms here. We do NOT clamp to a minimum: callers
+    // that pass very small values get very small intervals (the scheduler
+    // is for testing as well as production). Tests that want to wait
+    // short real time should use `jest.useFakeTimers()`.
     this._backupInterval = setInterval(async () => {
       try {
         logger.info('🕒 [BackupRecovery] Starting scheduled backup');
@@ -782,13 +794,21 @@ reasons.push('file_missing');
   }
 
   /**
-   * Delete a backup
+   * Delete a backup.
+   *
+   * Operates on the in-memory metadata map only — we deliberately do NOT
+   * call `_ensureLoaded` here. Loading the on-disk state mid-operation
+   * would resurrect records the caller had already discarded, and would
+   * let a stale disk file override the caller's intent. #1433 exposes
+   * that footgun: a cleanup that calls `deleteBackup` would otherwise
+   * pull in the previous test's persisted state and "preserve" a
+   * backup the test had already forgotten about.
+   *
    * @param {string} backupId - Backup ID
    * @returns {Promise<void>}
    */
   async deleteBackup(backupId) {
     try {
-      await this._ensureLoaded();
       const metadata = this.backupMetadata.get(backupId);
 
       if (!metadata) {
@@ -1011,7 +1031,18 @@ reasons.push('file_missing');
   }
 
   /**
-   * Cleanup old backups based on retention policy
+   * Cleanup old backups.
+   *
+   * Policy (per #1409, owner decision 2026-12-03):
+   *  - Retention is a promise: nothing older than `retentionDays` survives,
+   *    with exactly one exception.
+   *  - The newest VERIFIED backup is mandatory and is never deleted, even
+   *    when it is itself older than the retention period — that is the only
+   *    way a user is never left with zero backups.
+   *  - Inside the retention window we keep at most `maxBackups`, newest first.
+   *    `maxBackups` caps what survives within retention; it never extends a
+   *    backup's life past the retention the user set.
+   *
    * @private
    * @returns {Promise<void>}
    */
@@ -1021,59 +1052,42 @@ reasons.push('file_missing');
         (a, b) => new Date(b.startTime) - new Date(a.startTime),
       );
 
-      const now = Date.now();
-      const retentionMs = this.retentionDays * 24 * 60 * 60 * 1000;
-
-      // Find the newest verified backup
+      // Find the newest verified backup (mandatory keeper).
       const verifiedBackups = backups.filter(
         (backup) => backup.verified === true,
       );
       const newestVerified =
         verifiedBackups.length > 0 ? verifiedBackups[0] : null;
 
-      // Delete backups older than retention period, but always keep the newest verified backup
+      // Keepers: the newest backups still inside the retention window, capped
+      // at `maxBackups`, plus the newest verified one whatever its age.
+      // Nothing else survives — retention is a promise, not a preference.
+      const now = Date.now();
+      const retentionMs = this.retentionDays * MS_PER_DAY;
+      const toKeep = new Set();
       for (const backup of backups) {
-        const backupAge = now - new Date(backup.startTime).getTime();
-
-        // Skip the newest verified backup
-        if (
-          newestVerified &&
-          backup.backupId === newestVerified.backupId
-        ) {
-          continue;
+        if (toKeep.size >= this.maxBackups) {
+          break;
         }
+        if (now - new Date(backup.startTime).getTime() <= retentionMs) {
+          toKeep.add(backup.backupId);
+        }
+      }
+      if (newestVerified) {
+        toKeep.add(newestVerified.backupId);
+      }
 
-        if (backupAge > retentionMs) {
+      // Delete everything not in the keeper set.
+      for (const backup of backups) {
+        if (!toKeep.has(backup.backupId)) {
           await this.deleteBackup(backup.backupId);
         }
-      }
-
-      // Keep only max backups, but always keep the newest verified backup
-      const remainingBackups = Array.from(this.backupMetadata.values()).sort(
-        (a, b) => new Date(b.startTime) - new Date(a.startTime),
-      );
-
-      // If we have a newest verified backup, make sure it's not deleted
-      let verifiedBackupIndex = -1;
-      if (newestVerified) {
-        verifiedBackupIndex = remainingBackups.findIndex(
-          (b) => b.backupId === newestVerified.backupId,
-        );
-      }
-
-      // Delete excess backups, skipping the verified one
-      for (let i = this.maxBackups; i < remainingBackups.length; i++) {
-        // Skip the verified backup
-        if (i === verifiedBackupIndex) {
-          continue;
-        }
-        await this.deleteBackup(remainingBackups[i].backupId);
       }
 
       logger.debug('🧹 [BackupRecovery] Cleanup completed', {
         retentionDays: this.retentionDays,
         maxBackups: this.maxBackups,
-        remainingBackups: remainingBackups.length,
+        remainingBackups: this.backupMetadata.size,
       });
     } catch (error) {
       logger.error('🔴 [BackupRecovery] Cleanup failed', {
@@ -1117,10 +1131,22 @@ export function getBackupRecoveryService(options = {}) {
   return backupRecoveryService;
 }
 
+/**
+ * Reset the singleton instance (for testing).
+ *
+ * Tests reset between cases to avoid leaking `backupMetadata` between
+ * runs. Callers must also clean the on-disk metadata file under
+ * `backupDir`; this helper only forgets the in-process reference.
+ */
+export function resetBackupRecoveryService() {
+  backupRecoveryService = null;
+}
+
 // Export default
 export default {
   BackupRecoveryService,
   getBackupRecoveryService,
+  resetBackupRecoveryService,
   BackupType,
   BackupStatus,
   RecoveryStatus,
