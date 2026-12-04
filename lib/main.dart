@@ -36,6 +36,7 @@ import 'package:pistisai/services/approval_gate_service.dart';
 import 'package:pistisai/widgets/approval/approval_request_panel.dart';
 import 'package:pistisai/services/auto_update_service.dart';
 import 'package:pistisai/services/log_buffer_service.dart';
+import 'package:pistisai/services/logging/logging_manager.dart';
 import 'package:pistisai/services/theme_provider.dart';
 import 'package:pistisai/services/platform_detection_service.dart';
 import 'package:camera_desktop/camera_desktop.dart'
@@ -128,6 +129,13 @@ void main([List<String> args = const []]) async {
   // Immediate logging to verify Dart entry point is reached
   // Build trigger: force new release tag
   debugPrint('----- DART MAIN START ----- v1.0.0');
+
+  // Mirror the web log-buffer wrapper for desktop: forward every
+  // `debugPrint` into the rotating file via LoggingManager (#1421). The
+  // wrapper is dormant until the locator finishes initialising the manager,
+  // so early-startup prints are captured once the sink is live. No-op on web
+  // and on mobile where the rotating service never initialises.
+  _initializeDesktopDebugPrintSink();
 
   // Handle command-line arguments (OAuth callback URLs).
   // Only bail out early when an actual callback URL is present; ignore
@@ -272,6 +280,38 @@ void _initializeClientLogBuffer() {
       LogBufferService.instance.add(message);
     }
     originalDebugPrint(message, wrapWidth: wrapWidth);
+  };
+}
+
+/// Installs the desktop `debugPrint` sink that forwards every line into the
+/// rotating log file via [LoggingManager]. Mirrors [_initializeClientLogBuffer]
+/// (which does the same for the web log-buffer).
+///
+/// The wrapper is dormant on web and on platforms where the rotating service
+/// is not initialised (Android/iOS), so `debugPrint` continues to behave as
+/// before. On desktop it activates as soon as the service locator finishes
+/// initialising the manager during bootstrap.
+void _initializeDesktopDebugPrintSink() {
+  if (kIsWeb) {
+    return;
+  }
+
+  final originalDebugPrint = debugPrint;
+  debugPrint = (String? message, {int? wrapWidth}) {
+    originalDebugPrint(message, wrapWidth: wrapWidth);
+    if (message == null) {
+      return;
+    }
+    final manager = LoggingManager();
+    if (!manager.isFileLoggingActive) {
+      // Pre-bootstrap on desktop, or any time on Android/iOS: skip the
+      // file branch and keep the original stdout behaviour.
+      return;
+    }
+    // Best-effort, fire-and-forget: the rotating service flushes after every
+    // write and swallows its own I/O errors, so a slow disk never blocks the
+    // caller. Never await, never throw.
+    unawaited(manager.log('INFO', message));
   };
 }
 

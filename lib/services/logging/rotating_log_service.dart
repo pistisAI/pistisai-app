@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:path/path.dart' as path;
@@ -63,6 +64,18 @@ class RotatingLogService {
   IOSink? _logSink;
   int _currentFileSize = 0;
 
+  /// Tail of the write queue. Every [log] call chains onto the previous one
+  /// so concurrent writes — the new wiring from #1421 fires multiple
+  /// `unawaited(manager.log(...))` calls in quick succession from the
+  /// app-wide sink — never race on the underlying [IOSink] (`IOSink` is not
+  /// safe to write to from multiple Futures at the same time).
+  Future<void> _writeQueue = Future<void>.value();
+
+  /// True once [init] has successfully opened the current log file. The
+  /// app-wide sinks use this to skip the file branch on platforms where the
+  /// rotating service was deliberately not initialized.
+  bool get isReady => _logSink != null;
+
   /// Initializes the rotating log service.
   ///
   /// This sets up the log directory and opens the current log file.
@@ -91,43 +104,60 @@ class RotatingLogService {
   /// Writes a log entry to the current log file.
   ///
   /// If the current file exceeds [maxFileSize], the logs are rotated.
+  /// Concurrent calls are serialised via [_writeQueue] so the underlying
+  /// [IOSink] never sees overlapping writes.
   Future<void> log(String level, String message) async {
-    try {
-      final timestamp = DateTime.now().toIso8601String();
-      final logEntry = '[$timestamp] [$level] ${_redact(message)}\n';
-
-      if (_logSink == null) {
-        // ignore: avoid_print
-        print(logEntry.trim());
-        return;
+    // Chain onto the previous write so callers can fire-and-forget from the
+    // app-wide sink without racing on the IOSink. Swallow errors in the
+    // tail so one failed write never poisons the queue.
+    final completer = Completer<void>();
+    _writeQueue = _writeQueue.then((_) async {
+      try {
+        await _writeLogEntry(level, message);
+      } catch (_) {
+        // Silent failure to avoid infinite recursion.
+      } finally {
+        completer.complete();
       }
+    }).catchError((_) {
+      // The chained write itself threw; ignore so the queue stays healthy.
+    });
+    return completer.future;
+  }
 
-      _logSink!.write(logEntry);
-      await _logSink!.flush();
+  /// Writes a single entry (plus optional rotation) without re-entering the
+  /// queue. Called only from [log] above.
+  Future<void> _writeLogEntry(String level, String message) async {
+    final timestamp = DateTime.now().toIso8601String();
+    final logEntry = '[$timestamp] [$level] ${_redact(message)}\n';
 
-      _currentFileSize += logEntry.length;
+    if (_logSink == null) {
+      // ignore: avoid_print
+      print(logEntry.trim());
+      return;
+    }
 
-      if (_currentFileSize > maxFileSize) {
-        await _rotateLogs();
-      }
-    } catch (_) {
-      // Silent failure to avoid infinite recursion.
+    _logSink!.write(logEntry);
+    await _logSink!.flush();
+
+    _currentFileSize += logEntry.length;
+
+    if (_currentFileSize > maxFileSize) {
+      await _rotateLogs();
     }
   }
 
-  /// Writes the initialization line without triggering a rotation.
+  /// Writes the initialization line without triggering a rotation. Also
+  /// routed through [_writeQueue] so the init line does not race with a
+  /// subsequent log call.
   Future<void> _writeLog(String message) async {
-    try {
-      final timestamp = DateTime.now().toIso8601String();
-      final logEntry = '[$timestamp] [INFO] ${_redact(message)}\n';
+    final timestamp = DateTime.now().toIso8601String();
+    final logEntry = '[$timestamp] [INFO] ${_redact(message)}\n';
 
-      if (_logSink != null) {
-        _logSink!.write(logEntry);
-        await _logSink!.flush();
-        _currentFileSize += logEntry.length;
-      }
-    } catch (_) {
-      // Silent failure to avoid infinite recursion.
+    if (_logSink != null) {
+      _logSink!.write(logEntry);
+      await _logSink!.flush();
+      _currentFileSize += logEntry.length;
     }
   }
 
