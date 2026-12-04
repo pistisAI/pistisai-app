@@ -1,0 +1,79 @@
+name: "🎨 Visual Regression"
+
+# Cheap headless widget goldens of the first-launch wizard at the window size
+# that overflowed in #1225 (1280x692). Runs on `flutter test` — no display,
+# deterministic FlutterTest font, byte-stable across Linux runners.
+#
+# The device-level leg that previously hung at 45m18s (PR #1428) lives in
+# `.github/workflows/visual-regression-device.yml` and is non-blocking: it
+# exercises the same two goldens on the real Linux desktop embedder, but the
+# cold-cache build of the desktop bundle plus the first-boot sentry-native
+# compile can run longer than this PR gate's timeout, so it is no longer
+# required. The widget leg below is what actually catches the #1225 regression
+# (overflow exceptions + the local-model row off-screen).
+#
+# Any failure uploads the committed goldens and flutter's `failures/` diff
+# images so a visual regression is diagnosable from the artifact alone.
+
+on:
+  pull_request:
+    paths:
+      - "lib/**"
+      - "test/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "scripts/**"
+      - ".github/workflows/visual-regression.yml"
+      - ".github/workflows/visual-regression-device.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: visual-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual-regression:
+    name: "Visual regression (widget goldens)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: Prepare
+        run: |
+          flutter pub get
+          bash tool/brand.sh pistisai
+
+      # The sqlite3 build hook downloads its prebuilt SQLite library; restore
+      # the verified download instead of fetching it again (#1303).
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
+      # Cheap, headless, deterministic (FlutterTest font). This is the real
+      # gate: it asserts the wizard lays out cleanly at 1280x692 (catching
+      # #1225's overflow) and that the local-model row is reachable, then
+      # compares the two committed pixel goldens byte-for-byte.
+      - name: Widget golden guard (1280x692)
+        run: flutter test test/screens/onboarding/wizard_overflow_golden_test.dart
+
+      # Always archive the visual evidence: committed goldens and flutter's
+      # failures/ diff images.
+      - name: Upload goldens and diffs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: visual-regression-artifacts
+          if-no-files-found: ignore
+          path: |
+            test/screens/onboarding/goldens/
+            test/screens/onboarding/failures/

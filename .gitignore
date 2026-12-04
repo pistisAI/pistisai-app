@@ -36,6 +36,13 @@ out/
 .pub/
 flutter_build/
 
+# Golden test diff images (transient; LocalFileComparator writes these on a
+# mismatch). Goldens themselves are committed, their failure diffs are not.
+test/**/failures/
+integration_test/**/failures/
+integration_test/goldens/actual/
+
+
 # IDE
 .idea/
 .vscode/

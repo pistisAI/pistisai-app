@@ -1,0 +1,129 @@
+name: "🖥️ Visual Regression (device-level)"
+
+# Non-blocking device-level counterpart to `.github/workflows/visual-regression.yml`.
+#
+# Same two goldens as the widget leg (the first-launch wizard at 1280x692),
+# but exercised on the real Linux desktop embedder (`flutter test -d linux`
+# under xvfb) instead of the headless `flutter test` widget surface. The
+# widget leg is the PR gate — this one is here so regressions that only
+# surface on the real embedder (native plugin init, font rasterisation, window
+# chrome) still get caught on every PR, but a flaky cold-cache build can no
+# longer hold a PR hostage.
+#
+# Why this is not the gate: in PR #1428 the previous single workflow hung at
+# 45m18s because the cold-cache Linux desktop build plus the sentry-native
+# compile can take longer than the gate's budget on a fresh runner, and
+# `flutter test integration_test/ -d linux` has no good way to fail fast on
+# a runner whose Linux desktop device does not appear. Splitting it here means
+# the device run gets its own budget and its own failure path, and the widget
+# gate stays short and deterministic.
+#
+# `continue-on-error: true` on the test step means a red run here does not
+# turn the workflow red; the result is reported as a job annotation and the
+# artifacts (goldens, actual renders, failures/ diffs) still upload.
+
+on:
+  pull_request:
+    paths:
+      - "lib/**"
+      - "integration_test/**"
+      - "test/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "linux/**"
+      - "scripts/**"
+      - ".github/workflows/visual-regression.yml"
+      - ".github/workflows/visual-regression-device.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: visual-regression-device-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual-regression-device:
+    name: "Device-level visual test (Linux, xvfb)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # This whole workflow is informational; a failure here must not turn the
+    # check red. The widget leg in visual-regression.yml is the gate.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+
+      - name: Ensure cnativeapi native sources
+        shell: bash
+        run: bash scripts/ci/ensure_cnativeapi_sources.sh
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            clang cmake ninja-build pkg-config xvfb \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libayatana-appindicator3-dev libsecret-1-dev \
+            libcurl4-openssl-dev libnotify-dev libjsoncpp-dev \
+            libsqlite3-dev libgstreamer1.0-dev \
+            libgstreamer-plugins-base1.0-dev \
+            fonts-dejavu-core fonts-liberation fonts-noto-core
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: Prepare
+        run: |
+          flutter pub get
+          bash tool/brand.sh pistisai
+
+      # A transient egress error while the sqlite3 build hook downloads its
+      # prebuilt SQLite library fails the job, and the hook does not retry
+      # (#1303). Restore the verified download instead of fetching it again.
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
+      # Device-level: real desktop embedder under a virtual display, committed
+      # goldens compared via the LocalFileComparator the runner injects. This
+      # step can take a while on a cold cache (first-time Linux desktop build
+      # + sentry-native from source); budget for it, do not panic if it does.
+      - name: Device-level visual test under xvfb
+        continue-on-error: true
+        run: |
+          xvfb-run -a flutter test integration_test/visual/wizard_visual_test.dart \
+            -d linux \
+            --dart-define=BRAND=pistisai
+
+      # Always archive the visual evidence: committed goldens, the actual
+      # renders, and flutter's failures/ diff images. Whether the test step
+      # passed or failed, the artifact lands.
+      - name: Upload goldens and diffs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: visual-regression-device-artifacts
+          if-no-files-found: ignore
+          path: |
+            integration_test/visual/goldens/
+            integration_test/visual/failures/
+            integration_test/goldens/actual/
+
+      # Always end green: a red device run is informational, not a gate.
+      # `job.status` is a runner-side context, not user input — still routed
+      # through env: so the shell never sees a `${{ }}` interpolation.
+      - name: Mark informational outcome
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ "${JOB_STATUS}" = "success" ]; then
+            echo "Device-level visual test passed."
+          else
+            echo "Device-level visual test did not pass (${JOB_STATUS}); see artifacts. The widget gate in visual-regression.yml is the real PR gate."
+          fi
+          exit 0
