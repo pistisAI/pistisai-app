@@ -161,9 +161,16 @@ class KnowledgeChatContext {
         pageNumber: hit.pageNumber,
       );
       sources.add(source);
+      // The header is what the model reads. A page (PDF) is what the model is
+      // asked to cite, so when the source has one we name the page and drop the
+      // character range. A source without a page keeps the exact existing form
+      // so the seam the previous tests pin is unchanged (#1427).
+      final header = source.pageNumber != null
+          ? '[$n] ${source.fileName}, p. ${source.pageNumber}'
+          : '[$n] ${source.fileName}, '
+              'characters ${source.startOffset}-${source.endOffset}';
       passages
-        ..writeln('[$n] ${source.fileName}, '
-            'characters ${source.startOffset}-${source.endOffset}')
+        ..writeln(header)
         ..writeln(text)
         ..writeln();
     }
