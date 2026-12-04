@@ -4,15 +4,19 @@ name: "Triage against a real IMAP server"
 # GreenMail container on loopback, seeded over SMTP with test mails. This is a
 # throwaway server and account, not a live provider account. No secrets; the
 # credentials below are test values for the container only.
+#
+# This workflow is a required acceptance gate for journey J3 (#1334). It used
+# to be `paths:`-filtered, so it would never run on most PRs and therefore
+# could never satisfy branch protection. Now it runs on every PR, but the
+# heavy GreenMail job is gated by a first `changed` job that decides
+# relevance from the file diff. Irrelevant PRs finish green in well under
+# 60s (a small `ubuntu-24.04` runner that just diffs names); relevant PRs
+# (changes under lib/connectors/, the J3 test file, pubspec, or this
+# workflow) execute the real GreenMail-backed test against the throwaway
+# container exactly as before.
 
 on:
   pull_request:
-    paths:
-      - "lib/connectors/**"
-      - "test/connectors/triage/email_triage_real_imap_test.dart"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - ".github/workflows/triage-real-imap.yml"
   workflow_dispatch:
 
 concurrency:
@@ -23,8 +27,53 @@ permissions:
   contents: read
 
 jobs:
+  changed:
+    name: "Detect relevant changes"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      relevant: ${{ steps.check.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
+
+      - name: Decide relevance from the PR diff
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA:   ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "${BASE_SHA:-}" ]; then
+            changed="$(git diff --name-only "${BASE_SHA}...HEAD" || true)"
+          else
+            # workflow_dispatch (or anything else): there is no diff, so run
+            # the heavy job — the operator explicitly asked for it.
+            changed="__MANUAL__"
+          fi
+          echo "Changed files:"
+          printf '%s\n' "$changed"
+          patterns=(
+            '^lib/connectors/'
+            '^test/connectors/triage/email_triage_real_imap_test\.dart$'
+            '^pubspec\.yaml$'
+            '^pubspec\.lock$'
+            '^\.github/workflows/triage-real-imap\.yml$'
+          )
+          relevant="false"
+          for p in "${patterns[@]}"; do
+            if printf '%s\n' "$changed" | grep -Eq "$p"; then
+              relevant="true"
+              break
+            fi
+          done
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+
   triage-real-imap:
     name: "Triage vs real IMAP (GreenMail)"
+    needs: changed
+    if: needs.changed.outputs.relevant == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
