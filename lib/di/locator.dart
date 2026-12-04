@@ -108,6 +108,7 @@ import 'package:pistisai/services/popout/popout_manager.dart';
 import 'package:pistisai/services/auto_update_service.dart';
 import 'package:pistisai/services/logging/logging_manager.dart';
 import 'package:pistisai/services/logging_service.dart';
+import 'package:pistisai/utils/logger.dart';
 import 'package:pistisai/services/skill_service.dart';
 import 'package:pistisai/services/cron_service.dart';
 import 'package:pistisai/services/session_service.dart';
@@ -691,6 +692,10 @@ Future<void> setupCoreServices() async {
       final loggingManager = LoggingManager();
       await loggingManager.init();
       serviceLocator.registerSingleton<LoggingManager>(loggingManager);
+
+      // Route the app-wide appLogger into the rotating file so every
+      // existing `appLogger.*` call site (#1421) actually reaches disk.
+      appLogger.attachLoggingManager(loggingManager);
     }
 
     // Skill service — reads local Hermes skill files

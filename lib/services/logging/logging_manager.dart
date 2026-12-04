@@ -9,17 +9,56 @@ import 'package:pistisai/services/logging/rotating_log_service.dart';
 /// console logging.
 class LoggingManager {
   static final LoggingManager _instance = LoggingManager._internal();
-  
-  factory LoggingManager() => _instance;
-  
-  LoggingManager._internal();
 
-  final RotatingLogService _rotatingLogService = RotatingLogService();
+  factory LoggingManager() => _instance;
+
+  LoggingManager._internal()
+      : _rotatingLogService = RotatingLogService();
+
+  /// Test-only constructor: wire the manager to a pre-built rotating service
+  /// (typically pointing at a temp directory) so tests exercise real file I/O
+  /// without going through `path_provider`.
+  @visibleForTesting
+  LoggingManager.withRotatingService(RotatingLogService rotatingLogService)
+      : _rotatingLogService = rotatingLogService;
+
+  /// Test-only factory entry point so tests can build a manager against a
+  /// temp directory without needing a `LoggingManager.withRotatingService`
+  /// reference at the call site.
+  @visibleForTesting
+  static LoggingManager buildForTest(RotatingLogService rotatingLogService) =>
+      LoggingManager.withRotatingService(rotatingLogService);
+
+  final RotatingLogService _rotatingLogService;
+
+  /// Test-only accessor: returns the rotating service this manager forwards
+  /// writes to. Lets tests confirm the wiring targets the temp-dir service
+  /// they built instead of the production singleton.
+  @visibleForTesting
+  RotatingLogService get rotatingLogServiceForTesting => _rotatingLogService;
+
+  /// True when the underlying rotating service is initialized and accepting
+  /// writes on a real desktop build. The `appLogger` sink uses this to bail
+  /// out on web/mobile and on tests where no manager was attached yet.
+  bool get isFileLoggingActive => _rotatingLogService.isReady;
 
   /// Initializes the logging manager and underlying services.
   Future<void> init() async {
     if (!kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS)) {
       await _rotatingLogService.init();
+    }
+  }
+
+  /// Generic entry point used by the app-wide `LogOutput` sink — accepts the
+  /// level as a string so the sink does not have to know the per-level method
+  /// names. Mirrors the per-level helpers below for callers that already know
+  /// the level string.
+  Future<void> log(String level, String message) async {
+    // ignore: avoid_print
+    print('[$level] $message');
+
+    if (!kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS)) {
+      await _rotatingLogService.log(level, message);
     }
   }
 
