@@ -1,0 +1,52 @@
+name: "Hermes pin freshness"
+
+# Compares assets/pistisai/hermes/supported-hermes.json against the newest
+# Hermes release tag on github.com/NousResearch/hermes-agent. When the pin
+# falls behind, the job fails and opens an issue (deduped by title) so the
+# pin cannot silently go stale. The logic lives in
+# scripts/hermes/check_pin_freshness.py and is offline-testable with
+# --self-test, --latest, and --tags-from.
+#
+# The check tracks git tags (not PyPI, which froze at 0.19.0 and never moves)
+# filtered to `vX.Y.Z` semver entries so the date and canary tags in the same
+# repo do not make every semver pin look behind.
+
+on:
+  schedule:
+    - cron: "23 6 * * *" # Every day at 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  freshness:
+    name: "Pin is not behind the newest Hermes release tag"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: "Offline self-test of the comparison logic"
+        run: python3 scripts/hermes/check_pin_freshness.py --self-test
+
+      - name: "Compare the pin against the newest Hermes semver tag"
+        id: check
+        run: python3 scripts/hermes/check_pin_freshness.py
+
+      - name: "Open an issue when the pin is behind"
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          open_count="$(gh issue list --state open --json title \
+            --jq '[.[].title] | map(select(startswith("chore(hermes): supported-Hermes pin is behind"))) | length')"
+          if [ "${open_count:-0}" -gt 0 ]; then
+            echo "An issue is already open; nothing to do."
+          else
+            gh issue create \
+              --title "chore(hermes): supported-Hermes pin is behind the newest Hermes release tag" \
+              --body "The supported-Hermes pin in \`assets/pistisai/hermes/supported-hermes.json\` is behind the newest \`vX.Y.Z\` Hermes release tag at github.com/NousResearch/hermes-agent/tags. Run \`python3 scripts/hermes/check_pin_freshness.py\` for the detail, then open a PR to bump the pin."
+          fi

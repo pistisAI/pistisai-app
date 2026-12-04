@@ -7,21 +7,42 @@ import 'package:flutter/services.dart';
 const String kSupportedHermesAsset =
     'assets/pistisai/hermes/supported-hermes.json';
 
-/// The one Hermes release this build of the app supports.
+/// The one Hermes release this build of the app was tested with.
+///
+/// The pin is the VERSION STRING. The vendor installer
+/// (https://hermes-agent.nousresearch.com/install.sh) does not let us pin a
+/// specific git commit on its stable channel, so the only honest integrity
+/// anchor is the installed release number we read back from
+/// `hermes --version`. [source] is the release page for humans; [tag] is the
+/// git tag the freshness check uses to detect when a newer release exists.
 class HermesPin {
   const HermesPin({
     required this.package,
     required this.version,
+    required this.tag,
+    required this.channel,
     required this.pythonMin,
     required this.pythonMaxExclusive,
-    required this.wheelSha256,
+    this.source = '',
     this.extraRequirements = const <String>[],
     this.apiHost = '127.0.0.1',
     this.apiPort = 8642,
   });
 
   final String package;
+
+  /// Release number, e.g. `0.23.6`, without the `v` prefix.
   final String version;
+
+  /// Git tag the release is published under, e.g. `v0.23.6`.
+  final String tag;
+
+  /// Update channel the vendor installer must be invoked with, e.g. `stable`.
+  final String channel;
+
+  /// Human-readable release page, e.g.
+  /// `https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6`.
+  final String source;
 
   /// Lowest supported Python as `major.minor`.
   final String pythonMin;
@@ -29,10 +50,8 @@ class HermesPin {
   /// First Python that is not supported, as `major.minor`.
   final String pythonMaxExclusive;
 
-  /// SHA-256 of the pinned wheel, checked before anything is installed.
-  final String wheelSha256;
-
-  /// Extra pip requirements the gateway API server needs.
+  /// Extra pip requirements the gateway API server needs, beyond what Hermes
+  /// itself declares.
   final List<String> extraRequirements;
 
   final String apiHost;
@@ -56,18 +75,26 @@ class HermesPin {
     if (HermesVersion.tryParse(version) == null) {
       throw FormatException('Hermes manifest: bad version "$version"');
     }
-    final sha = text(json['wheelSha256'], 'wheelSha256').toLowerCase();
-    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) {
-      throw const FormatException('Hermes manifest: bad wheelSha256');
+    final tag = text(json['tag'], 'tag');
+    if (!RegExp(r'^v\d+(?:\.\d+)+$').hasMatch(tag)) {
+      throw FormatException('Hermes manifest: bad tag "$tag"');
+    }
+    final channel = text(json['channel'], 'channel');
+    if (channel != 'stable' && channel != 'main') {
+      throw FormatException(
+        'Hermes manifest: channel must be "stable" or "main", not "$channel"',
+      );
     }
     final extras = json['extraRequirements'];
     final port = json['apiPort'];
     return HermesPin(
       package: text(json['package'], 'package'),
       version: version,
+      tag: tag,
+      channel: channel,
+      source: (json['source'] as String? ?? '').trim(),
       pythonMin: text(python['min'], 'python.min'),
       pythonMaxExclusive: text(python['maxExclusive'], 'python.maxExclusive'),
-      wheelSha256: sha,
       extraRequirements: extras is List
           ? extras.whereType<String>().toList()
           : const [],
@@ -94,8 +121,8 @@ class HermesPin {
     return HermesPin.fromJsonString(source);
   }
 
-  /// `pip install` requirement for the pinned package.
-  String get requirement => '$package==$version';
+  /// The GitHub repository the release is cloned from.
+  String get repoUrl => 'https://github.com/NousResearch/hermes-agent';
 
   /// How an installed version relates to this pin.
   HermesVersionRelation compare(String? installed) {
@@ -130,7 +157,8 @@ enum HermesVersionRelation {
   /// Older than the supported version: offer an update.
   olderThanPin,
 
-  /// Newer than the supported version: not tested with this app.
+  /// Newer than the supported version: supported. A newer Hermes is the normal,
+  /// desired state, never a warning and never a downgrade.
   newerThanPin,
 }
 

@@ -1659,7 +1659,7 @@
   "adminMachineNotAvailable": "Non disponible dans cette version",
   "adminMachineNote": "Le nom reste sur cet appareil. Les adresses r\u00e9seau ne sont jamais affich\u00e9es.",
   "hermesInstallTitle": "Installer Hermes",
-  "hermesInstallIntro": "{product} fonctionne avec Hermes, l'agent qui s'ex\u00e9cute sur cet ordinateur. {product} prend en charge Hermes {version}. Le seul t\u00e9l\u00e9chargement est le paquet Hermes et les paquets Python dont il a besoin, depuis PyPI, et seulement apr\u00e8s votre clic sur Installer.",
+  "hermesInstallIntro": "{product} fonctionne avec Hermes, l'agent qui s'exécute sur cet ordinateur. {product} a été testé avec Hermes {version}. Une version plus récente fonctionne aussi. L'installation télécharge Hermes depuis sa version GitHub, et seulement après votre clic sur Installer.",
   "@hermesInstallIntro": {
     "placeholders": {
       "product": {
@@ -1673,7 +1673,7 @@
   "hermesInstallChecking": "Recherche de Hermes sur cet ordinateur\u2026",
   "hermesInstallUnsupported": "L'installation de Hermes est disponible uniquement dans l'application de bureau.",
   "hermesInstallAbsent": "Hermes n'est pas install\u00e9 sur cet ordinateur.",
-  "hermesInstallMatch": "Hermes {version} est install\u00e9. C'est la version prise en charge par {product}.",
+  "hermesInstallMatch": "Hermes {version} est installé. C'est la version avec laquelle {product} a été testé.",
   "@hermesInstallMatch": {
     "placeholders": {
       "version": {
@@ -1684,7 +1684,7 @@
       }
     }
   },
-  "hermesInstallOlder": "Hermes {installed} est install\u00e9. {product} prend en charge la version {version}. Vous pouvez installer cette version.",
+  "hermesInstallOlder": "Hermes {installed} est installé. {product} a été testé avec la version {version}. Vous pouvez passer à cette version.",
   "@hermesInstallOlder": {
     "placeholders": {
       "installed": {
@@ -1698,7 +1698,7 @@
       }
     }
   },
-  "hermesInstallNewer": "Hermes {installed} est install\u00e9. {product} a \u00e9t\u00e9 test\u00e9 avec la version {version}; certaines fonctions pourraient ne pas marcher. Vous pouvez installer la version prise en charge.",
+  "hermesInstallNewer": "Hermes {installed} est installé. {product} a été testé avec la version {version}, et les versions plus récentes fonctionnent aussi. Rien à installer.",
   "@hermesInstallNewer": {
     "placeholders": {
       "installed": {
@@ -1729,11 +1729,8 @@
     }
   },
   "hermesInstallProgress": "Installation de Hermes en cours. Cela peut prendre plusieurs minutes. Vous pouvez annuler \u00e0 tout moment.",
-  "hermesStepPython": "Python trouv\u00e9",
-  "hermesStepVenv": "Environnement priv\u00e9 pr\u00eat",
-  "hermesStepDownload": "Paquet t\u00e9l\u00e9charg\u00e9",
-  "hermesStepVerifyHash": "Empreinte du paquet v\u00e9rifi\u00e9e",
-  "hermesStepInstall": "Paquets install\u00e9s",
+  "hermesStepClone": "Hermes t\u00e9l\u00e9charg\u00e9",
+  "hermesStepSetup": "D\u00e9pendances install\u00e9es",
   "hermesStepVerifyVersion": "Version install\u00e9e v\u00e9rifi\u00e9e",
   "hermesStepStart": "Hermes d\u00e9marr\u00e9",
   "hermesStepHealth": "Contr\u00f4le de sant\u00e9 sur cet ordinateur",
@@ -1764,28 +1761,8 @@
   },
   "hermesReportNotReady": "Pas pr\u00eat.",
   "hermesFailUnsupported": "L'installation de Hermes est disponible uniquement dans l'application de bureau.",
-  "hermesFailPython": "Python {min} jusqu'\u00e0 {max} exclus est requis et n'a pas \u00e9t\u00e9 trouv\u00e9. Installez-le, puis r\u00e9essayez.",
-  "@hermesFailPython": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "hermesFailVenv": "L'environnement priv\u00e9 pour Hermes n'a pas pu \u00eatre cr\u00e9\u00e9.",
-  "hermesFailDownload": "Le paquet Hermes n'a pas pu \u00eatre t\u00e9l\u00e9charg\u00e9. V\u00e9rifiez votre connexion Internet, puis r\u00e9essayez.",
-  "hermesFailHash": "Le paquet t\u00e9l\u00e9charg\u00e9 n'est pas celui que {product} attend. Rien n'a \u00e9t\u00e9 install\u00e9.",
-  "@hermesFailHash": {
-    "placeholders": {
-      "product": {
-        "type": "String"
-      }
-    }
-  },
-  "hermesFailInstall": "Les paquets Hermes n'ont pas pu \u00eatre install\u00e9s.",
+  "hermesFailClone": "Hermes n'a pas pu \u00eatre t\u00e9l\u00e9charg\u00e9 depuis GitHub. V\u00e9rifiez votre connexion Internet, puis r\u00e9essayez.",
+  "hermesFailSetup": "Les d\u00e9pendances de Hermes n'ont pas pu \u00eatre install\u00e9es.",
   "hermesFailVersion": "Hermes n'est pas la version prise en charge {version}.",
   "@hermesFailVersion": {
     "placeholders": {

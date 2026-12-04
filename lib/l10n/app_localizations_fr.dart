@@ -5680,7 +5680,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String hermesInstallIntro(String product, String version) {
-    return '$product fonctionne avec Hermes, l\'agent qui s\'exécute sur cet ordinateur. $product prend en charge Hermes $version. Le seul téléchargement est le paquet Hermes et les paquets Python dont il a besoin, depuis PyPI, et seulement après votre clic sur Installer.';
+    return '$product fonctionne avec Hermes, l\'agent qui s\'exécute sur cet ordinateur. $product a été testé avec Hermes $version. Une version plus récente fonctionne aussi. L\'installation télécharge Hermes depuis sa version GitHub, et seulement après votre clic sur Installer.';
   }
 
   @override
@@ -5696,17 +5696,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String hermesInstallMatch(String version, String product) {
-    return 'Hermes $version est installé. C\'est la version prise en charge par $product.';
+    return 'Hermes $version est installé. C\'est la version avec laquelle $product a été testé.';
   }
 
   @override
   String hermesInstallOlder(String installed, String product, String version) {
-    return 'Hermes $installed est installé. $product prend en charge la version $version. Vous pouvez installer cette version.';
+    return 'Hermes $installed est installé. $product a été testé avec la version $version. Vous pouvez passer à cette version.';
   }
 
   @override
   String hermesInstallNewer(String installed, String product, String version) {
-    return 'Hermes $installed est installé. $product a été testé avec la version $version; certaines fonctions pourraient ne pas marcher. Vous pouvez installer la version prise en charge.';
+    return 'Hermes $installed est installé. $product a été testé avec la version $version, et les versions plus récentes fonctionnent aussi. Rien à installer.';
   }
 
   @override
@@ -5724,19 +5724,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Installation de Hermes en cours. Cela peut prendre plusieurs minutes. Vous pouvez annuler à tout moment.';
 
   @override
-  String get hermesStepPython => 'Python trouvé';
+  String get hermesStepClone => 'Hermes téléchargé';
 
   @override
-  String get hermesStepVenv => 'Environnement privé prêt';
-
-  @override
-  String get hermesStepDownload => 'Paquet téléchargé';
-
-  @override
-  String get hermesStepVerifyHash => 'Empreinte du paquet vérifiée';
-
-  @override
-  String get hermesStepInstall => 'Paquets installés';
+  String get hermesStepSetup => 'Dépendances installées';
 
   @override
   String get hermesStepVerifyVersion => 'Version installée vérifiée';
@@ -5774,26 +5765,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'installation de Hermes est disponible uniquement dans l\'application de bureau.';
 
   @override
-  String hermesFailPython(String min, String max) {
-    return 'Python $min jusqu\'à $max exclus est requis et n\'a pas été trouvé. Installez-le, puis réessayez.';
-  }
+  String get hermesFailClone =>
+      'Hermes n\'a pas pu être téléchargé depuis GitHub. Vérifiez votre connexion Internet, puis réessayez.';
 
   @override
-  String get hermesFailVenv =>
-      'L\'environnement privé pour Hermes n\'a pas pu être créé.';
-
-  @override
-  String get hermesFailDownload =>
-      'Le paquet Hermes n\'a pas pu être téléchargé. Vérifiez votre connexion Internet, puis réessayez.';
-
-  @override
-  String hermesFailHash(String product) {
-    return 'Le paquet téléchargé n\'est pas celui que $product attend. Rien n\'a été installé.';
-  }
-
-  @override
-  String get hermesFailInstall =>
-      'Les paquets Hermes n\'ont pas pu être installés.';
+  String get hermesFailSetup =>
+      'Les dépendances de Hermes n\'ont pas pu être installées.';
 
   @override
   String hermesFailVersion(String version) {

@@ -16,10 +16,11 @@ import '../../helpers/fake_hermes_install_platform.dart';
 
 final HermesPin _pin = HermesPin.fromJson(<String, Object?>{
   'package': 'hermes-agent',
-  'version': '0.19.0',
+  'version': '0.23.6',
+  'tag': kFakeHermesTag,
+  'channel': 'stable',
   'python': <String, Object?>{'min': '3.11', 'maxExclusive': '3.14'},
-  'wheelSha256': kFakeHermesWheelSha,
-  'extraRequirements': <String>['aiohttp==3.14.1'],
+  'extraRequirements': <String>[],
 });
 
 HermesInstaller _installer(
@@ -30,11 +31,10 @@ HermesInstaller _installer(
     platform: platform,
     pin: _pin,
     probe: (host, port, {apiKey}) async {
-      // Nothing answers until the app has started Hermes.
       if (!gatewayAnswers || platform.started.isEmpty) {
         return null;
       }
-      return const HermesHealth(ok: true, version: '0.19.0');
+      return const HermesHealth(ok: true, version: '0.23.6');
     },
     healthTimeout: const Duration(seconds: 2),
     delay: (_) async {},
@@ -43,15 +43,10 @@ HermesInstaller _installer(
 
 FakeHermesInstallPlatform _platform() {
   final platform = FakeHermesInstallPlatform();
-  platform.script
-    ..add((
-      'import sys',
-      const HermesProcessResult(exitCode: 0, stdout: '3.12\n'),
-    ))
-    ..add((
-      'importlib.metadata',
-      const HermesProcessResult(exitCode: 0, stdout: '0.19.0\n'),
-    ));
+  platform.script.add((
+    '--version',
+    const HermesProcessResult(exitCode: 0, stdout: 'Hermes Agent v0.23.6\n'),
+  ));
   return platform;
 }
 
@@ -76,7 +71,7 @@ class _FakeAuthService extends ChangeNotifier implements AuthService {
 
 void main() {
   group('HermesInstallStep', () {
-    testWidgets('opening the step downloads and installs nothing', (
+    testWidgets('opening the step clones and installs nothing', (
       tester,
     ) async {
       final platform = _platform();
@@ -86,8 +81,8 @@ void main() {
         find.text('Hermes is not installed on this computer.'),
         findsOneWidget,
       );
-      expect(find.text('Install Hermes 0.19.0'), findsOneWidget);
-      expect(platform.commands.where((c) => c.contains('pip')), isEmpty);
+      expect(find.text('Install Hermes 0.23.6'), findsOneWidget);
+      expect(platform.commands.where((c) => c.contains('clone')), isEmpty);
       expect(platform.started, isEmpty);
     });
 
@@ -100,13 +95,51 @@ void main() {
           '--version',
           const HermesProcessResult(
             exitCode: 0,
-            stdout: 'Hermes Agent v0.19.0\n',
+            stdout: 'Hermes Agent v0.23.6\n',
           ),
         ));
       await _pump(tester, _installer(platform));
 
-      expect(find.textContaining('Hermes 0.19.0 is installed'), findsOneWidget);
-      expect(find.text('Install Hermes 0.19.0'), findsNothing);
+      expect(find.textContaining('Hermes 0.23.6 is installed'), findsOneWidget);
+      expect(find.text('Install Hermes 0.23.6'), findsNothing);
+    });
+
+    testWidgets('a newer installed Hermes shows no warning and no install', (
+      tester,
+    ) async {
+      final platform = _platform()
+        ..existingHermes = '/usr/bin/hermes'
+        ..script.insert(0, (
+          '--version',
+          const HermesProcessResult(
+            exitCode: 0,
+            stdout: 'Hermes Agent v0.24.0\n',
+          ),
+        ));
+      await _pump(tester, _installer(platform));
+
+      expect(find.textContaining('newer versions work too'), findsOneWidget);
+      expect(find.textContaining('may not work'), findsNothing);
+      expect(find.text('Install Hermes 0.23.6'), findsNothing);
+    });
+
+    testWidgets('an older installed Hermes offers an update, never a downgrade',
+        (tester) async {
+      final platform = _platform()
+        ..existingHermes = '/usr/bin/hermes'
+        ..script.insert(0, (
+          '--version',
+          const HermesProcessResult(
+            exitCode: 0,
+            stdout: 'Hermes Agent v0.18.2\n',
+          ),
+        ));
+      await _pump(tester, _installer(platform));
+
+      expect(find.textContaining('You can update to that version'),
+          findsOneWidget);
+      expect(find.text('Install Hermes 0.23.6'), findsOneWidget);
+      expect(find.text('Install Hermes 0.18.2'), findsNothing);
     });
 
     testWidgets('the Install button runs the install and shows the report', (
@@ -115,15 +148,15 @@ void main() {
       final platform = _platform();
       await _pump(tester, _installer(platform));
 
-      await tester.tap(find.text('Install Hermes 0.19.0'));
+      await tester.tap(find.text('Install Hermes 0.23.6'));
       await tester.pumpAndSettle();
 
-      expect(platform.commands.any((c) => c.contains(' install ')), isTrue);
+      expect(platform.commands.any((c) => c.contains('clone')), isTrue);
       expect(platform.started, hasLength(1));
-      expect(find.text('Installed: Hermes 0.19.0'), findsOneWidget);
+      expect(find.text('Installed: Hermes 0.23.6'), findsOneWidget);
       expect(find.textContaining('Model: none loaded'), findsOneWidget);
       expect(
-        find.textContaining('Ready. Hermes 0.19.0 is running'),
+        find.textContaining('Ready. Hermes 0.23.6 is running'),
         findsOneWidget,
       );
     });
@@ -133,16 +166,16 @@ void main() {
     ) async {
       final platform = _platform();
       platform.script.insert(0, (
-        ' download ',
+        'setup-hermes.sh',
         const HermesProcessResult(exitCode: 1, stderr: 'network down'),
       ));
       await _pump(tester, _installer(platform));
 
-      await tester.tap(find.text('Install Hermes 0.19.0'));
+      await tester.tap(find.text('Install Hermes 0.23.6'));
       await tester.pumpAndSettle();
 
       expect(find.text('Not ready.'), findsOneWidget);
-      expect(find.textContaining('could not be downloaded'), findsOneWidget);
+      expect(find.textContaining('could not be installed'), findsOneWidget);
       expect(find.textContaining('network down'), findsOneWidget);
       expect(find.textContaining('Ready. Hermes'), findsNothing);
       expect(find.text('Retry'), findsOneWidget);

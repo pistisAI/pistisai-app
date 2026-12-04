@@ -46,30 +46,26 @@ class HermesCancelToken {
 /// `dart:io` implementation on desktop; tests pass a fake, so no test starts a
 /// real process or touches the network.
 abstract class HermesInstallPlatform {
-  /// False on web and mobile, where the app cannot install Hermes.
+  /// False on web and mobile, and anywhere the app cannot install Hermes.
   bool get isSupported;
 
-  /// Folder owned by the app. The venv and downloads live under it.
+  String join(String a, String b);
+
+  /// Folder owned by the app; the clone, private HOME and tool store live here.
   Future<String> resolveSupportDirectory();
 
-  /// `HERMES_HOME` the app uses for Hermes data.
-  String get hermesHome;
+  /// The `hermes` launcher inside a clone the app installed
+  /// (`<installDir>/.hermes/bin/hermes`, `hermes.cmd` on Windows).
+  String installHermes(String installDir);
 
-  String join(String a, String b);
-  String venvPython(String venvDir);
-  String venvHermes(String venvDir);
+  /// How to run the clone's own setup script in runtime-only mode, as
+  /// `(program, arguments)`. POSIX: `bash setup-hermes.sh --runtime-only`;
+  /// Windows: `powershell … setup-hermes.ps1 -RuntimeOnly`.
+  (String, List<String>) setupCommand(String installDir);
 
   Future<bool> fileExists(String path);
   Future<void> createDirectory(String path);
   Future<void> deletePath(String path);
-  Future<String> sha256OfFile(String path);
-
-  /// Files directly inside [directory] whose name ends with [suffix].
-  Future<List<String>> listFiles(String directory, String suffix);
-
-  /// Launchers to try for Python, most preferred first. Each entry is the
-  /// executable followed by its fixed arguments, such as `['py', '-3.12']`.
-  List<List<String>> pythonCandidates();
 
   /// A Hermes launcher the user already has, or null.
   Future<String?> findExistingHermes();
@@ -91,8 +87,8 @@ abstract class HermesInstallPlatform {
     required Map<String, String> environment,
   });
 
-  /// Make sure Hermes has an API key under [hermesHome] and return it.
-  Future<String> prepareApiKey();
+  /// Make sure [homeDir] has an API key and return it.
+  Future<String> prepareApiKey(String homeDir);
 }
 
 /// The platform for this build: `dart:io` on desktop, an unsupported stub on

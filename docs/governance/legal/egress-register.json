@@ -227,6 +227,22 @@
       "runtime_guard": true
     },
     {
+      "host": "hermes-agent.nousresearch.com",
+      "kind": "runtime",
+      "purpose": "Installer download of the Hermes runtime on first launch: scripts/hermes/install-hermes.sh fetches the vendor's install.sh from this host when the user clicks Install in the setup wizard; the installer itself then fetches the Hermes release and its Python dependencies",
+      "default": "off",
+      "consent": "User clicks Install in the Hermes setup wizard; nothing is contacted before that",
+      "component": "lib/services/hermes, scripts/hermes/install-hermes.sh",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "hermes-agent.nousresearch.com"
+      ],
+      "runtime_guard": true
+    },
+    {
       "host": "static.cloudflareinsights.com",
       "kind": "csp_allowlist",
       "purpose": "Cloudflare Web Analytics script on the hosted website only",

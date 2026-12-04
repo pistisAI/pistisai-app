@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pistisai/services/hermes/hermes_install_platform.dart';
 import 'package:pistisai/services/hermes/hermes_local_agent_api.dart';
@@ -10,41 +9,41 @@ HermesInstallPlatform createHermesInstallPlatform() =>
     _IoHermesInstallPlatform();
 
 /// Desktop implementation. Mobile builds also compile `dart:io`, so the
-/// platform check is at run time.
+/// platform check is at run time. Only Linux and macOS install for now: the
+/// Windows path (setup-hermes.ps1, a `.cmd` launcher) is not exercised yet.
 class _IoHermesInstallPlatform implements HermesInstallPlatform {
   @override
   bool get isSupported =>
       Platform.isLinux || Platform.isMacOS || Platform.isWindows;
 
   @override
-  Future<String> resolveSupportDirectory() async {
-    final base = await getApplicationSupportDirectory();
-    return join(base.path, 'hermes');
-  }
-
-  @override
-  String get hermesHome {
-    final existing = hermesHomeDirectory();
-    if (existing != null && existing.isNotEmpty) {
-      return existing;
-    }
-    final profile =
-        Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
-    return join(profile ?? Directory.systemTemp.path, '.hermes');
-  }
-
-  @override
   String join(String a, String b) => '$a${Platform.pathSeparator}$b';
 
   @override
-  String venvPython(String venvDir) => Platform.isWindows
-      ? join(join(venvDir, 'Scripts'), 'python.exe')
-      : join(join(venvDir, 'bin'), 'python');
+  Future<String> resolveSupportDirectory() async {
+    final base = await getApplicationSupportDirectory();
+    return base.path;
+  }
 
   @override
-  String venvHermes(String venvDir) => Platform.isWindows
-      ? join(join(venvDir, 'Scripts'), 'hermes.exe')
-      : join(join(venvDir, 'bin'), 'hermes');
+  String installHermes(String installDir) => Platform.isWindows
+      ? join(join(join(installDir, '.hermes'), 'bin'), 'hermes.cmd')
+      : join(join(join(installDir, '.hermes'), 'bin'), 'hermes');
+
+  @override
+  (String, List<String>) setupCommand(String installDir) => Platform.isWindows
+      ? (
+          'powershell',
+          <String>[
+            '-NoProfile',
+            '-ExecutionPolicy',
+            'Bypass',
+            '-File',
+            join(installDir, 'setup-hermes.ps1'),
+            '-RuntimeOnly',
+          ],
+        )
+      : ('bash', <String>[join(installDir, 'setup-hermes.sh'), '--runtime-only']);
 
   @override
   Future<bool> fileExists(String path) => File(path).exists();
@@ -65,45 +64,15 @@ class _IoHermesInstallPlatform implements HermesInstallPlatform {
   }
 
   @override
-  Future<String> sha256OfFile(String path) async {
-    final digest = await sha256.bind(File(path).openRead()).first;
-    return digest.toString();
-  }
+  Future<String?> findExistingHermes() async =>
+      findHermesExecutable(hermesHomeDirectory() ?? _defaultHome);
 
-  @override
-  Future<List<String>> listFiles(String directory, String suffix) async {
-    final dir = Directory(directory);
-    if (!await dir.exists()) {
-      return const <String>[];
-    }
-    return <String>[
-      await for (final entity in dir.list())
-        if (entity is File && entity.path.endsWith(suffix)) entity.path,
-    ];
-  }
-
-  @override
-  List<List<String>> pythonCandidates() {
-    if (Platform.isWindows) {
-      return const <List<String>>[
-        <String>['py', '-3.13'],
-        <String>['py', '-3.12'],
-        <String>['py', '-3.11'],
-        <String>['python'],
-      ];
-    }
-    return const <List<String>>[
-      <String>['python3.13'],
-      <String>['python3.12'],
-      <String>['python3.11'],
-      <String>['python3'],
-    ];
-  }
-
-  @override
-  Future<String?> findExistingHermes() async {
-    final home = hermesHomeDirectory();
-    return findHermesExecutable(home ?? hermesHome);
+  String get _defaultHome {
+    final existing = hermesHomeDirectory();
+    if (existing != null && existing.isNotEmpty) return existing;
+    final profile =
+        Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
+    return join(profile ?? Directory.systemTemp.path, '.hermes');
   }
 
   @override
@@ -119,7 +88,9 @@ class _IoHermesInstallPlatform implements HermesInstallPlatform {
       process = await Process.start(
         executable,
         arguments,
-        environment: environment,
+        environment: environment == null
+            ? null
+            : <String, String>{...Platform.environment, ...environment},
       );
     } catch (error) {
       return HermesProcessResult(exitCode: -1, stderr: '$error');
@@ -171,7 +142,7 @@ class _IoHermesInstallPlatform implements HermesInstallPlatform {
       final process = await Process.start(
         executable,
         arguments,
-        environment: environment,
+        environment: <String, String>{...Platform.environment, ...environment},
         mode: ProcessStartMode.detached,
       );
       return process.pid;
@@ -181,9 +152,8 @@ class _IoHermesInstallPlatform implements HermesInstallPlatform {
   }
 
   @override
-  Future<String> prepareApiKey() async {
-    final home = hermesHome;
-    await Directory(home).create(recursive: true);
-    return writeHermesApiServerKey(home);
+  Future<String> prepareApiKey(String homeDir) async {
+    await Directory(homeDir).create(recursive: true);
+    return writeHermesApiServerKey(homeDir);
   }
 }
