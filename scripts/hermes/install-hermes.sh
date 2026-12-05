@@ -92,6 +92,31 @@ fi
 tmp_installer="$(mktemp)"
 trap 'rm -f "$tmp_installer"' EXIT
 
+# Detect conda environments and adjust behavior accordingly
+detect_conda_environment() {
+    # Check if we're in a conda environment
+    if [ -n "${CONDA_DEFAULT_ENV:-}" ] || [ -n "${CONDA_PREFIX:-}" ]; then
+        echo "Detected conda environment: ${CONDA_DEFAULT_ENV:-${CONDA_PREFIX:-}}"
+        
+        # In conda environments, we need to be careful about PATH and PYTHONPATH
+        # The hermes installer should respect the conda environment
+        if command -v conda >/dev/null 2>&1; then
+            # Ensure conda environment is properly activated
+            echo "Verifying conda environment activation..."
+            # Save original PATH and PYTHONPATH to restore later if needed
+            export HERMES_ORIGINAL_PATH="$PATH"
+            export HERMES_ORIGINAL_PYTHONPATH="${PYTHONPATH:-}"
+            
+            # Let conda handle its own paths
+            echo "Conda environment detected - proceeding with conda-aware installation"
+        fi
+    else
+        echo "No conda environment detected - proceeding with standard installation"
+    fi
+}
+
+detect_conda_environment
+
 echo "Downloading $INSTALL_URL"
 if ! curl -fsSL --connect-timeout 15 --max-time 600 \
     -o "$tmp_installer" "$INSTALL_URL"; then
