@@ -1,5 +1,8 @@
 # API Backend Container (Node.js/Express)
-FROM node:26-alpine AS builder
+# Pinned to the Alpine 3.24 variant: the floating node:26-alpine tag now
+# resolves to Alpine 3.25, which no longer ships postgresql16-client (only
+# 17/18). The backend needs pg_dump 16 to match the postgres:16 server.
+FROM node:26-alpine3.24 AS builder
 
 # Set working directory
 WORKDIR /app
@@ -13,7 +16,7 @@ RUN apk add --no-cache python3 make g++
 RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
 
 # Production container
-FROM node:26-alpine
+FROM node:26-alpine3.24
 
 # Install curl for health checks, and the PostgreSQL client for backups.
 # The backup-recovery service spawns pg_dump and psql; without them
