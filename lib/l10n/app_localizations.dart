@@ -2741,7 +2741,7 @@ abstract class AppLocalizations {
   /// No description provided for @instancesHermesTitle.
   ///
   /// In en, this message translates to:
-  /// **'🦞 Hermes Agent'**
+  /// **'Hermes Agent'**
   String get instancesHermesTitle;
 
   /// No description provided for @instancesHermesActive.

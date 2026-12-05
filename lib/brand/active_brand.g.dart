@@ -23,7 +23,7 @@ const BrandConfig activeBrand = BrandConfig(
   accessAud: "b1f78e752af5c24fccb62238333da87fca981436711244f31ba6d612b92bc9fd",
   defaultLocale: "en",
   lockLocale: false,
-  logoAsset: "assets/images/lobster_avatar.png",
+  logoAsset: "assets/images/stoa_avatar.png",
   logoSizeVariants: true,
   iconAsset: "assets/images/app_icon.png",
   wordmark: "PISTISAI",

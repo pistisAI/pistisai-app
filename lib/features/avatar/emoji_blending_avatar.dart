@@ -47,6 +47,12 @@ class EmojiBlendingAvatar extends StatefulWidget {
 
 class _EmojiBlendingAvatarState extends State<EmojiBlendingAvatar>
     with TickerProviderStateMixin {
+  /// The base agent face: a Greek-helmeted robot, drawn as an asset. The
+  /// emoji path stays for personality-driven states, so the idle default
+  /// returns this marker and [build] swaps the asset in for it.
+  static const String _kAgentAvatarMark = '🤖';
+  static const String _kAgentAvatarAsset = 'assets/images/agent_avatar.png';
+
   late AnimationController _pulseController;
   late AnimationController _bounceController;
 
@@ -220,7 +226,7 @@ class _EmojiBlendingAvatarState extends State<EmojiBlendingAvatar>
   String _getDefaultEmoji(AgentState state) {
     switch (state) {
       case AgentState.idle:
-        return '🦞';
+        return _kAgentAvatarMark;
       case AgentState.thinking:
         return '🤔';
       case AgentState.working:
@@ -354,13 +360,22 @@ class _EmojiBlendingAvatarState extends State<EmojiBlendingAvatar>
                       ),
                     );
                   },
-                  child: Text(
-                    emoji,
-                    key: ValueKey('${emoji}_${widget.state.name}'),
-                    style: TextStyle(
-                      fontSize: widget.size * 0.5,
-                    ),
-                  ),
+                  child: emoji == _kAgentAvatarMark
+                      ? Image.asset(
+                          _kAgentAvatarAsset,
+                          key: ValueKey('agent_avatar_${widget.state.name}'),
+                          width: widget.size * 0.62,
+                          height: widget.size * 0.62,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                        )
+                      : Text(
+                          emoji,
+                          key: ValueKey('${emoji}_${widget.state.name}'),
+                          style: TextStyle(
+                            fontSize: widget.size * 0.5,
+                          ),
+                        ),
                 ),
               ),
             ),
