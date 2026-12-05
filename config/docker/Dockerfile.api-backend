@@ -18,8 +18,11 @@ FROM node:26-alpine
 # Install curl for health checks, and the PostgreSQL client for backups.
 # The backup-recovery service spawns pg_dump and psql; without them
 # createFullBackup dies with `spawn pg_dump ENOENT` and BACKUP_DIR stays empty.
-# postgresql16-client matches the postgres:16-alpine server (PostgreSQL 16.16).
-RUN apk add --no-cache curl postgresql16-client
+# Alpine 3.25 (node:26-alpine) dropped postgresql16-client; it carries the
+# postgresql17/18/19-client packages. A newer client reads the older
+# postgres:16-alpine server (pg_dump refuses only a server newer than itself),
+# so the 17 client keeps pg_dump and psql working against PostgreSQL 16.
+RUN apk add --no-cache curl postgresql17-client
 
 # Create app user for security
 RUN addgroup -g 1001 -S nodejs && \
