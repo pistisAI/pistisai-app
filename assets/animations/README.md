@@ -43,7 +43,7 @@ The state machine should use a **number input** named `state` with the following
 
 1. Open the [Rive Editor](https://editor.rive.app/)
 2. Create a new file with a 512×512 artboard named `Avatar`
-3. Design the avatar character (lobster mascot or abstract agent face)
+3. Design the avatar character (Stoa mark or abstract agent face)
 4. Create animations for each state
 5. Add a State Machine named `AvatarStateMachine`
 6. Add a number input `state` (0–4) to the state machine

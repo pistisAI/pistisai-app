@@ -75,12 +75,12 @@ The primary interface is a direct, secure line of communication to your active a
 
 ---
 
-## 🦞 2. Avatar & Voice Companion
+## 2. Avatar & Voice Companion
 
 The avatar and voice companion provide presence and a hands-free conversational interface. The companion can be popped out into an independent sidecar window.
 
 ### 🎭 Visual Avatar & Trait-Based Pulsing
-The companion features an expressive avatar (defaulting to a lobster `🦞` style) that reacts dynamically to the agent's personality traits and conversational states:
+The companion features an expressive avatar that reacts dynamically to the agent's personality traits and conversational states:
 *   **Agent States:** `idle`, `listening`, `thinking`, `speaking`, `working`, `error`, `success`.
 *   **Trait-Driven Aesthetics:**
     *   **Color (HSL):** Derived from personality traits. Empathy controls hue, enthusiasm controls saturation, and humor controls lightness.

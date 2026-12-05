@@ -81,9 +81,11 @@ class _AgentStatusScreenState extends State<AgentStatusScreen> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const Text(
-              '🦞',
-              style: TextStyle(fontSize: 32),
+            Image.asset(
+              'assets/images/agent_avatar_64.png',
+              width: 40,
+              height: 40,
+              filterQuality: FilterQuality.medium,
             ),
             const SizedBox(width: 16),
             Expanded(

@@ -198,9 +198,11 @@ class _AgentStatusWidgetState extends State<AgentStatusWidget> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              '🦞',
-              style: TextStyle(fontSize: 48),
+            Image.asset(
+              'assets/images/agent_avatar_128.png',
+              width: 64,
+              height: 64,
+              filterQuality: FilterQuality.medium,
             ),
             const SizedBox(height: 12),
             Text(

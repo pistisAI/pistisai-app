@@ -1544,7 +1544,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get instancesHermesTitle => '🦞 Hermes Agent';
+  String get instancesHermesTitle => 'Hermes Agent';
 
   @override
   String get instancesHermesActive =>

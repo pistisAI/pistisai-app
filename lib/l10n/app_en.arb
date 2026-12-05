@@ -974,7 +974,7 @@
       }
     }
   },
-  "instancesHermesTitle": "\ud83e\udd9e Hermes Agent",
+  "instancesHermesTitle": "Hermes Agent",
   "instancesHermesActive": "Active \u2014 routing chat through Hermes API server",
   "instancesHermesInactive": "Disabled \u2014 using the default Hermes gateway",
   "instancesHermesEnable": "Enable Hermes Agent",

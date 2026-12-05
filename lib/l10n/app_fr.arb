@@ -461,7 +461,7 @@
   "instancesHermesDisabledSnack": "Retour \u00e0 la passerelle par d\u00e9faut",
   "instancesHermesApplyFailed": "R\u00e9glages Hermes enregistr\u00e9s, mais la connexion n'a pas pu \u00eatre chang\u00e9e : {error}",
   "instancesHermesSaveFailed": "Impossible d'enregistrer les r\u00e9glages Hermes : {error}",
-  "instancesHermesTitle": "\ud83e\udd9e Agent Hermes",
+  "instancesHermesTitle": "Agent Hermes",
   "instancesHermesActive": "Actif \u2014 la discussion passe par le serveur API Hermes",
   "instancesHermesInactive": "D\u00e9sactiv\u00e9 \u2014 utilisation de la passerelle Hermes par d\u00e9faut",
   "instancesHermesEnable": "Activer l'agent Hermes",
