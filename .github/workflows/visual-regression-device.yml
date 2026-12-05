@@ -32,6 +32,11 @@ on:
   schedule:
     - cron: "5 3 * * *"
   workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: "Regenerate the committed goldens from this runner's render"
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
@@ -90,10 +95,18 @@ jobs:
       # step can take a while on a cold cache (first-time Linux desktop build
       # + sentry-native from source); budget for it, do not panic if it does.
       - name: Device-level visual test under xvfb
+        env:
+          # workflow_dispatch input; empty on schedule/tag runs.
+          UPDATE_GOLDENS: ${{ inputs.update_goldens }}
         run: |
+          args=()
+          if [ "$UPDATE_GOLDENS" = "true" ]; then
+            args+=(--update-goldens)
+          fi
           xvfb-run -a flutter test integration_test/visual/wizard_visual_test.dart \
             -d linux \
-            --dart-define=BRAND=pistisai
+            --dart-define=BRAND=pistisai \
+            "${args[@]}"
 
       # Always archive the visual evidence: committed goldens, the actual
       # renders, and flutter's failures/ diff images. Whether the test step
