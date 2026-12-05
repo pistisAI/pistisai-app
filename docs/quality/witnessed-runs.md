@@ -72,6 +72,23 @@ when you chose the Tailscale connection method. Fix: re-run the
 installer with the default target, or install Tailscale and restart the
 wizard.
 
+**Step 3 in both states — two minutes, two screenshots (#1414).**
+The device-level goldens pin how step 3 *renders* for both pin
+relations; only a built app can show that it *inspects* the host
+correctly. Run the wizard to step 3 twice and attach one screenshot
+each:
+
+- **A newer Hermes on `PATH`** (any current build): step 3 says the
+  installed version is fine, mentions that newer versions work too, and
+  shows **no** *Install* button.
+- **An older Hermes on `PATH`** (e.g. `0.19.0`): step 3 offers an
+  **update** to the pinned version. It must never offer to install a
+  version *older* than the one detected.
+
+If a run shows a warning on a newer Hermes, or an *Install* button
+labelled with a version below the detected one, that is #1414
+reappearing — comment on it with the two screenshots.
+
 ---
 
 ## J2 — documents cited to file and page  [#1333](https://github.com/pistisAI/pistisai-app/issues/1333)
