@@ -27,6 +27,8 @@ import json
 import os
 import re
 import sys
+import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -79,10 +81,15 @@ def fetch_tags() -> list[dict]:
     """
     tags: list[dict] = []
     url: str | None = GITHUB_TAGS_API + "?per_page=100"
+    # Anonymous GitHub API calls are rate limited per runner IP (60/h) and a
+    # shared runner hits 403 regularly. With a token the budget is 5000/h, which
+    # is why the workflow passes GITHUB_TOKEN to this step.
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    base_headers = {"Accept": "application/vnd.github+json"}
+    if token:
+        base_headers["Authorization"] = f"Bearer {token}"
     while url is not None:
-        request = urllib.request.Request(
-            url, headers={"Accept": "application/vnd.github+json"}
-        )
+        request = urllib.request.Request(url, headers=base_headers)
         with urllib.request.urlopen(request, timeout=30) as response:
             page = json.loads(response.read().decode())
             link = response.headers.get("Link", "")
@@ -129,6 +136,21 @@ def newest_semver_tag(tags: list[dict]) -> str | None:
     return best_name
 
 
+def _emit_behind(behind: bool) -> None:
+    """Tell the workflow whether the failure (if any) is real staleness.
+
+    ``$GITHUB_OUTPUT`` is how a step result reaches the next step; the
+    workflow only opens a pin-bump issue when ``behind`` is ``true``. An empty
+    value means "no comparison happened", which is deliberately not a bump
+    signal: an API rate limit is not a stale pin.
+    """
+    path = os.environ.get("GITHUB_OUTPUT")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as handle:
+        handle.write(f"behind={'true' if behind else 'false'}\n")
+
+
 def self_test() -> None:
     assert parse_version("v0.23.6") == (0, 23, 6)
     assert parse_version("0.19.0") == (0, 19, 0)
@@ -148,6 +170,21 @@ def self_test() -> None:
     ]
     assert newest_semver_tag(fake_tags) == "v0.23.6"
     assert newest_semver_tag([{"name": "v2026.9.24"}]) is None
+
+    # A failed tag fetch is "unknown", not "behind": exit 2 (never 1) so the
+    # workflow cannot file a pin-bump issue for a rate limit or an outage.
+    def _unreachable() -> list[dict]:
+        raise urllib.error.URLError("HTTP Error 403: rate limit exceeded")
+
+    original_fetch = globals()["fetch_tags"]
+    globals()["fetch_tags"] = _unreachable
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "supported-hermes.json"
+            manifest.write_text(json.dumps({"version": "0.23.6"}))
+            assert main(["--manifest", str(manifest)]) == 2
+    finally:
+        globals()["fetch_tags"] = original_fetch
 
 
 def main(argv: list[str]) -> int:
@@ -190,7 +227,17 @@ def main(argv: list[str]) -> int:
             )
             return 1
     else:
-        latest = newest_semver_tag(fetch_tags())
+        try:
+            latest = newest_semver_tag(fetch_tags())
+        except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+            # No comparison happened: the pin may be fine. Exit 2 so the
+            # workflow reports an API problem instead of a stale pin.
+            print(
+                "ERROR: could not read the Hermes tag list "
+                f"({exc}); the pin {pin} was NOT compared.",
+                file=sys.stderr,
+            )
+            return 2
         latest_source = "github.com/NousResearch/hermes-agent/tags"
         if latest is None:
             print(
@@ -203,12 +250,14 @@ def main(argv: list[str]) -> int:
     print(f"newest semver tag at {latest_source}: {latest}")
     order = compare_versions(pin, latest)
     if order < 0:
+        _emit_behind(True)
         print(
             f"FAIL: supported-Hermes pin {pin} is behind the newest semver "
             f"tag {latest}; update {args.manifest}.",
             file=sys.stderr,
         )
         return 1
+    _emit_behind(False)
     print(
         f"OK: supported-Hermes pin {pin} is not behind the newest semver "
         f"tag {latest}."
