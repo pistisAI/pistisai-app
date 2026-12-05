@@ -174,12 +174,19 @@ void main() {
     Future<void> pumpStep(HermesInstaller installer) async {
       tester.view.physicalSize = _window;
       tester.view.devicePixelRatio = 1.0;
+      // A fresh element per pump: without a new key Flutter reuses the
+      // previous HermesInstallStep State and never re-inspects the host, so
+      // the second state would silently render the first one's verdict.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: HermesInstallStep(installer: installer)),
+          home: Scaffold(
+            body: HermesInstallStep(key: UniqueKey(), installer: installer),
+          ),
         ),
       );
       await tester.pumpAndSettle();
