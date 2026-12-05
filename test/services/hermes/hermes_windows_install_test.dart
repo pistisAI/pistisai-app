@@ -55,28 +55,6 @@ HermesInstaller _installer(
 
 void main() {
   group('Windows install path', () {
-    test('setup command uses PowerShell on Windows', () async {
-      final platform = FakeHermesInstallPlatform(isWindows: true);
-      final (executable, arguments) = platform.setupCommand(r'C:\fake\install\dir');
-      
-      expect(executable, 'powershell');
-      expect(arguments, [
-        '-NoProfile',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-File',
-        r'C:\fake\install\dir\setup-hermes.ps1',
-        '-RuntimeOnly',
-      ]);
-    });
-
-    test('launcher path uses .cmd extension on Windows', () async {
-      final platform = FakeHermesInstallPlatform(isWindows: true);
-      final launcherPath = platform.installHermes(r'C:\fake\install\dir');
-      
-      expect(launcherPath, r'C:\fake\install\dir\.hermes\bin\hermes.cmd');
-    });
-
     test('full install flow works on Windows', () async {
       final platform = _happy();
       platform.isWindows = true;

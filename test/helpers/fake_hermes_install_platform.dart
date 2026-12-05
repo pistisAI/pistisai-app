@@ -1,21 +1,19 @@
 import 'package:pistisai/services/hermes/hermes_install_platform.dart';
-import 'package:pistisai/services/hermes/hermes_local_agent_api.dart';
 
 const String kFakeHermesTag = 'v0.23.6';
 
 /// Runs nothing on the machine: every command is answered by [script].
 class FakeHermesInstallPlatform implements HermesInstallPlatform {
-  FakeHermesInstallPlatform({this.supported = true, bool isWindows = false}) : _isWindows = isWindows;
+  FakeHermesInstallPlatform({this.supported = true, this.isWindows = false});
 
   final bool supported;
-  bool _isWindows;
-  
+
+  /// Whether the fake answers like a Windows host.
+  bool isWindows;
+
   @override
   bool get isSupported => supported;
-  
-  bool get isWindows => _isWindows;
-  set isWindows(bool value) => _isWindows = value;
-  
+
   @override
   String join(String a, String b) => '$a${isWindows ? '\\' : '/'}$b';
   
