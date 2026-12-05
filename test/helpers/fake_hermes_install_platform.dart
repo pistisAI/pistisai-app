@@ -4,9 +4,42 @@ const String kFakeHermesTag = 'v0.23.6';
 
 /// Runs nothing on the machine: every command is answered by [script].
 class FakeHermesInstallPlatform implements HermesInstallPlatform {
-  FakeHermesInstallPlatform({this.supported = true});
+  FakeHermesInstallPlatform({this.supported = true, this.isWindows = false});
 
   final bool supported;
+
+  /// Whether the fake answers like a Windows host.
+  bool isWindows;
+
+  @override
+  bool get isSupported => supported;
+
+  @override
+  String join(String a, String b) => '$a${isWindows ? '\\' : '/'}$b';
+  
+  @override
+  Future<String> resolveSupportDirectory() async => isWindows ? r'C:\Users\Test\AppData\Roaming\pistisai\hermes' : '/app/hermes';
+  
+  @override
+  String installHermes(String installDir) => isWindows
+      ? '$installDir\\.hermes\\bin\\hermes.cmd'
+      : '$installDir/.hermes/bin/hermes';
+      
+  @override
+  (String, List<String>) setupCommand(String installDir) => isWindows
+      ? (
+          'powershell',
+          <String>[
+            '-NoProfile',
+            '-ExecutionPolicy',
+            'Bypass',
+            '-File',
+            '$installDir\\setup-hermes.ps1',
+            '-RuntimeOnly',
+          ],
+        )
+      : ('bash', <String>['$installDir/setup-hermes.sh', '--runtime-only']);
+
   final List<String> commands = <String>[];
   final List<String> started = <String>[];
   final Set<String> files = <String>{};
@@ -20,24 +53,17 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   void Function(String commandLine)? onRun;
 
   @override
-  bool get isSupported => supported;
-  @override
-  String join(String a, String b) => '$a/$b';
-  @override
-  Future<String> resolveSupportDirectory() async => '/app/hermes';
-  @override
-  String installHermes(String installDir) => '$installDir/.hermes/bin/hermes';
-  @override
-  (String, List<String>) setupCommand(String installDir) =>
-      ('bash', <String>['$installDir/setup-hermes.sh', '--runtime-only']);
-  @override
   Future<bool> fileExists(String path) async => files.contains(path);
+  
   @override
   Future<void> createDirectory(String path) async {}
+  
   @override
   Future<void> deletePath(String path) async => deleted.add(path);
+  
   @override
   Future<String?> findExistingHermes() async => existingHermes;
+  
   @override
   Future<String> prepareApiKey(String homeDir) async =>
       'psk_test_key_0123456789';
