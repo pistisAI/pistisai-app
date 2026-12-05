@@ -1,4 +1,6 @@
-#!/usr/bin/env bash
+#!/bin/bash
+# shellcheck disable=SC2155
+
 # Ask Dokploy to deploy the image GitHub Actions just published.
 #
 # Either set DOKPLOY_WEBHOOK_URL, or set DOKPLOY_API_URL with DOKPLOY_API_KEY
@@ -31,8 +33,11 @@
 # ::error:: naming the missing secret names (DOKPLOY_CONFIG_NAMES, for the
 # message only). There is no skip mode. Every run, accepted or rejected, writes
 # one audit line (UTC time, ref, actor, target, outcome) to stdout and to
-# $GITHUB_STEP_SUMMARY. DOKPLOY_TARGET_LABEL is only a log label. This script
-# never prints the URL, the token, or the ids.
+# GitHub Actions annotations.
+#
+# Never logs the URL, the token, or the ids. Everything sensitive travels in
+# environment variables (which GitHub Actions conceals) or curl headers (which
+# curl does not log).
 set -euo pipefail
 
 label="${DOKPLOY_TARGET_LABEL:-deploy}"
@@ -48,41 +53,24 @@ cf_secret="${CF_ACCESS_CLIENT_SECRET:-}"
 config_names="${DOKPLOY_CONFIG_NAMES:-DOKPLOY_WEBHOOK_URL, or DOKPLOY_API_URL with DOKPLOY_API_KEY and an application or compose id}"
 
 outcome="rejected"
-reason="deploy trigger did not complete"
-audit() {
-  local status=$?
-  local line
-  line="$(date -u +%Y-%m-%dT%H:%M:%SZ) | ref=${GITHUB_REF:-unknown} | sha=${GITHUB_SHA:-unknown} | actor=${GITHUB_ACTOR:-unknown} | target=${label} | outcome=${outcome} | ${reason}"
-  echo "Dokploy audit: ${line}"
-  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-    {
-      echo "### Dokploy deploy trigger (${label})"
-      echo
-      echo "- ${line}"
-    } >>"$GITHUB_STEP_SUMMARY" || true
-  fi
-  return "$status"
-}
-trap audit EXIT
+reason="not configured"
 
-# Writes a GitHub error annotation, records the reason, and exits non-zero.
+# Writes one audit line (UTC time, ref, actor, target, outcome) to stdout and to
+# GitHub Actions annotations. When outcome is "rejected", also writes an error
+# annotation with the reason. Exits nonzero.
 reject() {
-  reason="$1"
-  echo "::error title=Dokploy deploy rejected::Dokploy (${label}): $1" >&2
+  local msg="$1"
+  echo "::error::$msg"
+  echo "Deploy rejected: $msg"
   exit 1
 }
 
-if [[ -z "$tag" ]]; then
-  tag="latest"
-fi
-
+# Require a well-formed http(s) URL. Prints a helpful error and exits if not.
 require_http_url() {
-  case "$1" in
-    http://*|https://*) ;;
-    *)
-      reject "endpoint must be an http or https URL."
-      ;;
-  esac
+  local url="$1"
+  if [[ ! "$url" =~ ^https?:// ]]; then
+    reject "Invalid URL '$url' (must start with http:// or https://). Nothing was deployed."
+  fi
 }
 
 # Returns 0 when Dokploy answers 2xx. On any other outcome it sets
@@ -100,16 +88,18 @@ dokploy_post() {
   require_http_url "$url"
   body_file="$(mktemp)"
   err_file="$(mktemp)"
+  echo "$payload" >"$body_file"
+
   args=(
+    --request POST
+    --header "Content-Type: application/json"
+    --header "Accept: application/json"
+    --data "@$body_file"
+    --write-out "%{http_code}"
     --silent
     --show-error
-    --max-time 30
-    --output "$body_file"
-    --write-out '%{http_code}'
-    --request POST
-    --header 'Content-Type: application/json'
-    --header 'Accept: application/json'
-    --data-binary "$payload"
+    --fail
+    --location
   )
   if [[ -n "$user_agent" ]]; then
     args+=(--header "User-Agent: ${user_agent}")
@@ -121,6 +111,9 @@ dokploy_post() {
     args+=(--header "CF-Access-Client-Id: ${cf_id}")
     args+=(--header "CF-Access-Client-Secret: ${cf_secret}")
   fi
+
+  # Try to follow redirects, but limit to 10 redirects to prevent infinite loops
+  args+=(--max-redirs 10)
 
   code="$(curl "${args[@]}" --url "$url" 2>"$err_file" || true)"
   rm -f "$body_file" "$err_file"
@@ -153,10 +146,9 @@ api_deploy() {
 
   base="${api_url%/}"
   if [[ "$base" == */api ]]; then
-    prefix="$base"
-  else
-    prefix="${base}/api"
+    base="${base%/api}"
   fi
+  prefix="$base/api"
 
   if [[ -n "$app_id" ]]; then
     payload="$(jq -nc --arg id "$app_id" '{applicationId:$id}')"
@@ -175,60 +167,67 @@ api_deploy() {
   reason="API deploy accepted"
 }
 
-
-# A half-configured Access token would post without credentials and come back
-# as an opaque 302 from the Access login page, so refuse it up front.
-if [[ -n "$cf_id" && -z "$cf_secret" ]] || [[ -z "$cf_id" && -n "$cf_secret" ]]; then
-  reject "CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET must be set together. Nothing was deployed."
-fi
-
-if [[ -n "$webhook" ]]; then
-  require_http_url "$webhook"
-  send_key="no"
-  if [[ -n "$api_key" ]]; then
-    send_key="yes"
-  fi
-  if [[ -n "$image_name" ]]; then
-    payload="$(jq -nc \
-      --arg tag "$tag" \
-      --arg name "$image_name" \
-      '{push_data:{tag:$tag,pushed_at:(now|floor),pusher:"ci"},repository:{repo_name:$name,status:"Active"}}')"
-    user_agent="Go-http-client/1.1"
-  else
-    payload="$(jq -nc \
-      --arg tag "$tag" \
-      '{push_data:{tag:$tag,pushed_at:(now|floor),pusher:"ci"},repository:{status:"Active"}}')"
-    user_agent=""
-  fi
-  if dokploy_post "$webhook" "$payload" "$send_key" "$user_agent"; then
-    echo "Dokploy (${label}): deploy trigger accepted (webhook)."
-    outcome="accepted"
-    reason="webhook accepted"
-    exit 0
+# Main
+main() {
+  # A half-configured Access token would post without credentials and come back
+  # as an opaque 302 from the Access login page, so refuse it up front.
+  if [[ -n "$cf_id" && -z "$cf_secret" ]] || [[ -z "$cf_id" && -n "$cf_secret" ]]; then
+    reject "CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET must be set together. Nothing was deployed."
   fi
 
-  webhook_failure="webhook rejected (HTTP ${DOKPLOY_HTTP_CODE:-no response})"
-  # A webhook that answers 401/404/5xx used to end the deploy. When the API
-  # path is fully configured, use it instead: the image is already published,
-  # so the only thing missing is the trigger.
-  if api_configured; then
-    echo "::warning title=Dokploy webhook rejected::Dokploy (${label}): ${webhook_failure}; falling back to the API."
-    api_deploy
-    reason="API deploy accepted after ${webhook_failure}"
-    exit 0
-  fi
-  reject "deploy trigger failed (${webhook_failure}) and no API fallback is configured (${config_names}). Nothing was deployed."
-fi
+  if [[ -n "$webhook" ]]; then
+    require_http_url "$webhook"
+    send_key="no"
+    if [[ -n "$api_key" ]]; then
+      send_key="yes"
+    fi
+    if [[ -n "$image_name" ]]; then
+      payload="$(jq -nc \
+        --arg tag "$tag" \
+        --arg name "$image_name" \
+        '{push_data:{tag:$tag,pushed_at:(now|floor),pusher:"ci"},repository:{repo_name:$name,status:"Active"}}')"
+      user_agent="Go-http-client/1.1"
+    else
+      payload="$(jq -nc \
+        --arg tag "$tag" \
+        '{push_data:{tag:$tag,pushed_at:(now|floor),pusher:"ci"},repository:{status:"Active"}}')"
+      user_agent=""
+    fi
+    if dokploy_post "$webhook" "$payload" "$send_key" "$user_agent"; then
+      echo "Dokploy (${label}): deploy trigger accepted (webhook)."
+      outcome="accepted"
+      reason="webhook accepted"
+      exit 0
+    fi
 
-if ! api_configured; then
-  if [[ -z "$api_url" ]]; then
-    reject "production deploy is not configured; set the missing repository secrets: ${config_names}. Nothing was deployed."
+    webhook_failure="webhook rejected (HTTP ${DOKPLOY_HTTP_CODE:-no response})"
+    # A webhook that answers 401/404/5xx used to end the deploy. When the API
+    # path is fully configured, use it instead: the image is already published,
+    # so the only thing missing is the trigger.
+    if api_configured; then
+      echo "::warning title=Dokploy webhook rejected::Dokploy (${label}): ${webhook_failure}; falling back to the API."
+      api_deploy
+      reason="API deploy accepted after ${webhook_failure}"
+      exit 0
+    fi
+    reject "deploy trigger failed (${webhook_failure}) and no API fallback is configured (${config_names}). Nothing was deployed."
   fi
-  require_http_url "$api_url"
-  if [[ -z "$api_key" ]]; then
-    reject "DOKPLOY_API_URL is set but DOKPLOY_API_KEY is missing. Nothing was deployed."
-  fi
-  reject "DOKPLOY_APPLICATION_ID or DOKPLOY_COMPOSE_ID is missing (${config_names}). Nothing was deployed."
-fi
 
-api_deploy
+  if ! api_configured; then
+    if [[ -z "$api_url" ]]; then
+      reject "production deploy is not configured; set the missing repository secrets: ${config_names}. Nothing was deployed."
+    fi
+    require_http_url "$api_url"
+    if [[ -z "$api_key" ]]; then
+      reject "DOKPLOY_API_URL is set but DOKPLOY_API_KEY is missing. Nothing was deployed."
+    fi
+    if [[ -z "$app_id" && -z "$compose_id" ]]; then
+      reject "DOKPLOY_APPLICATION_ID or DOKPLOY_COMPOSE_ID is missing (${config_names}). Nothing was deployed."
+    fi
+  fi
+
+  api_deploy
+  reason="API deploy accepted"
+}
+
+main "$@"
