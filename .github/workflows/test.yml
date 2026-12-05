@@ -385,6 +385,10 @@ jobs:
         working-directory: .
         run: bash scripts/tests/test_start_hermes_config_merge.sh
 
+      - name: "Hermes Python range is enforced (#1461)"
+        working-directory: .
+        run: bash scripts/tests/test_check_python_version.sh
+
       - name: "🔒 npm run test:ci:security"
         run: npm run test:ci:security
 

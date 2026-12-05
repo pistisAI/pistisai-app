@@ -92,9 +92,12 @@ fi
 tmp_installer="$(mktemp)"
 trap 'rm -f "$tmp_installer"' EXIT
 
-# Check Python version compatibility before downloading
-if ! python3 scripts/hermes/check_python_version.py; then
-  echo "FAIL: System Python version is incompatible with Hermes requirements." >&2
+# Check Python version compatibility before downloading. Both paths are
+# resolved from this script's root: the caller's cwd is arbitrary (a Desktop
+# launch, a CI step), and a cwd-relative gate reported a missing file as a
+# bad interpreter.
+if ! HERMES_MANIFEST="$manifest" python3 "$root/scripts/hermes/check_python_version.py"; then
+  echo "FAIL: the Python version gate above did not pass; Hermes was not installed." >&2
   exit 1
 fi
 
