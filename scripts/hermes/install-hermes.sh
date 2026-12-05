@@ -65,6 +65,36 @@ launcher="$install_dir/.hermes/bin/hermes"
 home="$dir/home"
 tools="$dir/tools"
 
+# Function to detect conda environment
+detect_conda_env() {
+    if [[ -n "${CONDA_DEFAULT_ENV:-}" ]] || [[ -n "${CONDA_PREFIX:-}" ]]; then
+        echo "Conda environment detected:" >&2
+        echo "  CONDA_DEFAULT_ENV: ${CONDA_DEFAULT_ENV:-unset}" >&2
+        echo "  CONDA_PREFIX: ${CONDA_PREFIX:-unset}" >&2
+        return 0
+    fi
+    return 1
+}
+
+# Function to check if we're using conda's python
+using_conda_python() {
+    if command -v python3 >/dev/null 2>&1; then
+        local python_path
+        python_path=$(command -v python3)
+        if [[ "$python_path" == *"conda"* ]] || [[ "$python_path" == *"miniconda"* ]] || [[ "$python_path" == *"anaconda"* ]]; then
+            echo "Using conda Python: $python_path" >&2
+            return 0
+        fi
+    fi
+    return 1
+}
+
+# Warn if conda environment is detected
+if detect_conda_env || using_conda_python; then
+    echo "WARNING: Conda environment detected. This may cause issues with the Hermes installation." >&2
+    echo "Consider deactivating conda before running this script." >&2
+fi
+
 installed_version() {
   [ -x "$launcher" ] || return 1
   HERMES_HOME="$home" HERMES_RUNTIME_DIR="$tools" "$launcher" --version 2>/dev/null \
