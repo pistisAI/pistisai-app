@@ -60,6 +60,12 @@ channel="$(field channel)"
 : "${version:?manifest \"version\" is empty}"
 : "${channel:?manifest \"channel\" is empty}"
 
+# Check Python version compatibility before proceeding
+if ! python3 "$(dirname "$0")/check_python_version.py" "$manifest"; then
+    echo "FAIL: System Python version is incompatible with Hermes requirements." >&2
+    exit 1
+fi
+
 install_dir="$dir/hermes-agent"
 launcher="$install_dir/.hermes/bin/hermes"
 home="$dir/home"
