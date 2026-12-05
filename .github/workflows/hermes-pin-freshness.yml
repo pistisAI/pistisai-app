@@ -33,10 +33,21 @@ jobs:
 
       - name: "Compare the pin against the newest Hermes semver tag"
         id: check
+        env:
+          # Authenticated calls get 5000 req/h instead of the anonymous 60/h
+          # shared-runner budget; the anonymous limit produced a 403 crash that
+          # this job reported as a stale pin.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/hermes/check_pin_freshness.py
 
+      - name: "Report a tag-list fetch failure (no issue filed)"
+        if: failure() && steps.check.outputs.behind != 'true'
+        run: |
+          echo "::error::the pin comparison did not run; see the step above. \
+          No pin-bump issue is opened for an API failure."
+
       - name: "Open an issue when the pin is behind"
-        if: failure()
+        if: failure() && steps.check.outputs.behind == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
