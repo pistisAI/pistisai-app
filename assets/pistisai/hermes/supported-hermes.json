@@ -7,7 +7,7 @@
   "source": "https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6",
   "python": {
     "min": "3.11",
-    "maxExclusive": "3.14"
+    "maxExclusive": "3.15"
   },
   "extraRequirements": [],
   "apiHost": "127.0.0.1",
