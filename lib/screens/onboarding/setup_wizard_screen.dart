@@ -98,7 +98,7 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                 Expanded(
                   child: PageView(
                     key: ValueKey(
-                        'pageview_${method}_${hermesLocation}_${role}'),
+                        'pageview_${method}_${hermesLocation}_$role'),
                     controller: _pageController,
                     physics: const NeverScrollableScrollPhysics(),
                     onPageChanged: (index) {
