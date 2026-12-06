@@ -77,6 +77,41 @@ class BrandCopy {
       'Sign in and sync through the ${brand.websiteDomain} gateway.';
   static String get syncDevicesCta => 'Sign in to sync devices';
   static String get continueLocalMode => 'Continue without signing in';
+
+  // Hub / client role (#1490). The wizard asks this before any connection.
+  static String get appRoleTitle => 'What is this computer?';
+  static String get appRoleSubtitle =>
+      'Choose whether this computer runs the agent, or connects to one that does.';
+  static String get appRoleHubTitle => 'This computer is the main hub';
+  static String get appRoleHubDescription =>
+      'Hermes runs here. Other devices connect to this computer.';
+  static String get appRoleClientTitle =>
+      'This computer joins an existing hub';
+  static String get appRoleClientDescription =>
+      'No Hermes install on this computer. Connect to another computer that runs Hermes.';
+  static String get clientHubHostLabel => 'Hub Tailscale MagicDNS name';
+  static String get clientHubHostHelper =>
+      "The hub computer's tailnet name, like pc-name.tailnet.ts.net.";
+  static String get clientHubTokenLabel => 'Hub token';
+  static String get clientHubTokenHelper =>
+      "Copy it from the hub computer's Settings → Connections → Remote hub access.";
+  static String get clientHubConnect => 'Connect to hub';
+  static String get clientHubConnected => 'Connected to the hub.';
+  static String get hubCredentialsTitle => 'Other devices can join this hub';
+  static String get hubCredentialsSubtitle =>
+      'Share these on the computer that connects to this hub.';
+  static String get hubCredentialsDnsLabel => 'MagicDNS name';
+  static String get hubCredentialsTokenLabel => 'Hub token';
+  static String get hubCredentialsCopy => 'Copy';
+  static String get remoteHubAccessTitle => 'Remote hub access';
+  static String get remoteHubAccessSubtitle =>
+      'Let other devices reach the agent on this computer over Tailscale. Takes effect on the next start.';
+  static String get remoteHubAccessNotEnabled =>
+      'Turn on Remote hub access to let another device join this hub.';
+  static String get appRoleSettingsTitle => "This computer's role";
+  static String get appRoleSettingsSubtitle =>
+      'Whether this computer runs the agent, or connects to one on another computer.';
+
   static String get syncDevicesHint =>
       'Optional. Opens Cloudflare Access so you can sync through ${brand.websiteDomain}. Local use needs no sign-in.';
   static String get installSh => 'https://${brand.websiteDomain}/install.sh';

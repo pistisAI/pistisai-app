@@ -268,12 +268,12 @@ void main() {
       service.selectConnectionMethod(ConnectionMethod.hermes);
       service.selectHermesLocation(HermesLocation.local);
       service.setHermesUrl('http://127.0.0.1:8642');
-      service.goToStep(3);
+      service.goToStep(4);
 
       await service.testConnection('http://127.0.0.1:8642');
       service.nextStep();
 
-      expect(service.state.currentStep, 3);
+      expect(service.state.currentStep, 4);
       expect(service.state.errorMessage, hermesUnreachableMessage);
       expect(service.connectionVerified, isFalse);
     });
@@ -303,11 +303,11 @@ void main() {
       expect(service.state.detectedHermesKind,
           HermesEndpointKind.desktopDashboard);
 
-      service.goToStep(3);
+      service.goToStep(4);
       await service.testConnection(service.state.hermesUrl!);
       service.nextStep();
 
-      expect(service.state.currentStep, 3);
+      expect(service.state.currentStep, 4);
       expect(service.state.errorMessage, contains('51910'));
       expect(service.state.errorMessage, contains('agent API'));
     });
@@ -346,45 +346,50 @@ void main() {
       service.selectConnectionMethod(ConnectionMethod.hermes);
       service.selectHermesLocation(HermesLocation.local);
       service.setHermesUrl('http://127.0.0.1:51910');
-      service.goToStep(3);
+      service.goToStep(4);
 
       await service.testConnection('http://127.0.0.1:51910');
       service.nextStep();
 
       expect(service.state.hermesUrl, 'http://127.0.0.1:8642');
       expect(service.state.hermesApiKey, 'psk_0123456789abcdef');
-      expect(service.state.currentStep, 4);
+      expect(service.state.currentStep, 5);
       expect(service.state.errorMessage, isNull);
       expect(service.connectionVerified, isTrue);
     });
 
-    test('nextStep blocks the connection step until Hermes is chosen', () {
-      service.goToStep(0);
+    test('nextStep walks through the role step and blocks at the location step',
+        () {
+      expect(service.state.role, AppRole.hub);
+
+      service.goToStep(0); // welcome
       service.nextStep();
-      expect(service.state.currentStep, 1);
+      expect(service.state.currentStep, 1); // role step
 
       service.nextStep();
+      expect(service.state.currentStep, 2); // location step
 
-      expect(service.state.currentStep, 1);
+      service.nextStep(); // blocked until a location is chosen
+      expect(service.state.currentStep, 2);
       expect(
         service.state.errorMessage,
         'Choose where Hermes is running before continuing.',
       );
 
       service.selectConnectionMethod(ConnectionMethod.hermes);
-      service.nextStep();
+      service.nextStep(); // still blocked
 
-      expect(service.state.currentStep, 1);
+      expect(service.state.currentStep, 2);
       expect(service.state.errorMessage, isNotNull);
     });
 
     test('nextStep blocks Hermes location step until a location is chosen', () {
       service.selectConnectionMethod(ConnectionMethod.hermes);
-      service.goToStep(1);
+      service.goToStep(2);
 
       service.nextStep();
 
-      expect(service.state.currentStep, 1);
+      expect(service.state.currentStep, 2);
       expect(
         service.state.errorMessage,
         'Choose where Hermes is running before continuing.',
@@ -393,7 +398,7 @@ void main() {
       service.selectHermesLocation(HermesLocation.local);
       service.nextStep();
 
-      expect(service.state.currentStep, 2);
+      expect(service.state.currentStep, 3);
       expect(service.state.errorMessage, isNull);
     });
 

@@ -69,6 +69,10 @@ class ConnectionManagerService extends ChangeNotifier {
   String? _configuredHermesUrl;
   String? _configuredHermesApiKey;
 
+  /// Hub or client, read from settings at initialize (defaults to hub).
+  preferences.AppRole _role = preferences.AppRole.hub;
+  preferences.AppRole get role => _role;
+
   /// When false, [initialize] skips auto-detection so unit tests can run
   /// without a live agent runtime on the host.
   final bool _autoDetectOnInitialize;
@@ -280,6 +284,13 @@ class ConnectionManagerService extends ChangeNotifier {
 
   /// Probe for available agent runtimes in order of preference.
   Future<void> _autoDetectRuntime() async {
+    // A client machine dials its hub, never the co-resident Hermes port
+    // (#1490). Without this a secondary desktop still probes loopback :8642.
+    if (_role == preferences.AppRole.client) {
+      _log.info('Client role: skipping local Hermes auto-detection');
+      return;
+    }
+
     _log.info('Auto-detecting local agent runtimes...');
 
     // 1. Try the authenticated Hermes HTTP gateway. Chat must use the
@@ -576,6 +587,7 @@ class ConnectionManagerService extends ChangeNotifier {
     _configuredHermesUrl = await settings.getHermesUrl();
     _configuredHermesApiKey = await settings.getHermesApiKey();
     final hermesEnabled = await settings.isHermesEnabled();
+    _role = await settings.getAppRole() ?? preferences.AppRole.hub;
 
     if (configuredBackend == preferences.BackendType.hermes || hermesEnabled) {
       _currentBackend = BackendType.hermes;

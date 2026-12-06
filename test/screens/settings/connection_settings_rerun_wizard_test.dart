@@ -162,6 +162,14 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // The role card (#1490) sits above this; scroll the toggle into view.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('remoteHubAccessToggle')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
     final toggle = find.byKey(const Key('remoteHubAccessToggle'));
     expect(toggle, findsOneWidget);
     expect(tester.widget<SwitchListTile>(toggle).value, isFalse);

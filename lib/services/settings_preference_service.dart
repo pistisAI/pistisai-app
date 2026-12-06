@@ -10,6 +10,28 @@ import 'user_endpoint_hosts.dart';
 
 enum BackendType { hermes }
 
+/// What this computer is in a multi-device setup (#1490).
+///
+/// [hub] runs Hermes locally and serves other devices; [client] does not
+/// install Hermes and instead joins an existing hub over Tailscale.
+enum AppRole {
+  hub,
+  client;
+
+  /// Reads the stored value, returning null for anything unrecognised so an
+  /// unknown future role never silently becomes the hub.
+  static AppRole? decode(String? raw) {
+    switch (raw) {
+      case 'hub':
+        return AppRole.hub;
+      case 'client':
+        return AppRole.client;
+      default:
+        return null;
+    }
+  }
+}
+
 /// A transient keychain/key-store read failure. Distinct from "no token
 /// stored" so startup never overwrites an existing hub token (#981).
 class SecureVaultReadFailure implements Exception {
@@ -110,6 +132,7 @@ class SettingsPreferenceService {
   static const String _remoteHubAccessKey =
       'settings_remote_hub_access_enabled';
   static const String _remoteHubTokenKey = 'settings_remote_hub_token';
+  static const String _appRoleKey = 'settings_app_role';
   static const String _setupWizardDeferredKey =
       'settings_setup_wizard_deferred';
 
@@ -725,6 +748,17 @@ class SettingsPreferenceService {
 
   Future<void> setRemoteHubToken(String value) async {
     await _secureVault.write(_remoteHubTokenKey, value);
+  }
+
+  /// The persisted hub/client role, or null when the user has not chosen yet.
+  Future<AppRole?> getAppRole() async {
+    final prefs = await SharedPreferences.getInstance();
+    return AppRole.decode(prefs.getString(_appRoleKey));
+  }
+
+  Future<void> setAppRole(AppRole role) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_appRoleKey, role.name);
   }
 
   Future<bool> isSetupWizardDeferred() async {
