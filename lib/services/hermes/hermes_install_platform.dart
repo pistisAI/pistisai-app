@@ -67,6 +67,17 @@ abstract class HermesInstallPlatform {
   Future<void> createDirectory(String path);
   Future<void> deletePath(String path);
 
+  /// Patch the cloned Hermes repo's `setup-hermes.sh` so that
+  /// `--runtime-only` no longer drags in the test toolchain
+  /// (~200 MB of chromium, ffmpeg, node). The Hermes script hardcodes
+  /// `--test-environment` as the default; we rewrite that default to
+  /// `--without agent-browser`, which keeps cua-driver (J5) and drops
+  /// the browser. The patch is hermes-version-specific and returns
+  /// `false` when the expected line is not found, so a future Hermes
+  /// release that renames the variable fails the install loudly instead
+  /// of silently installing the test closure.
+  Future<bool> patchRuntimeSetupScript(String installDir);
+
   /// A Hermes launcher the user already has, or null.
   Future<String?> findExistingHermes();
 

@@ -33,6 +33,9 @@ class _UnsupportedPlatform implements HermesInstallPlatform {
   Future<void> deletePath(String path) async {}
 
   @override
+  Future<bool> patchRuntimeSetupScript(String installDir) async => false;
+
+  @override
   Future<String?> findExistingHermes() async => null;
 
   @override

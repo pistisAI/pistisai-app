@@ -233,6 +233,35 @@ void main() {
       expect(platform.started, isEmpty);
     });
 
+    test('setup-hermes.sh is patched before setup runs', () async {
+      final platform = _happy();
+      final report = await _installer(platform).install(userConfirmed: true);
+      expect(report.failure, isNull, reason: report.failure?.detail);
+      expect(platform.patchedScripts, hasLength(1));
+      expect(platform.patchedScripts.single, contains('setup-hermes.sh'));
+      // The patch runs before setup, never after.
+      final patchIdx = platform.patchedScripts.length;
+      expect(platform.commands[patchIdx], contains('setup-hermes.sh'));
+    });
+
+    test('patch failure is reported as a setup failure', () async {
+      final platform = _happy();
+      platform.patchSucceeds = false;
+      final report = await _installer(platform).install(userConfirmed: true);
+      expect(report.failure!.kind, HermesInstallFailureKind.setupFailed);
+      expect(
+        report.failure!.detail,
+        contains('Could not patch'),
+      );
+      expect(report.failure!.detail, contains('setup-hermes.sh'));
+      // setup-hermes.sh never runs when the patch fails.
+      expect(
+        platform.commands.any((c) => c.contains('setup-hermes.sh')),
+        isFalse,
+      );
+      expect(platform.started, isEmpty);
+    });
+
     test('a different Hermes already on the port is not taken for ours',
         () async {
       final platform = _happy();

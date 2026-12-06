@@ -381,7 +381,23 @@ class HermesInstaller {
       HermesStepResult(HermesStepId.clone, HermesStepStatus.done, pin.tag),
     );
 
-    // 2. Run the repo's own setup script, non-interactive and app-private.
+    // 2. Patch the cloned setup-hermes.sh so `--runtime-only` no longer drags
+    // in the test toolchain (~200 MB of chromium, ffmpeg, node). The patch is
+    // hermes-version-specific: the IO impl reads L21 of setup-hermes.sh and
+    // returns false when the expected line is missing, so a future Hermes
+    // rename fails the install loudly instead of silently reinstalling the
+    // test closure.
+    final patched = await platform.patchRuntimeSetupScript(installDir);
+    if (!patched) {
+      return fail(
+        HermesInstallFailureKind.setupFailed,
+        'Could not patch ${platform.join(installDir, 'setup-hermes.sh')} to skip the '
+        'test toolchain; the Hermes setup-hermes.sh format may have changed.',
+        step: HermesStepId.setup,
+      );
+    }
+
+    // 3. Run the repo's own setup script, non-interactive and app-private.
     onStep?.call(HermesStepId.setup);
     stop = budgetOrCancel(HermesStepId.setup);
     if (stop != null) return stop;
