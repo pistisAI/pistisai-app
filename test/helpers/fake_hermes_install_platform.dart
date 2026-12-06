@@ -52,15 +52,29 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   bool startOk = true;
   void Function(String commandLine)? onRun;
 
+  /// Tracks which setup scripts were patched to skip the test toolchain.
+  final List<String> patchedScripts = <String>[];
+
+  /// When false, [patchRuntimeSetupScript] returns false, simulating a
+  /// Hermes version that renamed or removed the expected line.
+  bool patchSucceeds = true;
+
   @override
   Future<bool> fileExists(String path) async => files.contains(path);
-  
+
   @override
   Future<void> createDirectory(String path) async {}
-  
+
   @override
   Future<void> deletePath(String path) async => deleted.add(path);
-  
+
+  @override
+  Future<bool> patchRuntimeSetupScript(String installDir) async {
+    final scriptPath = '$installDir/setup-hermes.sh';
+    patchedScripts.add(scriptPath);
+    return patchSucceeds;
+  }
+
   @override
   Future<String?> findExistingHermes() async => existingHermes;
   

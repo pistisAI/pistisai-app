@@ -121,6 +121,7 @@ if ! HERMES_HOME="$home" \
      bash "$tmp_installer" \
        --dir "$install_dir" \
        --channel "$channel" \
+       --skip-browser \
        --non-interactive; then
   cat <<EOF >&2
 FAIL: the Hermes installer exited non-zero.

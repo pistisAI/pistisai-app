@@ -65,6 +65,24 @@ class _IoHermesInstallPlatform implements HermesInstallPlatform {
   }
 
   @override
+  Future<bool> patchRuntimeSetupScript(String installDir) async {
+    final scriptPath = join(installDir, 'setup-hermes.sh');
+    final file = File(scriptPath);
+    if (!await file.exists()) return false;
+    final original = await file.readAsString();
+    // Hermes v0.23.6 setup-hermes.sh hardcodes this default on a single line.
+    // Pinned to that line so a future Hermes rename fails loudly here instead
+    // of silently reinstalling the test closure.
+    const fromPattern = 'test_environment="--test-environment"';
+    const toPattern = 'test_environment="--without agent-browser"';
+    if (!original.contains(fromPattern)) return false;
+    final patched = original.replaceFirst(fromPattern, toPattern);
+    if (patched == original) return false;
+    await file.writeAsString(patched);
+    return true;
+  }
+
+  @override
   Future<String?> findExistingHermes() async =>
       findHermesExecutable(hermesHomeDirectory() ?? _defaultHome);
 
