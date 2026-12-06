@@ -22,7 +22,7 @@ class FakeHermesInstallPlatform implements HermesInstallPlatform {
   
   @override
   String installHermes(String installDir) => isWindows
-      ? '$installDir\\.hermes\\bin\\hermes.cmd'
+      ? '$installDir\\.hermes\\bin\\hermes.exe'
       : '$installDir/.hermes/bin/hermes';
       
   @override

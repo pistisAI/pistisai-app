@@ -65,7 +65,7 @@ void main() {
       expect(report.installedVersion, '0.23.6');
       expect(report.runningVersion, '0.23.6');
       expect(report.healthy, isTrue);
-      expect(report.executable, r'C:\Users\Test\AppData\Roaming\pistisai\hermes\hermes-agent\.hermes\bin\hermes.cmd');
+      expect(report.executable, r'C:\Users\Test\AppData\Roaming\pistisai\hermes\hermes-agent\.hermes\bin\hermes.exe');
 
       // Verify PowerShell setup command was used
       final setupCommands = platform.commands
