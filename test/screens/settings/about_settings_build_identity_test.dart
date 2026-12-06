@@ -33,7 +33,9 @@ void main() {
         ),
       ],
     );
-    tester.view.physicalSize = const Size(1280, 1600);
+    // The screen has a tall scroll body. The window is sized so the whole
+    // ListView fits in viewport, which lets us assert without scrolling.
+    tester.view.physicalSize = const Size(1280, 8000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -62,8 +64,24 @@ void main() {
 
       await AppConfig.loadVersionInfo();
       expect(AppConfig.versionAssetAvailable, isTrue);
+      // ignore: avoid_print
+      print('DEBUG: versionAssetAvailable=${AppConfig.versionAssetAvailable} '
+          'appVersion=${AppConfig.appVersion} '
+          'appBuildNumber=${AppConfig.appBuildNumber} '
+          'appGitCommit=${AppConfig.appGitCommit} '
+          'appBuildDate=${AppConfig.appBuildDate}');
 
       await pumpAbout(tester);
+
+      // ignore: avoid_print
+      print('DEBUG: rendered ${tester.allWidgets.length} widgets');
+      // ignore: avoid_print
+      for (final widget in tester.allWidgets) {
+        if (widget is Text && widget.data != null && widget.data!.isNotEmpty) {
+          // ignore: avoid_print
+          print('TEXT: ${widget.data}');
+        }
+      }
 
       // All four identity fields must reach the rendered tree, each pulled
       // from the asset directly (not a hard-coded literal) so a future asset
@@ -105,8 +123,8 @@ void main() {
     },
   );
 
-  test('appBuildIdentifier formats version and build with parentheses',
-      () async {
+  testWidgets('appBuildIdentifier formats version and build with parentheses',
+      (tester) async {
     await AppConfig.loadVersionInfo();
     final data = jsonDecode(File('assets/version.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -119,12 +137,14 @@ void main() {
     );
   });
 
-  test('appBuildIdentifier reports a missing asset instead of inventing one',
-      () async {
-    AppConfig.versionAssetAvailable = false;
-    expect(
-      AppConfig.appBuildIdentifier,
-      'version unavailable (asset missing)',
-    );
-  });
+  testWidgets(
+    'appBuildIdentifier reports a missing asset instead of inventing one',
+    (tester) async {
+      AppConfig.versionAssetAvailable = false;
+      expect(
+        AppConfig.appBuildIdentifier,
+        'version unavailable (asset missing)',
+      );
+    },
+  );
 }
