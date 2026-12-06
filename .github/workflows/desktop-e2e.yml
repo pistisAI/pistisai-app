@@ -9,19 +9,31 @@ name: "🖥️ Desktop E2E"
 # deployed.
 #
 # This workflow is a Tier B acceptance gate for journey J6 (#1337). It used
-# to be `paths:`-filtered (so it would never run on most PRs and therefore
-# could never satisfy branch protection) and then ran on every PR gated by
-# a fast `changed` relevance job. It now lives off every-PR CI: the only
-# automatic triggers are a nightly canary (schedule, 01:01 UTC) and the
-# release tag (push: tags: v*). workflow_dispatch remains for ad-hoc runs.
-# The internal relevance gate is kept so a manual dispatch on a PR-style
-# ref still diffs the PR head; on schedule and tag push there is no diff,
-# the gate falls through to `__MANUAL__`, and the heavy xvfb job runs in
-# full. The release process must verify this workflow (plus the two other
-# Tier B workflows) is green on the tag's commit before declaring the
-# release — see docs/development/release/RELEASE_WORKFLOW.md.
+# to be `pull_request`-triggered with a `paths:` filter, so it would never
+# run on most PRs and therefore could never satisfy branch protection, and
+# then it ran on every PR gated by a fast `changed` relevance job. The
+# tier-B release-gate decision (#1453) moved the heavy `desktop-e2e` job
+# off every-PR CI: it now lives on a nightly canary (schedule, 01:01 UTC)
+# and on the release tag (push: tags: v*). workflow_dispatch remains for
+# ad-hoc runs.
+#
+# A `pull_request:` trigger is added back here only so the companion
+# `acceptance-gate` job — the always-reporting check whose name branch
+# protection can require — runs on every PR. The heavy `desktop-e2e`
+# job is additionally gated on `github.event_name != 'pull_request'`
+# so it stays on nightly/tag (Tier B); on a PR the heavy is skipped
+# (= green for branch protection) and the gate reports success with a
+# "Tier B runs on nightly/tag" line.
+#
+# The companion `acceptance-gate` job is the always-reporting check whose
+# name branch protection can require. On schedule / dispatch / v* tag
+# pushes it reflects the heavy desktop-e2e job's result. On pull requests
+# the heavy is skipped (Tier B) and the gate reports success with a
+# "Tier B runs on nightly/tag" line, so the check is always reported.
+# See #1483.
 
 on:
+  pull_request:
   schedule:
     - cron: "1 1 * * *"
   workflow_dispatch:
@@ -91,7 +103,11 @@ jobs:
   desktop-e2e:
     name: "Desktop E2E (Linux, xvfb)"
     needs: changed
-    if: needs.changed.outputs.relevant == 'true'
+    # Tier B (#1453): the heavy xvfb job stays on nightly / dispatch /
+    # release tag. Adding `pull_request:` to `on:` is only so the
+    # companion acceptance-gate job runs on every PR; the heavy itself
+    # must NOT run on PRs.
+    if: needs.changed.outputs.relevant == 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -143,3 +159,46 @@ jobs:
           name: desktop-e2e-logs
           path: build/desktop-e2e/
           if-no-files-found: ignore
+
+  acceptance-gate:
+    name: "Acceptance (J6 desktop backup wipe restore, Linux)"
+    needs: [changed, desktop-e2e]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Always-reporting acceptance gate (#1483)
+        env:
+          CHANGED_RESULT: ${{ needs.changed.result }}
+          HEAVY_RESULT:   ${{ needs.desktop-e2e.result }}
+          RELEVANT:       ${{ needs.changed.outputs.relevant }}
+          EVENT_NAME:     ${{ github.event_name }}
+        run: |
+          # The required branch-protection check name is "Acceptance (J6
+          # desktop backup wipe restore, Linux)". On schedule / dispatch /
+          # v* tag the heavy desktop-e2e job runs and this gate reflects
+          # its result. On pull_request the heavy is skipped (Tier B) and
+          # the gate reports success with a one-line reason so the check
+          # is always reported (#1483).
+          if [ "$CHANGED_RESULT" != "success" ]; then
+            echo "J6 acceptance: relevance check did not pass (result=$CHANGED_RESULT)."
+            exit 1
+          fi
+          if [ "$HEAVY_RESULT" = "success" ]; then
+            echo "J6 acceptance: desktop E2E passed on $EVENT_NAME."
+            exit 0
+          fi
+          if [ "$HEAVY_RESULT" = "skipped" ]; then
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              echo "J6 not affected: Tier B runs on nightly/tag, not on PR."
+              exit 0
+            fi
+            if [ "$RELEVANT" = "false" ]; then
+              echo "J6 not affected: no desktop-e2e paths changed."
+              exit 0
+            fi
+            echo "J6 acceptance: heavy was skipped unexpectedly."
+            exit 1
+          fi
+          echo "J6 acceptance: desktop E2E did not pass (result=$HEAVY_RESULT)."
+          exit 1
