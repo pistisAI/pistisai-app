@@ -230,6 +230,10 @@ jobs:
           bash tool/brand.sh pistisai
           flutter build windows --release --dart-define=BRAND=pistisai --dart-define=SENTRY_DSN=${{ secrets.SENTRY_DSN }}
 
+      - name: Stage VC++ runtime (redistributable + local DLLs)
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/packaging/stage-windows-vcredist.ps1
+
       - name: Package Portable ZIP
         run: |
           mkdir -p dist/windows

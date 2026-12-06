@@ -1,0 +1,168 @@
+name: "Windows VC++ runtime (installer + portable)"
+
+# Closes #1493. Proves, without a human at a VM, that (a) the installer
+# detects the VC++ 2015-2022 x64 runtime and installs it only when missing,
+# and (b) the portable zip ships the runtime DLLs next to the executable.
+#
+# Layer 1 (ubuntu, fast): structural assertions over Pistisai.iss and the
+#   staging library — the detection function, the exact registry key, the
+#   {sys} DLL check, the conditional [Run] entry ordered before the app
+#   launch, and the pinned redistributable SHA256.
+#
+# Layer 2 (windows, behavioural): a PowerShell port of NeedsVCRedist
+#   (Test-VCRedistNeeded in windows-vcredist-lib.ps1) run against a throwaway
+#   directory — present DLLs => installed; msvcp140.dll renamed away => needs
+#   install; registry-only => installed. Then Stage-VCRuntimeDlls + zip +
+#   unzip proves the produced portable archive really carries the four DLLs.
+#
+# Env note: the hosted runner already has the VC runtime installed (the
+# registry key is present), which is why the detection is tested via a
+# parameterised port against a scratch dir rather than the live System32 +
+# HKLM — the real machine state is never mutated and no system DLL is touched.
+
+on:
+  pull_request:
+    paths:
+      - "windows/installer/Pistisai.iss"
+      - "build-tools/installers/windows/**"
+      - "scripts/packaging/**"
+      - "scripts/powershell/Build-GitHubReleaseAssets.ps1"
+      - ".github/workflows/build-desktop.yml"
+      - ".github/workflows/windows-vcredist-verify.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "windows/installer/Pistisai.iss"
+      - "build-tools/installers/windows/**"
+      - "scripts/packaging/**"
+      - "scripts/powershell/Build-GitHubReleaseAssets.ps1"
+      - ".github/workflows/build-desktop.yml"
+      - ".github/workflows/windows-vcredist-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-vcredist-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer-structure:
+    name: "Installer script structure (detection + conditional run + pinned redist)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: "Assert Pistisai.iss carries the detection + conditional run"
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+
+          ISS="windows/installer/Pistisai.iss"
+          LIB="scripts/packaging/windows-vcredist-lib.ps1"
+          EXPECTED_SHA="cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b"
+
+          # Detection function and both signals (registry key + DLLs).
+          grep -qF 'function NeedsVCRedist' "$ISS" || fail "missing NeedsVCRedist function"
+          grep -qF 'Runtimes\x64' "$ISS" || fail "missing VC Runtimes\x64 registry key"
+          grep -qF 'HKLM64' "$ISS" || fail "detection must read the 64-bit hive (HKLM64)"
+          grep -qF 'RegQueryDWordValue' "$ISS" || fail "missing RegQueryDWordValue call"
+          grep -qF "{sys}\msvcp140.dll" "$ISS" || fail "missing {sys}\msvcp140.dll check"
+          grep -qF "{sys}\vcruntime140.dll" "$ISS" || fail "missing {sys}\vcruntime140.dll check"
+
+          # The redistributable payload and the conditional [Run] entry.
+          grep -qF 'VC_redist.x64.exe' "$ISS" || fail "redistributable not in installer payload"
+          grep -qF '/install /quiet /norestart' "$ISS" || fail "missing silent redist install args"
+          grep -qF 'Check: NeedsVCRedist' "$ISS" || fail "redist run is not gated on NeedsVCRedist"
+          grep -qF 'waituntilterminated' "$ISS" || fail "redist run must waituntilterminated"
+          grep -qF 'runhidden' "$ISS" || fail "redist run should be runhidden"
+
+          # The [Run] redist entry must precede the app-launch entry.
+          redist_line=$(grep -nF '{tmp}\VC_redist.x64.exe' "$ISS" | cut -d: -f1 | head -1)
+          app_line=$(grep -nF 'Filename: "{app}\{#MyAppExeName}"' "$ISS" | cut -d: -f1 | head -1)
+          [ -n "$redist_line" ] || fail "no redist [Run] line"
+          [ -n "$app_line" ] || fail "no app-launch [Run] line"
+          [ "$redist_line" -lt "$app_line" ] || fail "redist [Run] must precede the app launch"
+
+          # The staging library pins the redistributable download.
+          grep -qF 'https://aka.ms/vs/17/release/vc_redist.x64.exe' "$LIB" || fail "missing aka.ms redist URL"
+          grep -qF "$EXPECTED_SHA" "$LIB" || fail "missing/incorrect pinned redist SHA256"
+
+          # The release packaging actually invokes the staging step.
+          grep -qF 'scripts/packaging/stage-windows-vcredist.ps1' ".github/workflows/build-desktop.yml" \
+            || fail "build-desktop.yml does not invoke the staging step"
+
+          echo "✅ installer structure assertions passed"
+
+  windows-detection-and-packaging:
+    name: "Detection semantics + self-contained portable zip (Windows)"
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: "Prove detection semantics and portable zip contents"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./scripts/packaging/windows-vcredist-lib.ps1
+
+          $work = Join-Path $env:RUNNER_TEMP 'vcredist-verify'
+          if (Test-Path $work) { Remove-Item -Recurse -Force $work }
+          New-Item -ItemType Directory -Force -Path $work | Out-Null
+
+          $sys = Join-Path $env:SystemRoot 'System32'
+          foreach ($name in (Get-VCRuntimeDllNames)) {
+            if (-not (Test-Path (Join-Path $sys $name))) {
+              throw "Runner lacks $name in System32; cannot exercise the detection port."
+            }
+          }
+
+          # Case 1: DLLs present => installed (needs install = $false).
+          $present = Join-Path $work 'sys-present'
+          New-Item -ItemType Directory -Force -Path $present | Out-Null
+          Copy-Item (Join-Path $sys 'msvcp140.dll') $present -Force
+          Copy-Item (Join-Path $sys 'vcruntime140.dll') $present -Force
+          if (Test-VCRedistNeeded -SysDir $present -RegistryInstalled $false) {
+            throw "detection said 'needs install' with both runtime DLLs present"
+          }
+
+          # Case 2 (the reported #1493 failure): rename msvcp140.dll away in a
+          # copy of the app dir to simulate its absence; registry absent too.
+          # Result must flip to 'needs install'.
+          $missing = Join-Path $work 'sys-missing'
+          New-Item -ItemType Directory -Force -Path $missing | Out-Null
+          Copy-Item (Join-Path $sys 'msvcp140.dll') $missing -Force
+          Copy-Item (Join-Path $sys 'vcruntime140.dll') $missing -Force
+          Rename-Item -LiteralPath (Join-Path $missing 'msvcp140.dll') -NewName 'msvcp140.dll.disabled'
+          if (-not (Test-VCRedistNeeded -SysDir $missing -RegistryInstalled $false)) {
+            throw "detection said 'installed' when msvcp140.dll is absent and registry is absent"
+          }
+
+          # Case 3: registry signal alone => installed even if DLLs are absent.
+          $empty = Join-Path $work 'sys-empty'
+          New-Item -ItemType Directory -Force -Path $empty | Out-Null
+          if (Test-VCRedistNeeded -SysDir $empty -RegistryInstalled $true) {
+            throw "detection said 'needs install' despite the registry signal"
+          }
+
+          Write-Host "✅ detection semantics verified (present, missing-DLL, registry-only)"
+
+          # Packaging: stage the DLLs into a simulated app dir, zip, unzip and
+          # assert the four DLLs are inside — the same check a release zip gets.
+          $appDir = Join-Path $work 'app'
+          New-Item -ItemType Directory -Force -Path $appDir | Out-Null
+          New-Item -ItemType File -Force -Path (Join-Path $appDir 'Pistisai.exe') | Out-Null
+          Stage-VCRuntimeDlls -RuntimeDir $appDir
+
+          $zip = Join-Path $work 'portable.zip'
+          Compress-Archive -Path (Join-Path $appDir '*') -DestinationPath $zip -Force
+          $extract = Join-Path $work 'extracted'
+          Expand-Archive -LiteralPath $zip -DestinationPath $extract -Force
+          foreach ($name in (Get-VCRuntimeDllNames)) {
+            if (-not (Test-Path (Join-Path $extract $name))) {
+              throw "produced portable zip is missing required runtime DLL: $name"
+            }
+          }
+          Write-Host "✅ portable zip carries $((Get-VCRuntimeDllNames) -join ', ')"
