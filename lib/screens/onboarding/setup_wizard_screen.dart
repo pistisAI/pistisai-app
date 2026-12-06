@@ -97,7 +97,8 @@ class _SetupWizardScreenState extends State<SetupWizardScreen> {
                 _buildProgressIndicator(currentStep, totalSteps),
                 Expanded(
                   child: PageView(
-                    key: ValueKey('pageview_${method}_$hermesLocation_$role'),
+                    key: ValueKey(
+                        'pageview_${method}_${hermesLocation}_${role}'),
                     controller: _pageController,
                     physics: const NeverScrollableScrollPhysics(),
                     onPageChanged: (index) {
