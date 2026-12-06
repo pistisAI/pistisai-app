@@ -11,10 +11,32 @@ class AppConfig {
   static String get appName => Brand.current.productName;
   static String _appVersion = 'unknown';
   static String _appBuildNumber = '0';
+  static String _appGitCommit = 'unknown';
+  static String _appBuildDate = 'unknown';
+
+  /// True once [loadVersionInfo] has read `assets/version.json` from the
+  /// bundled asset. UIs surface this to render a "version unavailable
+  /// (asset missing)" hint instead of pretending the version is `unknown`.
+  static bool versionAssetAvailable = false;
 
   /// Version injected from assets/version.json at startup by [loadVersionInfo].
   static String get appVersion => _appVersion;
   static String get appBuildNumber => _appBuildNumber;
+
+  /// Short git commit the build was produced from (already a 7-char hash in
+  /// the asset). Defaults to `unknown` so a missing asset is visible.
+  static String get appGitCommit => _appGitCommit;
+
+  /// Build timestamp from `version.json`. ISO-8601 UTC, e.g. `2026-12-05T02:04:09Z`.
+  static String get appBuildDate => _appBuildDate;
+
+  /// Human-readable build identity (e.g. `1.6.44 (764)`) used in the
+  /// window title so a screenshot is self-identifying. When the asset is
+  /// unavailable, returns the same explanatory text used by the About
+  /// screen so neither surface can lie about identity.
+  static String get appBuildIdentifier => versionAssetAvailable
+      ? '$_appVersion ($_appBuildNumber)'
+      : 'version unavailable (asset missing)';
 
   /// Reads the real baked version so UI and download URLs never show a
   /// hard-coded placeholder that stopped matching the shipped build.
@@ -24,7 +46,11 @@ class AppConfig {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       _appVersion = data['version'] as String? ?? 'unknown';
       _appBuildNumber = data['build_number'] as String? ?? '0';
+      _appGitCommit = data['git_commit'] as String? ?? 'unknown';
+      _appBuildDate = data['build_date'] as String? ?? 'unknown';
+      versionAssetAvailable = true;
     } catch (_) {
+      versionAssetAvailable = false;
       // Leave the safe defaults; never fabricate a version number.
     }
   }
