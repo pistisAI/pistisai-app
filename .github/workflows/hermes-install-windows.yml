@@ -175,7 +175,7 @@ jobs:
           $env:HERMES_HOME         = $env:HERMES_HOME
           $env:HERMES_RUNTIME_DIR  = $env:HERMES_RUNTIME_DIR
           $out = & $launcher --version 2>&1
-          if ($LASTEXITCODE -ne 0) { throw "hermes --version exited $LASTEXITCODE: $out" }
+          if ($LASTEXITCODE -ne 0) { throw "hermes --version exited ${LASTEXITCODE}: $out" }
           "$out".Trim() | Out-File -FilePath "$env:RUNNER_TEMP\hermes-version.txt" -Encoding utf8
           # Hermes prints lines such as `Hermes Agent v0.23.6 (...)`. The Dart
           # installer reads the version with a regex anchored at `vX.Y.Z`, so
