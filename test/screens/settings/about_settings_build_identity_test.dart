@@ -1,10 +1,11 @@
-// Builds identity (#1489). About shows version+build, short commit, build
+// Builds identity (#1489). About shows version, build, commit and build
 // date from assets/version.json; when the asset read fails it shows a
 // single "version unavailable (asset missing)" row instead of `unknown`.
 //
 // The tests read the bundled assets/version.json the way the real app does
-// on startup, so reverting the AppConfig changes turns the success test red
-// and reverting the About rendering turns the failure test red.
+// on startup, so reverting the AppConfig changes turns the success widget
+// test red and reverting the About rendering turns the failure widget test
+// red.
 import 'dart:convert';
 import 'dart:io';
 
@@ -33,8 +34,9 @@ void main() {
         ),
       ],
     );
-    // The screen has a tall scroll body. The window is sized so the whole
-    // ListView fits in viewport, which lets us assert without scrolling.
+    // The screen has a tall scroll body (logo, vision, four pillars, myth,
+    // app info). The window is sized so the whole ListView fits in viewport,
+    // which lets us assert without scrolling.
     tester.view.physicalSize = const Size(1280, 8000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -56,32 +58,48 @@ void main() {
     AppConfig.versionAssetAvailable = false;
   });
 
+  testWidgets('appBuildIdentifier formats version and build with parentheses',
+      (tester) async {
+    // runAsync so the asset read happens in real-time, not in the FakeAsync
+    // zone the widget tests live in (a leak from a previous testWidgets run
+    // can otherwise leave a pending microtask that hangs the next test).
+    await tester.runAsync(() async {
+      await AppConfig.loadVersionInfo();
+    });
+    final data = jsonDecode(File('assets/version.json').readAsStringSync())
+        as Map<String, dynamic>;
+    // Window-title form: "1.6.44 (764)" — visible in every screenshot of
+    // the running app, so the format is part of the contract a user relies
+    // on to identify a build.
+    expect(
+      AppConfig.appBuildIdentifier,
+      '${data['version']} (${data['build_number']})',
+    );
+  });
+
+  testWidgets(
+    'appBuildIdentifier reports a missing asset instead of inventing one',
+    (tester) async {
+      AppConfig.versionAssetAvailable = false;
+      expect(
+        AppConfig.appBuildIdentifier,
+        'version unavailable (asset missing)',
+      );
+    },
+  );
+
   testWidgets(
     'about renders version, build, commit and build date from the bundled asset',
     (tester) async {
       final data = jsonDecode(File('assets/version.json').readAsStringSync())
           as Map<String, dynamic>;
 
-      await AppConfig.loadVersionInfo();
+      await tester.runAsync(() async {
+        await AppConfig.loadVersionInfo();
+      });
       expect(AppConfig.versionAssetAvailable, isTrue);
-      // ignore: avoid_print
-      print('DEBUG: versionAssetAvailable=${AppConfig.versionAssetAvailable} '
-          'appVersion=${AppConfig.appVersion} '
-          'appBuildNumber=${AppConfig.appBuildNumber} '
-          'appGitCommit=${AppConfig.appGitCommit} '
-          'appBuildDate=${AppConfig.appBuildDate}');
 
       await pumpAbout(tester);
-
-      // ignore: avoid_print
-      print('DEBUG: rendered ${tester.allWidgets.length} widgets');
-      // ignore: avoid_print
-      for (final widget in tester.allWidgets) {
-        if (widget is Text && widget.data != null && widget.data!.isNotEmpty) {
-          // ignore: avoid_print
-          print('TEXT: ${widget.data}');
-        }
-      }
 
       // All four identity fields must reach the rendered tree, each pulled
       // from the asset directly (not a hard-coded literal) so a future asset
@@ -120,31 +138,6 @@ void main() {
       // build hash.
       expect(find.text('Commit'), findsNothing);
       expect(find.text('Build date'), findsNothing);
-    },
-  );
-
-  testWidgets('appBuildIdentifier formats version and build with parentheses',
-      (tester) async {
-    await AppConfig.loadVersionInfo();
-    final data = jsonDecode(File('assets/version.json').readAsStringSync())
-        as Map<String, dynamic>;
-    // Window-title form: "1.6.44 (764)" — visible in every screenshot of
-    // the running app and used by the About screen so there is one source
-    // of truth.
-    expect(
-      AppConfig.appBuildIdentifier,
-      '${data['version']} (${data['build_number']})',
-    );
-  });
-
-  testWidgets(
-    'appBuildIdentifier reports a missing asset instead of inventing one',
-    (tester) async {
-      AppConfig.versionAssetAvailable = false;
-      expect(
-        AppConfig.appBuildIdentifier,
-        'version unavailable (asset missing)',
-      );
     },
   );
 }
