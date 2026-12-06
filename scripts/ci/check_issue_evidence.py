@@ -23,15 +23,24 @@ TRACKING_PREFIX = "🚨 Daily check:"
 
 # A commit hash, short or long, inside a word boundary.
 SHA_RE = re.compile(r"\b[0-9a-f]{7,40}\b", re.IGNORECASE)
-# A command or test the person actually ran.
+# A command or test the person actually ran. `gh api` and `python3 scripts/`
+# are how this repo reads check-runs and runs its own helpers, so a closing
+# comment that only quotes those was previously counted as no evidence at all
+# (#1483), and an issue that had one had to be re-commented to satisfy the
+# checker (#1478). Each pattern requires the arguments that make it a command,
+# so a file name mentioned in prose is still not evidence.
 COMMAND_RE = re.compile(
     r"(flutter\s+(analyze|test|build)|npm\s+(test|run)|pytest|dart\s+(run|test)|"
-    r"bash\s+scripts/|gh\s+pr|gh\s+run|curl\s|node\s)",
+    r"bash\s+scripts/|python3?\s+scripts/|"
+    r"gh\s+(pr|run|api|issue)\s|"
+    r"curl\s|node\s|docker\s+(run|exec)\s)",
     re.IGNORECASE,
 )
-# A result stated plainly.
+# A result stated plainly. An exit status is a result whether or not the word
+# "code" is spelled out — the repo's own closing comments say `exit 0`.
 RESULT_RE = re.compile(
-    r"(passed|passing|succeeded|success|failed|failing|verified|all green|exit code 0)",
+    r"(passed|passing|succeeded|success|failed|failing|verified|all green|"
+    r"exit\s*(code\s*)?0)",
     re.IGNORECASE,
 )
 # A closure that is not a completion: a duplicate, a superseded item or a
@@ -156,11 +165,98 @@ def existing_tracking_issue() -> dict | None:
     return None
 
 
+def close_tracking_issue(issue: dict, window_hours: int) -> None:
+    """The check owns this issue in both directions.
+
+    It only ever opened one: a tracking issue stayed open forever after the
+    flagged issues were resolved, so the tracker showed a failure that no
+    longer existed and the next reader had to re-run the check by hand to
+    learn it was clear (#1485).
+    """
+    gh(
+        "issue",
+        "close",
+        str(issue["number"]),
+        "--repo",
+        REPO,
+        "--reason",
+        "completed",
+        "--comment",
+        "Re-ran the check over the last %d h: every closed issue has an "
+        "evidence comment, so this superseded report is closed.\n\n— Zoid (Hermes agent)"
+        % window_hours,
+    )
+
+
+def annotate_tracking_issue(issue: dict, missing: list[dict]) -> None:
+    """A second batch of closures while the issue is open must be recorded.
+
+    Otherwise the issue keeps naming only the first batch and the newer ones
+    are never written down anywhere.
+    """
+    numbers = ", ".join("#%d" % i["number"] for i in missing)
+    gh(
+        "issue",
+        "comment",
+        str(issue["number"]),
+        "--repo",
+        REPO,
+        "--body",
+        "Still missing an evidence comment: %s.\n\n— Zoid (Hermes agent)" % numbers,
+    )
+
+
+SELF_TEST_CASES = [
+    # A real closing comment that failed the old pattern: it quoted `gh api`,
+    # which the command regex did not know (#1483).
+    (
+        "Done — PR #1484 merged as `5ac2641040`.\n"
+        "Main green on the merge commit: `gh api .../commits/5ac2641040/check-runs`"
+        " → 18/18 success.",
+        True,
+    ),
+    (
+        "Verified at main `5ac26410`: `python3 scripts/hermes/check_pin_freshness.py`"
+        " → exit 0, `OK: pin 0.23.6 is not behind`.",
+        True,
+    ),
+    (
+        "`docker run --rm node:26-alpine3.24 pg_dump --version` → "
+        "`pg_dump (PostgreSQL) 16.16`, exit 0 at `ed1fe6c9`.",
+        True,
+    ),
+    # A commit and a result, but nothing that says what ran.
+    ("Closed; the fix is in `718915de` and it works after deployment.", False),
+    # A command-shaped word in prose is not evidence of a command.
+    ("The backup service dies with `spawn pg_dump ENOENT` — fixed in `ed1fe6c9`.", False),
+]
+
+
+def self_test() -> int:
+    failures = 0
+    for index, (text, expected) in enumerate(SELF_TEST_CASES, start=1):
+        actual = has_evidence(text)
+        status = "ok" if actual == expected else "FAIL"
+        if actual != expected:
+            failures += 1
+        print("  case %d: expected %s, got %s (%s)" % (index, expected, actual, status))
+    print("self-test: %d/%d passed" % (len(SELF_TEST_CASES) - failures, len(SELF_TEST_CASES)))
+    return 0 if failures == 0 else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--window-hours", type=int, default=24)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--self-test",
+        action="store_true",
+        help="Check the evidence patterns offline and exit.",
+    )
     args = parser.parse_args()
+
+    if args.self_test:
+        return self_test()
 
     issues = closed_issues(args.window_hours)
     print("Closed in the last %d h: %d" % (args.window_hours, len(issues)))
@@ -177,11 +273,22 @@ def main() -> int:
             missing.append(issue)
 
     print("Missing evidence: %d" % len(missing))
-    if not missing or args.dry_run:
-        return 0
 
     existing = existing_tracking_issue()
+
+    if not missing:
+        # Close the superseded report instead of leaving a failure on the
+        # tracker that no longer exists.
+        if existing and not args.dry_run:
+            close_tracking_issue(existing, args.window_hours)
+            print("Closed tracking issue: #%d" % existing["number"])
+        return 0
+
+    if args.dry_run:
+        return 0
+
     if existing:
+        annotate_tracking_issue(existing, missing)
         print("Tracking issue already open: #%d (%s)" % (existing["number"], existing["title"]))
         return 0
 

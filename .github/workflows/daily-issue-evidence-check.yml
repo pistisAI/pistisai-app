@@ -29,6 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
+      - name: "Check the evidence patterns (offline)"
+        run: python3 scripts/ci/check_issue_evidence.py --self-test
+
       - name: "Find closed issues without an evidence comment"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
