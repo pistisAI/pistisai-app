@@ -2,7 +2,7 @@ name: "Hermes install (Windows)"
 
 # Closes the CI half of #1460: the Windows install path
 # (lib/services/hermes/hermes_installer.dart -> setup-hermes.ps1 -RuntimeOnly,
-# hermes.cmd launcher) is wired but no Windows host had ever run it. This job
+# hermes.exe launcher) is wired but no Windows host had ever run it. This job
 # runs the pinned install on a GitHub-hosted Windows runner and asserts
 # `git rev-parse HEAD == <commit for pin.tag>` and
 # `hermes --version == pin.version`. The wizard capture that proves
@@ -170,7 +170,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $launcher = Join-Path (Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.cmd'
+          $launcher = Join-Path (Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.exe'
           if (-not (Test-Path $launcher)) { throw "launcher not found: $launcher" }
           $env:HERMES_HOME         = $env:HERMES_HOME
           $env:HERMES_RUNTIME_DIR  = $env:HERMES_RUNTIME_DIR
@@ -188,21 +188,21 @@ jobs:
           }
           "OK: hermes --version reports $got, equals pin.version $env:MANIFEST_VERSION"
 
-      - name: "The .cmd launcher resolves from PATH (the wizard uses it as-is)"
+      - name: "The .exe launcher resolves from PATH (the wizard uses it as-is)"
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           # The Dart installer places the launcher at <installDir>/.hermes/bin/
-          # hermes.cmd (lib/services/hermes/hermes_install_platform_io.dart)
+          # hermes.exe (lib/services/hermes/hermes_install_platform_io.dart)
           # and the wizard exposes it to PATH so Step 3 can call `hermes --version`
           # without the absolute path. Prove that resolution works.
-          $launcher = Join-Path (Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.cmd'
+          $launcher = Join-Path (Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.exe'
           $env:HERMES_HOME         = $env:HERMES_HOME
           $env:HERMES_RUNTIME_DIR  = $env:HERMES_RUNTIME_DIR
           $env:PATH = (Split-Path $launcher -Parent) + [System.IO.Path]::PathSeparator + $env:PATH
           $cmd = Get-Command hermes -CommandType Application -ErrorAction Stop
-          if (-not $cmd) { throw "hermes.cmd does not resolve on PATH after install" }
-          "OK: hermes.cmd resolves to $($cmd.Source)"
+          if (-not $cmd) { throw "hermes.exe does not resolve on PATH after install" }
+          "OK: hermes.exe resolves to $($cmd.Source)"
 
       - name: "Stop any background process this install started"
         if: always()
