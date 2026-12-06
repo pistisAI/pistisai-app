@@ -130,6 +130,10 @@ jobs:
 
       - name: "git rev-parse HEAD equals the commit pin.tag points at"
         shell: pwsh
+        env:
+          # The ls-remote step publishes this as a step output; without the
+          # mapping the guard below would compare against an empty string.
+          EXPECTED_COMMIT: ${{ steps.ls-remote.outputs.EXPECTED_COMMIT }}
         run: |
           $ErrorActionPreference = 'Stop'
           $cloneDir = Join-Path $env:INSTALL_ROOT 'hermes-agent'
