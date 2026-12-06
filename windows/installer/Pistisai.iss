@@ -38,7 +38,9 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir={#MyOutputDir}
-OutputBaseFilename=Pistisai-Windows-x64-Setup
+; The asset name carries the version so two installers can be told apart
+; in a Downloads folder (owner report 2026-12-06).
+OutputBaseFilename=Pistisai-Windows-{#MyAppVersion}-x64-Setup
 SetupIconFile=..\\..\\windows\\runner\\resources\\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/max
