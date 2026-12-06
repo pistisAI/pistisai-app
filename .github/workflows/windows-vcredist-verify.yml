@@ -79,9 +79,11 @@ jobs:
           grep -qF 'waituntilterminated' "$ISS" || fail "redist run must waituntilterminated"
           grep -qF 'runhidden' "$ISS" || fail "redist run should be runhidden"
 
-          # The [Run] redist entry must precede the app-launch entry.
-          redist_line=$(grep -nF '{tmp}\VC_redist.x64.exe' "$ISS" | cut -d: -f1 | head -1)
-          app_line=$(grep -nF 'Filename: "{app}\{#MyAppExeName}"' "$ISS" | cut -d: -f1 | head -1)
+          # The [Run] redist entry must precede the app-launch entry. Match on
+          # strings that only occur in [Run], not on the identical Filename:
+          # form that also appears in [Icons].
+          redist_line=$(grep -nF 'Filename: "{tmp}\VC_redist.x64.exe"' "$ISS" | cut -d: -f1 | head -1)
+          app_line=$(grep -nF 'Flags: nowait postinstall skipifsilent' "$ISS" | cut -d: -f1 | head -1)
           [ -n "$redist_line" ] || fail "no redist [Run] line"
           [ -n "$app_line" ] || fail "no app-launch [Run] line"
           [ "$redist_line" -lt "$app_line" ] || fail "redist [Run] must precede the app launch"
