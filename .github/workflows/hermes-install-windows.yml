@@ -1,0 +1,221 @@
+name: "Hermes install (Windows)"
+
+# Closes the CI half of #1460: the Windows install path
+# (lib/services/hermes/hermes_installer.dart -> setup-hermes.ps1 -RuntimeOnly,
+# hermes.cmd launcher) is wired but no Windows host had ever run it. This job
+# runs the pinned install on a GitHub-hosted Windows runner and asserts
+# `git rev-parse HEAD == <commit for pin.tag>` and
+# `hermes --version == pin.version`. The wizard capture that proves
+# `isSupported == true` leads the user to a green Step 3 is still a Windows
+# user's task; this job proves the install itself.
+#
+# Linux is already covered by .github/workflows/hermes-install.yml; macOS is
+# not in scope (the wizard's isSupported is macOS, but the product ships
+# Windows + Linux desktop builds, see build-desktop.yml).
+#
+# Cold start: no cache is restored (no actions/cache, no cache option on a
+# setup action), so the clone and the Python toolchain are downloaded for
+# real. Do not add a cache here: it would make a failure silent.
+#
+# Outbound hosts, CI only (the app gains none, nothing is deployed):
+# github.com (NousResearch/hermes-agent tarball, tag lookup) and PyPI / the
+# Hermes vendor installer URL the cloned setup-hermes.ps1 itself invokes.
+#
+# Not a required check (branch protection is the owner's call).
+
+on:
+  pull_request:
+    paths:
+      - "assets/pistisai/hermes/supported-hermes.json"
+      - "scripts/hermes/**"
+      - ".github/workflows/hermes-install-windows.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "assets/pistisai/hermes/supported-hermes.json"
+      - "scripts/hermes/**"
+      - ".github/workflows/hermes-install-windows.yml"
+  schedule:
+    # Nightly, 04:11 UTC — offset from the Linux hermes-install job (06:23)
+    # and the freshness check so the windows runner is not pulled at the
+    # same minute.
+    - cron: "11 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hermes-install-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-install:
+    name: "Install pinned Hermes on Windows (powershell setup-hermes.ps1 -RuntimeOnly)"
+    runs-on: windows-2022
+    timeout-minutes: 45
+
+    env:
+      # The Hermes pin is in assets/pistisai/hermes/supported-hermes.json.
+      # CI and the install scripts in scripts/hermes/ read the same file, so
+      # there is one declaration. The CLI arguments below all flow from it.
+      MANIFEST: assets/pistisai/hermes/supported-hermes.json
+      REPO_URL: https://github.com/NousResearch/hermes-agent
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: "Define install paths from the runner temp dir"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # $env:RUNNER_TEMP is set by the GitHub-hosted runner; we cannot
+          # reference ${{ runner.temp }} from the env block (actionlint
+          # rejects it: that context is only available inside steps).
+          $root = Join-Path $env:RUNNER_TEMP 'hermes-install'
+          "INSTALL_ROOT=$root"                        | Out-File -FilePath $env:GITHUB_ENV   -Append -Encoding utf8
+          "HERMES_HOME=$root\home"                    | Out-File -FilePath $env:GITHUB_ENV   -Append -Encoding utf8
+          "HERMES_RUNTIME_DIR=$root\tools"            | Out-File -FilePath $env:GITHUB_ENV   -Append -Encoding utf8
+          "Install root: $root"
+
+      - name: "Resolve pin.tag and pin.version from the manifest"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $m = Get-Content $env:MANIFEST -Raw | ConvertFrom-Json
+          "tag=$($m.tag)"
+          "version=$($m.version)"
+          "channel=$($m.channel)"
+          if ($m.tag -notmatch '^v\d+(?:\.\d+)+$') { throw "manifest tag is malformed: $($m.tag)" }
+          if ($m.version -notmatch '^\d+(?:\.\d+)+$') { throw "manifest version is malformed: $($m.version)" }
+          "MANIFEST_TAG=$($m.tag)"     | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "MANIFEST_VERSION=$($m.version)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "MANIFEST_CHANNEL=$($m.channel)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: "Resolve the commit SHA that pin.tag points at"
+        id: ls-remote
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # `git ls-remote` is the canonical way to map a tag to a commit
+          # without cloning the full history; this is what every release
+          # verification flow we have uses.
+          $line = git ls-remote "$env:REPO_URL" "refs/tags/$env:MANIFEST_TAG^{}" 2>&1
+          if ($LASTEXITCODE -ne 0) { throw "git ls-remote failed: $line" }
+          # Output is "<sha>\trefs/tags/<tag>^{}"; we want the first column.
+          $sha = ($line | Select-Object -First 1) -split "`t" | Select-Object -First 1
+          if ($sha -notmatch '^[0-9a-f]{40}$') { throw "ls-remote returned no usable SHA: $line" }
+          "tag $env:MANIFEST_TAG resolves to $sha"
+          "EXPECTED_COMMIT=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: "Create the install root"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path $env:INSTALL_ROOT | Out-Null
+          New-Item -ItemType Directory -Force -Path $env:HERMES_HOME   | Out-Null
+          New-Item -ItemType Directory -Force -Path $env:HERMES_RUNTIME_DIR | Out-Null
+
+      - name: "Clone the pinned release tag shallowly (matches the Dart installer)"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cloneDir = Join-Path $env:INSTALL_ROOT 'hermes-agent'
+          if (Test-Path $cloneDir) { Remove-Item -Recurse -Force $cloneDir }
+          # The Dart installer uses `git clone --depth 1 --branch <tag> <repoUrl> <dir>`
+          # (lib/services/hermes/hermes_installer.dart); mirror exactly.
+          git clone --depth 1 --branch $env:MANIFEST_TAG $env:REPO_URL $cloneDir 2>&1
+          if ($LASTEXITCODE -ne 0) { throw "git clone failed with exit $LASTEXITCODE" }
+
+      - name: "git rev-parse HEAD equals the commit pin.tag points at"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cloneDir = Join-Path $env:INSTALL_ROOT 'hermes-agent'
+          $got = (& git -C $cloneDir rev-parse HEAD).Trim()
+          if ($got -ne $env:EXPECTED_COMMIT) {
+            throw "clone HEAD is '$got', expected '$env:EXPECTED_COMMIT' for tag $env:MANIFEST_TAG"
+          }
+          "OK: HEAD=$got matches the commit for $env:MANIFEST_TAG"
+
+      - name: "Run setup-hermes.ps1 -RuntimeOnly (the Windows install entry point)"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cloneDir = Join-Path $env:INSTALL_ROOT 'hermes-agent'
+          $setupScript = Join-Path $cloneDir 'setup-hermes.ps1'
+          if (-not (Test-Path $setupScript)) {
+            throw "setup-hermes.ps1 is missing from $cloneDir — pin.tag $env:MANIFEST_TAG may not ship it"
+          }
+          # Mirror the exact command shape that lib/services/hermes/
+          # hermes_install_platform_io.dart builds:
+          #   powershell -NoProfile -ExecutionPolicy Bypass -File setup-hermes.ps1 -RuntimeOnly
+          $args = @(
+            '-NoProfile',
+            '-ExecutionPolicy', 'Bypass',
+            '-File', $setupScript,
+            '-RuntimeOnly'
+          )
+          $env:HERMES_HOME         = $env:HERMES_HOME
+          $env:HERMES_RUNTIME_DIR  = $env:HERMES_RUNTIME_DIR
+          & powershell @args
+          if ($LASTEXITCODE -ne 0) { throw "setup-hermes.ps1 exited $LASTEXITCODE" }
+
+      - name: "hermes --version equals pin.version"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $launcher = Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.cmd'
+          if (-not (Test-Path $launcher)) { throw "launcher not found: $launcher" }
+          $env:HERMES_HOME         = $env:HERMES_HOME
+          $env:HERMES_RUNTIME_DIR  = $env:HERMES_RUNTIME_DIR
+          $out = & $launcher --version 2>&1
+          if ($LASTEXITCODE -ne 0) { throw "hermes --version exited $LASTEXITCODE: $out" }
+          "$out".Trim() | Out-File -FilePath "$env:RUNNER_TEMP\hermes-version.txt" -Encoding utf8
+          # Hermes prints lines such as `Hermes Agent v0.23.6 (...)`. The Dart
+          # installer reads the version with a regex anchored at `vX.Y.Z`, so
+          # we use the same shape rather than a string-equals on the whole line.
+          $match = [regex]::Match("$out", 'v?(\d+\.\d+\.\d+)')
+          if (-not $match.Success) { throw "hermes --version output is not a recognised version: $out" }
+          $got = $match.Groups[1].Value
+          if ($got -ne $env:MANIFEST_VERSION) {
+            throw "installed version '$got' does not match pin.version '$env:MANIFEST_VERSION'"
+          }
+          "OK: hermes --version reports $got, equals pin.version $env:MANIFEST_VERSION"
+
+      - name: "The .cmd launcher resolves from PATH (the wizard uses it as-is)"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The Dart installer places the launcher at <installDir>/.hermes/bin/
+          # hermes.cmd (lib/services/hermes/hermes_install_platform_io.dart)
+          # and the wizard exposes it to PATH so Step 3 can call `hermes --version`
+          # without the absolute path. Prove that resolution works.
+          $launcher = Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.cmd'
+          $env:HERMES_HOME         = $env:HERMES_HOME
+          $env:HERMES_RUNTIME_DIR  = $env:HERMES_RUNTIME_DIR
+          $env:PATH = (Split-Path $launcher -Parent) + [System.IO.Path]::PathSeparator + $env:PATH
+          $cmd = Get-Command hermes -CommandType Application -ErrorAction Stop
+          if (-not $cmd) { throw "hermes.cmd does not resolve on PATH after install" }
+          "OK: hermes.cmd resolves to $($cmd.Source)"
+
+      - name: "Stop any background process this install started"
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          Get-Process hermes -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Process hermes-agent -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+
+      - name: "Upload install logs on failure"
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: hermes-install-windows-logs
+          path: |
+            ${{ runner.temp }}\hermes-install\home\logs\**\*
+            ${{ runner.temp }}\hermes-install\tools\**\*
+            ${{ runner.temp }}\hermes-version.txt
+          if-no-files-found: ignore
+          retention-days: 14
