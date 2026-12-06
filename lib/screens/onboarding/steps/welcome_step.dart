@@ -22,7 +22,7 @@ class WelcomeStep extends StatelessWidget {
 
   /// Compact spacing applies to short or narrow viewports (#1225).
   static bool _isCompact(double maxWidth, double maxHeight) =>
-      maxHeight < 620 || maxWidth < 600;
+      maxHeight < 620 || maxWidth < 700;
 
   @override
   Widget build(BuildContext context) {
@@ -239,8 +239,8 @@ class _FeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardPadding = compact ? 10.0 : 16.0;
-    final iconSize = compact ? 24.0 : 32.0;
+    final cardPadding = compact ? 8.0 : 12.0;
+    final iconSize = compact ? 20.0 : 28.0;
 
     return Container(
       padding: EdgeInsets.all(cardPadding),
@@ -263,7 +263,7 @@ class _FeatureCard extends StatelessWidget {
             title,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.bold,
-                  fontSize: compact ? 12 : null,
+                  fontSize: compact ? 11 : null,
                 ),
             textAlign: TextAlign.center,
           ),
@@ -271,11 +271,11 @@ class _FeatureCard extends StatelessWidget {
           Text(
             description,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: compact ? 11 : null,
+                  fontSize: compact ? 10 : null,
                   height: 1.2,
                 ),
             textAlign: TextAlign.center,
-            maxLines: compact ? 3 : null,
+            maxLines: compact ? 4 : null,
           ),
         ],
       ),
