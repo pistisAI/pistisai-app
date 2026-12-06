@@ -57,6 +57,22 @@ class GeneralSettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
+                // About — surfaces the running build's identity
+                // (version + build number + git commit + build date, or an
+                // explicit "asset missing" message) so the owner can answer
+                // "which build is this?" from Settings without opening
+                // Config. (#1489)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: const Text('About'),
+                    subtitle: const Text(
+                        'Application version and build information'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.go('/settings/about'),
+                  ),
+                ),
+                const SizedBox(height: 8),
 
                 // Privacy: crash reports and cloud outbound are opt-in
                 const CloudServicesTile(),

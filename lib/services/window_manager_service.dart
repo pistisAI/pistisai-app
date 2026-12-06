@@ -3,6 +3,7 @@ import 'dart:ui' show Size;
 import 'package:flutter/foundation.dart';
 import 'package:window_manager/window_manager.dart';
 import '../brand/brand.dart';
+import '../config/app_config.dart';
 import 'settings_preference_service.dart';
 import '../utils/logger.dart';
 
@@ -28,7 +29,12 @@ class WindowManagerService {
       // Initialize window_manager if not on web
       if (!kIsWeb) {
         await windowManager.ensureInitialized();
-        await windowManager.setTitle(Brand.current.windowTitle);
+        // Window title is the brand product name plus the build identifier
+        // (e.g. `Pistisai 1.6.44 (764)`), so a screenshot is self-identifying
+        // and a user can answer "which build?" without opening the app.
+        await windowManager.setTitle(
+          '${Brand.current.windowTitle} ${AppConfig.appBuildIdentifier}',
+        );
 
         // Keep the window usable but small enough for laptops and tiled
         // layouts. The setup wizard adapts to the window size (#1225), so

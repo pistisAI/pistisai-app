@@ -209,7 +209,18 @@ class AboutSettingsScreen extends StatelessWidget {
                         Text('App Information',
                             style: theme.textTheme.titleMedium),
                         const SizedBox(height: 12),
-                        _buildInfoRow(context, 'Version', AppConfig.appVersion),
+                        if (AppConfig.versionAssetAvailable) ...[
+                          _buildInfoRow(
+                              context, 'Version', AppConfig.appVersion),
+                          _buildInfoRow(context, 'Build',
+                              AppConfig.appBuildNumber),
+                          _buildInfoRow(context, 'Commit',
+                              AppConfig.appGitCommit),
+                          _buildInfoRow(
+                              context, 'Build date', AppConfig.appBuildDate),
+                        ] else
+                          _buildInfoRow(context, 'Version',
+                              'version unavailable (asset missing)'),
                         _buildInfoRow(context, 'Repository',
                             Brand.current.repositoryLabel),
                       ],
