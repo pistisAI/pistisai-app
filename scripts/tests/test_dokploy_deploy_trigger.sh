@@ -465,7 +465,10 @@ for label, text in ("web", web["purge_cache"]), ("backend", backend["purge_cache
     if "CLOUDFLARE_CACHE_PURGE_TOKEN and CF_ZONE_ID must both be set" not in text:
         raise SystemExit(f"{label} purge no longer fails closed on missing credentials")
 
-if "DOKPLOY_WEB_APPLICATION_ID" not in web["deploy_dokploy"]:
+if "DOKPLOY_APPLICATION_ID" not in web["deploy_dokploy"]:
+    # The repository secret is DOKPLOY_APPLICATION_ID (set 2026-11-29); no
+    # DOKPLOY_WEB_APPLICATION_ID secret exists, so asserting that name let the
+    # web job ship with an empty id and no API fallback after a webhook 302.
     raise SystemExit("web job missing application id secret")
 for label, block in ("web", web["deploy_dokploy"]), ("backend", backend["deploy_dokploy"]):
     if "DOKPLOY_CONFIG_NAMES" not in block:
