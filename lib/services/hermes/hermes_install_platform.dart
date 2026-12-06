@@ -55,7 +55,7 @@ abstract class HermesInstallPlatform {
   Future<String> resolveSupportDirectory();
 
   /// The `hermes` launcher inside a clone the app installed
-  /// (`<installDir>/.hermes/bin/hermes`, `hermes.cmd` on Windows).
+  /// (`<installDir>/.hermes/bin/hermes`, `hermes.exe` on Windows).
   String installHermes(String installDir);
 
   /// How to run the clone's own setup script in runtime-only mode, as

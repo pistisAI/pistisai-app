@@ -9,8 +9,9 @@ HermesInstallPlatform createHermesInstallPlatform() =>
     _IoHermesInstallPlatform();
 
 /// Desktop implementation. Mobile builds also compile `dart:io`, so the
-/// platform check is at run time. Only Linux and macOS install for now: the
-/// Windows path (setup-hermes.ps1, a `.cmd` launcher) is not exercised yet.
+/// platform check is at run time. Linux and macOS install with the vendor's
+/// shell script; on Windows the app runs `setup-hermes.ps1 -RuntimeOnly`, which
+/// publishes `hermes.exe` under `.hermes\bin` (there is no `.cmd` shim).
 class _IoHermesInstallPlatform implements HermesInstallPlatform {
   @override
   bool get isSupported =>
@@ -27,7 +28,7 @@ class _IoHermesInstallPlatform implements HermesInstallPlatform {
 
   @override
   String installHermes(String installDir) => Platform.isWindows
-      ? join(join(join(installDir, '.hermes'), 'bin'), 'hermes.cmd')
+      ? join(join(join(installDir, '.hermes'), 'bin'), 'hermes.exe')
       : join(join(join(installDir, '.hermes'), 'bin'), 'hermes');
 
   @override
