@@ -34,6 +34,9 @@ $WindowsBuildDir = Join-Path $ProjectRoot "build\windows\x64\runner\Release"
 $WindowsOutputDir = Join-Path $OutputDir "windows"
 $InstallerScriptPath = Join-Path $ProjectRoot "build-tools\installers\windows\Basic.iss"
 
+# Shared VC++ runtime staging: pinned redistributable download + local DLL copy.
+. (Join-Path $PSScriptRoot "..\packaging\windows-vcredist-lib.ps1")
+
 # Get version - prioritize parameter, then environment variable, then version manager
 if (-not $Version) {
     $Version = $env:BUILD_VERSION
@@ -180,7 +183,11 @@ function New-PortableZipPackage {
     }
     
     $zipPath = Join-Path $WindowsOutputDir $packageName
-    
+
+    # Make the portable bundle self-contained: copy the VC++ runtime DLLs next
+    # to the executable before archiving (fails loudly if any is unavailable).
+    Stage-VCRuntimeDlls -RuntimeDir $WindowsBuildDir
+
     Write-LogInfo "Creating ZIP archive: $packageName"
     Compress-Archive -Path "$WindowsBuildDir\*" -DestinationPath $zipPath -Force
     
@@ -223,9 +230,11 @@ function New-WindowsInstaller {
     
     try {
         Write-LogInfo "Compiling installer with Inno Setup..."
+        $vcredistPath = Get-VCRedistInstaller -RedistDir (Join-Path $ProjectRoot "build\windows\vcredist")
         $installerArgs = @(
             "`"$InstallerScriptPath`"",
             "/DMyAppVersion=$Version",
+            "/DMyVCRedistPath=$vcredistPath",
             "/O`"$WindowsOutputDir`""
         )
         
