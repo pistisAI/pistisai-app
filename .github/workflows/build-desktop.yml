@@ -158,7 +158,7 @@ jobs:
           STAGING_DIR=$(mktemp -d)
           mkdir -p $STAGING_DIR/pistisai
           cp -r build/linux/x64/release/bundle/* $STAGING_DIR/pistisai/
-          tar -czf dist/linux/Pistisai-Linux-x64.tar.gz -C $STAGING_DIR pistisai
+          tar -czf dist/linux/Pistisai-Linux-${VERSION}-x64.tar.gz -C $STAGING_DIR pistisai
 
           chmod +x scripts/packaging/build_deb.sh
           ./scripts/packaging/build_deb.sh
@@ -235,7 +235,7 @@ jobs:
           mkdir -p dist/windows
           cd build/windows/x64/runner/Release
           WS="$(echo $GITHUB_WORKSPACE | sed 's|\\|/|g')"
-          7z a -tzip "$WS/dist/windows/Pistisai-Windows-x64-portable.zip" *
+          7z a -tzip "$WS/dist/windows/Pistisai-Windows-${VERSION}-x64-portable.zip" *
           echo "✅ Portable zip created"
 
       - name: Install Inno Setup
@@ -265,7 +265,7 @@ jobs:
 
       - name: Require Windows download assets
         run: |
-          test -f dist/windows/Pistisai-Windows-x64-portable.zip
+          test -f dist/windows/Pistisai-Windows-${VERSION}-x64-portable.zip
           test -n "$(find dist/windows -maxdepth 1 -name '*.exe' -print -quit)"
           ls -lh dist/windows/
 
@@ -330,8 +330,8 @@ jobs:
         run: |
           mkdir -p dist/macos
           cd build/macos/Build/Products/Release
-          zip -r /tmp/Pistisai-macOS-x64.zip pistisai.app
-          cp /tmp/Pistisai-macOS-x64.zip ${{ github.workspace }}/dist/macos/
+          zip -r /tmp/Pistisai-macOS-${VERSION}-x64.zip pistisai.app
+          cp /tmp/Pistisai-macOS-${VERSION}-x64.zip ${{ github.workspace }}/dist/macos/
           echo "✅ macOS bundle packaged"
 
       - name: Upload macOS Bundle
@@ -401,10 +401,10 @@ jobs:
           require "Pistisai-Linux-${VERSION}-x86_64.AppImage" "Linux x86_64 AppImage"
           require "Pistisai-Linux-${VERSION}-x86_64.AppImage.sha256" "Linux AppImage SHA-256"
           require "Pistisai_${VERSION}_amd64.deb" "Debian/Ubuntu package"
-          require "Pistisai-Linux-x64.tar.gz" "Linux portable tarball"
+          require "Pistisai-Linux-${VERSION}-x64.tar.gz" "Linux portable tarball"
           require "install.sh" "Linux install.sh"
-          require "Pistisai-Windows-x64-portable.zip" "Windows x64 portable ZIP"
-          require "Pistisai-Windows-x64-Setup.exe" "Windows x64 Setup installer"
+          require "Pistisai-Windows-${VERSION}-x64-portable.zip" "Windows x64 portable ZIP"
+          require "Pistisai-Windows-${VERSION}-x64-Setup.exe" "Windows x64 Setup installer"
           if [ "$missing" -ne 0 ]; then
             echo "Refusing to publish a partial desktop release (issue #155)"
             exit 1
@@ -419,16 +419,16 @@ jobs:
             echo "### Linux"
             echo "- **AppImage**: \`Pistisai-Linux-${VERSION}-x86_64.AppImage\`"
             echo "- **Debian/Ubuntu**: \`Pistisai_${VERSION}_amd64.deb\`"
-            echo "- **Portable**: \`Pistisai-Linux-x64.tar.gz\`"
+            echo "- **Portable**: \`Pistisai-Linux-${VERSION}-x64.tar.gz\`"
             echo "- **Installer script**: \`install.sh\`"
             echo ""
             echo "### Windows"
-            echo "- **Installer**: \`Pistisai-Windows-x64-Setup.exe\`"
-            echo "- **Portable ZIP**: \`Pistisai-Windows-x64-portable.zip\`"
+            echo "- **Installer**: \`Pistisai-Windows-${VERSION}-x64-Setup.exe\`"
+            echo "- **Portable ZIP**: \`Pistisai-Windows-${VERSION}-x64-portable.zip\`"
             if compgen -G "release-assets/Pistisai-macOS*.zip" > /dev/null; then
               echo ""
               echo "### macOS"
-              echo "- **ZIP**: \`Pistisai-macOS-x64.zip\`"
+              echo "- **ZIP**: \`Pistisai-macOS-${VERSION}-x64.zip\`"
             fi
             echo ""
             echo "### Changes"
