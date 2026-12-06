@@ -14,6 +14,12 @@ name: "Triage against a real IMAP server"
 # (changes under lib/connectors/, the J3 test file, pubspec, or this
 # workflow) execute the real GreenMail-backed test against the throwaway
 # container exactly as before.
+#
+# The companion `acceptance-gate` job is the always-reporting check whose
+# name branch protection can require. It runs on every PR; on a PR that
+# does not touch the J3 paths it reports success with a "not affected"
+# line; on a PR that touches them it waits for the heavy GreenMail job
+# and reflects its result. See #1483.
 
 on:
   pull_request:
@@ -126,3 +132,36 @@ jobs:
           # Both tests must have run, the J3 one (#1334) by name.
           grep -q "J3: two mailboxes are triaged, drafts stay in the app, nothing is sent" test-output.txt
           if grep -qE "~[0-9]" test-output.txt; then echo "test was skipped"; exit 1; fi
+
+  acceptance-gate:
+    name: "Acceptance (J3 mailboxes triage drafts, Linux)"
+    needs: [changed, triage-real-imap]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Always-reporting acceptance gate (#1483)
+        env:
+          CHANGED_RESULT: ${{ needs.changed.result }}
+          HEAVY_RESULT:   ${{ needs.triage-real-imap.result }}
+          RELEVANT:       ${{ needs.changed.outputs.relevant }}
+        run: |
+          # The required branch-protection check name is "Acceptance (J3
+          # mailboxes triage drafts, Linux)". This job decides that check
+          # from the heavy GreenMail job's result; when the change is not
+          # relevant, it succeeds with a one-line "not affected" reason
+          # so the check is always reported (#1483).
+          if [ "$CHANGED_RESULT" != "success" ]; then
+            echo "J3 acceptance: relevance check did not pass (result=$CHANGED_RESULT)."
+            exit 1
+          fi
+          if [ "$HEAVY_RESULT" = "success" ]; then
+            echo "J3 acceptance: real GreenMail triage passed."
+            exit 0
+          fi
+          if [ "$HEAVY_RESULT" = "skipped" ] && [ "$RELEVANT" = "false" ]; then
+            echo "J3 not affected: no mail/triage paths changed."
+            exit 0
+          fi
+          echo "J3 acceptance: real GreenMail triage did not pass (result=$HEAVY_RESULT)."
+          exit 1

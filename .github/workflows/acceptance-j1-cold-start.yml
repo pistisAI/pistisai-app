@@ -24,17 +24,18 @@ name: "Acceptance J1 (cold start)"
 # release asset on github.com, and the Docker Hub model registry (auth.docker.io,
 # registry-1.docker.io and its blob CDN) for the GGUF.
 #
-# Cost: one job of about 30 to 45 minutes. It runs nightly, on demand, and on a
-# pull request only when the install scripts, the Hermes pin or this job change.
+# Cost: one job of about 30 to 45 minutes. It runs nightly, on demand, and on
+# every pull request that touches the J1 paths (the heavy job is gated by a
+# relevance check on the PR diff).
+#
+# The companion `acceptance-gate` job is the always-reporting check whose name
+# branch protection can require. It runs on every PR; on a PR that does not
+# touch the J1 paths, it reports success with a "not affected" line; on a PR
+# that touches them, it waits for the heavy cold-start job and reflects its
+# result. See #1483.
 
 on:
   pull_request:
-    paths:
-      - "assets/pistisai/hermes/supported-hermes.json"
-      - "scripts/hermes/**"
-      - "scripts/acceptance/j1_cold_start.sh"
-      - "scripts/spikes/install/fixtures/ocr-sample.png"
-      - ".github/workflows/acceptance-j1-cold-start.yml"
   schedule:
     - cron: "41 3 * * *"
   workflow_dispatch:
@@ -47,8 +48,54 @@ permissions:
   contents: read
 
 jobs:
+  changed:
+    name: "Detect relevant changes"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      relevant: ${{ steps.check.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
+
+      - name: Decide relevance from the PR diff
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA:   ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "${BASE_SHA:-}" ]; then
+            changed="$(git diff --name-only "${BASE_SHA}...HEAD" || true)"
+          else
+            # schedule or workflow_dispatch — no PR diff, the operator /
+            # cron explicitly asked for the heavy job.
+            changed="__MANUAL__"
+          fi
+          echo "Changed files:"
+          printf '%s\n' "$changed"
+          # Same path set that the old `pull_request.paths:` filter used.
+          patterns=(
+            '^assets/pistisai/hermes/supported-hermes\.json$'
+            '^scripts/hermes/'
+            '^scripts/acceptance/j1_cold_start\.sh$'
+            '^scripts/spikes/install/fixtures/ocr-sample\.png$'
+            '^\.github/workflows/acceptance-j1-cold-start\.yml$'
+          )
+          relevant="false"
+          for p in "${patterns[@]}"; do
+            if printf '%s\n' "$changed" | grep -Eq "$p"; then
+              relevant="true"
+              break
+            fi
+          done
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+
   j1-cold-start:
     name: "J1 install to model ready (cold runner, 1800 s budget)"
+    needs: changed
+    if: needs.changed.outputs.relevant == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
@@ -77,3 +124,36 @@ jobs:
             ${{ runner.temp }}/j1/model/pins.txt
             ${{ runner.temp }}/j1/state/gateway.log
           if-no-files-found: ignore
+
+  acceptance-gate:
+    name: "Acceptance (J1 install to model ready, Linux)"
+    needs: [changed, j1-cold-start]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Always-reporting acceptance gate (#1483)
+        env:
+          CHANGED_RESULT: ${{ needs.changed.result }}
+          HEAVY_RESULT:   ${{ needs.j1-cold-start.result }}
+          RELEVANT:       ${{ needs.changed.outputs.relevant }}
+        run: |
+          # The required branch-protection check name is "Acceptance (J1
+          # install to model ready, Linux)". This job decides that check
+          # from the heavy cold-start result; when the change is not
+          # relevant, it succeeds with a one-line "not affected" reason
+          # so the check is always reported (#1483).
+          if [ "$CHANGED_RESULT" != "success" ]; then
+            echo "J1 acceptance: relevance check did not pass (result=$CHANGED_RESULT)."
+            exit 1
+          fi
+          if [ "$HEAVY_RESULT" = "success" ]; then
+            echo "J1 acceptance: real cold-start passed."
+            exit 0
+          fi
+          if [ "$HEAVY_RESULT" = "skipped" ] && [ "$RELEVANT" = "false" ]; then
+            echo "J1 not affected: no installer paths changed."
+            exit 0
+          fi
+          echo "J1 acceptance: real cold-start did not pass (result=$HEAVY_RESULT)."
+          exit 1
