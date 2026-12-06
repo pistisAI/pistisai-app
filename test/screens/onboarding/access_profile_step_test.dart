@@ -302,8 +302,9 @@ void main() {
   test('the wizard blocks Next on the access step until it is applied',
       () async {
     wizard.selectHermesLocation(HermesLocation.local);
-    // welcome, location, url, connection test, package, access, completion.
-    wizard.goToStep(5);
+    // welcome, role, location, url, connection test, package, access,
+    // hub credentials, completion.
+    wizard.goToStep(6);
     expect(wizard.validateCurrentStep(), isNotNull);
     wizard.setAccessApplyResult(
       await applier().apply(wizard.accessDraft),

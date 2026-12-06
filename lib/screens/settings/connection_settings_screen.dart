@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../brand/brand_copy.dart';
 import '../../config/theme.dart';
 import '../../di/locator.dart' as di;
 import '../../l10n/app_localizations.dart';
@@ -83,6 +84,10 @@ class _ConnectionSettingsScreenState extends State<ConnectionSettingsScreen> {
                     onTap: () => context.go('/settings/connection-status'),
                   ),
                 ),
+                const SizedBox(height: 8),
+
+                // Hub / client role (#1490): visible and changeable.
+                const _AppRoleCard(),
                 const SizedBox(height: 8),
 
                 // Remote hub access (#861): opt-in, token-protected, honest.
@@ -250,6 +255,96 @@ class _RemoteHubAccessCardState extends State<_RemoteHubAccessCard> {
               ),
               const SizedBox(height: 12),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hub/client role picker (#1490). Persisted in prefs; startup dials the
+/// endpoint the chosen role implies (loopback Hermes for the hub, a remote
+/// hub for the client).
+class _AppRoleCard extends StatefulWidget {
+  const _AppRoleCard();
+
+  @override
+  State<_AppRoleCard> createState() => _AppRoleCardState();
+}
+
+class _AppRoleCardState extends State<_AppRoleCard> {
+  late final SettingsPreferenceService _settings;
+  AppRole _role = AppRole.hub;
+
+  @override
+  void initState() {
+    super.initState();
+    _settings = di.serviceLocator.isRegistered<SettingsPreferenceService>()
+        ? di.serviceLocator.get<SettingsPreferenceService>()
+        : SettingsPreferenceService();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final role = await _settings.getAppRole() ?? AppRole.hub;
+    if (!mounted) return;
+    setState(() => _role = role);
+  }
+
+  Future<void> _select(AppRole role) async {
+    await _settings.setAppRole(role);
+    if (!mounted) return;
+    setState(() => _role = role);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    BrandCopy.appRoleSettingsTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    BrandCopy.appRoleSettingsSubtitle,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppTheme.colorsOf(context).textColorLight,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+            RadioListTile<AppRole>(
+              key: const Key('appRoleHub'),
+              title: Text(BrandCopy.appRoleHubTitle),
+              subtitle: Text(BrandCopy.appRoleHubDescription),
+              value: AppRole.hub,
+              groupValue: _role,
+              onChanged: (value) {
+                if (value != null) _select(value);
+              },
+            ),
+            RadioListTile<AppRole>(
+              key: const Key('appRoleClient'),
+              title: Text(BrandCopy.appRoleClientTitle),
+              subtitle: Text(BrandCopy.appRoleClientDescription),
+              value: AppRole.client,
+              groupValue: _role,
+              onChanged: (value) {
+                if (value != null) _select(value);
+              },
+            ),
+            const SizedBox(height: 8),
           ],
         ),
       ),
