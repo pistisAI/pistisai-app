@@ -389,6 +389,10 @@ jobs:
         working-directory: .
         run: bash scripts/tests/test_check_python_version.sh
 
+      - name: "Windows installer honours the install mode (#1497)"
+        working-directory: .
+        run: bash scripts/tests/test_installer_install_mode.sh
+
       - name: "🔒 npm run test:ci:security"
         run: npm run test:ci:security
 
