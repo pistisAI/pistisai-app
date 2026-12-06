@@ -170,7 +170,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $launcher = Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.cmd'
+          $launcher = Join-Path (Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.cmd'
           if (-not (Test-Path $launcher)) { throw "launcher not found: $launcher" }
           $env:HERMES_HOME         = $env:HERMES_HOME
           $env:HERMES_RUNTIME_DIR  = $env:HERMES_RUNTIME_DIR
@@ -196,7 +196,7 @@ jobs:
           # hermes.cmd (lib/services/hermes/hermes_install_platform_io.dart)
           # and the wizard exposes it to PATH so Step 3 can call `hermes --version`
           # without the absolute path. Prove that resolution works.
-          $launcher = Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.cmd'
+          $launcher = Join-Path (Join-Path (Join-Path (Join-Path $env:INSTALL_ROOT 'hermes-agent') '.hermes') 'bin') 'hermes.cmd'
           $env:HERMES_HOME         = $env:HERMES_HOME
           $env:HERMES_RUNTIME_DIR  = $env:HERMES_RUNTIME_DIR
           $env:PATH = (Split-Path $launcher -Parent) + [System.IO.Path]::PathSeparator + $env:PATH
