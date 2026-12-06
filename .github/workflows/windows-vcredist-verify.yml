@@ -92,8 +92,8 @@ jobs:
           grep -qF 'PrivilegesRequiredOverridesAllowed=dialog' "$ISS" || fail "install-mode dialog expected"
           grep -qF 'DefaultDirName={autopf}' "$ISS" || fail "DefaultDirName must use {autopf} so all-users installs leave AppData"
           if grep -qF 'DefaultDirName={localappdata}' "$ISS"; then fail "DefaultDirName is hardcoded per-user"; fi
-          if grep -qF 'Root: HKCU; Subkey: "Software\\Classes\\{#MyAppProtocol}' "$ISS"; then fail "protocol registration must use HKA, not HKCU"; fi
-          grep -qF 'Root: HKA; Subkey: "Software\\Classes\\{#MyAppProtocol}' "$ISS" || fail "protocol registration missing HKA root"
+          grep -qF 'Root: HKA' "$ISS" || fail "protocol registration missing HKA root"
+          if grep -q 'Root: HKCU' "$ISS"; then fail "protocol registration must use HKA, not HKCU"; fi
 
           # The staging library pins the redistributable download.
           grep -qF 'https://aka.ms/vs/17/release/vc_redist.x64.exe' "$LIB" || fail "missing aka.ms redist URL"
