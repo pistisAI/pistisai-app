@@ -389,6 +389,10 @@ jobs:
         working-directory: .
         run: bash scripts/tests/test_check_python_version.sh
 
+      - name: "Tier B release gate ignores dispatch runs (#1443)"
+        working-directory: .
+        run: bash scripts/tests/test_verify_tier_b_gate.sh
+
       - name: "🔒 npm run test:ci:security"
         run: npm run test:ci:security
 
