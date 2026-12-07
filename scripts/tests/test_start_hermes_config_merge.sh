@@ -76,4 +76,50 @@ if grep -q 'O_TRUNC' "$START"; then
 fi
 echo "ok: start-hermes.sh delegates the merge"
 
+# Case 4 (#1509): after a successful merge, the helper must read back the file
+# and assert the model section has all four required keys. A regression that
+# drops api_key (or any other credential) must exit non-zero, not silently
+# leave the gateway without a key.
+merged="$TMP/verify/config.yaml"
+mkdir -p "$TMP/verify"
+"$PY" -I "$MERGE" "$merged" 2>"$TMP/verify.stderr" || fail "merge into verify file exited non-zero"
+grep -q 'merge_model_config: model.default=' "$TMP/verify.stderr" \
+  || fail "merge did not emit the verification line"
+grep -q 'api_key_len=' "$TMP/verify.stderr" \
+  || fail "merge verification line did not report api_key_len"
+echo "ok: merge verifies and reports a redacted line"
+
+# Case 5 (#1509): the verifier must reject a config whose model section is
+# missing a required credential. The merge always writes all four keys from
+# the env, so a regression in the merge itself would not show up here — but
+# a future override or a re-write that strips the key must be caught. Call
+# _verify() on a hand-crafted config with an empty api_key and assert it
+# exits non-zero.
+stripped="$TMP/strip/config.yaml"
+mkdir -p "$TMP/strip"
+cat >"$stripped" <<'YAML'
+plugins:
+  enabled:
+    - pistisai
+model:
+  default: keep-this
+  provider: custom
+  base_url: https://example.test/v1
+  api_key: ""
+YAML
+MERGE_DIR="$(dirname "$MERGE")"
+set +e
+"$PY" -I - "$MERGE_DIR" "$stripped" <<'PY' >/dev/null 2>&1
+import sys
+sys.path.insert(0, sys.argv[1])
+from merge_model_config import _verify
+_verify(sys.argv[2])
+PY
+rc=$?
+set -e
+if [ "$rc" -eq 0 ]; then
+  fail "verifier accepted a config with empty api_key (exit 0)"
+fi
+echo "ok: verifier rejects a stripped model section"
+
 echo "PASS: test_start_hermes_config_merge.sh"
