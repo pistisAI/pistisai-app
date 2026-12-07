@@ -55,9 +55,9 @@ def _required_assets(version: str) -> set[str]:
         f"Pistisai-Linux-{version}-x86_64.AppImage",
         f"Pistisai-Linux-{version}-x86_64.AppImage.sha256",
         f"Pistisai_{version}_amd64.deb",
-        "Pistisai-Linux-x64.tar.gz",
-        "Pistisai-Windows-x64-portable.zip",
-        "Pistisai-Windows-x64-Setup.exe",
+        f"Pistisai-Linux-{version}-x64.tar.gz",
+        f"Pistisai-Windows-{version}-x64-portable.zip",
+        f"Pistisai-Windows-{version}-x64-Setup.exe",
         "install.sh",
     }
 
