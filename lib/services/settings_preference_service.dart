@@ -709,6 +709,13 @@ class SettingsPreferenceService {
     return prefs.getBool(_remoteHubAccessKey) ?? false;
   }
 
+  /// The raw preference: null when no choice has ever been made, so a hub
+  /// setup can default it on without overriding a user who turned it off.
+  Future<bool?> remoteHubAccessPreference() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_remoteHubAccessKey);
+  }
+
   Future<void> setRemoteHubAccessEnabled(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_remoteHubAccessKey, value);

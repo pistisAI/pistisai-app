@@ -52,9 +52,11 @@ void main() {
     expect(find.byKey(const Key('hubCredentialsCopyToken')), findsOneWidget);
   });
 
-  testWidgets('hub role with remote access off does not show a token',
+  testWidgets('a fresh hub enables remote access and mints a token',
       (tester) async {
-    final settings = SettingsPreferenceService(secureVault: _MemoryVault());
+    final vault = _MemoryVault();
+    final settings = SettingsPreferenceService(secureVault: vault);
+    expect(await settings.remoteHubAccessPreference(), isNull);
 
     await tester.pumpWidget(
       MaterialApp(
@@ -68,6 +70,30 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(await settings.isRemoteHubAccessEnabled(), isTrue);
+    expect(await settings.getRemoteHubToken(), isNotEmpty);
+    expect(find.text('my-pc.tailnet.ts.net'), findsOneWidget);
+    expect(find.byKey(const Key('hubCredentialsCopyToken')), findsOneWidget);
+  });
+
+  testWidgets('hub role with remote access turned off does not show a token',
+      (tester) async {
+    final settings = SettingsPreferenceService(secureVault: _MemoryVault());
+    await settings.setRemoteHubAccessEnabled(false);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HubCredentialsStep(
+            settings: settings,
+            magicDnsNameLoader: () async => 'my-pc.tailnet.ts.net',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(await settings.isRemoteHubAccessEnabled(), isFalse);
     expect(find.byKey(const Key('hubCredentialsCopyToken')), findsNothing);
   });
 }
