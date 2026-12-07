@@ -41,14 +41,14 @@
     "axios": "1.20.0"
   },
   "devDependencies": {
-    "@types/jest": "29.5.14",
+    "@types/jest": "30.0.0",
     "@types/node": "25.6.0",
     "@typescript-eslint/eslint-plugin": "8.58.2",
     "@typescript-eslint/parser": "8.58.2",
     "eslint": "9.39.4",
-    "jest": "29.7.0",
+    "jest": "30.5.2",
     "prettier": "3.8.3",
-    "ts-jest": "29.4.9",
+    "ts-jest": "29.4.15",
     "typescript": "5.9.3"
   },
   "engines": {
