@@ -46,7 +46,14 @@ class _HubCredentialsStepState extends State<HubCredentialsStep> {
   }
 
   Future<void> _load() async {
-    final enabled = await _settings.isRemoteHubAccessEnabled();
+    var enabled = await _settings.isRemoteHubAccessEnabled();
+    // The hub role exists so another device can join; a hub whose remote port
+    // was never opened leaves that device with nothing to reach. Default it on
+    // when no choice has been made yet — the switch below stays the opt-out.
+    if (await _settings.remoteHubAccessPreference() == null) {
+      await _settings.setRemoteHubAccessEnabled(true);
+      enabled = true;
+    }
     var token = await _settings.getRemoteHubToken();
     if (enabled && (token == null || token.isEmpty)) {
       token = await _settings.ensureRemoteHubToken(
