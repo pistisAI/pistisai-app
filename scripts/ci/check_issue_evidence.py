@@ -31,8 +31,9 @@ SHA_RE = re.compile(r"\b[0-9a-f]{7,40}\b", re.IGNORECASE)
 # so a file name mentioned in prose is still not evidence.
 COMMAND_RE = re.compile(
     r"(flutter\s+(analyze|test|build)|npm\s+(test|run)|pytest|dart\s+(run|test)|"
-    r"bash\s+scripts/|python3?\s+scripts/|"
-    r"gh\s+(pr|run|api|issue)\s|"
+    r"bash\s+scripts/|python3?\s+(scripts/|\S+\.py)|"
+    r"gh\s+(pr|run|api|issue|release|secret|label|workflow)\s|"
+    r"git\s+(grep|show|ls-tree|log|rev-parse|describe)\s|unzip\s|"
     r"curl\s|node\s|docker\s+(run|exec)\s)",
     re.IGNORECASE,
 )
@@ -40,7 +41,8 @@ COMMAND_RE = re.compile(
 # "code" is spelled out — the repo's own closing comments say `exit 0`.
 RESULT_RE = re.compile(
     r"(passed|passing|succeeded|success|failed|failing|verified|all green|"
-    r"exit\s*(code\s*)?0)",
+    r"\bpass\b|\b0 non-green|missing evidence:\s*0|"
+    r"exit\s*(code\s*)?[=:]?\s*0)",
     re.IGNORECASE,
 )
 # A closure that is not a completion: a duplicate, a superseded item or a
@@ -223,6 +225,31 @@ SELF_TEST_CASES = [
     (
         "`docker run --rm node:26-alpine3.24 pg_dump --version` → "
         "`pg_dump (PostgreSQL) 16.16`, exit 0 at `ed1fe6c9`.",
+        True,
+    ),
+    # Three shapes that were real evidence but were reported as missing on
+    # 2026-12-07 (#1521): the checker did not know `gh release`, `git grep` or
+    # `unzip`, and did not read `exit=0` / `0 non-green` as a result.
+    (
+        "`gh release download v1.6.47+767 --pattern 'Pistisai-Windows-*-portable.zip'`"
+        " at `965a1604` → all four runtime DLLs at the zip root; launch passed.",
+        True,
+    ),
+    (
+        "`git grep -n 'AppRole' origin/main -- lib` at `c50e113d` → role step present;"
+        " `gh api .../commits/c50e113d/check-runs` → 19 runs, 0 non-green.",
+        True,
+    ),
+    (
+        "`unzip -l Pistisai-Windows-1.6.47-x64-portable.zip` at `965a1604` →"
+        " msvcp140.dll present, exit=0",
+        True,
+    ),
+    # The checker's own tracking issue closes with this line; without it the
+    # next daily run opens a new report naming the report it just closed.
+    (
+        "`python3 scripts/ci/check_issue_evidence.py --dry-run` at `b1712cd8` →"
+        " Closed in the last 24 h: 12 / Missing evidence: 0",
         True,
     ),
     # A commit and a result, but nothing that says what ran.
