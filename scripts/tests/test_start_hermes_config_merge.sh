@@ -47,14 +47,21 @@ import sys, yaml
 cfg = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
 assert "plugins" in cfg, "plugins section was lost"
 assert cfg["plugins"] == {"enabled": ["pistisai"]}, cfg["plugins"]
+# #1509: the route must be a *named* provider. A bare `provider: custom` has no
+# keyed runtime for a cloud endpoint in Hermes 0.23.6, so the gateway answers
+# every turn with "resolved without credentials".
 assert cfg["model"] == {
     "default": "test-model-id",
-    "provider": "custom",
-    "base_url": "https://example.com/v1",
-    "api_key": "test-placeholder",
+    "provider": "acceptance",
 }, cfg["model"]
-assert set(cfg) == {"plugins", "model"}, sorted(cfg)
-print("ok: plugins kept, model replaced")
+assert cfg["providers"] == {
+    "acceptance": {
+        "base_url": "https://example.com/v1",
+        "api_key": "test-placeholder",
+    },
+}, cfg["providers"]
+assert set(cfg) == {"plugins", "providers", "model"}, sorted(cfg)
+print("ok: plugins kept, model routed through a named provider")
 PY
 
 mode="$(stat -c '%a' "$cfg")"
@@ -65,9 +72,9 @@ echo "ok: config mode is 600"
 fresh="$TMP/fresh/config.yaml"
 mkdir -p "$TMP/fresh"
 "$PY" -I "$MERGE" "$fresh" || fail "merge into a missing file exited non-zero"
-"$PY" -I -c 'import sys, yaml; c = yaml.safe_load(open(sys.argv[1])); assert list(c) == ["model"], c' "$fresh" \
-  || fail "new config should contain only the model block"
-echo "ok: missing config is created with the model block"
+"$PY" -I -c 'import sys, yaml; c = yaml.safe_load(open(sys.argv[1])); assert set(c) == {"providers", "model"}, c' "$fresh" \
+  || fail "new config should contain only the providers and model blocks"
+echo "ok: missing config is created with the providers and model blocks"
 
 # Case 3: start-hermes.sh must call the helper and must not overwrite the file itself.
 grep -q 'merge_model_config.py' "$START" || fail "start-hermes.sh does not call merge_model_config.py"
@@ -101,11 +108,13 @@ cat >"$stripped" <<'YAML'
 plugins:
   enabled:
     - pistisai
+providers:
+  acceptance:
+    base_url: https://example.test/v1
+    api_key: ""
 model:
   default: keep-this
-  provider: custom
-  base_url: https://example.test/v1
-  api_key: ""
+  provider: acceptance
 YAML
 MERGE_DIR="$(dirname "$MERGE")"
 set +e
