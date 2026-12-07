@@ -115,14 +115,21 @@ check_workflow_green() {
                   --workflow "$wf_file" \
                   --commit "$COMMIT_SHA" \
                   --limit 20 \
-                  --json status,conclusion,displayTitle,name 2>&1); then
+                  --json status,conclusion,displayTitle,name,event 2>&1); then
         echo "::error::$wf_label: gh run list failed: $json" >&2
         return 2
     fi
+    # A `workflow_dispatch` run proves nothing about the committed tree: the
+    # visual-regression-device workflow regenerates goldens when dispatched with
+    # update_goldens=true, so a green dispatch can sit next to a red tag run and
+    # still satisfy a naive check (observed on v1.6.45+765). Only runs GitHub
+    # itself started on this commit count.
+    local counted
+    counted=$(printf '%s' "$json" | jq '[.[] | select(.event != "workflow_dispatch")]')
     local total
-    total=$(printf '%s' "$json" | jq 'length')
+    total=$(printf '%s' "$counted" | jq 'length')
     if [[ "$total" == "0" ]]; then
-        echo "$wf_label: no runs on $COMMIT_SHA"
+        echo "$wf_label: no push/schedule run on $COMMIT_SHA (dispatch runs do not count)"
         return 2
     fi
     # Render one line per run so the operator can see exactly what finished
@@ -132,7 +139,7 @@ check_workflow_green() {
         '.[] | "  \(.displayTitle) [status=\(.status) conclusion=\(.conclusion // "-")]"' \
         | sed "s|^|  [$wf_label] |"
     local bad
-    bad=$(printf '%s' "$json" | jq -r \
+    bad=$(printf '%s' "$counted" | jq -r \
         '.[] | select((.status != "completed") or (.conclusion != "success")) | .displayTitle' \
         | wc -l | tr -d ' ')
     if [[ "$bad" != "0" ]]; then
