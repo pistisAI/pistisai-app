@@ -85,6 +85,12 @@ if [ -n "${ACCEPTANCE_MODEL_API_KEY:-}" ]; then
   tools_python="$(find "$tools" -maxdepth 4 -type f -name python3 -path '*/bin/*' 2>/dev/null | head -n 1)"
   "${tools_python:-python3}" -I "$root/scripts/hermes/merge_model_config.py" "$home/config.yaml"
   model_route="configured"
+  # Discriminating check for #1509: the gateway must read the same file the merge
+  # wrote. Print the path the gateway will resolve HERMES_HOME to, then the path
+  # _load_gateway_config() will open. A mismatch means the merge and the gateway
+  # are looking at different files; a match but a missing-credential failure on
+  # the next run means something between merge and gateway stripped the key.
+  echo "hermes config path (start-hermes): $home/config.yaml"
 fi
 
 key="psk_$(python3 -I -c 'import secrets; print(secrets.token_hex(32))')"

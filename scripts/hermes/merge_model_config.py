@@ -14,6 +14,15 @@ appears in the process list:
 
 Needs PyYAML. Hermes depends on it, so run this with the Hermes venv's python.
 The file is replaced atomically and ends with mode 600.
+
+Verification (#1509): after the atomic replace, the script reads the file back
+through the same YAML parser and asserts the model section has all four
+required keys (default, provider, base_url, api_key) with non-empty values.
+This catches a strip-the-secret class of bugs (wrong file, partial write,
+permissions) before the gateway tries to resolve a provider with no
+credentials. The failure mode is exit 1 with one diagnostic line on stderr —
+the key is never echoed, only the model id and base URL host, so the verifier
+line is safe to publish in CI logs.
 """
 import os
 import sys
@@ -62,6 +71,41 @@ def merge(path):
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
+    _verify(path)
+
+
+def _verify(path):
+    """Read back the just-merged file and assert the model credentials survive.
+
+    Exits non-zero with a redacted diagnostic on failure. The api_key itself is
+    never printed — only its presence (length) and a host label. This guards
+    against a strip-the-secret class of bug that #1509 surfaced: the merged
+    config looks correct to the writer but the gateway then reports
+    ``provider 'custom' resolved without credentials``.
+    """
+    cfg = load_config(path)
+    model = cfg.get("model")
+    if not isinstance(model, dict):
+        sys.exit(f"FAIL: {path} has no model mapping after merge (got {type(model).__name__})")
+    required = ("default", "provider", "base_url", "api_key")
+    missing = [k for k in required if not str(model.get(k, "") or "").strip()]
+    if missing:
+        sys.exit(f"FAIL: {path} merged model is missing: {', '.join(missing)}")
+    api_key = str(model["api_key"])
+    base_url = str(model["base_url"])
+    # Host label only (no scheme/port/key), safe to print.
+    try:
+        from urllib.parse import urlparse
+        host = urlparse(base_url).hostname or "(unknown)"
+    except Exception:
+        host = "(unparseable)"
+    # Redacted line: model id + host + key length. Never the key bytes.
+    print(
+        f"merge_model_config: model.default={model['default']!r} "
+        f"model.provider={model['provider']!r} base_url_host={host!r} "
+        f"api_key_len={len(api_key)}",
+        file=sys.stderr,
+    )
 
 
 if __name__ == "__main__":
