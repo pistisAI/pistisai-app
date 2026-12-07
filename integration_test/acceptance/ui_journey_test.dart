@@ -177,8 +177,19 @@ void main() {
       );
       _step('first start opens the setup wizard');
 
-      // 2. Welcome -> where Hermes runs: this device.
+      // 2. Welcome -> role: this computer is the hub. #1492 moved the
+      // hub-or-client choice to step 2; step 3 (the location step) only
+      // appears after the role is selected.
       await _wizardNext(tester, 'welcome');
+      await _tap(
+        tester,
+        find.byKey(const Key('wizard-role-hub')),
+        'the "hub" role choice',
+      );
+      await _wizardNext(tester, 'role');
+      _step('App role: hub');
+
+      // 3. Location -> Hermes runs on this device.
       await _tap(
         tester,
         find.byKey(const Key('wizard-location-local')),
@@ -187,7 +198,7 @@ void main() {
       await _wizardNext(tester, 'location');
       _step('Hermes location: this device');
 
-      // 3. The install step only inspects; the job's Hermes is already there.
+      // 4. The install step only inspects; the job's Hermes is already there.
       final urlField = find.byKey(const Key('wizard-hermes-url'));
       final installStep = find.byType(HermesInstallStep);
       await _waitFor(
@@ -205,7 +216,7 @@ void main() {
         );
       }
 
-      // 4. Point the app at the loopback Hermes the job started.
+      // 5. Point the app at the loopback Hermes the job started.
       final keyField = find.byKey(const Key('wizard-hermes-api-key'));
       await _waitFor(
         tester,
@@ -223,7 +234,7 @@ void main() {
       );
       _step('Hermes URL and key entered');
 
-      // 5. The connection test must really pass.
+      // 6. The connection test must really pass.
       await _waitFor(
         tester,
         find.byKey(const Key('wizard-connection-verified')),
@@ -232,7 +243,7 @@ void main() {
       _step('connection test verified');
       await _wizardNext(tester, 'connection test');
 
-      // 6. The package step (local Hermes), then the access settings. The
+      // 7. The package step (local Hermes), then the access settings. The
       // package step installs into the Hermes home; Next stays disabled while
       // it works and is enabled again when it has a report (also a failed one:
       // the step never blocks the wizard).
@@ -261,13 +272,19 @@ void main() {
       await _wizardNext(tester, 'access settings');
       _step('access settings applied');
 
-      // 7. Finish: the app opens the chat.
+      // 8. Hub credentials (#1492): the role chosen at step 2 picked the
+      // hub flow, which now inserts this step before completion. The wizard
+      // exposes it via the default Next button, so we just advance.
+      await _wizardNext(tester, 'hub credentials');
+      _step('hub credentials step shown');
+
+      // 9. Finish: the app opens the chat.
       await _wizardNext(tester, 'completion');
       final input = find.byKey(const Key('message-input-field'));
       await _waitFor(tester, input, 'the chat message field');
       _step('setup finished, chat is open');
 
-      // 8. Send a message; the model's reply must show on screen. The first
+      // 10. Send a message; the model's reply must show on screen. The first
       // turn of the pinned local model can take many minutes.
       await tester.enterText(input, _question);
       await tester.pump(const Duration(milliseconds: 200));
@@ -295,7 +312,7 @@ void main() {
       );
       _step('the model reply is on screen');
 
-      // 9. Settings -> General: the cloud switches and the profile.
+      // 11. Settings -> General: the cloud switches and the profile.
       await _tap(
         tester,
         find.byKey(const Key('chat-open-settings')),
@@ -374,7 +391,7 @@ void main() {
       }
       _step('cloud services and cloud model providers are off');
 
-      // 10. Back out: General -> Settings -> chat.
+      // 12. Back out: General -> Settings -> chat.
       await _tap(tester, find.byType(BackButton), 'the back button');
       await _tap(
         tester,
