@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 # Install exactly the Hermes version the product supports, by running the
-# vendor's official installer from https://hermes-agent.nousresearch.com/
-# install.sh. The vendor installer knows how to fetch uv, the Python
-# interpreter, the Python deps and the tool binaries (Chromium, cua-driver,
-# ...). We pin its channel and the install location, then verify the result
-# with `hermes --version`.
+# vendor's official installer for the manifest's pinned tag. The vendor
+# installer knows how to fetch uv, the Python interpreter, the Python deps
+# and the tool binaries (Chromium, cua-driver, ...). We pin its channel and
+# the install location, then verify the result with `hermes --version`.
+#
+# The default installer URL is derived from the manifest's `tag` field so the
+# pin actually controls which bytes are installed. The previous default
+# (`https://hermes-agent.nousresearch.com/install.sh`) is the vendor's
+# "install the current stable" landing page and only verified the pin
+# afterwards — so when upstream cut a new release, the installer quietly
+# followed it while the product still pinned the old release (#1526). HERMES_INSTALL_URL
+# stays available as the CI / mirror override.
 #
 # Layout under DIR:
 #   DIR/hermes-agent                  the checkout (the installer's --dir)
@@ -12,17 +19,17 @@
 #   DIR/home                          HERMES_HOME (the installer's private HOME)
 #   DIR/tools                         HERMES_RUNTIME_DIR (the installer's tool store)
 #
-# Integrity anchor: the VERSION STRING read back from `hermes --version`.
-# The vendor installer installs the latest stable of its channel and does
-# not let us pin a commit hash, so the pin in supported-hermes.json is a
-# FLOOR: the version the product is tested against, never a ceiling. After
-# install this script parses the launcher's version and fails only when it
-# is older than the pin — a newer Hermes is the normal state, must never be
-# rejected, and must never trigger a downgrade. That is the same rule the
-# app applies in lib/services/hermes/hermes_pin.dart (`newerThanPin` is
-# supported). cua-driver (desktop control, J5) is also checked.
+# Integrity anchor: the VERSION STRING read back from `hermes --version`, and
+# the source it is installed from. The installer is fetched from the tag named
+# in supported-hermes.json rather than the moving vendor host, so what gets
+# installed only changes when the manifest changes (#1526). The pin is a FLOOR,
+# never a ceiling: after install this script parses the launcher's version and
+# fails only when it is older than the pin — a newer Hermes is the normal state,
+# must never be rejected, and must never trigger a downgrade. That is the same
+# rule the app applies in lib/services/hermes/hermes_pin.dart (`newerThanPin`
+# is supported). cua-driver (desktop control, J5) is also checked.
 #
-# Usage: scripts/hermes/install-hermes.sh --venv DIR [--verify-only]
+# Usage: scripts/hermes/install-hermes.sh --venv DIR [--verify-only|--print-url]
 # Env:   HERMES_MANIFEST    alternative manifest path
 #        HERMES_INSTALL_URL override the installer URL (CI / mirror)
 set -euo pipefail
@@ -31,18 +38,19 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 manifest="${HERMES_MANIFEST:-$root/assets/pistisai/hermes/supported-hermes.json}"
 dir=""
 verify_only=0
+print_url=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --venv) dir="${2:?--venv needs a directory}"; shift 2 ;;
     --verify-only) verify_only=1; shift ;;
+    --print-url) print_url=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-[ -n "$dir" ] || { echo "--venv DIR is required" >&2; exit 2; }
+[ -n "$dir" ] || [ "$print_url" -eq 1 ] \
+  || { echo "--venv DIR is required" >&2; exit 2; }
 [ -f "$manifest" ] || { echo "manifest not found: $manifest" >&2; exit 1; }
-
-INSTALL_URL="${HERMES_INSTALL_URL:-https://hermes-agent.nousresearch.com/install.sh}"
 
 field() {
   python3 -I - "$manifest" "$1" <<'PY'
@@ -56,12 +64,68 @@ PY
 
 package="$(field package)"
 version="$(field version)"
+tag="$(field tag)"
 channel="$(field channel)"
 
 # Fail loudly on a malformed manifest before doing anything.
 : "${package:?manifest \"package\" is empty}"
 : "${version:?manifest \"version\" is empty}"
+: "${tag:?manifest \"tag\" is empty}"
 : "${channel:?manifest \"channel\" is empty}"
+
+# The default installer URL is the pinned tag's installer on the vendor's
+# source tree, so the manifest's tag governs which bytes are fetched and run.
+# HERMES_INSTALL_URL stays as the explicit override for CI / mirrors.
+INSTALL_URL="${HERMES_INSTALL_URL:-https://raw.githubusercontent.com/NousResearch/hermes-agent/${tag}/scripts/install.sh}"
+
+# Resolve the manifest tag to its commit SHA so the vendor installer can pin
+# the install to that exact commit (--commit <SHA>). Without this, install.sh's
+# --channel stable queries the releases/latest endpoint and follows whatever
+# is latest today (#1526). git ls-remote does not need a token and has no rate
+# limit on public repos.
+#
+# The commit pin only applies to the default install path: when the operator
+# has set HERMES_INSTALL_URL, they are explicitly taking responsibility for
+# what gets installed (a CI mirror, a vendored installer) and the commit
+# resolution can fail or be misleading.
+hermes_repo="${HERMES_REPO_URL:-https://github.com/NousResearch/hermes-agent.git}"
+commit_sha=""
+if [ -z "${HERMES_INSTALL_URL:-}" ]; then
+  if command -v git >/dev/null 2>&1; then
+    # refs/tags/${tag}^{} peels annotated tags to the commit; empty for
+    # lightweight tags (fall back to refs/tags/${tag}).
+    commit_sha="$(git ls-remote --quiet "$hermes_repo" "refs/tags/${tag}^{}" 2>/dev/null \
+      | awk 'NR==1{print $1}')"
+    if [ -z "$commit_sha" ]; then
+      commit_sha="$(git ls-remote --quiet "$hermes_repo" "refs/tags/${tag}" 2>/dev/null \
+        | awk 'NR==1{print $1}')"
+    fi
+  fi
+  if [ -z "$commit_sha" ]; then
+    cat <<EOF >&2
+FAIL: could not resolve $tag to a commit SHA on $hermes_repo.
+  Without a commit, the vendor installer's --channel stable would query
+  https://api.github.com/repos/NousResearch/hermes-agent/releases/latest and
+  follow whatever the latest release is today (#1526).
+  Set HERMES_INSTALL_URL (CI / mirror) to bypass the default install,
+  or verify the manifest tag in $manifest.
+EOF
+    exit 1
+  fi
+fi
+
+# Print the resolved URL (with provenance: the manifest path + tag read from
+# it) and exit 0. Useful for tests and for Acceptance CI logs that need to
+# prove the pin actually controls the download (#1526).
+if [ "$print_url" -eq 1 ]; then
+  echo "manifest=$manifest"
+  echo "tag=$tag"
+  echo "INSTALL_URL=$INSTALL_URL"
+  if [ -n "$commit_sha" ]; then
+    echo "commit_sha=$commit_sha"
+  fi
+  exit 0
+fi
 
 install_dir="$dir/hermes-agent"
 launcher="$install_dir/.hermes/bin/hermes"
@@ -148,13 +212,14 @@ EOF
 fi
 chmod +x "$tmp_installer"
 
-echo "Running the vendor installer (channel=$channel, dir=$install_dir)"
+echo "Running the vendor installer (channel=$channel, dir=$install_dir, commit=$commit_sha)"
 if ! HERMES_HOME="$home" \
      HERMES_RUNTIME_DIR="$tools" \
      HERMES_INSTALL_CHANNEL="$channel" \
      bash "$tmp_installer" \
        --dir "$install_dir" \
        --channel "$channel" \
+       ${commit_sha:+--commit "$commit_sha"} \
        --skip-browser \
        --non-interactive; then
   cat <<EOF >&2

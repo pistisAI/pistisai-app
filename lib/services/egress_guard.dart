@@ -68,11 +68,15 @@ class EgressGuard {
   /// `test/policy/egress-register.test.js` fails when the two drift apart.
   /// The brand's own hosts are not listed here: a white-label build must not
   /// carry upstream hosts, so they come from [brandHosts].
+  ///
+  /// The Hermes installer is a bash script under `scripts/hermes/`, not Dart
+  /// code; its hosts (`hermes-agent.nousresearch.com`, `raw.githubusercontent.com`)
+  /// are in the egress register with `runtime_guard: false` because the Dart
+  /// guard does not see the requests it makes.
   static const Set<String> thirdPartyHosts = <String>{
     'api.github.com',
     'api.moonshot.cn',
     'generativelanguage.googleapis.com',
-    'hermes-agent.nousresearch.com',
     'open.bigmodel.cn',
   };
 

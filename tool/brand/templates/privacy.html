@@ -206,11 +206,19 @@
     </p>
     <p>
       When you click <strong>Install</strong> for Hermes in the setup wizard, the app downloads the vendor&rsquo;s
-      installer (<code>install.sh</code>) from <code>hermes-agent.nousresearch.com</code> and runs it on this
-      computer; that host and any package registries the installer contacts (for example
-      <code>pypi.org</code> and <code>files.pythonhosted.org</code> to fetch the Python packages the gateway
-      needs) see your IP address and the files requested. Nothing is downloaded unless you click
-      Install, and the app sends nothing about you or your data in that request.
+      installer (<code>install.sh</code>) from
+      <code>https://raw.githubusercontent.com/NousResearch/hermes-agent/<tag>/scripts/install.sh</code>,
+      where <code><tag></code> is the release tag this build of the app was tested with
+      (<code>assets/pistisai/hermes/supported-hermes.json</code>, e.g. <code>v0.23.6</code>). The app
+      pins the installer to that tag so a new upstream release cannot silently change what gets
+      installed. The installer then runs on this computer; that host and any package registries the
+      installer contacts (for example <code>pypi.org</code> and <code>files.pythonhosted.org</code> to
+      fetch the Python packages the gateway needs) see your IP address and the files requested.
+      Nothing is downloaded unless you click Install, and the app sends nothing about you or your
+      data in that request. A CI operator can override the installer URL with the
+      <code>HERMES_INSTALL_URL</code> environment variable, which is the only situation in which
+      <code>https://hermes-agent.nousresearch.com/install.sh</code> (the vendor&rsquo;s moving
+      &ldquo;install the current stable&rdquo; page) is contacted.
     </p>
 
     <h3>2.4 Spoken replies</h3>
