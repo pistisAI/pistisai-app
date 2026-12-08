@@ -213,7 +213,9 @@ void main() {
     });
 
     group('accessDecision without a configured secret', () {
-      test('lets loopback callers reach private endpoints', () {
+      test('refuses loopback callers instead of lending them the Hermes key', () {
+        // #1531: no secret means no authorized HTTP client, so a local socket
+        // must not reach a private endpoint on the owner's behalf.
         expect(
           RouterServer.accessDecision(
             path: '/api/conscience/thoughts',
@@ -223,7 +225,21 @@ void main() {
             host: '127.0.0.1',
             method: 'GET',
           ),
-          isNull,
+          HttpStatus.unauthorized,
+        );
+      });
+
+      test('a caller-supplied header is not a credential', () {
+        expect(
+          RouterServer.accessDecision(
+            path: '/api/sessions',
+            fromLoopback: true,
+            authorizationHeader: 'Bearer anything-at-all',
+            authSecret: null,
+            host: '127.0.0.1',
+            method: 'GET',
+          ),
+          HttpStatus.unauthorized,
         );
       });
 
@@ -362,13 +378,13 @@ void main() {
         );
       });
 
-      test('allows loopback Host, local Origin, and JSON Content-Type', () {
+      test('allows loopback Host, local Origin, and JSON Content-Type with a secret', () {
         expect(
           RouterServer.accessDecision(
             path: '/v1/chat/completions',
             fromLoopback: true,
-            authorizationHeader: null,
-            authSecret: null,
+            authorizationHeader: 'Bearer router-secret',
+            authSecret: 'router-secret',
             host: 'localhost:1337',
             origin: 'http://127.0.0.1:8080',
             method: 'POST',

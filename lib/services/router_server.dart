@@ -328,8 +328,11 @@ class RouterServer {
     }
 
     if (authSecret == null) {
-      // No secret: only callers on this machine may use private endpoints.
-      return fromLoopback ? null : HttpStatus.forbidden;
+      // No hub secret means this router has no authorized HTTP client: the app
+      // reaches Hermes directly and the desktop bridge carries its own token.
+      // Refuse instead of handing whoever can open a loopback socket the
+      // Hermes API key (#1531). The caller's own header is never forwarded.
+      return fromLoopback ? HttpStatus.unauthorized : HttpStatus.forbidden;
     }
 
     if (authorizationHeader == null || authorizationHeader.isEmpty) {
