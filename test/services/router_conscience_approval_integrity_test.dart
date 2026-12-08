@@ -26,12 +26,15 @@ void main() {
     brain = LocalBrain.withExecutor(NativeDatabase.memory());
     storage = ConscienceStorageService(database: brain);
     final port = await _availableLoopbackPort();
-    // No authSecret: loopback callers pass the access check without a token.
+    // A router without a hub secret refuses every HTTP caller (#1531), so this
+    // suite configures one and presents it: the integrity rules below are about
+    // what an authenticated caller may still not do.
     server = RouterServer(
       port: port,
       rateLimitManager: RateLimitManager(brain),
       providers: const {},
       conscienceStorage: storage,
+      authSecret: 'test-secret',
     );
     await server.start();
     baseUrl = Uri.parse('http://127.0.0.1:$port');
@@ -44,13 +47,13 @@ void main() {
 
   Future<http.Response> post(Map<String, dynamic> body) => http.post(
         baseUrl.replace(path: '/api/conscience/decisions'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer test-secret'},
         body: jsonEncode(body),
       );
 
   Future<http.Response> putVerdict(Map<String, dynamic> body) => http.put(
         baseUrl.replace(path: '/api/conscience/decisions/verdict'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer test-secret'},
         body: jsonEncode(body),
       );
 
