@@ -15,9 +15,20 @@
 # When Hermes has no hosted model route, the chat-turn test is reported as
 # "skipped: no model key" in the log and in the job summary, so a run without
 # a key cannot read as a full pass.
+#
+# Infrastructure retry (#1523): the hosted model route may rate-limit (HTTP
+# 429) or refuse on credit (HTTP 402); both look identical to a product
+# defect in the test log (an empty model answer). The retry helper from
+# scripts/acceptance/retry_with_infra_check.sh wraps the flutter test call
+# so a single transient provider failure is retried once and reported by
+# name ("model route unavailable: HTTP 429") instead of as a regression.
+# Product failures are not retried; only HTTP 402/429 patterns are.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+
+# shellcheck source=scripts/acceptance/retry_with_infra_check.sh
+. "$(dirname "$0")/acceptance/retry_with_infra_check.sh"
 
 state=""
 profile=""
@@ -114,7 +125,10 @@ else
 fi
 
 # Pass or fail is flutter test's exit code; pipefail carries it through tee.
-if ! run_flutter 2>&1 | tee "$log"; then
+# retry_run_flutter (#1523) wraps the call so a single HTTP 402/429 from
+# the model provider triggers one retry and a "model route unavailable"
+# summary line; a permanent product failure still fails here.
+if ! retry_run_flutter "$log" 2>&1 | tee "$log"; then
   echo "== acceptance FAILED (profile $profile, model path $model_path)"
   summary "- **FAILED**: see the acceptance log artifact."
   exit 1
