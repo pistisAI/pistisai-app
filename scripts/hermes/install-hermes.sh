@@ -14,10 +14,13 @@
 #
 # Integrity anchor: the VERSION STRING read back from `hermes --version`.
 # The vendor installer installs the latest stable of its channel and does
-# not let us pin a commit hash, so the pin in supported-hermes.json is the
-# release number, not a git commit. After install, this script reads the
-# launcher, parses the version, and fails loudly if it does not equal the
-# pinned version. cua-driver (desktop control, J5) is also checked.
+# not let us pin a commit hash, so the pin in supported-hermes.json is a
+# FLOOR: the version the product is tested against, never a ceiling. After
+# install this script parses the launcher's version and fails only when it
+# is older than the pin — a newer Hermes is the normal state, must never be
+# rejected, and must never trigger a downgrade. That is the same rule the
+# app applies in lib/services/hermes/hermes_pin.dart (`newerThanPin` is
+# supported). cua-driver (desktop control, J5) is also checked.
 #
 # Usage: scripts/hermes/install-hermes.sh --venv DIR [--verify-only]
 # Env:   HERMES_MANIFEST    alternative manifest path
@@ -71,14 +74,45 @@ installed_version() {
     | sed -nE 's/^Hermes Agent v([0-9]+\.[0-9]+\.[0-9]+).*/\1/p'
 }
 
+# version_ge GOT WANT — true when GOT >= WANT, comparing dotted numbers so
+# 1.0.0 >= 0.23.6 but 0.9.0 < 0.23.6. Numeric on purpose: string order says
+# "0.9.0" > "0.23.6", which is wrong.
+version_ge() {
+  python3 -I - "$1" "$2" <<'PY'
+import sys
+
+def parts(v):
+    out = []
+    for chunk in v.split('.'):
+        digits = ''.join(ch for ch in chunk if ch.isdigit())
+        out.append(int(digits) if digits else 0)
+    return out
+
+got, want = parts(sys.argv[1]), parts(sys.argv[2])
+width = max(len(got), len(want))
+got += [0] * (width - len(got))
+want += [0] * (width - len(want))
+sys.exit(0 if got >= want else 1)
+PY
+}
+
 verify_version() {
   local got
   got="$(installed_version || true)"
-  if [ "$got" != "$version" ]; then
-    echo "FAIL: $package installed version is '${got:-none}', supported version is '$version'" >&2
+  if [ -z "$got" ]; then
+    echo "FAIL: $package is not installed — no version read back from $launcher" >&2
     return 1
   fi
-  echo "OK: $package $got matches the supported version"
+  if [ "$got" = "$version" ]; then
+    echo "OK: $package $got matches the supported version"
+    return 0
+  fi
+  if version_ge "$got" "$version"; then
+    echo "OK: $package $got is newer than the supported $version — newer is supported, never downgraded"
+    return 0
+  fi
+  echo "FAIL: $package installed version is '$got', older than the supported version '$version'" >&2
+  return 1
 }
 
 if [ "$verify_only" -eq 1 ]; then
