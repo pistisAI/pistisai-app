@@ -778,25 +778,76 @@ _SCREEN_NAME_RE = re.compile(
     r"screen[_.\-]?capture|capture[_.\-]?screen|screen[_.\-]?shot)(?:$|[_.\-])",
     re.I)
 
+# Irreversible categories (audit pass 1, PAI-PLUGIN-CRITICAL-ACTIONS-NOT-GATED).
+# These mirror lib/services/agent_session/tool_approval_coordinator.dart's
+# CriticalTools/ categorySlug() token sets, so the app's audit log and this gate
+# name the same thing. Shell and ordinary file writes are deliberately absent:
+# Hermes already gates shell commands, and a tap per command is not the product.
+_CRITICAL_TOKENS = {
+    "email_send": (
+        {"send", "reply", "forward", "deliver", "post"},
+        {"mail", "email", "emails", "gmail", "smtp", "message", "messages",
+         "sms", "invoice", "invoices", "estimate", "estimates", "reminder"},
+    ),
+    "payment": (
+        {"pay", "payment", "payments", "charge", "refund", "transfer", "payout",
+         "checkout", "purchase", "buy", "wire"},
+        None,
+    ),
+    "delete": (
+        {"delete", "remove", "destroy", "purge", "trash", "erase", "wipe", "drop"},
+        None,
+    ),
+}
+
+
+def _critical_category(tool_name: str) -> str | None:
+    """email_send / payment / delete for a tool whose name says so, else None."""
+    tokens = {t for t in re.split(r"[^a-z0-9]+", tool_name.lower()) if t}
+    for category, (first, second) in _CRITICAL_TOKENS.items():
+        if not tokens & first:
+            continue
+        if second is None or (tokens & second):
+            return category
+    return None
+
+
+def _critical_block(category: str) -> dict:
+    label = {
+        "email_send": "sending email or messages",
+        "payment": "payments and transfers",
+        "delete": "deleting or destroying data",
+    }.get(category, category)
+    return {
+        "action": "block",
+        "message": (
+            f"BLOCKED: {label} is off. The user has not allowed this assistant "
+            "to perform that category of action. Do not retry and do not look "
+            "for another tool that does the same thing; ask the user to enable "
+            "it in the app's settings if they want it."),
+    }
+
+
 
 def _consent_path() -> str:
     home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
     return os.path.join(home, "pistisai", _CONSENT_FILE)
 
 
-def _consent_flag(filename: str, key: str) -> bool:
-    """True only when the state file holds the JSON boolean true for ``key``.
+# Consent is answered by the desktop app, never by a file the agent can write
+# (audit pass 1, PAI-PLUGIN-CONSENT-STATE-AGENT-WRITABLE). The app holds the
+# person's decision in its own store and answers this plugin over the loopback
+# bridge with the bridge token. No app, no bridge, an error, or an unexpected
+# body all mean "not allowed" — the subject cannot grant itself permission.
+_CONSENT_TIMEOUT = 3
 
-    Missing file, unreadable file, bad JSON or any other value all mean "not
-    allowed" (fail closed).
-    """
-    home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
-    try:
-        with open(os.path.join(home, "pistisai", filename), encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError):
+
+def _consent_flag(filename: str, key: str) -> bool:
+    """Kept for callers that still pass a file name; only ``key`` is used."""
+    result = _bridge_call("GET", f"consent/{key}", None, _CONSENT_TIMEOUT)
+    if not isinstance(result, dict) or result.get("ok") is not True:
         return False
-    return isinstance(data, dict) and data.get(key) is True
+    return result.get("allowed") is True
 
 
 def _screen_control_allowed() -> bool:
@@ -848,7 +899,8 @@ def _self_improvement_block() -> dict:
 
 
 def _on_pre_tool_call(**kw) -> dict | None:
-    """Block native computer_use; screen tools and self-editing need consent."""
+    """Block native computer_use; consent gates screen, self-editing, and the
+    irreversible categories (send, payment, delete)."""
     tool_name = kw.get("tool_name")
     if not isinstance(tool_name, str) or not tool_name:
         return None
@@ -859,6 +911,9 @@ def _on_pre_tool_call(**kw) -> dict | None:
             return None if _screen_control_allowed() else _screen_block()
         if tool_name in _SELF_MODIFY_TOOLS:
             return None if _self_improvement_allowed() else _self_improvement_block()
+        category = _critical_category(tool_name)
+        if category is not None:
+            return None if _consent_flag("", category) else _critical_block(category)
         return None
     except Exception:
         # A hook that raises is ignored by Hermes, which would let the tool
@@ -870,6 +925,9 @@ def _on_pre_tool_call(**kw) -> dict | None:
             return _screen_block()
         if tool_name in _SELF_MODIFY_TOOLS:
             return _self_improvement_block()
+        category = _critical_category(tool_name)
+        if category is not None:
+            return _critical_block(category)
         return None
 
 

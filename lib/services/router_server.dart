@@ -220,6 +220,8 @@ class RouterServer {
       router.get(DesktopBridge.capabilitiesPath, bridge.handleCapabilities);
       router.post(DesktopBridge.readPath, bridge.handleRead);
       router.post(DesktopBridge.actPath, bridge.handleAct);
+      router.get('${DesktopBridge.consentPathPrefix}<key>',
+          bridge.handleConsent);
     }
 
     // Hermes chat/session APIs for non-primary clients (proxied to local Hermes).

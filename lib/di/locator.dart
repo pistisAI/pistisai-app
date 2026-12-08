@@ -116,6 +116,9 @@ import 'package:pistisai/services/channel_service.dart';
 import 'package:pistisai/services/hermes/hermes_install_platform.dart';
 import 'package:pistisai/services/hermes/hermes_installer.dart';
 import 'package:pistisai/services/hermes/hermes_pin.dart';
+import 'package:pistisai/services/hermes/gui_consent_state_store.dart';
+import 'package:pistisai/services/hermes/self_improvement_consent_store.dart';
+import 'package:pistisai/services/agent_policy/agent_action_consent_store.dart';
 
 final GetIt serviceLocator = GetIt.instance;
 
@@ -414,6 +417,9 @@ Future<void> setupCoreServices() async {
                 ? DesktopBridge(
                     service: () => serviceLocator.get<DesktopControlService>(),
                     tokens: FileDesktopBridgeTokenStore(),
+                    // Consent is answered from the app's own stores, never from
+                    // a file the agent can write (audit pass 1, #1532).
+                    consent: _agentConsentResolver(),
                   )
                 : null,
       );
@@ -1517,4 +1523,38 @@ Future<void> _refreshUserEndpointHosts() async {
   } catch (e) {
     debugPrint('[ServiceLocator] user endpoint hosts not refreshed: $e');
   }
+}
+
+/// Answers the agent's consent questions from the app's own stores.
+///
+/// The plugin asks over the loopback bridge with the bridge token; it no longer
+/// reads a file the agent could write itself (#1532). Desktop/screen and
+/// self-improvement keep their existing stores; the irreversible action
+/// categories live in the app support directory and are off unless the person
+/// turned them on (#1533). Anything unknown is false.
+Future<bool> Function(String key) _agentConsentResolver() {
+  final screen = FileGuiConsentStateStore();
+  final selfImprovement = FileSelfImprovementConsentStore();
+  final actions = FileAgentActionConsentStore(
+    supportDir: () async =>
+        (await getApplicationSupportDirectory()).path,
+  );
+  return (String key) async {
+    try {
+      switch (key) {
+        case 'screen_control':
+          return await screen.readAllowed();
+        case 'self_improvement':
+          return await selfImprovement.readAllowed();
+        case AgentActionConsent.emailSendKey:
+        case AgentActionConsent.paymentKey:
+        case AgentActionConsent.deleteKey:
+          return (await actions.read()).allows(key);
+        default:
+          return false;
+      }
+    } catch (_) {
+      return false;
+    }
+  };
 }

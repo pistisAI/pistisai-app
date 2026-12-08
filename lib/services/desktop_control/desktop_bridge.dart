@@ -24,14 +24,22 @@ class DesktopBridge {
   DesktopBridge({
     required this._service,
     required this._tokens,
+    this.consent,
     this.actTimeout = const Duration(minutes: 6),
   });
+
+  /// Consent source, answered by the app. Null means nothing is allowed.
+  final Future<bool> Function(String key)? consent;
 
   /// Every bridge route lives under this prefix.
   static const String pathPrefix = '/api/pistisai/desktop/';
   static const String capabilitiesPath = '${pathPrefix}capabilities';
   static const String readPath = '${pathPrefix}read';
   static const String actPath = '${pathPrefix}act';
+
+  /// Agent consent is answered here, not from a file the agent can write
+  /// (audit pass 1, PAI-PLUGIN-CONSENT-STATE-AGENT-WRITABLE).
+  static const String consentPathPrefix = '${pathPrefix}consent/';
 
   /// Header a harness may use to name itself in the audit log.
   static const String harnessHeader = 'x-desktop-harness';
@@ -81,6 +89,26 @@ class DesktopBridge {
         DesktopConsentKey.inputControl.wireName: consent.inputControl,
         DesktopConsentKey.harnessShare.wireName: consent.harnessShare,
       },
+    });
+  }, hasBody: false);
+
+  Future<Response> handleConsent(Request request) => _guarded(request, (
+    by,
+    _,
+  ) async {
+    final key = request.url.pathSegments.isEmpty
+        ? ''
+        : request.url.pathSegments.last;
+    final resolve = consent;
+    if (resolve == null || key.isEmpty) {
+      // No consent source means nothing is allowed.
+      return _json(200, <String, dynamic>{'ok': true, 'key': key, 'allowed': false});
+    }
+    final allowed = await resolve(key);
+    return _json(200, <String, dynamic>{
+      'ok': true,
+      'key': key,
+      'allowed': allowed,
     });
   }, hasBody: false);
 
