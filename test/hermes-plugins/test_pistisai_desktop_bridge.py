@@ -277,7 +277,28 @@ class DesktopBridgeTest(unittest.TestCase):
         self.assertIsNone(self.mod._bridge_config())
         path.write_text(json.dumps([1]))
         self.assertIsNone(self.mod._bridge_config())
-        self._write_bridge(version=2)
+        # Version 2 with a `hermes` client whose token mirrors the top
+        # level is the current format and must be accepted.
+        self._write_bridge(
+            version=2,
+            clients=[{"token": TOKEN, "name": "hermes"}],
+        )
+        self.assertIsNotNone(self.mod._bridge_config())
+        # Version 2 without the `hermes` client is rejected: an attacker
+        # who can rewrite the file (but not add a real registration) must
+        # not be able to make the plugin send a token that belongs to
+        # someone else.
+        self._write_bridge(
+            version=2,
+            clients=[{"token": TOKEN, "name": "openclaw"}],
+        )
+        self.assertIsNone(self.mod._bridge_config())
+        # Version 2 where the top-level token does not match the plugin
+        # client's token is rejected for the same reason.
+        self._write_bridge(
+            version=2,
+            clients=[{"token": "a" * 40, "name": "hermes"}],
+        )
         self.assertIsNone(self.mod._bridge_config())
         path.unlink()
         path.mkdir()
