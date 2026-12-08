@@ -824,7 +824,7 @@ def _critical_block(category: str) -> dict:
             f"BLOCKED: {label} is off. The user has not allowed this assistant "
             "to perform that category of action. Do not retry and do not look "
             "for another tool that does the same thing; ask the user to enable "
-            "it in PistisAI's settings if they want it."),
+            "it in the app's settings if they want it."),
     }
 
 
