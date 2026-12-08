@@ -23,6 +23,22 @@ name: "Acceptance (real Hermes)"
 #    the server fails, the leg fails by name; it never falls back to a skip.
 # A missing or unhealthy runtime always fails.
 #
+# Provider-side failure handling (#1523): ACCEPTANCE_MODEL_ID currently points
+# at a free-tier OpenRouter model (nvidia/nemotron-3-ultra-550b-a55b:free).
+# Free tiers return HTTP 429 on rate limits and HTTP 402 when the account is
+# out of credit; both look identical to a product defect in the chat-turn
+# test (an empty model answer). The chosen policy is option (1) from issue
+# #1523: scripts/run_acceptance_real_hermes.sh retries the flutter test once
+# when the log contains an HTTP 402/429 signal, and writes a
+# "model route unavailable: HTTP <code>" line to the step summary so the
+# job reports infrastructure rather than a regression. The other options
+# were rejected: (2) top up the OpenRouter balance ($5 buys ~750 runs at
+# this model's prices, but is a recurring spend) and (3) accept the
+# flakiness (the issue's premise is that an unexplained red is the
+# failure). The current credit situation is documented in the
+# ACCEPTANCE_MODEL_ID variable description; top up the secret's backing
+# account or pin a paid id there to switch to option (2).
+#
 # Egress audit (#1347): all_test.dart puts a recording proxy on loopback in
 # front of every dart:io client of the app process for the whole run
 # (test/helpers/egress_audit.dart). Loopback is allowed; any other host must be
