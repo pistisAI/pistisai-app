@@ -37,9 +37,11 @@ const invalidateCacheBodySchema = z.object({
 
 /**
  * GET /cache/stats
- * Get cache statistics
+ * Get cache statistics. Gated by `view_system_metrics` because the stats
+ * surface database hit/miss counters and are not for the public surface
+ * (#1536, item 3 — `/cache/stats` was unauthenticated).
  */
-router.get('/stats', (req, res) => {
+router.get('/stats', adminAuth(['view_system_metrics']), (req, res) => {
   try {
     const stats = getCacheStats();
     res.json({
