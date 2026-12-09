@@ -1155,6 +1155,7 @@
   "chatStopReply": "Arr\u00eater",
   "chatStopShowingReply": "Arr\u00eater l'affichage de la r\u00e9ponse",
   "chatReplyStopped": "Arr\u00eat\u00e9e",
+  "chatThinking": "R\u00e9flexion\u2026",
   "sessionsTabAgents": "Sessions d'agent",
   "sessionsTabScheduled": "Planifi\u00e9es",
   "sessionsPreview": "Dernier message",

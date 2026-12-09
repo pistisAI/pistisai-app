@@ -3918,6 +3918,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatReplyStopped => 'Stopped';
 
   @override
+  String get chatThinking => 'Thinking…';
+
+  @override
   String get sessionsTabAgents => 'Agent sessions';
 
   @override
