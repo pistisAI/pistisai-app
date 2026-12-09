@@ -37,6 +37,11 @@ COMMAND_RE = re.compile(
     r"curl\s|node\s|docker\s+(run|exec)\s)",
     re.IGNORECASE,
 )
+# A link to the workflow run that produced the result. A run URL names exactly
+# what ran — the job, the commit and its output — but the checker only knew
+# command shapes, so a verification comment that quoted a run link was reported
+# as missing evidence (#1534 flagged by the daily check in #1545).
+ACTION_RUN_RE = re.compile(r"actions/runs/\d+", re.IGNORECASE)
 # A result stated plainly. An exit status is a result whether or not the word
 # "code" is spelled out — the repo's own closing comments say `exit 0`.
 RESULT_RE = re.compile(
@@ -102,7 +107,8 @@ def comments_of(number: int) -> str:
 
 def has_evidence(text: str) -> bool:
     """A comment counts when it names a commit and a result, and says what ran."""
-    return bool(SHA_RE.search(text) and RESULT_RE.search(text) and COMMAND_RE.search(text))
+    ran = COMMAND_RE.search(text) or ACTION_RUN_RE.search(text)
+    return bool(SHA_RE.search(text) and RESULT_RE.search(text) and ran)
 
 
 def open_tracking_issue(missing: list[dict]) -> str:
@@ -252,6 +258,19 @@ SELF_TEST_CASES = [
         " Closed in the last 24 h: 12 / Missing evidence: 0",
         True,
     ),
+    # A run link is what ran: the verification comment on #1534 quoted the job,
+    # the two test names and `All tests passed!`, but linked the run instead of
+    # quoting a command, so the daily check in #1545 reported it as missing.
+    (
+        "Verified on `main` `5cd1beab` (PR #1537). Run [48218374784]"
+        "(https://github.com/pistisAI/pistisai-app/actions/runs/48218374784), job"
+        " `🧪 Flutter — smoke`: `desktop_bridge_test.dart: read two clients with"
+        " different tokens produce different, stable requester names regardless of"
+        " header (#1534)` → `02:52 +1739 ~2: All tests passed!`",
+        True,
+    ),
+    # A run link alone says nothing about the outcome.
+    ("See https://github.com/pistisAI/pistisai-app/actions/runs/48218374784.", False),
     # A commit and a result, but nothing that says what ran.
     ("Closed; the fix is in `718915de` and it works after deployment.", False),
     # A command-shaped word in prose is not evidence of a command.
