@@ -99,6 +99,11 @@ router.post('/', verifyWebhookSignature, validateSchema({ body: agentEventBodySc
     );
     let agent = agentResult.rows[0];
 
+    // event_data is optional per the schema; dereferencing it directly throws
+    // when the field is absent. Fall back to an empty object so the create /
+    // status / broadcast paths keep their existing behaviour (#1536, item 4).
+    const data = event_data ?? {};
+
     if (!agent) {
       // Create new agent
       const newAgentResult = await pool.query(
@@ -106,9 +111,9 @@ router.post('/', verifyWebhookSignature, validateSchema({ body: agentEventBodySc
          VALUES ($1, $2, $3, $4, $5)
          RETURNING *`,
         [
-          event_data.agent_name || agent_id,
+          data.agent_name || agent_id,
           agent_id,
-          event_data.agent_type || 'custom',
+          data.agent_type || 'custom',
           'idle',
           `https://api.dicebear.com/7.x/bottts/svg?seed=${agent_id}`,
         ],
@@ -117,7 +122,7 @@ router.post('/', verifyWebhookSignature, validateSchema({ body: agentEventBodySc
     }
 
     // 2. Update agent status based on event
-    const newStatus = determineAgentStatus(event_type, event_data);
+    const newStatus = determineAgentStatus(event_type, data);
     await pool.query(
       'UPDATE agents SET status = $1, updated_at = NOW() WHERE id = $2',
       [newStatus, agent.id],
@@ -127,7 +132,7 @@ router.post('/', verifyWebhookSignature, validateSchema({ body: agentEventBodySc
     await pool.query(
       `INSERT INTO agent_events (agent_id, event_type, event_data, correlation_id)
        VALUES ($1, $2, $3, $4)`,
-      [agent.id, event_type, JSON.stringify(event_data), correlation_id],
+      [agent.id, event_type, JSON.stringify(data), correlation_id],
     );
 
     // 4. Update metrics (placeholder)
