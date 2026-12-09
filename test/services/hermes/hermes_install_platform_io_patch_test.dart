@@ -47,7 +47,7 @@ void main() {
           await File('${tmp.path}/setup-hermes.sh').readAsString();
       expect(
         patched,
-        contains('test_environment="--without agent-browser"'),
+        contains('test_environment="--without=agent-browser"'),
         reason: 'L21 default should be rewritten to --without agent-browser',
       );
       expect(
