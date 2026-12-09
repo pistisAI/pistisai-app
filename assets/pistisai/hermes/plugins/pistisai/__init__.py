@@ -953,6 +953,7 @@ _BRIDGE_READ_TIMEOUT = 60
 # The app waits up to 5 minutes for the person, then answers (it gives up at 6).
 _BRIDGE_ACT_TIMEOUT = 370
 _BRIDGE_HARNESS = "hermes"
+_BRIDGE_PLUGIN_CLIENT_NAME = "hermes"
 
 
 def _bridge_config():
@@ -960,6 +961,12 @@ def _bridge_config():
 
     The URL must be http on a loopback host: a changed file can never make
     this plugin send the token to another machine.
+
+    Accepts version 1 (`{version:1, url, token}`) and version 2
+    (`{version:2, url, token, clients:[{token, name}], ...}`). In version 2
+    the top-level `token` is the plugin's; the bridge always mirrors the
+    `hermes` client's token there. The plugin's identity comes from that
+    token, not from a request header.
     """
     home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
     try:
@@ -967,13 +974,31 @@ def _bridge_config():
             data = json.load(f)
     except (OSError, ValueError):
         return None
-    if not isinstance(data, dict) or data.get("version") != 1:
+    if not isinstance(data, dict) or data.get("version") not in (1, 2):
         return None
     url, token = data.get("url"), data.get("token")
     if not isinstance(url, str) or not isinstance(token, str):
         return None
     if len(token) < _BRIDGE_MIN_TOKEN or token != token.strip() or not token.isprintable():
         return None
+    # Version 2 files name clients by token. The top-level `token` must
+    # match the plugin client in `clients`, otherwise an attacker who can
+    # rewrite the file (but not add a real registration) could swap the
+    # token the plugin sends. The plugin's bearer is the one the bridge
+    # knows as `hermes`.
+    if data.get("version") == 2:
+        clients = data.get("clients")
+        if not isinstance(clients, list):
+            return None
+        matched = False
+        for entry in clients:
+            if not isinstance(entry, dict):
+                continue
+            if entry.get("name") == _BRIDGE_PLUGIN_CLIENT_NAME and entry.get("token") == token:
+                matched = True
+                break
+        if not matched:
+            return None
     try:
         parts = urllib.parse.urlsplit(url)
         host = parts.hostname

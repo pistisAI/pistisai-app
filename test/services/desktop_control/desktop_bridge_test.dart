@@ -20,26 +20,84 @@ import 'fake_desktop_backend.dart';
 
 /// A token store held in memory.
 class _MemoryTokens implements DesktopBridgeTokenStore {
-  _MemoryTokens(this.token);
-  String? token;
+  _MemoryTokens(this._pluginName, this._pluginToken);
+
+  final String _pluginName;
+  final String _pluginToken;
   String? url;
+  final Map<String, DesktopBridgeClient> _clients =
+      <String, DesktopBridgeClient>{};
 
   @override
   bool get available => true;
 
   @override
-  Future<String?> readToken() async => token;
+  Future<DesktopBridgeClient?> lookupClient(String presentedToken) async {
+    for (final c in _clients.values) {
+      if (c.token == presentedToken) return c;
+    }
+    return null;
+  }
+
+  /// The plugin's token, for callers that need the "what's at the top
+  /// level of the file" answer (today's [provision] does).
+  Future<String?> readPluginToken() async {
+    for (final c in _clients.values) {
+      if (c.name == _pluginName) return c.token;
+    }
+    return null;
+  }
 
   @override
-  Future<void> provision({required String url}) async {
+  Future<String?> provision({required String url}) async {
     this.url = url;
-    token ??= FileDesktopBridgeTokenStore.generateToken();
+    for (final c in _clients.values) {
+      if (c.name == _pluginName) return c.token;
+    }
+    final t = _pluginToken;
+    _clients[t] = DesktopBridgeClient(token: t, name: _pluginName);
+    return t;
   }
 
   @override
   Future<void> rotate({required String url}) async {
     this.url = url;
-    token = FileDesktopBridgeTokenStore.generateToken();
+    _clients.clear();
+    final t = FileDesktopBridgeTokenStore.generateToken();
+    _clients[t] = DesktopBridgeClient(token: t, name: _pluginName);
+  }
+
+  @override
+  Future<DesktopBridgeClient> registerClient({
+    required String name,
+    required String url,
+  }) async {
+    this.url = url;
+    final t = FileDesktopBridgeTokenStore.generateToken();
+    final client = DesktopBridgeClient(token: t, name: name);
+    _clients[t] = client;
+    return client;
+  }
+
+  @override
+  Future<void> revokeClient({required String token, required String url}) async {
+    this.url = url;
+    _clients.remove(token);
+  }
+
+  /// Test-only: drop every registered client so a call without a token is
+  /// refused by [lookupClient]. The next [provision] re-creates the plugin.
+  void clear() {
+    _clients.clear();
+    url = null;
+  }
+
+  /// Test-only: the current plugin token, or null when none is registered.
+  String? get pluginToken {
+    for (final c in _clients.values) {
+      if (c.name == _pluginName) return c.token;
+    }
+    return null;
   }
 }
 
@@ -111,7 +169,10 @@ void main() {
       audit: audit,
       approvalGate: gate,
     );
-    tokens = _MemoryTokens(token);
+    tokens = _MemoryTokens(
+      FileDesktopBridgeTokenStore.pluginClientName,
+      token,
+    );
   });
 
   tearDown(() async {
@@ -236,7 +297,7 @@ void main() {
     });
 
     test('with no stored token every call is refused', () async {
-      tokens.token = null;
+      tokens.clear();
       await start();
       final r = await post(DesktopBridge.readPath, {
         'kind': 'windows',
@@ -283,16 +344,16 @@ void main() {
       expect(stale.statusCode, 403);
       final fresh = await http.get(
         base.replace(path: DesktopBridge.capabilitiesPath),
-        headers: auth(tokens.token!),
+        headers: auth(tokens.pluginToken!),
       );
       expect(fresh.statusCode, 200);
     });
 
     test('the router start provisions the token store with its URL', () async {
-      tokens.token = null;
+      tokens.clear();
       await start();
       expect(tokens.url, base.toString());
-      expect(tokens.token, isNotNull);
+      expect(tokens.pluginToken, isNotNull);
     });
 
     test('constantTimeEquals', () {
@@ -514,9 +575,13 @@ void main() {
       expect((tree['tree'] as Map)['role'], 'window');
     });
 
-    test('the harness name header is sanitized for the audit log', () async {
+    test('the requester name comes from the registered client, not the '
+        'caller-chosen header (#1534)', () async {
       await start();
       await grantRead();
+      // Both calls use the same (plugin) token. The header differs: a
+      // a forged-looking value and a value that would have been accepted
+      // before the fix. Neither changes the audit row.
       await post(
         DesktopBridge.readPath,
         {'kind': 'windows'},
@@ -528,7 +593,65 @@ void main() {
         headers: {...auth(), DesktopBridge.harnessHeader: 'openclaw'},
       );
       final reads = (await rows()).where((r) => r.action == 'desktop.read');
+      expect(reads.map((r) => r.agentId), <String?>['hermes', 'hermes']);
+    });
+
+    test('two clients with different tokens produce different, stable '
+        'requester names regardless of header (#1534)', () async {
+      // Pre-register two clients before the bridge starts: the default
+      // plugin and an additional client named `openclaw`.
+      await start();
+      await grantRead();
+      final openclaw = await tokens.registerClient(
+        name: 'openclaw',
+        url: base.toString(),
+      );
+      // Both calls forge a header that would have set the requester name
+      // under the old behaviour. The audit row must reflect the token's
+      // client, not the header.
+      await post(
+        DesktopBridge.readPath,
+        {'kind': 'windows'},
+        headers: {
+          ...auth(),
+          DesktopBridge.harnessHeader: 'pretending-to-be-the-other',
+        },
+      );
+      await post(
+        DesktopBridge.readPath,
+        {'kind': 'windows'},
+        headers: {
+          ...auth(openclaw.token),
+          DesktopBridge.harnessHeader: 'also-pretending',
+        },
+      );
+      final reads = (await rows()).where((r) => r.action == 'desktop.read');
       expect(reads.map((r) => r.agentId), <String?>['hermes', 'openclaw']);
+    });
+
+    test('revoking a client stops its token from being honoured', () async {
+      await start();
+      await grantRead();
+      final rogue = await tokens.registerClient(
+        name: 'rogue',
+        url: base.toString(),
+      );
+      final before = (await rows()).length;
+      final ok = await post(
+        DesktopBridge.readPath,
+        {'kind': 'windows'},
+        headers: auth(rogue.token),
+      );
+      expect(ok.statusCode, 200);
+      await tokens.revokeClient(token: rogue.token, url: base.toString());
+      final refused = await post(
+        DesktopBridge.readPath,
+        {'kind': 'windows'},
+        headers: auth(rogue.token),
+      );
+      expect(refused.statusCode, 403);
+      // The successful call wrote one audit row, the refused one another.
+      expect((await rows()).length, before + 2);
     });
   });
 
@@ -748,17 +871,40 @@ void main() {
       '${Platform.pathSeparator}desktop-bridge.json',
     );
 
-    test('provision writes a random token and the URL, owner-only', () async {
-      expect(await store.readToken(), isNull);
-      await store.provision(url: 'http://127.0.0.1:1337');
-      final tokenValue = await store.readToken();
-      expect(tokenValue, isNotNull);
-      expect(tokenValue!.length, greaterThanOrEqualTo(32));
+    /// The plugin's current token as stored on disk, or null when there is
+    /// no plugin client. Reads the JSON state directly so the test does not
+    /// depend on store internals beyond the file format.
+    String? pluginTokenOnDisk() {
+      final file = stateFile();
+      if (!file.existsSync()) return null;
+      final data = jsonDecode(file.readAsStringSync());
+      if (data is! Map<String, dynamic>) return null;
+      final top = data['token'];
+      if (top is String && top.length >= 32) return top;
+      return null;
+    }
+
+    test('provision writes the plugin token, the clients list, the URL, '
+        'owner-only', () async {
+      expect(pluginTokenOnDisk(), isNull);
+      final issued = await store.provision(url: 'http://127.0.0.1:1337');
+      expect(issued, isNotNull);
+      expect(issued!.length, greaterThanOrEqualTo(32));
+      expect(await store.lookupClient(issued), isNotNull);
+      expect(
+        (await store.lookupClient(issued))!.name,
+        FileDesktopBridgeTokenStore.pluginClientName,
+      );
       final state =
           jsonDecode(await stateFile().readAsString()) as Map<String, dynamic>;
-      expect(state['version'], 1);
+      expect(state['version'], 2);
       expect(state['url'], 'http://127.0.0.1:1337');
-      expect(state['token'], tokenValue);
+      expect(state['token'], issued);
+      final clients = state['clients'] as List;
+      expect(clients, hasLength(1));
+      expect((clients.single as Map)['name'],
+          FileDesktopBridgeTokenStore.pluginClientName);
+      expect((clients.single as Map)['token'], issued);
       if (!Platform.isWindows) {
         final mode = stateFile().statSync().mode & 0x1FF;
         expect(mode.toRadixString(8), '600');
@@ -770,27 +916,109 @@ void main() {
       );
     });
 
-    test('provision keeps a valid token and follows a changed URL', () async {
+    test('provision keeps the plugin token and follows a changed URL', () async {
       await store.provision(url: 'http://127.0.0.1:1337');
-      final first = await store.readToken();
+      final first = pluginTokenOnDisk();
       await store.provision(url: 'http://127.0.0.1:1337');
-      expect(await store.readToken(), first);
+      expect(pluginTokenOnDisk(), first);
       await store.provision(url: 'http://127.0.0.1:1400');
-      expect(await store.readToken(), first);
+      expect(pluginTokenOnDisk(), first);
       final state =
           jsonDecode(await stateFile().readAsString()) as Map<String, dynamic>;
       expect(state['url'], 'http://127.0.0.1:1400');
     });
 
-    test('rotate replaces the token and stays owner-only', () async {
+    test('registering a second client adds it to the list and its token '
+        'is honoured on lookup', () async {
       await store.provision(url: 'http://127.0.0.1:1337');
-      final first = await store.readToken();
+      final c = await store.registerClient(
+        name: 'openclaw',
+        url: 'http://127.0.0.1:1337',
+      );
+      expect(c.name, 'openclaw');
+      final looked = await store.lookupClient(c.token);
+      expect(looked?.name, 'openclaw');
+      final state =
+          jsonDecode(await stateFile().readAsString()) as Map<String, dynamic>;
+      final clients = state['clients'] as List;
+      expect(clients, hasLength(2));
+      final names = <String>[
+        for (final entry in clients.cast<Map<String, dynamic>>())
+          entry['name'] as String,
+      ];
+      expect(
+        names,
+        containsAll(<String>[
+          FileDesktopBridgeTokenStore.pluginClientName,
+          'openclaw',
+        ]),
+      );
+    });
+
+    test('registering a name that does not match the pattern is rejected',
+        () async {
+      await store.provision(url: 'http://127.0.0.1:1337');
+      await expectLater(
+        store.registerClient(name: 'Bad Name!', url: 'http://127.0.0.1:1337'),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('revoking a client removes it; the plugin stays', () async {
+      await store.provision(url: 'http://127.0.0.1:1337');
+      final c = await store.registerClient(
+        name: 'openclaw',
+        url: 'http://127.0.0.1:1337',
+      );
+      await store.revokeClient(token: c.token, url: 'http://127.0.0.1:1337');
+      expect(await store.lookupClient(c.token), isNull);
+      // The plugin's token still works.
+      final plugin = pluginTokenOnDisk();
+      expect(plugin, isNotNull);
+      expect(
+        (await store.lookupClient(plugin!))?.name,
+        FileDesktopBridgeTokenStore.pluginClientName,
+      );
+    });
+
+    test('rotate replaces every client with a fresh plugin registration',
+        () async {
+      await store.provision(url: 'http://127.0.0.1:1337');
+      final c = await store.registerClient(
+        name: 'openclaw',
+        url: 'http://127.0.0.1:1337',
+      );
       await store.rotate(url: 'http://127.0.0.1:1337');
-      final second = await store.readToken();
-      expect(second, isNot(first));
+      expect(await store.lookupClient(c.token), isNull);
+      final fresh = pluginTokenOnDisk();
+      expect(fresh, isNotNull);
+      expect(
+        (await store.lookupClient(fresh!))?.name,
+        FileDesktopBridgeTokenStore.pluginClientName,
+      );
       if (!Platform.isWindows) {
         expect(stateFile().statSync().mode & 0x1FF, 384);
       }
+    });
+
+    test('a version 1 file is read as a single plugin client; the next '
+        'provision upgrades it to version 2', () async {
+      await stateFile().parent.create(recursive: true);
+      await stateFile().writeAsString(
+        jsonEncode(<String, Object?>{
+          'version': 1,
+          'url': 'http://127.0.0.1:1337',
+          'token': 'a' * 40,
+        }),
+      );
+      final plugin = await store.lookupClient('a' * 40);
+      expect(plugin, isNotNull);
+      expect(plugin!.name, FileDesktopBridgeTokenStore.pluginClientName);
+      await store.provision(url: 'http://127.0.0.1:1400');
+      final state =
+          jsonDecode(await stateFile().readAsString()) as Map<String, dynamic>;
+      expect(state['version'], 2);
+      expect(state['url'], 'http://127.0.0.1:1400');
     });
 
     test('a short or malformed stored token is never trusted', () async {
@@ -798,22 +1026,45 @@ void main() {
       await stateFile().writeAsString(
         jsonEncode({'version': 1, 'url': 'x', 'token': 'short'}),
       );
-      expect(await store.readToken(), isNull);
+      expect(await store.lookupClient('short'), isNull);
       await stateFile().writeAsString('not json');
-      expect(await store.readToken(), isNull);
+      expect(await store.lookupClient('anything'), isNull);
       await stateFile().writeAsString(
-        jsonEncode({'version': 2, 'url': 'x', 'token': 'a' * 40}),
+        jsonEncode(<String, Object?>{
+          'version': 3,
+          'url': 'x',
+          'token': 'a' * 40,
+        }),
       );
-      expect(await store.readToken(), isNull);
+      expect(await store.lookupClient('a' * 40), isNull);
       // Provision replaces what it cannot trust.
       await store.provision(url: 'http://127.0.0.1:1337');
-      expect(await store.readToken(), isNotNull);
+      expect(pluginTokenOnDisk(), isNotNull);
+    });
+
+    test('a clients entry with a bad name or token is ignored, the others '
+        'are kept', () async {
+      await stateFile().parent.create(recursive: true);
+      await stateFile().writeAsString(jsonEncode(<String, Object?>{
+        'version': 2,
+        'url': 'http://127.0.0.1:1337',
+        'clients': <Map<String, Object?>>[
+          <String, Object?>{'token': 'short', 'name': 'a'},
+          <String, Object?>{'token': 'a' * 40, 'name': 'Bad Name!'},
+          <String, Object?>{'token': 'b' * 40, 'name': 'good'},
+        ],
+      }));
+      expect(await store.lookupClient('short'), isNull);
+      expect(await store.lookupClient('a' * 40), isNull);
+      final kept = await store.lookupClient('b' * 40);
+      expect(kept, isNotNull);
+      expect(kept!.name, 'good');
     });
 
     test('no Hermes home means no bridge', () async {
       final none = FileDesktopBridgeTokenStore(readHome: () => null);
       expect(none.available, isFalse);
-      expect(await none.readToken(), isNull);
+      expect(await none.lookupClient(token), isNull);
       await expectLater(
         none.provision(url: 'http://127.0.0.1:1337'),
         throwsA(isA<FileSystemException>()),
