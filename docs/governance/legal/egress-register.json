@@ -229,10 +229,10 @@
     {
       "host": "hermes-agent.nousresearch.com",
       "kind": "runtime",
-      "purpose": "Installer download of the Hermes runtime on first launch: scripts/hermes/install-hermes.sh fetches the vendor's install.sh from this host when the user clicks Install in the setup wizard; the installer itself then fetches the Hermes release and its Python dependencies",
+      "purpose": "Optional CI / mirror override for the Hermes installer (HERMES_INSTALL_URL); the installer's default URL is now pinned to the manifest's git tag on raw.githubusercontent.com (#1526), so this host is only contacted when the override is set explicitly",
       "default": "off",
-      "consent": "User clicks Install in the Hermes setup wizard; nothing is contacted before that",
-      "component": "lib/services/hermes, scripts/hermes/install-hermes.sh",
+      "consent": "Operator sets HERMES_INSTALL_URL in CI; a regular user never contacts this host",
+      "component": "scripts/hermes/install-hermes.sh",
       "personal_allowed": true,
       "sealed_allowed": false,
       "sealed_enforced_in_code": false,
@@ -240,7 +240,23 @@
       "privacy_terms": [
         "hermes-agent.nousresearch.com"
       ],
-      "runtime_guard": true
+      "runtime_guard": false
+    },
+    {
+      "host": "raw.githubusercontent.com",
+      "kind": "runtime",
+      "purpose": "Default installer download for the Hermes runtime on first launch: scripts/hermes/install-hermes.sh fetches the vendor's install.sh from the pinned git tag on this host (https://raw.githubusercontent.com/NousResearch/hermes-agent/<tag>/scripts/install.sh) so the manifest's tag is what governs which bytes are installed; the installer itself then fetches the Hermes release and its Python dependencies",
+      "default": "off",
+      "consent": "User clicks Install in the Hermes setup wizard; nothing is contacted before that",
+      "component": "scripts/hermes/install-hermes.sh",
+      "personal_allowed": true,
+      "sealed_allowed": false,
+      "sealed_enforced_in_code": false,
+      "privacy_documented": true,
+      "privacy_terms": [
+        "raw.githubusercontent.com"
+      ],
+      "runtime_guard": false
     },
     {
       "host": "static.cloudflareinsights.com",

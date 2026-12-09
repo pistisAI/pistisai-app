@@ -9,11 +9,13 @@ const String kSupportedHermesAsset =
 
 /// The one Hermes release this build of the app was tested with.
 ///
-/// The pin is the VERSION STRING. The vendor installer
-/// (https://hermes-agent.nousresearch.com/install.sh) does not let us pin a
-/// specific git commit on its stable channel, so the only honest integrity
-/// anchor is the installed release number we read back from
-/// `hermes --version`. [source] is the release page for humans; [tag] is the
+/// The pin is the VERSION STRING. The default installer URL
+/// (`https://raw.githubusercontent.com/NousResearch/hermes-agent/<TAG>/scripts/install.sh`,
+/// resolved from this manifest's `tag` by scripts/hermes/install-hermes.sh #1526)
+/// fetches the install.sh pinned to that tag, so a new upstream release cannot
+/// silently change what gets installed; the previous default followed the
+/// vendor's "install the current stable" landing page and only verified the
+/// version afterwards. [source] is the release page for humans; [tag] is the
 /// git tag the freshness check uses to detect when a newer release exists.
 class HermesPin {
   const HermesPin({

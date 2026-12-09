@@ -156,11 +156,17 @@ download page opens a GitHub link; GitHub sees your IP address for those request
 Images in release notes load only when you click them.
 
 When you click **Install** for Hermes in the setup wizard, the app downloads the vendor's
-installer (`install.sh`) from `hermes-agent.nousresearch.com` and runs it on this
-computer; that host and any package registries the installer contacts (for example
-`pypi.org` and `files.pythonhosted.org` to fetch the Python packages the gateway needs)
-see your IP address and the files requested. Nothing is downloaded unless you click
-Install, and the app sends nothing about you or your data in that request.
+installer (`install.sh`) from `https://raw.githubusercontent.com/NousResearch/hermes-agent/<tag>/scripts/install.sh`,
+where `<tag>` is the release tag this build of the app was tested with
+(`assets/pistisai/hermes/supported-hermes.json`, e.g. `v0.23.6`). The app pins the installer
+to that tag so a new upstream release cannot silently change what gets installed. The
+installer then runs on this computer; that host and any package registries the installer
+contacts (for example `pypi.org` and `files.pythonhosted.org` to fetch the Python packages
+the gateway needs) see your IP address and the files requested. Nothing is downloaded unless
+you click Install, and the app sends nothing about you or your data in that request. A CI
+operator can override the installer URL with the `HERMES_INSTALL_URL` environment variable,
+which is the only situation in which `https://hermes-agent.nousresearch.com/install.sh` (the
+vendor's moving "install the current stable" page) is contacted.
 
 ### 2.4 Spoken replies
 
