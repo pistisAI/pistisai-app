@@ -9,6 +9,7 @@ import crypto from 'crypto';
 import jwksClient from 'jwks-rsa';
 import { TunnelLogger } from '../utils/logger.js';
 import { DatabaseMigratorPG } from '../database/migrate-pg.js';
+import { hashToken } from '../utils/token-hash.js';
 import { maskEmail, redactSensitiveText } from '../utils/mask-email.js';
 import { sanitizeSecurityEventDetails } from '../utils/security-event-details.js';
 import { purgeExpiredRecords } from '../services/retention-purge.js';
@@ -754,10 +755,11 @@ export class AuthService {
 
       await this.cleanupUserSessions(userId);
 
+      const sessionToken = this.generateSessionId();
       await this.runQuery(
-        'INSERT INTO user_sessions (user_id, jwt_token_hash, expires_at, ip_address, user_agent, session_token)' +
-          'VALUES ($1, $2, $3, $4, $5, $6)',
-        [userId, tokenHash, expiresAt, ip, userAgent, this.generateSessionId()],
+        'INSERT INTO user_sessions (user_id, jwt_token_hash, expires_at, ip_address, user_agent, session_token, session_token_hash) ' +
+          'VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [userId, tokenHash, expiresAt, ip, userAgent, sessionToken, this.hashToken(sessionToken)],
         'run',
       );
 
@@ -864,7 +866,7 @@ export class AuthService {
    * Hash a token for secure storage
    */
   hashToken(token) {
-    return crypto.createHash('sha256').update(token).digest('hex');
+    return hashToken(token);
   }
 
   /**
