@@ -5,6 +5,9 @@ import {
   EXAMPLE_JWT_SECRET,
   buildTargetUrl,
   checkJwtSecret,
+  isTrustedProxy,
+  normalisePeerAddress,
+  peerAddressFromRequest,
   validateTargetIp,
   verifyRelayToken,
 } from '../src/relay-checks.js';
@@ -75,4 +78,58 @@ test('verifyRelayToken rejects other algorithms, expired tokens, wrong secrets a
   assert.throws(() => verifyRelayToken(wrong, SECRET));
   const noSub = jwt.sign({ role: 'x' }, SECRET, { expiresIn: 60 });
   assert.throws(() => verifyRelayToken(noSub, SECRET), /subject/);
+});
+
+test('normalisePeerAddress normalises valid peers', () => {
+  assert.equal(normalisePeerAddress('100.64.1.2'), '100.64.1.2');
+  assert.equal(normalisePeerAddress('::ffff:100.64.1.2'), '100.64.1.2');
+  assert.equal(normalisePeerAddress(' ::FFFF:100.64.1.2 '), '100.64.1.2');
+  assert.equal(normalisePeerAddress('[::1]'), '::1');
+  assert.equal(normalisePeerAddress('FD7A::1'), 'fd7a::1');
+});
+
+test('normalisePeerAddress returns null for junk', () => {
+  for (const v of [null, undefined, '', '   ', 'localhost', '100.64.1', '::ffff:nope', 42, {}]) {
+    assert.equal(normalisePeerAddress(v), null, String(v));
+  }
+});
+
+
+const PROXIES = ['127.0.0.1/32', '::1', '172.16.0.0/12'];
+
+test('isTrustedProxy matches only the configured ranges', () => {
+  assert.equal(isTrustedProxy('172.17.0.2', PROXIES), true);
+  assert.equal(isTrustedProxy('127.0.0.1', PROXIES), true);
+  assert.equal(isTrustedProxy('::1', PROXIES), true);
+  assert.equal(isTrustedProxy('203.0.113.9', PROXIES), false);
+  assert.equal(isTrustedProxy('100.64.1.2', PROXIES), false);
+});
+
+test('a trusted proxy may speak for the client through X-Real-IP', () => {
+  const req = {
+    socket: { remoteAddress: '::ffff:172.17.0.2' },
+    headers: { 'x-real-ip': '100.64.1.2' },
+  };
+  assert.equal(peerAddressFromRequest(req, PROXIES), '100.64.1.2');
+});
+
+test('an untrusted peer cannot name itself with X-Real-IP', () => {
+  const req = {
+    socket: { remoteAddress: '203.0.113.9' },
+    headers: { 'x-real-ip': '100.64.1.2' },
+  };
+  assert.equal(peerAddressFromRequest(req, PROXIES), '203.0.113.9');
+});
+
+test('no header from a trusted proxy falls back to the socket address', () => {
+  const req = { socket: { remoteAddress: '172.17.0.2' }, headers: {} };
+  assert.equal(peerAddressFromRequest(req, PROXIES), '172.17.0.2');
+});
+
+test('X-Forwarded-For alone is not trusted; the socket address stands', () => {
+  const req = {
+    socket: { remoteAddress: '172.17.0.2' },
+    headers: { 'x-forwarded-for': '100.64.1.9, 172.17.0.2' },
+  };
+  assert.equal(peerAddressFromRequest(req, PROXIES), '172.17.0.2');
 });
