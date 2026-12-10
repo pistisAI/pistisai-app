@@ -211,6 +211,13 @@ jobs:
           sed -i "s/^version: .*/version: $VERSION+${{ needs.analyze.outputs.build }}/" pubspec.yaml
           jq ".version = \"$VERSION\" | .build_number = \"${{ needs.analyze.outputs.build }}\"" assets/version.json > assets/version.json.tmp && mv assets/version.json.tmp assets/version.json
 
+      - name: Ensure unzip
+        shell: bash
+        # flutter-action's setup.sh unpacks the SDK with unzip; the Windows
+        # runner image no longer ships it, and without it the step dies with
+        # exit 127 before Flutter is installed.
+        run: command -v unzip >/dev/null 2>&1 || choco install unzip -y --no-progress
+
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
         with:
           flutter-version-file: pubspec.yaml
