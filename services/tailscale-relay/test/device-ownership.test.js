@@ -45,6 +45,9 @@ async function startRelay(checker) {
     jwtSecret: SECRET,
     isDeviceOwner: checker,
     logger: quiet,
+    // These tests exercise ownership only: pretend the peer is the claimed
+    // tailnet address so the peer verification passes (see relay-server.test.js).
+    peerAddressOf: (req) => new URL(req.url, 'http://relay.invalid').searchParams.get('targetIp'),
     fetchImpl: async (url) => {
       forwarded.push(url);
       return new Response('device-reply');

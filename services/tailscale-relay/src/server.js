@@ -6,6 +6,8 @@ import fetch from 'node-fetch';
 import {
   buildTargetUrl,
   checkJwtSecret,
+  normalisePeerAddress,
+  peerAddressFromRequest,
   validateTargetIp,
   verifyRelayToken,
 } from './relay-checks.js';
@@ -13,15 +15,46 @@ import { createOwnershipChecker } from './ownership.js';
 
 const FORWARD_ERROR = 'Failed to forward to target device';
 
+// Proxies whose X-Real-IP we accept (nginx in front of the relay, plus the
+// loopback). Narrow this with RELAY_TRUSTED_PROXIES in deployments where the
+// proxy has a fixed address.
+const DEFAULT_TRUSTED_PROXIES = '127.0.0.1/32,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16';
+
+function trustedProxiesFromEnv(value) {
+  return String(value || DEFAULT_TRUSTED_PROXIES)
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 /**
  * Creates the relay HTTP server (not yet listening).
  * `isDeviceOwner(userId, targetIp)` must resolve true only when the user owns
  * a registered device with that address (see ownership.js). When it is null
  * (RELAY_INTERNAL_SECRET not set) the relay still starts, reports itself as
  * not configured on /health and closes every connection with 1008.
- * @param {{ jwtSecret: string, isDeviceOwner: ((userId: string, targetIp: string) => Promise<boolean>) | null, fetchImpl?: typeof fetch, logger?: Console }} options
+ *
+ * `targetIp` comes from the query string, i.e. it is only a claim by the
+ * caller. It is trusted only when it equals the peer address the relay
+ * actually observed on the connection (`peerAddressOf(req)`, default
+ * `req.socket.remoteAddress`); otherwise the connection is closed with 1008
+ * before ownership is consulted or anything is forwarded. Ownership is then
+ * still required as a second condition.
+ * @param {{ jwtSecret: string, isDeviceOwner: ((userId: string, targetIp: string) => Promise<boolean>) | null, fetchImpl?: typeof fetch, logger?: Console, peerAddressOf?: (req: import('http').IncomingMessage) => string | undefined | null }} options
  */
-export function createRelayServer({ jwtSecret, isDeviceOwner, fetchImpl = fetch, logger = console }) {
+export function createRelayServer({
+  jwtSecret,
+  isDeviceOwner,
+  fetchImpl = fetch,
+  logger = console,
+  peerAddressOf,
+  trustedProxies,
+}) {
+  const proxies = trustedProxies ?? trustedProxiesFromEnv(process.env.RELAY_TRUSTED_PROXIES);
+  const resolvePeer =
+    typeof peerAddressOf === 'function'
+      ? peerAddressOf
+      : (req) => peerAddressFromRequest(req, proxies);
   const configured = typeof isDeviceOwner === 'function';
   const secretError = checkJwtSecret(jwtSecret);
   if (secretError) {
@@ -72,6 +105,18 @@ export function createRelayServer({ jwtSecret, isDeviceOwner, fetchImpl = fetch,
     if (!targetIp) {
       logger.error('Tailscale Relay: Rejected invalid target');
       ws.close(1008, 'Invalid targetIp');
+      return;
+    }
+
+    let peer = null;
+    try {
+      peer = normalisePeerAddress(resolvePeer(req));
+    } catch {
+      peer = null;
+    }
+    if (peer === null || peer !== targetIp) {
+      logger.error('Tailscale Relay: Rejected target not verified against peer');
+      ws.close(1008, 'Target not verified');
       return;
     }
     const targetUrl = buildTargetUrl(targetIp);
