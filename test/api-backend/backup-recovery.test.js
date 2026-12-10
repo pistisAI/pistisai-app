@@ -13,6 +13,7 @@ import {
   BackupStatus,
 } from "../../services/api-backend/services/backup-recovery-service.js";
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -255,16 +256,24 @@ describe("BackupRecoveryService", () => {
     });
 
     test("should return empty list when no backups exist", async () => {
-      const emptyService = new BackupRecoveryService({
-        backupDir: testBackupDir,
-      });
+      // Its own directory: sharing testBackupDir means _ensureLoaded() reads
+      // back the metadata the previous test wrote, and the assertion below
+      // then depends on test order.
+      const emptyDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "backup-empty-"),
+      );
+      try {
+        const emptyService = new BackupRecoveryService({
+          backupDir: emptyDir,
+        });
 
-      emptyService.backupMetadata.clear();
+        const backups = await emptyService.listBackups();
 
-      const backups = await emptyService.listBackups();
-
-      expect(Array.isArray(backups)).toBe(true);
-      expect(backups.length).toBe(0);
+        expect(Array.isArray(backups)).toBe(true);
+        expect(backups.length).toBe(0);
+      } finally {
+        fs.rmSync(emptyDir, { recursive: true, force: true });
+      }
     });
   });
 
