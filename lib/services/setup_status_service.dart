@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../config/app_config.dart';
 import '../models/user_setup_status.dart';
 import '../services/auth_service.dart';
 import '../services/desktop_client_detection_service.dart';
@@ -190,7 +191,7 @@ class SetupStatusService extends ChangeNotifier {
         setupCompletedAt: now,
         lastUpdated: now,
         hasActiveDesktopConnection: await _checkDesktopConnection(),
-        setupVersion: '1.0.0',
+        setupVersion: AppConfig.appVersion,
         preferences: _currentStatus?.preferences ?? {},
       );
 
@@ -251,7 +252,7 @@ class SetupStatusService extends ChangeNotifier {
         setupCompleted: false,
         lastUpdated: DateTime.now(),
         hasActiveDesktopConnection: false,
-        setupVersion: '1.0.0',
+        setupVersion: AppConfig.appVersion,
         preferences: {},
       );
 
@@ -373,7 +374,7 @@ class SetupStatusService extends ChangeNotifier {
           setupCompleted: false,
           lastUpdated: DateTime.now(),
           hasActiveDesktopConnection: false,
-          setupVersion: '1.0.0',
+          setupVersion: AppConfig.appVersion,
           preferences: {},
         );
       }
