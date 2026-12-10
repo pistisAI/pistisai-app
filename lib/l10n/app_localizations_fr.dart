@@ -5870,4 +5870,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get egressLedgerReasonUnregistered => 'Non enregistré, donc refusé';
+
+  @override
+  String get agentActionsTitle => 'Actions de l\'agent irréversibles';
+
+  @override
+  String get agentActionsNote =>
+      'Ces actions sont refusées à moins que vous ne les activiez ici.';
+
+  @override
+  String get agentActionsEmailLabel => 'Envoyer des courriels';
+
+  @override
+  String get agentActionsPaymentLabel => 'Effectuer des paiements';
+
+  @override
+  String get agentActionsDeleteLabel => 'Supprimer des données';
+
+  @override
+  String get agentActionsFailed =>
+      'Le changement n\'a pas pu être enregistré ou confirmé. Il n\'a pas été appliqué.';
+
+  @override
+  String get agentActionsConfirmEmailTitle =>
+      'Autoriser l\'agent à envoyer des courriels ?';
+
+  @override
+  String get agentActionsConfirmEmailBody =>
+      'L\'agent pourra envoyer des courriels en votre nom, sans redemander. Un courriel envoyé ne peut pas être repris. Vous pouvez le désactiver à tout moment.';
+
+  @override
+  String get agentActionsConfirmPaymentTitle =>
+      'Autoriser l\'agent à effectuer des paiements ?';
+
+  @override
+  String get agentActionsConfirmPaymentBody =>
+      'L\'agent pourra dépenser votre argent, sans redemander. Les paiements ne sont pas toujours remboursables. Vous pouvez le désactiver à tout moment.';
+
+  @override
+  String get agentActionsConfirmDeleteTitle =>
+      'Autoriser l\'agent à supprimer des données ?';
+
+  @override
+  String get agentActionsConfirmDeleteBody =>
+      'L\'agent pourra supprimer des fichiers et des données, sans redemander. Les données supprimées peuvent être irrécupérables. Vous pouvez le désactiver à tout moment.';
+
+  @override
+  String get agentActionsConfirmAction => 'Autoriser';
+
+  @override
+  String get agentActionsConfirmCancel => 'Annuler';
 }

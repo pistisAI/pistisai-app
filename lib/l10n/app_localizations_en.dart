@@ -5788,4 +5788,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get egressLedgerReasonUnregistered => 'Not registered, so refused';
+
+  @override
+  String get agentActionsTitle => 'Agent actions that can\'t be undone';
+
+  @override
+  String get agentActionsNote =>
+      'These actions are refused unless you turn them on here.';
+
+  @override
+  String get agentActionsEmailLabel => 'Send email';
+
+  @override
+  String get agentActionsPaymentLabel => 'Make payments';
+
+  @override
+  String get agentActionsDeleteLabel => 'Delete data';
+
+  @override
+  String get agentActionsFailed =>
+      'The change could not be saved or confirmed. It was not changed.';
+
+  @override
+  String get agentActionsConfirmEmailTitle => 'Allow the agent to send email?';
+
+  @override
+  String get agentActionsConfirmEmailBody =>
+      'The agent may send email as you, without asking again. Sent email cannot be taken back. You can turn this off at any time.';
+
+  @override
+  String get agentActionsConfirmPaymentTitle =>
+      'Allow the agent to make payments?';
+
+  @override
+  String get agentActionsConfirmPaymentBody =>
+      'The agent may spend your money, without asking again. Payments may not be refundable. You can turn this off at any time.';
+
+  @override
+  String get agentActionsConfirmDeleteTitle =>
+      'Allow the agent to delete data?';
+
+  @override
+  String get agentActionsConfirmDeleteBody =>
+      'The agent may delete files and data, without asking again. Deleted data may not be recoverable. You can turn this off at any time.';
+
+  @override
+  String get agentActionsConfirmAction => 'Allow';
+
+  @override
+  String get agentActionsConfirmCancel => 'Cancel';
 }
