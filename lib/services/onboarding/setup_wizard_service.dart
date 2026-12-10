@@ -296,6 +296,22 @@ class SetupWizardService extends ChangeNotifier {
       const userId = _localUserId;
       final setupComplete = await _setupStatus.hasCompletedSetup(userId);
       if (setupComplete) {
+        // Setup is a per-build thing: a new version can add steps or need the
+        // Hermes runtime re-checked, so the wizard comes back when the version
+        // that completed setup is not the version running now. 'unknown' means
+        // version.json has not loaded yet — never re-prompt on a guess.
+        final recordedVersion = _setupStatus.currentStatus?.setupVersion ?? '';
+        final currentVersion = AppConfig.appVersion;
+        final versioned = recordedVersion.isNotEmpty &&
+            currentVersion.isNotEmpty &&
+            currentVersion != 'unknown';
+        if (versioned && recordedVersion != currentVersion) {
+          debugPrint(
+            '[SetupWizard] Setup completed on $recordedVersion, running '
+            '$currentVersion — showing wizard for new features',
+          );
+          return true;
+        }
         debugPrint('[SetupWizard] Setup already completed for $userId');
         return false;
       }
