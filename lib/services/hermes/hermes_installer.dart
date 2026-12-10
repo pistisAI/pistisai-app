@@ -33,6 +33,22 @@ class HermesInstallFailure {
   final String detail;
 }
 
+/// A failing command's exit code and the last 8 lines of its output — the
+/// text [HermesInstallFailure.detail] carries into the wizard.
+///
+/// Escape sequences are removed first: the wizard renders this text under the
+/// failure message, and pm's output carries colour (`\x1b[0;36m←\x1b[0m` at
+/// the start of every step), which reached the screen verbatim (#1543).
+String hermesFailureTail(HermesProcessResult r) {
+  final text = '${r.stderr}\n${r.stdout}'.replaceAll(_ansiEscape, '').trim();
+  final lines = text.split('\n');
+  final last = lines.length > 8 ? lines.sublist(lines.length - 8) : lines;
+  return 'exit ${r.exitCode}: ${last.join('\n').trim()}';
+}
+
+/// CSI sequences (`ESC [ … final byte`): colour, cursor and erase codes.
+final RegExp _ansiEscape = RegExp(r'\x1B\[[0-9;?]*[ -/]*[@-~]');
+
 enum HermesStepId {
   clone,
   setup,
@@ -324,12 +340,7 @@ class HermesInstaller {
       return left < cap ? left : cap;
     }
 
-    String tail(HermesProcessResult r) {
-      final text = '${r.stderr}\n${r.stdout}'.trim();
-      final lines = text.split('\n');
-      final last = lines.length > 8 ? lines.sublist(lines.length - 8) : lines;
-      return 'exit ${r.exitCode}: ${last.join('\n').trim()}';
-    }
+    String tail(HermesProcessResult r) => hermesFailureTail(r);
 
     HermesReadinessReport? budgetOrCancel(HermesStepId step) {
       if (cancel?.isCancelled ?? false) {
