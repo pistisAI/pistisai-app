@@ -2566,6 +2566,10 @@
   "@chatReplyStopped": {
     "description": "Small note under a reply the user stopped; the text above it is what had arrived."
   },
+  "chatThinking": "Thinking…",
+  "@chatThinking": {
+    "description": "Label in the assistant bubble while the agent is thinking and no tool is running."
+  },
   "sessionsTabAgents": "Agent sessions",
   "sessionsTabScheduled": "Scheduled",
   "sessionsPreview": "Last message",

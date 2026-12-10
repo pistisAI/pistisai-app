@@ -3975,6 +3975,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chatReplyStopped => 'Arrêtée';
 
   @override
+  String get chatThinking => 'Réflexion…';
+
+  @override
   String get sessionsTabAgents => 'Sessions d\'agent';
 
   @override

@@ -6860,6 +6860,12 @@ abstract class AppLocalizations {
   /// **'Stopped'**
   String get chatReplyStopped;
 
+  /// Label in the assistant bubble while the agent is thinking and no tool is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get chatThinking;
+
   /// No description provided for @sessionsTabAgents.
   ///
   /// In en, this message translates to:
