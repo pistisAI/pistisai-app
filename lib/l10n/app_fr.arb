@@ -1807,5 +1807,19 @@
   "egressLedgerReasonLocal": "Cet ordinateur ou le r\u00e9seau local",
   "egressLedgerReasonRegistered": "H\u00f4te enregistr\u00e9",
   "egressLedgerReasonUserConfigured": "Point d'acc\u00e8s que vous avez configur\u00e9",
-  "egressLedgerReasonUnregistered": "Non enregistr\u00e9, donc refus\u00e9"
+  "egressLedgerReasonUnregistered": "Non enregistr\u00e9, donc refus\u00e9",
+  "agentActionsTitle": "Actions de l'agent irréversibles",
+  "agentActionsNote": "Ces actions sont refusées à moins que vous ne les activiez ici.",
+  "agentActionsEmailLabel": "Envoyer des courriels",
+  "agentActionsPaymentLabel": "Effectuer des paiements",
+  "agentActionsDeleteLabel": "Supprimer des données",
+  "agentActionsFailed": "Le changement n'a pas pu être enregistré ou confirmé. Il n'a pas été appliqué.",
+  "agentActionsConfirmEmailTitle": "Autoriser l'agent à envoyer des courriels ?",
+  "agentActionsConfirmEmailBody": "L'agent pourra envoyer des courriels en votre nom, sans redemander. Un courriel envoyé ne peut pas être repris. Vous pouvez le désactiver à tout moment.",
+  "agentActionsConfirmPaymentTitle": "Autoriser l'agent à effectuer des paiements ?",
+  "agentActionsConfirmPaymentBody": "L'agent pourra dépenser votre argent, sans redemander. Les paiements ne sont pas toujours remboursables. Vous pouvez le désactiver à tout moment.",
+  "agentActionsConfirmDeleteTitle": "Autoriser l'agent à supprimer des données ?",
+  "agentActionsConfirmDeleteBody": "L'agent pourra supprimer des fichiers et des données, sans redemander. Les données supprimées peuvent être irrécupérables. Vous pouvez le désactiver à tout moment.",
+  "agentActionsConfirmAction": "Autoriser",
+  "agentActionsConfirmCancel": "Annuler"
 }

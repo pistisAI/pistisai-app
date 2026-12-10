@@ -3901,5 +3901,19 @@
   "egressLedgerReasonLocal": "This computer or local network",
   "egressLedgerReasonRegistered": "Registered host",
   "egressLedgerReasonUserConfigured": "Endpoint you configured",
-  "egressLedgerReasonUnregistered": "Not registered, so refused"
+  "egressLedgerReasonUnregistered": "Not registered, so refused",
+  "agentActionsTitle": "Agent actions that can't be undone",
+  "agentActionsNote": "These actions are refused unless you turn them on here.",
+  "agentActionsEmailLabel": "Send email",
+  "agentActionsPaymentLabel": "Make payments",
+  "agentActionsDeleteLabel": "Delete data",
+  "agentActionsFailed": "The change could not be saved or confirmed. It was not changed.",
+  "agentActionsConfirmEmailTitle": "Allow the agent to send email?",
+  "agentActionsConfirmEmailBody": "The agent may send email as you, without asking again. Sent email cannot be taken back. You can turn this off at any time.",
+  "agentActionsConfirmPaymentTitle": "Allow the agent to make payments?",
+  "agentActionsConfirmPaymentBody": "The agent may spend your money, without asking again. Payments may not be refundable. You can turn this off at any time.",
+  "agentActionsConfirmDeleteTitle": "Allow the agent to delete data?",
+  "agentActionsConfirmDeleteBody": "The agent may delete files and data, without asking again. Deleted data may not be recoverable. You can turn this off at any time.",
+  "agentActionsConfirmAction": "Allow",
+  "agentActionsConfirmCancel": "Cancel"
 }

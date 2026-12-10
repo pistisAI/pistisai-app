@@ -9900,6 +9900,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not registered, so refused'**
   String get egressLedgerReasonUnregistered;
+
+  /// No description provided for @agentActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent actions that can\'t be undone'**
+  String get agentActionsTitle;
+
+  /// No description provided for @agentActionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These actions are refused unless you turn them on here.'**
+  String get agentActionsNote;
+
+  /// No description provided for @agentActionsEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send email'**
+  String get agentActionsEmailLabel;
+
+  /// No description provided for @agentActionsPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Make payments'**
+  String get agentActionsPaymentLabel;
+
+  /// No description provided for @agentActionsDeleteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete data'**
+  String get agentActionsDeleteLabel;
+
+  /// No description provided for @agentActionsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The change could not be saved or confirmed. It was not changed.'**
+  String get agentActionsFailed;
+
+  /// No description provided for @agentActionsConfirmEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the agent to send email?'**
+  String get agentActionsConfirmEmailTitle;
+
+  /// No description provided for @agentActionsConfirmEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent may send email as you, without asking again. Sent email cannot be taken back. You can turn this off at any time.'**
+  String get agentActionsConfirmEmailBody;
+
+  /// No description provided for @agentActionsConfirmPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the agent to make payments?'**
+  String get agentActionsConfirmPaymentTitle;
+
+  /// No description provided for @agentActionsConfirmPaymentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent may spend your money, without asking again. Payments may not be refundable. You can turn this off at any time.'**
+  String get agentActionsConfirmPaymentBody;
+
+  /// No description provided for @agentActionsConfirmDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the agent to delete data?'**
+  String get agentActionsConfirmDeleteTitle;
+
+  /// No description provided for @agentActionsConfirmDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent may delete files and data, without asking again. Deleted data may not be recoverable. You can turn this off at any time.'**
+  String get agentActionsConfirmDeleteBody;
+
+  /// No description provided for @agentActionsConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get agentActionsConfirmAction;
+
+  /// No description provided for @agentActionsConfirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get agentActionsConfirmCancel;
 }
 
 class _AppLocalizationsDelegate
