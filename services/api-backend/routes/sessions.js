@@ -6,6 +6,7 @@ import { authenticateJWT } from '../middleware/auth.js';
 import { adminAuth } from '../middleware/admin-auth.js';
 import { validateSchema } from '../middleware/schema-validation.js';
 import logger from '../logger.js';
+import { hashToken } from '../utils/token-hash.js';
 
 const updateSessionTokensSchema = {
   body: z.object({
@@ -110,6 +111,11 @@ router.get('/current', authenticateJWT, async (req, res) => {
     res.json({
       session: {
         id: session.id,
+        // The stored token, not the caller's bearer JWT: the desktop client
+        // reads this field and stores it as its session token
+        // (lib/services/session_storage_service.dart), and POST /auth/sessions
+        // is retired, so this response is the only handoff. At rest it is
+        // stored encrypted, never plaintext (see #1554).
         token: session.session_token,
         expiresAt: session.expires_at,
         jwtAccessToken: session.jwt_access_token,
@@ -150,17 +156,17 @@ async function validateOwnedSession(req, res, token) {
     }
 
     const result = await db.query(
-      `SELECT s.id, s.session_token, s.expires_at,
+      `SELECT s.id, s.expires_at,
               s.jwt_access_token, s.jwt_id_token, s.refresh_token,
               s.created_at, s.last_activity, s.is_active,
               u.id as user_id, u.jwt_id, u.email, u.name, u.nickname, u.picture
        FROM user_sessions s
        JOIN users u ON s.user_id = u.id
-       WHERE s.session_token = $1
+       WHERE s.session_token_hash = $1
          AND s.user_id = $2
          AND s.is_active = true
          AND s.expires_at > NOW()`,
-      [token, ownerId],
+      [hashToken(token), ownerId],
     );
 
     if (result.rows.length === 0) {
@@ -178,7 +184,7 @@ async function validateOwnedSession(req, res, token) {
     res.json({
       session: {
         id: session.id,
-        token: session.session_token,
+        token,
         expiresAt: session.expires_at,
         jwtAccessToken: session.jwt_access_token,
         jwtIdToken: session.jwt_id_token,
@@ -243,9 +249,9 @@ router.put('/tokens', validateSchema(updateSessionTokensSchema), authenticateJWT
            jwt_id_token = $2,
            refresh_token = $3,
            last_activity = NOW()
-       WHERE session_token = $4 AND user_id = $5 AND is_active = true
+       WHERE session_token_hash = $4 AND user_id = $5 AND is_active = true
        RETURNING id`,
-      [accessToken, idToken, refreshToken, sessionToken, ownerId],
+      [accessToken, idToken, refreshToken, hashToken(sessionToken), ownerId],
     );
 
     if (result.rows.length === 0) {
@@ -273,8 +279,8 @@ async function invalidateOwnedSession(req, res, token) {
     }
 
     const result = await db.query(
-      'UPDATE user_sessions SET is_active = false WHERE session_token = $1 AND user_id = $2',
-      [token, ownerId],
+      'UPDATE user_sessions SET is_active = false WHERE session_token_hash = $1 AND user_id = $2',
+      [hashToken(token), ownerId],
     );
 
     if (result.rowCount === 0) {

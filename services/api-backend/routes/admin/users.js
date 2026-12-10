@@ -334,7 +334,6 @@ router.get(
       const sessionsQuery = `
       SELECT 
         id,
-        session_token,
         created_at,
         expires_at,
         last_activity,
