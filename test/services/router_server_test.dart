@@ -329,6 +329,42 @@ void main() {
           HttpStatus.unauthorized,
         );
       });
+
+      test('rejects a guess that differs only in its last character', () {
+        expect(
+          RouterServer.accessDecision(
+            path: '/v1/chat/completions',
+            fromLoopback: false,
+            authorizationHeader: 'Bearer router-secreX',
+            authSecret: 'router-secret',
+            host: '127.0.0.1',
+            method: 'POST',
+            contentType: 'application/json',
+            allowRemoteAccess: true,
+          ),
+          HttpStatus.unauthorized,
+        );
+      });
+    });
+
+    group('bearer comparison is constant time (#1536)', () {
+      test('returns true only for the identical string', () {
+        expect(RouterServer.constantTimeEquals('router-secret', 'router-secret'),
+            isTrue);
+        expect(RouterServer.constantTimeEquals('router-secret', 'router-secreX'),
+            isFalse);
+        expect(RouterServer.constantTimeEquals('router-secreX', 'router-secret'),
+            isFalse);
+      });
+
+      test('does not short-circuit on a length mismatch', () {
+        // A first-byte comparison would answer immediately here; the helper
+        // must still fold the difference in and answer false.
+        expect(RouterServer.constantTimeEquals('a', 'abcdefghijklmnop'), isFalse);
+        expect(RouterServer.constantTimeEquals('abcdefghijklmnop', 'a'), isFalse);
+        expect(RouterServer.constantTimeEquals('', 'router-secret'), isFalse);
+        expect(RouterServer.constantTimeEquals('', ''), isTrue);
+      });
     });
 
     group('accessDecision Host / Origin / Content-Type (#805)', () {
