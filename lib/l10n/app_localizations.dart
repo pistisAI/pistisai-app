@@ -6866,6 +6866,24 @@ abstract class AppLocalizations {
   /// **'Thinking…'**
   String get chatThinking;
 
+  /// Summary line in an assistant bubble when one or more tool calls finished; collapsed view that expands on tap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tool call} other{{count} tool calls}}'**
+  String toolCallsCount(int count);
+
+  /// Summary line in an assistant bubble while a tool call is still running; shown instead of the count.
+  ///
+  /// In en, this message translates to:
+  /// **'Running {tool}…'**
+  String toolCallsRunning(String tool);
+
+  /// Failure marker appended to the tool calls summary when one or more calls errored; rendered in the danger colour.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{(1 failed)} other{({count} failed)}}'**
+  String toolCallsFailures(int count);
+
   /// No description provided for @sessionsTabAgents.
   ///
   /// In en, this message translates to:

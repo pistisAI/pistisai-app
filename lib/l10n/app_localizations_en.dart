@@ -3921,6 +3921,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatThinking => 'Thinking…';
 
   @override
+  String toolCallsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tool calls',
+      one: '1 tool call',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toolCallsRunning(String tool) {
+    return 'Running $tool…';
+  }
+
+  @override
+  String toolCallsFailures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count failed)',
+      one: '(1 failed)',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sessionsTabAgents => 'Agent sessions';
 
   @override

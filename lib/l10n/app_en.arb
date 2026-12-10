@@ -2570,6 +2570,33 @@
   "@chatThinking": {
     "description": "Label in the assistant bubble while the agent is thinking and no tool is running."
   },
+  "toolCallsCount": "{count, plural, =1{1 tool call} other{{count} tool calls}}",
+  "@toolCallsCount": {
+    "description": "Summary line in an assistant bubble when one or more tool calls finished; collapsed view that expands on tap.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolCallsRunning": "Running {tool}…",
+  "@toolCallsRunning": {
+    "description": "Summary line in an assistant bubble while a tool call is still running; shown instead of the count.",
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "toolCallsFailures": "{count, plural, =1{(1 failed)} other{({count} failed)}}",
+  "@toolCallsFailures": {
+    "description": "Failure marker appended to the tool calls summary when one or more calls errored; rendered in the danger colour.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sessionsTabAgents": "Agent sessions",
   "sessionsTabScheduled": "Scheduled",
   "sessionsPreview": "Last message",
