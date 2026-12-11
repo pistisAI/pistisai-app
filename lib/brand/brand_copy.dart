@@ -101,6 +101,8 @@ class BrandCopy {
   static String get hubCredentialsSubtitle =>
       'Share these on the computer that connects to this hub.';
   static String get hubCredentialsDnsLabel => 'MagicDNS name';
+  static String get hubCredentialsDnsMissing =>
+      'No MagicDNS name found. Check that Tailscale is running and this computer is signed in, then reopen this step.';
   static String get hubCredentialsTokenLabel => 'Hub token';
   static String get hubCredentialsCopy => 'Copy';
   static String get remoteHubAccessTitle => 'Remote hub access';
