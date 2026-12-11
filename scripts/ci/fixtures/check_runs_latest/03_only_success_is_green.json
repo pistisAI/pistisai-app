@@ -1,0 +1,20 @@
+{
+  "description": "A name with only a single successful run is green.",
+  "check_runs": [
+    {
+      "name": "lint",
+      "id": 301,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-11T12:00:00Z",
+      "completed_at": "2026-12-11T12:00:30Z",
+      "details_url": "https://github.com/pistisAI/pistisai-app/actions/runs/301"
+    }
+  ],
+  "workflow_runs": [],
+  "own_run_ids": [],
+  "own_check_name": "Auto-merge after review",
+  "workflow_file": "auto-merge-after-review.yml",
+  "expected_decision": "passed",
+  "expected_code": "green"
+}

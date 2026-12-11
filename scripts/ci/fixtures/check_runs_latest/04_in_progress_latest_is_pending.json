@@ -1,0 +1,29 @@
+{
+  "description": "A name whose latest run is still in progress is not green, even when an older run succeeded.",
+  "check_runs": [
+    {
+      "name": "build-web",
+      "id": 401,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-11T12:00:00Z",
+      "completed_at": "2026-12-11T12:02:00Z",
+      "details_url": "https://github.com/pistisAI/pistisai-app/actions/runs/401"
+    },
+    {
+      "name": "build-web",
+      "id": 402,
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-11T12:05:00Z",
+      "completed_at": null,
+      "details_url": "https://github.com/pistisAI/pistisai-app/actions/runs/402"
+    }
+  ],
+  "workflow_runs": [],
+  "own_run_ids": [],
+  "own_check_name": "Auto-merge after review",
+  "workflow_file": "auto-merge-after-review.yml",
+  "expected_decision": "pending",
+  "expected_code": "in_progress"
+}

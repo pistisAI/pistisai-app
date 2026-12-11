@@ -99,9 +99,6 @@ jobs:
           import sys
           import json
 
-          # Completed conclusions that may merge. Everything else fails closed,
-          # including failure, cancelled, timed_out, and action_required.
-          ALLOWED_CONCLUSIONS = {"success", "skipped", "neutral"}
           # A comment does not change a reviewer's decision. The effective
           # review is the latest APPROVED, CHANGES_REQUESTED, or DISMISSED
           # review from that person.
@@ -169,96 +166,12 @@ jobs:
               return "ok", "approved", one_line(", ".join(approved))
 
 
-          def owned_check(check, own_run_ids, own_check_name):
-              # This job's own run is still in progress at decision time.
-              # Waiting on it would deadlock, and a previous failed attempt of
-              # this same job must not block a later try.
-              name = str(check.get("name") or "")
-              if own_check_name and name == own_check_name:
-                  return True
-              details = str(check.get("details_url") or "")
-              for run_id in own_run_ids:
-                  if "/actions/runs/%s/" % run_id in details:
-                      return True
-              return False
-
-
-          def owned_workflow(run, own_run_ids, workflow_file):
-              path = str(run.get("path") or "")
-              if path == ".github/workflows/%s" % workflow_file or path.endswith("/" + workflow_file):
-                  return True
-              return str(run.get("id") or "") in own_run_ids
-
-
-          def latest_workflow_runs(runs):
-              latest = {}
-              for run in runs:
-                  key = str(run.get("path") or run.get("id") or "")
-                  current = latest.get(key)
-                  if current is None or int(run.get("id") or 0) >= int(current.get("id") or 0):
-                      latest[key] = run
-              return list(latest.values())
-
-
-          def checks_gate(checks, workflow_runs, own_run_ids, workflow_file, own_check_name):
-              own = {str(run_id) for run_id in own_run_ids if str(run_id)}
-              visible_checks = [
-                  check for check in checks if not owned_check(check, own, own_check_name)
-              ]
-              visible_runs = latest_workflow_runs(
-                  [run for run in workflow_runs if not owned_workflow(run, own, workflow_file)]
-              )
-              if not visible_checks and not visible_runs:
-                  return "none", "unchecked", "no check runs or workflow runs on this SHA"
-
-              problems = []
-              pending = []
-
-              def note(kind, status, conclusion):
-                  state = (status or "").lower()
-                  result = (conclusion or "").lower()
-                  if state != "completed":
-                      pending.append("%s is %s" % (kind, state or "incomplete"))
-                      return
-                  if result not in ALLOWED_CONCLUSIONS:
-                      problems.append("%s concluded %s" % (kind, result or "empty"))
-
-              for check in visible_checks:
-                  note(check.get("name") or "(unnamed check)", check.get("status"), check.get("conclusion"))
-              for run in visible_runs:
-                  note(run.get("path") or run.get("name") or "(workflow)", run.get("status"), run.get("conclusion"))
-
-              if problems:
-                  return "failed", "not_green", one_line("; ".join(problems))
-              if pending:
-                  return "pending", "in_progress", one_line("; ".join(pending))
-              if not visible_checks:
-                  return "pending", "unchecked", "workflow runs exist but no check run has reported"
-              return (
-                  "passed",
-                  "green",
-                  "%d check run(s) completed success, skipped, or neutral" % len(visible_checks),
-              )
-
-
           def main():
               mode = sys.argv[1] if len(sys.argv) > 1 else ""
               if mode == "review-gate":
                   decision, code, message = review_gate(
                       load_jsonl(os.environ["REVIEWS_FILE"]),
                       os.environ.get("PR_AUTHOR", ""),
-                  )
-                  print("%s %s %s" % (decision, code, message))
-                  return
-              if mode == "checks-gate":
-                  with open(os.environ["OWN_RUN_IDS_FILE"], encoding="utf-8") as handle:
-                      own_ids = [line.strip() for line in handle if line.strip()]
-                  decision, code, message = checks_gate(
-                      load_jsonl(os.environ["CHECKS_FILE"]),
-                      load_jsonl(os.environ["WORKFLOW_RUNS_FILE"]),
-                      own_ids,
-                      os.environ["WORKFLOW_FILE"],
-                      os.environ["OWN_CHECK_NAME"],
                   )
                   print("%s %s %s" % (decision, code, message))
                   return
@@ -312,10 +225,16 @@ jobs:
           }
 
           fetch_checks() {
-            # filter=latest is the current check run per name on this SHA.
+            # Do NOT use ?filter=latest: that filter only dedupes by
+            # check suite, so a single SHA that has multiple suites with
+            # the same check name (a re-run, a flaky test that was retried,
+            # the "Conventional PR title" job re-running after a webhook
+            # glitch) returns multiple rows for that name. scripts/ci/
+            # check_runs_latest.py groups by name and picks the latest,
+            # so the dedupe must happen here, not in the API filter (#1575).
             gh api --paginate \
-              "repos/${GH_REPO}/commits/${HEAD_SHA}/check-runs?filter=latest&per_page=100" \
-              --jq '.check_runs[] | {name: .name, status: .status, conclusion: .conclusion, details_url: .details_url}' \
+              "repos/${GH_REPO}/commits/${HEAD_SHA}/check-runs?per_page=100" \
+              --jq '.check_runs[] | {id: .id, name: .name, status: .status, conclusion: .conclusion, details_url: .details_url, started_at: .started_at, completed_at: .completed_at}' \
               > "$CHECKS_FILE"
             # A queued workflow may not have a check run yet. Those runs are
             # still unchecked, so they keep this job waiting.
@@ -359,7 +278,17 @@ jobs:
           while [ "$(date +%s)" -lt "$deadline" ]; do
             poll=$((poll + 1))
             fetch_checks
-            line=$(python3 /tmp/decide.py checks-gate)
+            # Latest-per-name check-run evaluation lives in scripts/ci/
+            # check_runs_latest.py so it is testable. The script replaces
+            # the inline decide.py checks-gate mode and uses ?filter=latest
+            # does not (#1575): it groups every check run on the SHA by
+            # name and picks the latest run per name itself.
+            line=$(python3 scripts/ci/check_runs_latest.py \
+              --check-runs-file "$CHECKS_FILE" \
+              --workflow-runs-file "$WORKFLOW_RUNS_FILE" \
+              --own-check-name "$OWN_CHECK_NAME" \
+              --workflow-file "$WORKFLOW_FILE" \
+              --own-run-ids-file "$OWN_RUN_IDS_FILE")
             read -r gate _ detail <<< "$line"
             echo "Poll ${poll}: ${line}"
             if [ "$gate" != "passed" ] && [ "$gate" != "pending" ] && [ "$gate" != "failed" ] && [ "$gate" != "none" ]; then

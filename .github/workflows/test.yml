@@ -425,6 +425,15 @@ jobs:
         # info-level findings into a red gate. Workflow semantics are the check.
         run: actionlint -color -shellcheck=
 
+      # Validates the auto-merge workflow's latest-per-name check-run
+      # logic against fixtures (#1575). Keeps that script honest when
+      # the workflow it powers is touched.
+      - name: Auto-merge check-runs latest-per-name tests
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/check_runs_latest.py --self-test
+          python3 scripts/ci/test_check_runs_latest.py
+
   # GitHub reports this job name, not the workflow name. A ruleset that
   # requires checks must use this exact name. Skipped suites are allowed
   # only when the path filter says they do not apply.

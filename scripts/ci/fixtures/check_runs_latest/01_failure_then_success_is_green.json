@@ -1,0 +1,38 @@
+{
+  "description": "PR #1571 / #1575: a title check that failed once and then passed twice on the same head SHA must be green (#1575).",
+  "check_runs": [
+    {
+      "name": "Conventional PR title",
+      "id": 101,
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-11T12:00:00Z",
+      "completed_at": "2026-12-11T12:00:08Z",
+      "details_url": "https://github.com/pistisAI/pistisai-app/actions/runs/101"
+    },
+    {
+      "name": "Conventional PR title",
+      "id": 102,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-11T12:01:00Z",
+      "completed_at": "2026-12-11T12:01:04Z",
+      "details_url": "https://github.com/pistisAI/pistisai-app/actions/runs/102"
+    },
+    {
+      "name": "Conventional PR title",
+      "id": 103,
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-11T12:02:00Z",
+      "completed_at": "2026-12-11T12:02:04Z",
+      "details_url": "https://github.com/pistisAI/pistisai-app/actions/runs/103"
+    }
+  ],
+  "workflow_runs": [],
+  "own_run_ids": [],
+  "own_check_name": "Auto-merge after review",
+  "workflow_file": "auto-merge-after-review.yml",
+  "expected_decision": "passed",
+  "expected_code": "green"
+}
