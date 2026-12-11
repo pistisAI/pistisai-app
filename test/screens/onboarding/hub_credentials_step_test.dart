@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pistisai/brand/brand_copy.dart';
 import 'package:pistisai/database/local_brain_key_store.dart';
 import 'package:pistisai/screens/onboarding/steps/hub_credentials_step.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
@@ -95,5 +96,28 @@ void main() {
 
     expect(await settings.isRemoteHubAccessEnabled(), isFalse);
     expect(find.byKey(const Key('hubCredentialsCopyToken')), findsNothing);
+  });
+
+  testWidgets('hub role explains a missing MagicDNS name instead of a dash',
+      (tester) async {
+    final settings = SettingsPreferenceService(secureVault: _MemoryVault());
+    await settings.setRemoteHubAccessEnabled(true);
+    await settings.setRemoteHubToken('hub-token-abc');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HubCredentialsStep(
+            settings: settings,
+            magicDnsNameLoader: () async => null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('hubCredentialsDnsMissing')), findsOneWidget);
+    expect(find.text(BrandCopy.hubCredentialsDnsMissing), findsOneWidget);
+    expect(find.text('hub-token-abc'), findsOneWidget);
   });
 }
