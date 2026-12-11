@@ -7,6 +7,7 @@ import { adminAuth } from '../middleware/admin-auth.js';
 import { validateSchema } from '../middleware/schema-validation.js';
 import logger from '../logger.js';
 import { hashToken } from '../utils/token-hash.js';
+import { TokenCryptoError, decryptToken, encryptToken } from '../utils/token-crypto.js';
 
 const updateSessionTokensSchema = {
   body: z.object({
@@ -64,6 +65,39 @@ async function resolveSessionOwnerId(req) {
 }
 
 /**
+ * Decrypt the stored IdP tokens of a session row for its owner (#1554).
+ * Throws TokenCryptoError; the caller must not return a partial session.
+ */
+function decryptSessionTokens(session) {
+  return {
+    jwtAccessToken: decryptToken(session.jwt_access_token, session.user_id),
+    jwtIdToken: decryptToken(session.jwt_id_token, session.user_id),
+    refreshToken: decryptToken(session.refresh_token, session.user_id),
+  };
+}
+
+/**
+ * Answer a failed token encrypt/decrypt. Missing or invalid key is 503 (the
+ * deployment is misconfigured); a value that does not authenticate is 500.
+ * Only the error code is logged, never a token.
+ */
+function respondTokenCryptoError(res, error, action) {
+  logger.error(`Session token crypto failed while ${action}`, {
+    code: error.code,
+  });
+  if (error.isKeyProblem) {
+    return res.status(503).json({
+      error: 'Session token encryption key is not configured',
+      code: error.code,
+    });
+  }
+  return res.status(500).json({
+    error: 'Stored session tokens could not be read',
+    code: error.code,
+  });
+}
+
+/**
  * POST /auth/sessions
  * Legacy endpoint - now deprecated.
  * Sessions are now automatically synchronized via authenticateJWT middleware.
@@ -107,6 +141,7 @@ router.get('/current', authenticateJWT, async (req, res) => {
     }
 
     const session = result.rows[0];
+    const idpTokens = decryptSessionTokens(session);
 
     res.json({
       session: {
@@ -114,13 +149,12 @@ router.get('/current', authenticateJWT, async (req, res) => {
         // The stored token, not the caller's bearer JWT: the desktop client
         // reads this field and stores it as its session token
         // (lib/services/session_storage_service.dart), and POST /auth/sessions
-        // is retired, so this response is the only handoff. At rest it is
-        // stored encrypted, never plaintext (see #1554).
+        // is retired, so this response is the only handoff. The
+        // session_token column is still plaintext (drop tracked in #1553);
+        // the IdP tokens below are encrypted at rest (#1554).
         token: session.session_token,
         expiresAt: session.expires_at,
-        jwtAccessToken: session.jwt_access_token,
-        jwtIdToken: session.jwt_id_token,
-        refreshToken: session.refresh_token,
+        ...idpTokens,
         createdAt: session.created_at,
         lastActivity: session.last_activity,
         isActive: session.is_active,
@@ -134,6 +168,9 @@ router.get('/current', authenticateJWT, async (req, res) => {
       },
     });
   } catch (error) {
+    if (error instanceof TokenCryptoError) {
+      return respondTokenCryptoError(res, error, 'reading the current session');
+    }
     logger.error('Error getting current session:', error);
     res.status(500).json({ error: 'Failed to get current session' });
   }
@@ -174,6 +211,7 @@ async function validateOwnedSession(req, res, token) {
     }
 
     const session = result.rows[0];
+    const idpTokens = decryptSessionTokens(session);
 
     // Update last activity for this owner's session only
     await db.query(
@@ -186,9 +224,7 @@ async function validateOwnedSession(req, res, token) {
         id: session.id,
         token,
         expiresAt: session.expires_at,
-        jwtAccessToken: session.jwt_access_token,
-        jwtIdToken: session.jwt_id_token,
-        refreshToken: session.refresh_token,
+        ...idpTokens,
         createdAt: session.created_at,
         lastActivity: session.last_activity,
         isActive: session.is_active,
@@ -202,6 +238,9 @@ async function validateOwnedSession(req, res, token) {
       },
     });
   } catch (error) {
+    if (error instanceof TokenCryptoError) {
+      return respondTokenCryptoError(res, error, 'validating a session');
+    }
     logger.error('Error validating session:', error);
     res.status(500).json({ error: 'Failed to validate session' });
   }
@@ -243,6 +282,12 @@ router.put('/tokens', validateSchema(updateSessionTokensSchema), authenticateJWT
 
     const { sessionToken, accessToken, idToken, refreshToken } = req.body;
 
+    // Encrypt before anything is written; with no valid key this throws and
+    // nothing, plaintext included, reaches the database.
+    const encryptedTokens = [accessToken, idToken, refreshToken].map((t) =>
+      encryptToken(t, ownerId),
+    );
+
     const result = await db.query(
       `UPDATE user_sessions
        SET jwt_access_token = $1,
@@ -251,7 +296,7 @@ router.put('/tokens', validateSchema(updateSessionTokensSchema), authenticateJWT
            last_activity = NOW()
        WHERE session_token_hash = $4 AND user_id = $5 AND is_active = true
        RETURNING id`,
-      [accessToken, idToken, refreshToken, hashToken(sessionToken), ownerId],
+      [...encryptedTokens, hashToken(sessionToken), ownerId],
     );
 
     if (result.rows.length === 0) {
@@ -260,6 +305,9 @@ router.put('/tokens', validateSchema(updateSessionTokensSchema), authenticateJWT
 
     res.json({ message: 'Tokens updated successfully' });
   } catch (error) {
+    if (error instanceof TokenCryptoError) {
+      return respondTokenCryptoError(res, error, 'updating session tokens');
+    }
     logger.error('Error updating session tokens:', error);
     res.status(500).json({ error: 'Failed to update session tokens' });
   }

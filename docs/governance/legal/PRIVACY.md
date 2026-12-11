@@ -216,8 +216,9 @@ is collected while you use the app without signing in.
   your last activity, your IP address and the user agent of your browser or app.
   The app can also copy its sign-in tokens (access, ID and refresh token) into
   that session record so that it can read them back from the server. These tokens
-  are stored as the app sends them; the database does not encrypt them
-  separately. They are used only to restore your signed-in session. The server
+  are encrypted by our server (AES-256-GCM, bound to your account) before they
+  are written to the database; the key is held in the server's configuration,
+  not in the database. They are used only to restore your signed-in session. The server
   deletes sessions after they expire (it checks every 15 minutes) and keeps a
   limited number of active sessions per account; a session you sign out of is
   marked inactive and deleted when it expires.
@@ -338,7 +339,7 @@ including the Limited Use requirements. Specifically:
 ## 5. How we store and protect your information
 
 - **On-device:** app content is stored locally on your machine. Desktop and mobile encrypt `local_brain.sqlite` with AES-256 (SQLCipher-compatible) and chat history (`conversations.json.enc`) with AES-256, with keys in the operating system keystore; also protect the volume with your operating system's disk encryption. The Android app opts out of Android system backup, so its data is not copied to cloud backups or to another device during transfer.
-- **Authentication:** sign-in is handled by Cloudflare Access; our service stores your email address, account identifier and the profile fields listed in section 2.1, plus the session records in section 2.7. Sign-in tokens copied to a session record are stored as sent, not encrypted in the database.
+- **Authentication:** sign-in is handled by Cloudflare Access; our service stores your email address, account identifier and the profile fields listed in section 2.1, plus the session records in section 2.7. Sign-in tokens copied to a session record are encrypted by our server before they are written to the database.
 - **Chat history on our server:** conversations are stored in our database, including message text, only when you are signed in and Cloud services is on (desktop, mobile and web). They are not end-to-end encrypted.
 - **In transit:** connections to first-party services use encrypted transport
   (HTTPS/TLS). Private device-to-device connectivity is available via Tailscale.
