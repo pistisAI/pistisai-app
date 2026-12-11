@@ -11,6 +11,12 @@ name: "Auto-merge after review"
 # main does not require status checks, so mergeStateStatus can be CLEAN
 # before any check has reported. CLEAN is necessary and not sufficient.
 # This file does not change the release watcher in auto-version-bump.yml.
+#
+# A check name can carry multiple runs on the same head SHA (the conventional
+# PR title check reruns on retitling, etc.), and `?filter=latest` on the API
+# is unreliable across check suites. The job dedupes by name client-side,
+# taking the latest run per name by started_at, so a superseded failure
+# cannot block the merge after a later success on the same SHA.
 
 on:
   pull_request_review:
@@ -200,11 +206,35 @@ jobs:
               return list(latest.values())
 
 
+          # A check name can carry multiple runs on the same head SHA. The
+          # conventional PR title check reruns when the PR is retitled, and
+          # `?filter=latest` on the API is unreliable across check suites, so
+          # a superseded failure can block the merge after a later success.
+          # Take the latest run per name by started_at; only that run's
+          # conclusion counts, exactly like `gh pr checks` aggregates across
+          # the PR's history.
+          def latest_check_per_name(checks):
+              latest = {}
+              for check in checks:
+                  name = str(check.get("name") or "")
+                  if not name:
+                      continue
+                  rank = (
+                      parse_time(check.get("started_at")),
+                      int(check.get("id") or 0),
+                  )
+                  current = latest.get(name)
+                  if current is None or rank >= current[0]:
+                      latest[name] = (rank, check)
+              return [item[1] for item in latest.values()]
+
+
           def checks_gate(checks, workflow_runs, own_run_ids, workflow_file, own_check_name):
               own = {str(run_id) for run_id in own_run_ids if str(run_id)}
               visible_checks = [
                   check for check in checks if not owned_check(check, own, own_check_name)
               ]
+              visible_checks = latest_check_per_name(visible_checks)
               visible_runs = latest_workflow_runs(
                   [run for run in workflow_runs if not owned_workflow(run, own, workflow_file)]
               )
@@ -312,10 +342,14 @@ jobs:
           }
 
           fetch_checks() {
-            # filter=latest is the current check run per name on this SHA.
+            # The full set of runs on the head SHA: a check name can carry
+            # multiple runs (the conventional PR title check reruns on
+            # retitling, etc.), and only the latest run per name counts. The
+            # dedup happens in decide.py, not in the API's filter parameter,
+            # which is unreliable across check suites.
             gh api --paginate \
-              "repos/${GH_REPO}/commits/${HEAD_SHA}/check-runs?filter=latest&per_page=100" \
-              --jq '.check_runs[] | {name: .name, status: .status, conclusion: .conclusion, details_url: .details_url}' \
+              "repos/${GH_REPO}/commits/${HEAD_SHA}/check-runs?per_page=100" \
+              --jq '.check_runs[] | {id: .id, name: .name, status: .status, conclusion: .conclusion, details_url: .details_url, started_at: .started_at}' \
               > "$CHECKS_FILE"
             # A queued workflow may not have a check run yet. Those runs are
             # still unchecked, so they keep this job waiting.
