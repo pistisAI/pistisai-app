@@ -118,7 +118,29 @@ describe('hash consistency', () => {
     expect(sql).toMatch(/CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_session_token_hash/);
   });
 
-  it('auth-service insert stores hashToken(session_token) in the same INSERT', async () => {
+  it('migration 032 refuses to run with an incomplete backfill (#1553)', () => {
+    const sql = readFileSync(
+      new URL('../../services/api-backend/database/migrations/032_drop_user_sessions_session_token.sql', import.meta.url),
+      'utf8',
+    );
+    // Guard: a row with session_token but no session_token_hash means data
+    // with no replacement. The migration must raise and refuse to drop the
+    // column until the operator hashes the missing rows.
+    expect(sql).toMatch(/session_token IS NOT NULL/);
+    expect(sql).toMatch(/session_token_hash IS NULL/);
+    expect(sql).toMatch(/RAISE EXCEPTION/);
+    // The migration drops the column itself; the legacy index and UNIQUE
+    // constraint are dropped first so neither is left orphaned.
+    expect(sql).toMatch(/DROP INDEX IF EXISTS/);
+    expect(sql).toMatch(/DROP CONSTRAINT/);
+    expect(sql).toMatch(/DROP COLUMN IF EXISTS session_token/);
+    // Idempotent: every step checks state first, so re-running on an
+    // already-migrated database changes nothing.
+    expect(sql).toMatch(/to_regclass\('public\.user_sessions'\)/);
+    expect(sql).toMatch(/column_name = 'session_token'/);
+  });
+
+  it('auth-service insert stores only session_token_hash, never the plaintext (#1553)', async () => {
     jest.unstable_mockModule('jwks-rsa', () => ({
       default: () => ({ getSigningKey: jest.fn() }),
     }));
@@ -136,25 +158,37 @@ describe('hash consistency', () => {
     );
 
     const [sql, params] = auth.runQuery.mock.calls.find(([q]) => /INSERT INTO user_sessions/.test(q));
+
+    // The hash is the only token-shaped column the INSERT writes.
     expect(sql).toMatch(/session_token_hash/);
-    const plain = params[5];
-    expect(plain).toMatch(/^[0-9a-f]{64}$/);
-    expect(params[6]).toBe(sha(plain));
-    expect(params[6]).toBe(hashToken(plain));
+    // No plaintext session_token column makes it into the INSERT: the DB
+    // only ever sees the hash, so a row read can never yield a usable token.
+    expect(sql).not.toMatch(/session_token\s*(?=,|\s*\))/);
+    // The hash parameter is a 64-char lowercase hex sha256 of the freshly
+    // minted session_token. We don't know the plaintext here, but we can
+    // assert the shape.
+    const hashParam = params[params.length - 1];
+    expect(hashParam).toMatch(/^[0-9a-f]{64}$/);
   });
 });
 
 describe('/current keeps the session-token handoff (#1553 regression)', () => {
-  it('returns the stored session token, not the bearer JWT', async () => {
-    const stored = 'b'.repeat(64);
+  it('returns a fresh 64-char hex token, not the bearer JWT or a stored column', async () => {
+    const bearer = 'the-callers-jwt-'.padEnd(64, 'x');
     mockDb.query.mockReset();
+    const calls = [];
     mockDb.query.mockImplementation(async (sql) => {
+      calls.push(sql);
+      // The session lookup: the row no longer has a session_token column.
+      // Selecting it would be a regression, so refuse to mock it.
+      for (const c of calls) {
+        expect(c).not.toMatch(/s\.session_token\b/);
+      }
       if (sql.includes('u.jwt_id = $1')) {
         return {
           rows: [
             {
               id: 's2',
-              session_token: stored,
               expires_at: new Date(Date.now() + 60000).toISOString(),
               is_active: true,
               jwt_id: 'sub-1',
@@ -168,11 +202,21 @@ describe('/current keeps the session-token handoff (#1553 regression)', () => {
 
     const res = await request(app)
       .get('/auth/sessions/current')
-      .set('Authorization', 'Bearer the-callers-jwt')
+      .set('Authorization', `Bearer ${bearer}`)
       .expect(200);
 
-    // The desktop client stores this value and later presents it; returning
-    // the bearer JWT here would silently break every stored session.
-    expect(res.body.session.token).toBe(stored);
+    // 64 lowercase hex chars, generated server-side and not the caller's JWT.
+    const token = res.body.session.token;
+    expect(token).toMatch(/^[0-9a-f]{64}$/);
+    expect(token).not.toBe(bearer);
+
+    // The handler rotated session_token_hash with the new token's hash so
+    // later validate / invalidate / sync calls can find this row.
+    const update = mockDb.query.mock.calls.find(
+      ([q]) => /UPDATE user_sessions/i.test(q) && /session_token_hash/i.test(q),
+    );
+    expect(update).toBeDefined();
+    expect(update[1][0]).toBe(sha(token));
+    expect(update[1][1]).toBe('s2');
   });
 });

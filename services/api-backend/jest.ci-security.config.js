@@ -40,6 +40,9 @@ export default {
     '**/test/api-backend/session-token-hardening-auth-service.test.js',
     '**/test/api-backend/session-token-hardening-routes.test.js',
     '**/test/api-backend/session-token-hardening-keys.test.js',
+    // #1553: the row no longer carries a plaintext session_token; lookups
+    // are by hash and /current mints a fresh token on every call.
+    '**/test/api-backend/session-token-hash-1553.test.js',
     // Server-side personal data: log redaction, client-log bounds, account
     // hard delete coverage, masked emails in logs.
     '**/test/api-backend/request-log-redaction.test.js',

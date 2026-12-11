@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'node:crypto';
 import { z } from 'zod';
 const router = express.Router();
 import db from '../database/db-pool.js';
@@ -113,6 +114,13 @@ router.post('/', async (req, res) => {
 /**
  * GET /auth/sessions/current
  * Get current session for the authenticated user
+ *
+ * Issue #1553: user_sessions.session_token is no longer stored, so the row
+ * itself does not carry a plaintext token to hand back. The desktop client
+ * still needs a session token to use for later validate / invalidate / sync
+ * calls, so this handler mints a fresh one and rotates session_token_hash
+ * every time it answers. Clients are expected to use the most recently
+ * returned token; the previous token becomes invalid immediately.
  */
 router.get('/current', authenticateJWT, async (req, res) => {
   try {
@@ -123,9 +131,11 @@ router.get('/current', authenticateJWT, async (req, res) => {
       return res.status(401).json({ error: 'No token provided' });
     }
 
-    // The syncSession middleware already ensured the session exists
+    // Look up the existing session for this JWT bearer. We do NOT select
+    // s.session_token: the column has been dropped (#1553), and reading the
+    // hash here is unnecessary because we mint a fresh token below.
     const result = await db.query(
-      `SELECT s.id, s.session_token, s.expires_at,
+      `SELECT s.id, s.expires_at,
               s.jwt_access_token, s.jwt_id_token, s.refresh_token,
               s.created_at, s.last_activity, s.is_active,
               u.id as user_id, u.jwt_id, u.email, u.name, u.nickname, u.picture
@@ -143,16 +153,29 @@ router.get('/current', authenticateJWT, async (req, res) => {
     const session = result.rows[0];
     const idpTokens = decryptSessionTokens(session);
 
+    // Issue a new session token, persist its hash, and hand the plaintext
+    // back exactly once. crypto.randomBytes(32).toString('hex') is 64 lowercase
+    // hex chars and matches what the Flutter client already expects.
+    const freshToken = crypto.randomBytes(32).toString('hex');
+    const freshHash = hashToken(freshToken);
+    await db.query(
+      `UPDATE user_sessions
+          SET session_token_hash = $1,
+              last_activity = NOW()
+        WHERE id = $2`,
+      [freshHash, session.id],
+    );
+
     res.json({
       session: {
         id: session.id,
-        // The stored token, not the caller's bearer JWT: the desktop client
-        // reads this field and stores it as its session token
-        // (lib/services/session_storage_service.dart), and POST /auth/sessions
-        // is retired, so this response is the only handoff. The
-        // session_token column is still plaintext (drop tracked in #1553);
-        // the IdP tokens below are encrypted at rest (#1554).
-        token: session.session_token,
+        // The desktop client reads this field and stores it as its session
+        // token (lib/services/session_storage_service.dart). At rest only
+        // session_token_hash is kept (#1553) — never plaintext — so this is a
+        // fresh token, and the previous one stops working when it is issued.
+        // The IdP tokens beside it are decrypted from their encrypted columns
+        // for the owner only (#1554).
+        token: freshToken,
         expiresAt: session.expires_at,
         ...idpTokens,
         createdAt: session.created_at,
