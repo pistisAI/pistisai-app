@@ -24,6 +24,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/agent_display_name.dart';
 import '../../widgets/chat/conversations_sheet.dart';
 import 'chat_tools_panel.dart';
+import 'version_footer.dart';
 
 /// Main layout — clean chat interface, nothing else.
 class HomeLayout extends StatefulWidget {
@@ -55,6 +56,17 @@ class _HomeLayoutState extends State<HomeLayout> {
           isCompact: widget.isCompact,
           scrollController: widget.scrollController,
           onSendMessage: widget.onSendMessage,
+        ),
+        // Bottom-left build-identity footer (#1563). The release pipeline
+        // writes assets/version.json; AppConfig.loadVersionInfo reads it at
+        // startup so a screenshot is self-identifying. Positioned in the
+        // Stack (not inside _ChatPane's column) so the message input and
+        // action bar keep their existing layout — the footer only paints
+        // the empty bottom-left margin below the input.
+        Positioned(
+          left: 8,
+          bottom: 8,
+          child: VersionFooter.fromAppConfig(),
         ),
       ],
     );
