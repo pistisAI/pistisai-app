@@ -138,6 +138,7 @@ services:
       - PGUSER=postgres
       - PGPASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD (see config/docker-compose.env.example)}
       - AGENT_WEBHOOK_SECRET=${AGENT_WEBHOOK_SECRET}
+      - SESSION_TOKEN_ENC_KEY=${SESSION_TOKEN_ENC_KEY:-}
       - OPENCLAW_WEBHOOK_SECRET=${OPENCLAW_WEBHOOK_SECRET}
       - RELAY_INTERNAL_SECRET=${RELAY_INTERNAL_SECRET:-}
     restart: unless-stopped
