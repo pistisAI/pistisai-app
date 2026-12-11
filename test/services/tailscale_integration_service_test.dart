@@ -54,6 +54,32 @@ void main() {
       expect(status.os, 'linux');
     });
 
+    test('TailscaleStatus.fromJson reads the daemon payload as published', () {
+      // Captured shape: addresses live under Self and the tailnet suffix is a
+      // top-level field, so Self.TailnetName never exists (#1569).
+      final json = {
+        'BackendState': 'Running',
+        'Self': {
+          'HostName': 'right-pc',
+          'DNSName': 'right-pc.tail5d7400.ts.net.',
+          'TailscaleIPs': ['100.94.112.119'],
+        },
+        'MagicDNSSuffix': 'tail5d7400.ts.net',
+        'CurrentTailnet': {
+          'Name': 'christopher.maltais@gmail.com',
+          'MagicDNSSuffix': 'tail5d7400.ts.net',
+        },
+        'OS': 'linux',
+      };
+
+      final status = TailscaleStatus.fromJson(json);
+
+      expect(status, isNotNull);
+      expect(status!.selfHostname, 'right-pc');
+      expect(status.selfTailnetName, 'tail5d7400.ts.net');
+      expect(status.tailscaleIps, contains('100.94.112.119'));
+    });
+
     test('TailscaleStatus.toJson serializes correctly', () {
       final status = TailscaleStatus(
         selfHostname: 'test-pc',

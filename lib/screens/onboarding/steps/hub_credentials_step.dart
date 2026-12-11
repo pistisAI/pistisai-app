@@ -6,7 +6,7 @@ import '../../../config/theme.dart';
 import '../../../di/locator.dart' as di;
 import '../../../services/router_server.dart';
 import '../../../services/settings_preference_service.dart';
-import '../../../services/tailscale_integration_service.dart';
+import '../../../services/tailscale_dns_name.dart';
 
 /// Resolves this machine's own Tailscale MagicDNS name. Injectable for tests.
 typedef MagicDnsNameLoader = Future<String?> Function();
@@ -75,16 +75,7 @@ class _HubCredentialsStepState extends State<HubCredentialsStep> {
     });
   }
 
-  Future<String?> _defaultMagicDns() async {
-    final status =
-        await TailscaleIntegrationService.instance.getTailscaleStatus();
-    if (status == null ||
-        status.selfHostname == 'unknown' ||
-        status.selfTailnetName == 'unknown') {
-      return null;
-    }
-    return '${status.selfHostname}.${status.selfTailnetName}.ts.net';
-  }
+  Future<String?> _defaultMagicDns() => detectLocalMagicDnsName();
 
   Future<void> _toggle(bool value) async {
     await _settings.setRemoteHubAccessEnabled(value);
@@ -148,6 +139,18 @@ class _HubCredentialsStepState extends State<HubCredentialsStep> {
               label: BrandCopy.hubCredentialsDnsLabel,
               value: _magicDns,
             ),
+            if (_magicDns == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  BrandCopy.hubCredentialsDnsMissing,
+                  key: const Key('hubCredentialsDnsMissing'),
+                  style: TextStyle(
+                    color: AppTheme.colorsOf(context).textColorLight,
+                    height: 1.35,
+                  ),
+                ),
+              ),
             const SizedBox(height: 12),
             _CredentialBlock(
               label: BrandCopy.hubCredentialsTokenLabel,
