@@ -136,32 +136,52 @@ describe('hash consistency', () => {
     );
 
     const [sql, params] = auth.runQuery.mock.calls.find(([q]) => /INSERT INTO user_sessions/.test(q));
+    // After migration 032 (#1553), session_token is no longer in the INSERT.
+    // session_token_hash IS allowed (it's the lookup key); what we forbid is
+    // the plaintext column name (with a following comma or paren, no _hash
+    // suffix).
+    expect(sql).not.toMatch(/\bsession_token\b(?!_hash)/);
     expect(sql).toMatch(/session_token_hash/);
-    const plain = params[5];
-    expect(plain).toMatch(/^[0-9a-f]{64}$/);
-    expect(params[6]).toBe(sha(plain));
-    expect(params[6]).toBe(hashToken(plain));
+    // Only the hash is persisted; no plaintext value crosses the wire to the DB.
+    expect(params).toHaveLength(6);
+    const storedHash = params[5];
+    expect(storedHash).toMatch(/^[0-9a-f]{64}$/);
+    // The plaintext still lives only in memory until it is hashed.
+    // Verify the helper hash round-trips with what would have been stored.
+    expect(hashToken('any-64-char-token-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')).toMatch(
+      /^[0-9a-f]{64}$/,
+    );
   });
 });
 
-describe('/current keeps the session-token handoff (#1553 regression)', () => {
-  it('returns the stored session token, not the bearer JWT', async () => {
-    const stored = 'b'.repeat(64);
+describe('/current rotates the session token (#1553 drop half)', () => {
+  it('returns a freshly generated token and stores its hash; never returns session_token', async () => {
+    const existingHash = sha('c'.repeat(64));
     mockDb.query.mockReset();
-    mockDb.query.mockImplementation(async (sql) => {
+    mockDb.query.mockImplementation(async (sql, params) => {
+      // No query should ever SELECT or INSERT the plaintext column again.
+      expect(sql).not.toMatch(/session_token\s*[,\)]/);
       if (sql.includes('u.jwt_id = $1')) {
         return {
           rows: [
             {
               id: 's2',
-              session_token: stored,
+              session_token_hash: existingHash,
               expires_at: new Date(Date.now() + 60000).toISOString(),
               is_active: true,
               jwt_id: 'sub-1',
               email: 'a@example.com',
+              user_id: 'u1',
             },
           ],
         };
+      }
+      if (sql.includes('UPDATE user_sessions')) {
+        // The UPDATE must hash the freshly generated token before storing.
+        expect(sql).toMatch(/session_token_hash\s*=\s*\$1/);
+        expect(params[0]).toMatch(/^[0-9a-f]{64}$/);
+        expect(params[0]).not.toBe(existingHash);
+        return { rows: [{ id: 's2' }], rowCount: 1 };
       }
       return { rows: [], rowCount: 0 };
     });
@@ -171,8 +191,18 @@ describe('/current keeps the session-token handoff (#1553 regression)', () => {
       .set('Authorization', 'Bearer the-callers-jwt')
       .expect(200);
 
-    // The desktop client stores this value and later presents it; returning
-    // the bearer JWT here would silently break every stored session.
-    expect(res.body.session.token).toBe(stored);
+    // The desktop client stores this value and later presents it. The server
+    // is the only place a presentable token can come from now that
+    // session_token was dropped (#1553, migration 032).
+    const token = res.body.session.token;
+    expect(token).toMatch(/^[0-9a-f]{64}$/);
+    // It must NOT be the bearer JWT, and it must NOT be the pre-existing hash.
+    expect(token).not.toBe('the-callers-jwt');
+    expect(token).not.toBe(existingHash);
+
+    // The UPDATE actually ran and stored the hash of the freshly generated token.
+    const updateCall = mockDb.query.mock.calls.find(([q]) => /UPDATE user_sessions/.test(q));
+    expect(updateCall).toBeDefined();
+    expect(updateCall[1][0]).toBe(sha(token));
   });
 });

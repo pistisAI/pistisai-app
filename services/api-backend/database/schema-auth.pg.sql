@@ -4,12 +4,13 @@
 -- Enable required extensions
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- User sessions table for authentication and session management
+-- User sessions table for authentication and session management.
+-- session_token was dropped in migration 032 (#1553); only the SHA-256 hex
+-- hash is stored and used as the lookup key.
 CREATE TABLE IF NOT EXISTS user_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id TEXT NOT NULL,
-  session_token TEXT UNIQUE NOT NULL,
-  session_token_hash TEXT,
+  session_token_hash TEXT NOT NULL,
   refresh_token TEXT,
   expires_at TIMESTAMPTZ NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW(),
@@ -36,7 +37,6 @@ CREATE TABLE IF NOT EXISTS auth_audit_logs (
 -- Create indexes for better performance
 CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions(user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_session_token_hash ON user_sessions(session_token_hash);
-CREATE INDEX IF NOT EXISTS idx_user_sessions_session_token ON user_sessions(session_token);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_expires_at ON user_sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(is_active) WHERE is_active = TRUE;
 

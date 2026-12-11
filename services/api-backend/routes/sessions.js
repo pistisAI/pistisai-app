@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'node:crypto';
 import { z } from 'zod';
 const router = express.Router();
 import db from '../database/db-pool.js';
@@ -89,9 +90,11 @@ router.get('/current', authenticateJWT, async (req, res) => {
       return res.status(401).json({ error: 'No token provided' });
     }
 
-    // The syncSession middleware already ensured the session exists
+    // The syncSession middleware already ensured the session exists.
+    // session_token was dropped in migration 032 (#1553); we only carry the
+    // hash. session_token_hash is never returned to the caller.
     const result = await db.query(
-      `SELECT s.id, s.session_token, s.expires_at,
+      `SELECT s.id, s.expires_at,
               s.jwt_access_token, s.jwt_id_token, s.refresh_token,
               s.created_at, s.last_activity, s.is_active,
               u.id as user_id, u.jwt_id, u.email, u.name, u.nickname, u.picture
@@ -108,15 +111,34 @@ router.get('/current', authenticateJWT, async (req, res) => {
 
     const session = result.rows[0];
 
+    // Rotate the session token on every /current (#1553): the server is the
+    // only place a presentable token can come from now that session_token is
+    // dropped. The plaintext is returned to the caller exactly once; the row
+    // stores only the hash. A token captured from a previous response is
+    // invalidated by the next /current call from the same caller.
+    const sessionToken = crypto.randomBytes(32).toString('hex');
+    const updateResult = await db.query(
+      `UPDATE user_sessions
+          SET session_token_hash = $1,
+              last_activity = NOW()
+        WHERE id = $2
+          AND user_id = $3
+        RETURNING id`,
+      [hashToken(sessionToken), session.id, session.user_id],
+    );
+
+    if (updateResult.rowCount === 0) {
+      return res.status(404).json({ error: 'Session not found' });
+    }
+
     res.json({
       session: {
         id: session.id,
-        // The stored token, not the caller's bearer JWT: the desktop client
-        // reads this field and stores it as its session token
-        // (lib/services/session_storage_service.dart), and POST /auth/sessions
-        // is retired, so this response is the only handoff. At rest it is
-        // stored encrypted, never plaintext (see #1554).
-        token: session.session_token,
+        // Plaintext session token. The desktop client stores this
+        // (lib/services/session_storage_service.dart) and presents it on
+        // /validate, /tokens, /invalidate. POST /auth/sessions is retired,
+        // so this response is the only handoff.
+        token: sessionToken,
         expiresAt: session.expires_at,
         jwtAccessToken: session.jwt_access_token,
         jwtIdToken: session.jwt_id_token,

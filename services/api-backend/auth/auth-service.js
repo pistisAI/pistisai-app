@@ -756,10 +756,11 @@ export class AuthService {
       await this.cleanupUserSessions(userId);
 
       const sessionToken = this.generateSessionId();
+      // Only the hash is stored (#1553); migration 032 dropped session_token.
       await this.runQuery(
-        'INSERT INTO user_sessions (user_id, jwt_token_hash, expires_at, ip_address, user_agent, session_token, session_token_hash) ' +
-          'VALUES ($1, $2, $3, $4, $5, $6, $7)',
-        [userId, tokenHash, expiresAt, ip, userAgent, sessionToken, this.hashToken(sessionToken)],
+        'INSERT INTO user_sessions (user_id, jwt_token_hash, expires_at, ip_address, user_agent, session_token_hash) ' +
+          'VALUES ($1, $2, $3, $4, $5, $6)',
+        [userId, tokenHash, expiresAt, ip, userAgent, this.hashToken(sessionToken)],
         'run',
       );
 
