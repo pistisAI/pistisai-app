@@ -340,10 +340,26 @@ class RouterServer {
     if (authorizationHeader == null || authorizationHeader.isEmpty) {
       return HttpStatus.forbidden;
     }
-    if (authorizationHeader != 'Bearer $authSecret') {
+    if (!constantTimeEquals(authorizationHeader, 'Bearer $authSecret')) {
       return HttpStatus.unauthorized;
     }
     return null;
+  }
+
+  /// Compares two strings without stopping at the first differing byte, so the
+  /// bearer check does not tell a caller how many leading characters it
+  /// guessed right (#1536). The length difference is folded into the result
+  /// instead of being compared first: the loop always walks the longer input.
+  @visibleForTesting
+  static bool constantTimeEquals(String a, String b) {
+    final x = utf8.encode(a);
+    final y = utf8.encode(b);
+    var diff = x.length ^ y.length;
+    final length = x.length > y.length ? x.length : y.length;
+    for (var i = 0; i < length; i++) {
+      diff |= (i < x.length ? x[i] : 0) ^ (i < y.length ? y[i] : 0);
+    }
+    return diff == 0;
   }
 
   /// Hostnames the embedded router accepts when bound to loopback only.
