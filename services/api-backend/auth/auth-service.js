@@ -755,11 +755,15 @@ export class AuthService {
 
       await this.cleanupUserSessions(userId);
 
+      // Issue #1553: the API no longer stores the plaintext session_token.
+      // We still mint one so /auth/sessions/current can hand a fresh token to
+      // the desktop client (see routes/sessions.js), but only its hash is
+      // persisted — lookups are by session_token_hash.
       const sessionToken = this.generateSessionId();
       await this.runQuery(
-        'INSERT INTO user_sessions (user_id, jwt_token_hash, expires_at, ip_address, user_agent, session_token, session_token_hash) ' +
-          'VALUES ($1, $2, $3, $4, $5, $6, $7)',
-        [userId, tokenHash, expiresAt, ip, userAgent, sessionToken, this.hashToken(sessionToken)],
+        'INSERT INTO user_sessions (user_id, jwt_token_hash, expires_at, ip_address, user_agent, session_token_hash) ' +
+          'VALUES ($1, $2, $3, $4, $5, $6)',
+        [userId, tokenHash, expiresAt, ip, userAgent, this.hashToken(sessionToken)],
         'run',
       );
 

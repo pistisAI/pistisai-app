@@ -26,8 +26,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS user_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  session_token TEXT UNIQUE NOT NULL,  -- Our internal session token (legacy plaintext, drop tracked in #1553)
-  session_token_hash TEXT,             -- SHA256 hex of session_token; lookup key
+  session_token_hash TEXT,             -- SHA256 hex of session_token; lookup key. Plaintext session_token was dropped in migration 032 (#1553).
   jwt_token_hash TEXT,                 -- SHA256 hash of current token
   jwt_access_token TEXT,               -- Supabase access token (JWT)
   jwt_id_token TEXT,                   -- Supabase ID token (JWT)
@@ -138,8 +137,6 @@ CREATE INDEX IF NOT EXISTS idx_users_jwt_id ON users(jwt_id);
 CREATE INDEX IF NOT EXISTS idx_users_created_at ON users(created_at);
 
 CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions(user_id);
-CREATE INDEX IF NOT EXISTS idx_user_sessions_token ON user_sessions(session_token);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_user_sessions_session_token_hash ON user_sessions(session_token_hash);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_expires_at ON user_sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(is_active) WHERE is_active = true;
 
