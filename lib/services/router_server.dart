@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as io;
@@ -257,6 +259,7 @@ class RouterServer {
     final handler = const Pipeline()
         .addMiddleware(logRequests())
         .addMiddleware(_authMiddleware())
+        .addMiddleware(_bodyLimitMiddleware())
         .addHandler(router.call);
 
     // Loopback unless remote access is explicitly enabled (see #645).
@@ -344,6 +347,76 @@ class RouterServer {
       return HttpStatus.unauthorized;
     }
     return null;
+  }
+
+  /// Largest request body the router buffers on `/v1/*` (chat payloads).
+  static const int maxV1BodyBytes = 8 * 1024 * 1024;
+
+  /// Largest request body on every other route.
+  static const int maxOtherBodyBytes = 1024 * 1024;
+
+  /// The body cap for [path]: [maxV1BodyBytes] under `/v1`, else
+  /// [maxOtherBodyBytes]. No route is uncapped (#1536).
+  @visibleForTesting
+  static int bodyLimitForPath(String path) {
+    final isV1 = path == '/v1' || path.startsWith('/v1/');
+    return isV1 ? maxV1BodyBytes : maxOtherBodyBytes;
+  }
+
+  /// Rejects an oversized body with 413 before it is buffered: a declared
+  /// Content-Length over the cap is refused at once, and an undeclared or
+  /// understated length is counted while streaming and cut off at the cap.
+  /// Runs after authentication, so only authorized callers reach it.
+  Middleware _bodyLimitMiddleware() {
+    return (Handler innerHandler) {
+      return (Request request) async {
+        final limit = bodyLimitForPath(request.requestedUri.path);
+        final declared = request.contentLength;
+        if (declared != null && declared > limit) {
+          return _payloadTooLarge(limit);
+        }
+        // Count while streaming. On overflow, answer at once and keep
+        // discarding the rest of the upload (nothing is stored) so the 413
+        // is flushed before `Connection: close` ends the socket; cancelling
+        // the read instead would drop the connection without an answer.
+        final bytes = BytesBuilder(copy: false);
+        final outcome = Completer<Response?>();
+        var overflowed = false;
+        request.read().listen(
+          (chunk) {
+            if (overflowed) return;
+            if (bytes.length + chunk.length > limit) {
+              overflowed = true;
+              bytes.clear();
+              outcome.complete(_payloadTooLarge(limit));
+              return;
+            }
+            bytes.add(chunk);
+          },
+          onDone: () {
+            if (!outcome.isCompleted) outcome.complete(null);
+          },
+          onError: (Object error, StackTrace stack) {
+            if (!outcome.isCompleted) outcome.completeError(error, stack);
+          },
+          cancelOnError: true,
+        );
+        final tooLarge = await outcome.future;
+        if (tooLarge != null) return tooLarge;
+        return innerHandler(request.change(body: bytes.takeBytes()));
+      };
+    };
+  }
+
+  static Response _payloadTooLarge(int limit) {
+    return Response(
+      HttpStatus.requestEntityTooLarge,
+      body: jsonEncode({
+        'error': 'Request body too large',
+        'max_bytes': limit,
+      }),
+      headers: {'Content-Type': 'application/json', 'Connection': 'close'},
+    );
   }
 
   /// Compares two strings without stopping at the first differing byte, so the
