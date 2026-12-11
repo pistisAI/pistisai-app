@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -444,6 +445,154 @@ void main() {
           ),
           isNull,
         );
+      });
+    });
+
+    group('request body size limit (#1536)', () {
+      /// Posts over a raw socket so the test controls the framing: a declared
+      /// Content-Length with no body, or a chunked upload that keeps going
+      /// after the server has answered 413. Returns (status, body).
+      Future<(int, Map<String, dynamic>)> postRaw(
+        Uri baseUrl,
+        String path, {
+        int? declaredLength,
+        int chunkedTotal = 0,
+      }) async {
+        final socket = await Socket.connect(baseUrl.host, baseUrl.port);
+        final received = <int>[];
+        final answered = Completer<void>();
+        socket.listen(
+          (data) {
+            received.addAll(data);
+            if (!answered.isCompleted && received.contains(0x7d)) {
+              answered.complete();
+            }
+          },
+          onDone: () {
+            if (!answered.isCompleted) answered.complete();
+          },
+          onError: (Object _) {
+            if (!answered.isCompleted) answered.complete();
+          },
+        );
+        final framing = declaredLength != null
+            ? 'Content-Length: $declaredLength'
+            : 'Transfer-Encoding: chunked';
+        socket.write('POST $path HTTP/1.1\r\n'
+            'Host: 127.0.0.1:${baseUrl.port}\r\n'
+            'Authorization: Bearer router-secret\r\n'
+            'Content-Type: application/json\r\n'
+            '$framing\r\n\r\n');
+        try {
+          const chunk = 64 * 1024;
+          final payload = List<int>.filled(chunk, 0x20);
+          var sent = 0;
+          final total = declaredLength ?? chunkedTotal;
+          while (sent < total) {
+            final n = total - sent < chunk ? total - sent : chunk;
+            final part = n == chunk ? payload : payload.sublist(0, n);
+            if (declaredLength == null) {
+              socket.add(utf8.encode('${n.toRadixString(16)}\r\n'));
+              socket.add(part);
+              socket.add(const [13, 10]);
+            } else {
+              socket.add(part);
+            }
+            sent += n;
+            await socket.flush();
+          }
+          if (declaredLength == null) socket.write('0\r\n\r\n');
+          await socket.flush();
+        } catch (_) {
+          // The server may answer 413 and drop the upload midway.
+        }
+        await answered.future.timeout(const Duration(seconds: 15));
+        socket.destroy();
+        final text = utf8.decode(received, allowMalformed: true);
+        final status = int.parse(text.split(' ')[1]);
+        final bodyText = text.substring(text.indexOf('\r\n\r\n') + 4);
+        final jsonStart = bodyText.indexOf('{');
+        final jsonEnd = bodyText.lastIndexOf('}');
+        return (
+          status,
+          jsonDecode(bodyText.substring(jsonStart, jsonEnd + 1))
+              as Map<String, dynamic>,
+        );
+      }
+
+      test('limits are 8 MiB under /v1 and 1 MiB elsewhere', () {
+        expect(RouterServer.bodyLimitForPath('/v1/chat/completions'),
+            8 * 1024 * 1024);
+        expect(RouterServer.bodyLimitForPath('/api/conscience/thoughts'),
+            1024 * 1024);
+        expect(RouterServer.bodyLimitForPath('/cache/stats'), 1024 * 1024);
+        expect(RouterServer.bodyLimitForPath('/v1evil'), 1024 * 1024);
+      });
+
+      test('refuses a declared Content-Length over the cap with 413',
+          () async {
+        final baseUrl =
+            await _startRouter(serverRef: (value) => server = value);
+
+        final (status, body) = await postRaw(
+          baseUrl,
+          '/api/pistisai/messages',
+          declaredLength: 2 * 1024 * 1024,
+        );
+
+        expect(status, HttpStatus.requestEntityTooLarge);
+        expect(body['max_bytes'], 1024 * 1024);
+      });
+
+      test('cuts off a chunked body over the 1 MiB cap with 413', () async {
+        final baseUrl =
+            await _startRouter(serverRef: (value) => server = value);
+
+        final (status, body) = await postRaw(
+          baseUrl,
+          '/api/pistisai/messages',
+          chunkedTotal: 1024 * 1024 + 1,
+        );
+
+        expect(status, HttpStatus.requestEntityTooLarge);
+        expect(body['max_bytes'], 1024 * 1024);
+      });
+
+      test('cuts off a chunked body over the 8 MiB cap under /v1', () async {
+        final baseUrl =
+            await _startRouter(serverRef: (value) => server = value);
+
+        final (status, body) = await postRaw(
+          baseUrl,
+          '/v1/chat/completions',
+          chunkedTotal: 8 * 1024 * 1024 + 1,
+        );
+
+        expect(status, HttpStatus.requestEntityTooLarge);
+        expect(body['max_bytes'], 8 * 1024 * 1024);
+      });
+
+      test('a 2 MiB chat request still reaches the handler under /v1',
+          () async {
+        final baseUrl =
+            await _startRouter(serverRef: (value) => server = value);
+        final padding = 'a' * (2 * 1024 * 1024);
+
+        final response = await http.post(
+          baseUrl.replace(path: '/v1/chat/completions'),
+          headers: {
+            'Authorization': 'Bearer router-secret',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({
+            'model': 'glm-4-flash',
+            'messages': [
+              {'role': 'user', 'content': padding},
+            ],
+          }),
+        );
+
+        expect(response.statusCode, HttpStatus.ok);
       });
     });
 

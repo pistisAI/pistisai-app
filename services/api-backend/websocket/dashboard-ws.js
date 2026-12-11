@@ -4,7 +4,7 @@ import { getAuthService } from '../middleware/auth.js';
 
 class DashboardWebSocketManager {
   constructor() {
-    this.clients = new Map(); // userId -> Set<WebSocket>
+    this.clients = new Map(); // agents.user_id -> Set<WebSocket>
     this.wss = null;
     this.logger = null;
   }
@@ -60,7 +60,16 @@ class DashboardWebSocketManager {
       if (!decoded?.sub) {
         throw new Error('Token has no subject');
       }
-      request.userId = decoded.sub;
+      // Key the client by the internal user id, the same value as
+      // agents.user_id that agent-events broadcasts with. The Access subject
+      // can differ from it (several subjects map to one user), so keying by
+      // `sub` let a broadcast miss a connected client (#1536, item 6).
+      const authService = getAuthService();
+      const userId = await authService.resolveUserId(decoded.sub, decoded);
+      if (!userId) {
+        throw new Error('Token subject does not map to a user');
+      }
+      request.userId = userId;
 
       this.wss.handleUpgrade(request, socket, head, (ws) => {
         this.wss.emit('connection', ws, request);

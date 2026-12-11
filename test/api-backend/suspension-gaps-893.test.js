@@ -5,12 +5,16 @@
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 
 const mockValidateWs = jest.fn();
+const mockResolveUserId = jest.fn(async (sub) => `user-for-${sub}`);
 const mockPoolQuery = jest.fn();
 
 jest.unstable_mockModule(
   "../../services/api-backend/middleware/auth.js",
   () => ({
-    getAuthService: () => ({ validateTokenForWebSocket: mockValidateWs }),
+    getAuthService: () => ({
+      validateTokenForWebSocket: mockValidateWs,
+      resolveUserId: mockResolveUserId,
+    }),
   }),
 );
 jest.unstable_mockModule(
@@ -95,12 +99,12 @@ describe("dashboard WebSocket upgrade (#893)", () => {
     expect(dashboardWS.wss.handleUpgrade).not.toHaveBeenCalled();
   });
 
-  it("upgrades a verified token and uses its subject", async () => {
+  it("upgrades a verified token and keys it by the internal user id", async () => {
     mockValidateWs.mockResolvedValueOnce({ sub: "access-sub-1" });
     const req = request("t");
     await dashboardWS.handleUpgrade(req, fakeSocket(), Buffer.alloc(0));
     expect(dashboardWS.wss.handleUpgrade).toHaveBeenCalled();
-    expect(req.userId).toBe("access-sub-1");
+    expect(req.userId).toBe("user-for-access-sub-1");
   });
 });
 
