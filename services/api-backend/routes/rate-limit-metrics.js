@@ -29,25 +29,33 @@ router.get('/metrics', async (req, res) => {
   }
 });
 
-router.get('/rate-limit-metrics/summary', authenticateJWT, async (req, res) => {
-  try {
-    const summary = rateLimitMetricsService.getMetricsSummary();
+// Operator telemetry (#1515): the summary carries the top violating user ids
+// and IPs, the same data its three siblings below expose, so it takes the same
+// admin gate. authenticateJWT alone let any logged-in account read it.
+router.get(
+  '/rate-limit-metrics/summary',
+  authenticateJWT,
+  adminAuth(),
+  async (req, res) => {
+    try {
+      const summary = rateLimitMetricsService.getMetricsSummary();
 
-    res.json({
-      success: true,
-      data: summary,
-    });
-  } catch (error) {
-    logger.error('Failed to get metrics summary', {
-      error: error.message,
-      userId: req.userId,
-    });
-    res.status(500).json({
-      error: 'Failed to get metrics summary',
-      message: error.message,
-    });
-  }
-});
+      res.json({
+        success: true,
+        data: summary,
+      });
+    } catch (error) {
+      logger.error('Failed to get metrics summary', {
+        error: error.message,
+        userId: req.userId,
+      });
+      res.status(500).json({
+        error: 'Failed to get metrics summary',
+        message: error.message,
+      });
+    }
+  },
+);
 
 router.get(
   '/rate-limit-metrics/top-violators',

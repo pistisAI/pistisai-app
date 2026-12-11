@@ -43,6 +43,9 @@ export default {
     // #1553: the row no longer carries a plaintext session_token; lookups
     // are by hash and /current mints a fresh token on every call.
     '**/test/api-backend/session-token-hash-1553.test.js',
+    // #1515: the rate-limit summary carries operator telemetry and takes the
+    // same admin gate as its three sibling routes.
+    '**/test/api-backend/rate-limit-metrics-summary-auth.test.js',
     // Server-side personal data: log redaction, client-log bounds, account
     // hard delete coverage, masked emails in logs.
     '**/test/api-backend/request-log-redaction.test.js',
