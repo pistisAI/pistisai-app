@@ -246,6 +246,179 @@ void main() {
     final pistisaiHeader = renderLinuxHeader(pistisai);
     expect(pistisaiHeader, contains('BRAND_WINDOW_TITLE "Pistisai"'));
   });
+
+  group('legal page rendering', () {
+    test(
+        'locked French brand with no body still ships the upstream English '
+        'fallback and emits a warning', () {
+      // example is the issue's reproducer: fr, lock_locale: true, no body.
+      // After the fix, the page is still English (the fallback) but the
+      // bake prints a warning so the gap is no longer silent.
+      expect(example.lockLocale, isTrue);
+      expect(example.defaultLocale, 'fr');
+      expect(example.privacyBody, isEmpty);
+      expect(example.termsBody, isEmpty);
+      expect(checkLegalBodyWarnings(example), hasLength(2));
+
+      final rendered = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: example,
+      );
+      expect(rendered, contains('lang="fr"'));
+      // Fallback English body is still present.
+      expect(rendered, contains('Privacy Policy'));
+      expect(rendered, contains('Local-first summary'));
+    });
+
+    test('brand with privacy_body renders Markdown into the page shell', () {
+      const frenchBody = '''
+## 1. Qui nous sommes
+
+{{product_name}} est un compagnon IA local-first pour bureau et web.
+
+## 2. Données que nous collectons
+
+L'application est conçue pour garder vos données sur votre appareil.
+''';
+      final branded = example.copyWith(
+        privacyBody: frenchBody,
+        termsBody: '# Conditions',
+      );
+      final rendered = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: branded,
+      );
+      expect(rendered, contains('lang="fr"'));
+      // Markdown rendered to HTML — the GitHub extension set wraps headers
+      // with anchor ids, so check for the visible heading text plus a
+      // <h2>-shaped element rather than the exact string.
+      expect(rendered, contains('1. Qui nous sommes'));
+      expect(rendered, contains('<h2'));
+      expect(
+          rendered,
+          contains(
+              'compagnon IA local-first pour bureau et web.'));
+      // Upstream English fallback must NOT appear when a brand body is set.
+      expect(rendered, isNot(contains('Local-first summary')));
+      // No placeholder leaked through.
+      expect(rendered, isNot(contains('{{')));
+    });
+
+    test('pistisai brand keeps the upstream English privacy body', () {
+      final rendered = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: pistisai,
+      );
+      expect(rendered, contains('lang="en"'));
+      // A known phrase from the upstream English body.
+      expect(rendered, contains('Local-first summary'));
+      expect(rendered, contains('Last updated: 4 December 2026'));
+      expect(rendered, isNot(contains('{{')));
+    });
+
+    test('pistisai brand keeps the upstream English terms body', () {
+      final rendered = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.terms,
+        brand: pistisai,
+      );
+      expect(rendered, contains('Acceptance of Terms'));
+      expect(rendered, contains('Last updated: September 4, 2026'));
+    });
+
+    test('terms page renders brand body Markdown when supplied', () {
+      const frenchTerms = '''
+## 1. Acceptation
+
+En utilisant {{product_name}}, vous acceptez les présentes conditions.
+''';
+      final branded = example.copyWith(termsBody: frenchTerms);
+      final rendered = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.terms,
+        brand: branded,
+      );
+      expect(rendered, contains('<h2'));
+      expect(rendered, contains('1. Acceptation'));
+      expect(
+          rendered,
+          contains(
+              'vous acceptez les présentes conditions.'));
+      expect(rendered, isNot(contains('Acceptance of Terms')));
+    });
+
+    test('renderLegalPage is idempotent for a given brand', () {
+      final first = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: example,
+      );
+      final second = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: example,
+      );
+      expect(second, first);
+    });
+
+    test('html lang attribute follows the brand locale, including non-en', () {
+      final fr = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: example,
+      );
+      expect(fr, contains('lang="fr"'));
+      final en = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: pistisai,
+      );
+      expect(en, contains('lang="en"'));
+    });
+  });
+
+  group('checkLegalBodyWarnings', () {
+    test('warns for a locked non-English brand with no body', () {
+      final warnings = checkLegalBodyWarnings(example);
+      expect(warnings, hasLength(2));
+      expect(warnings.any((w) => w.contains('privacy_body')), isTrue);
+      expect(warnings.any((w) => w.contains('terms_body')), isTrue);
+      expect(warnings.every((w) => w.contains('example')), isTrue);
+    });
+
+    test('is silent for an unlocked brand', () {
+      expect(checkLegalBodyWarnings(pistisai), isEmpty);
+    });
+
+    test('is silent when the locked locale is English', () {
+      final enLocked = pistisai.copyWith(
+        lockLocale: true,
+        // lockLocale alone does not change defaultLocale; pistisai is en.
+      );
+      expect(checkLegalBodyWarnings(enLocked), isEmpty);
+    });
+
+    test('is silent when a brand supplies both bodies', () {
+      final branded = example.copyWith(
+        privacyBody: '# Politique',
+        termsBody: '# Conditions',
+      );
+      expect(checkLegalBodyWarnings(branded), isEmpty);
+    });
+
+    test('warns only for the missing body when one is supplied', () {
+      final branded = example.copyWith(
+        privacyBody: '# Politique',
+        // termsBody still empty.
+      );
+      final warnings = checkLegalBodyWarnings(branded);
+      expect(warnings, hasLength(1));
+      expect(warnings.single, contains('terms_body'));
+    });
+  });
 }
 
 BrandConfig _load(String id) {

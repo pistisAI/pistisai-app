@@ -1,0 +1,437 @@
+    <p>
+      {{product_name}} (&ldquo;{{product_name}},&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) is a
+      local-first AI companion for desktop and web. This Privacy Policy explains what information we
+      collect, how we use it, and the choices you have. {{product_name}} is designed to keep your data on your
+      own device by default; cloud features are optional and only take effect when you explicitly enable
+      them.
+    </p>
+
+    <div class="callout">
+      <strong>Local-first summary.</strong> Your conversations, memory (&ldquo;local brain&rdquo;), and
+      settings are stored in a database on your own machine. We do not sell your data, we do
+      not use it for advertising, and we do not mine it to train models. When you choose to sign in or
+      turn on cloud services, a limited set of information is processed as described below. Chat
+      history is uploaded only when Cloud services is on, including in the web app (section 2.2).
+    </div>
+
+    <h2>1. Who we are</h2>
+    <p>
+      {{product_name}} is software you run on your own devices, optionally connected to agent runtimes and
+      services that you choose. This policy covers the {{product_name}} desktop and web applications and the
+      first-party services that support sign-in and optional cloud sync. If you connect {{product_name}} to
+      third-party runtimes or model providers, their handling of your data is governed by their own
+      policies.
+    </p>
+
+    <h2>2. Information we collect</h2>
+
+    <h3>2.1 Account information (sign-in)</h3>
+    <p>
+      Sign-in is optional and is handled by Cloudflare Access (Cloudflare, Inc.). On the sign-in page
+      you prove your identity with a one-time code sent to your email address, or with a Google or
+      GitHub account where those options are offered. Cloudflare then tells our service who signed in.
+      We receive and store:
+    </p>
+    <ul>
+      <li>your email address;</li>
+      <li>an account identifier issued by Cloudflare Access;</li>
+      <li>when Cloudflare Access provides them for your sign-in method: your name, nickname, profile
+        picture link, language setting (locale) and whether your email address is verified.</li>
+    </ul>
+    <p>
+      Signing in also creates session, security and activity records on our server (section 2.7).
+    </p>
+    <p>
+      When you are signed in and turn on cloud services, on the web app as well as on desktop or mobile, we
+      also store your conversations (section 2.2).
+    </p>
+    <p>
+      We do not receive your password, and we do not request access to your Gmail, Google Drive,
+      contacts, repositories, or other Google or GitHub services.
+    </p>
+
+    <h3>2.2 Content you create</h3>
+    <p>
+      Conversations, avatar memory, notes, and configuration you create in {{product_name}} are stored locally
+      on your device. On desktop and mobile, the local database (<code>local_brain.sqlite</code>) is
+      encrypted at rest with SQLCipher-compatible AES-256; its key comes from an environment
+      variable or the operating system keystore, not from the app
+      config. Chat history is kept in a separate file (<code>conversations.json.enc</code>) encrypted
+      with AES-256 under its own key, stored in the operating system keystore.
+    </p>
+    <p>
+      The app never writes these keys to a plain file. If the keystore is unavailable, chat history is
+      not saved until it is available again. A history file the app can no longer decrypt (for example
+      after the keystore was reset) is kept aside under a new name instead of being overwritten, and is
+      removed when you delete your local data. On web, settings are kept in the browser&rsquo;s
+      origin-scoped storage. Chat history is not written to browser storage. With Cloud services off,
+      a web session keeps the conversation in memory only and does not upload it. Turn on your
+      operating system&rsquo;s disk encryption (BitLocker, FileVault or LUKS) as well. This content
+      stays on your device unless you explicitly enable cloud services or connect a remote runtime, in
+      which case it is transmitted only to the destination you have chosen. The avatar personality you set (agent name, tone settings and stage) is sent to the
+      agent runtime you connected, on your machine by default, which includes it in the instructions
+      for each reply; it therefore reaches the same model provider your runtime uses for the
+      conversation itself.
+    </p>
+    <p>
+      <strong>Cloud services switch.</strong> Device registration, brain sync and chat history sync
+      with our cloud service happen only after you turn on <strong>Settings &rarr; General &rarr;
+      &ldquo;Cloud services&rdquo;</strong> and confirm. The switch is off by default. While it is on,
+      the app sends:
+    </p>
+    <ul>
+      <li>device registration and a heartbeat every 2 minutes: this device&rsquo;s ID, name, platform and app version, and, when Tailscale is running on this device, its Tailscale address;</li>
+      <li>brain sync every 5 minutes: agent activity events and pending record changes stored on this device are uploaded, and recent events are downloaded;</li>
+      <li>chat history, while you are signed in: your conversations and their messages are uploaded, and conversations saved on our server are downloaded.</li>
+    </ul>
+    <p>
+      Turning the switch off stops new uploads but does not delete data already on our server.
+    </p>
+    <p>
+      <strong>Host allowlist (partial).</strong> Most of the app's own HTTP clients refuse any request
+      to a host that is not on this device or local network, not in our published list of hosts, and
+      not the address of an endpoint you configured (your agent gateway or Hermes URL, or the base URL
+      of a provider you added). This covers the cloud model providers (GLM, Kimi, Gemini), the update
+      check, the calls to the Hermes runtime and local model servers, the account, admin, conversation,
+      backup, billing and log-upload calls to our server, the device connector and the brain sync. It
+      does not yet cover the mobile hub pairing probe, the developer API tester in the debug screen,
+      WebSocket and tunnel connections, mailbox (IMAP/SMTP)
+      connections and third-party SDKs. The hosts of your configured endpoints are read from your
+      saved settings and kept in memory; only host names are kept.
+    </p>
+    <p>
+      <strong>Request ledger (on this device, guarded clients only).</strong> For each request made
+      through that client, allowed or refused, the app writes one row to the local database on this
+      device: the time, the host name, the reason code and whether it was allowed. It does not store
+      the path, query string, headers or body. The newest 5,000 rows are kept and older rows are
+      deleted. The ledger is not sent to us. It covers only the guarded clients described above, not every
+      request the app makes. You can read it, newest first and filtered by allowed or blocked, in
+      Settings &gt; General &gt; Network activity log. The screen is read-only and the app has no way
+      to export it.
+    </p>
+    <p>
+      <strong>Chat history on our server.</strong> The app sends your conversations to our server
+      only when you are signed in <strong>and</strong> the Cloud services switch is on. That includes
+      the web app. The web app has no chat store in the browser: with the switch off, the conversation
+      exists only until you leave the page. With the switch on, conversations, including the text of
+      every message, are stored on our server. Conversations stored on our server are kept until they
+      are deleted. The app does not yet offer a control to delete them; to have them removed, contact
+      us at the address in section 12.
+    </p>
+    <p>
+      On desktop, the avatar personality, avatar memory entries and a short context summary are also
+      written as plain, unencrypted Markdown files (<code>personality.md</code>, <code>memory.md</code>,
+      <code>context.md</code>) into the app&rsquo;s folder of your agent runtime&rsquo;s skill directory,
+      so the runtime can read them. They are protected only by your operating system&rsquo;s file
+      permissions and disk encryption. Deleting your local data removes these three files; other files
+      in that folder are not touched.
+    </p>
+
+    <h3>2.3 Device and diagnostic information</h3>
+    <p>
+      To keep the app reliable we may process limited technical information such as application version,
+      operating system, and error/crash diagnostics. Crash reporting is <strong>off unless you turn it
+      on</strong> under Settings &rarr; General &rarr; &ldquo;Send crash reports&rdquo; <strong>and</strong>
+      Cloud services is also on. Either switch off means nothing is sent. When both are on,
+      crash reports (error message, stack trace, app version and operating system) are sent to Sentry
+      (Functional Software, Inc.), whose servers may be outside your country. Reports are configured not
+      to include your account details or a history of your activity; an error message can still contain
+      fragments of the data being handled when the error happened. As with any internet connection,
+      Sentry&rsquo;s servers see the IP address the report comes from.
+    </p>
+    <p>
+      In the web app, while crash reporting and Cloud services are both on, the app&rsquo;s own diagnostic log lines are also
+      sent to our API server, each with its time, level, the page address without its query string or
+      fragment, and your browser&rsquo;s user agent. When crash reporting is off, these lines stay in
+      your browser and nothing is sent.
+    </p>
+    <p>
+      When you click <strong>Check Now</strong> in the update section of Settings, the app asks GitHub
+      (<code>api.github.com</code>) for the latest release, and downloading a release from the download
+      page opens a GitHub link; GitHub sees your IP address for those requests. Images in release notes
+      load only when you click them.
+    </p>
+    <p>
+      When you click <strong>Install</strong> for Hermes in the setup wizard, the app downloads the vendor&rsquo;s
+      installer (<code>install.sh</code>) from
+      <code>https://raw.githubusercontent.com/NousResearch/hermes-agent/<tag>/scripts/install.sh</code>,
+      where <code><tag></code> is the release tag this build of the app was tested with
+      (<code>assets/pistisai/hermes/supported-hermes.json</code>, e.g. <code>v0.23.6</code>). The app
+      pins the installer to that tag so a new upstream release cannot silently change what gets
+      installed. The installer then runs on this computer; that host and any package registries the
+      installer contacts (for example <code>pypi.org</code> and <code>files.pythonhosted.org</code> to
+      fetch the Python packages the gateway needs) see your IP address and the files requested.
+      Nothing is downloaded unless you click Install, and the app sends nothing about you or your
+      data in that request. A CI operator can override the installer URL with the
+      <code>HERMES_INSTALL_URL</code> environment variable, which is the only situation in which
+      <code>https://hermes-agent.nousresearch.com/install.sh</code> (the vendor&rsquo;s moving
+      &ldquo;install the current stable&rdquo; page) is contacted.
+    </p>
+
+    <h3>2.4 Spoken replies</h3>
+    <p>
+      Microsoft online speech (through the <code>edge-tts</code> tool) is <strong>off by default</strong>.
+      When you enable <strong>Allow Microsoft online speech</strong> and <strong>Cloud services</strong>, the text being spoken
+      for an online-voice reply is sent to Microsoft&rsquo;s speech service to produce the audio. Local
+      TTS remains available without this setting.
+    </p>
+
+    <h3>2.5 Optional cloud model providers</h3>
+    <p>
+      By default {{product_name}} does not call third-party cloud LLMs. Optional cloud model adapters
+      (Zhipu/GLM, Moonshot/Kimi, and Google Gemini) require the <strong>Cloud services</strong> switch,
+      an explicit Settings opt-in (<strong>Allow cloud LLM providers</strong>), and a build that supplies
+      the matching API key (<code>GLM_API_KEY</code>, <code>KIMI_API_KEY</code>, or
+      <code>GEMINI_API_KEY</code>). Without that consent the adapters are not registered; without a key
+      they cannot call the provider. The router does not substitute a cloud model when Cloud services is
+      off. When all of those are present and you select that provider, the prompt and conversation content you send are
+      transmitted to that provider under their own terms. Local agent runtimes (for example Hermes)
+      and local support model providers (Ollama, LM Studio) stay on your machine unless you point them
+      elsewhere. The Hermes runtime may also contact <code>https://openrouter.ai</code> at startup to look up model metadata;
+      {{product_name}} does not yet block this.
+    </p>
+
+    <h3>2.6 Camera, microphone, screen, and desktop control</h3>
+    <p>
+      Optional vision (camera/OCR), voice, and desktop-control features operate under your explicit,
+      device-scoped permission. Media and screen data captured by these features are processed locally
+      or by the runtime you select; {{product_name}} does not collect or retain this content on our servers.
+      Screenshots, camera frames and spoken-reply audio are written as plain temporary files into an
+      app-owned folder inside your operating system&rsquo;s temp directory; on macOS and Linux that
+      folder is readable only by your user account (mode 0700), and the app falls back to its own support
+      folder if the temp one cannot be used safely. Some are deleted right after
+      use (for example presence checks and screenshot analysis); the rest stay until the operating system
+      clears its temp directory or you delete your local data, which removes the whole folder.
+    </p>
+
+    <h3>2.7 Records our server keeps when you sign in</h3>
+    <p>
+      This section applies only to the optional sign-in and cloud service. Nothing here is collected
+      while you use the app without signing in.
+    </p>
+    <ul>
+      <li><strong>Sessions.</strong> Each signed-in session is recorded in our database with a random
+        session identifier, a hash of your sign-in token, its expiry time, the time of your last
+        activity, your IP address and the user agent of your browser or app. The app can also copy its
+        sign-in tokens (access, ID and refresh token) into that session record so that it can read them
+        back from the server. These tokens are encrypted by our server (AES-256-GCM, bound to your
+        account) before they are written to the database; the key is held in the server's
+        configuration, not in the database. They are used only to restore your signed-in session. The server
+        deletes sessions after they expire (it checks every 15 minutes) and keeps a limited number of
+        active sessions per account; a session you sign out of is marked inactive and deleted when it
+        expires.</li>
+      <li><strong>Security and activity records.</strong> The sign-in audit log, security events (for
+        example a refused sign-in), account activity records and access to shared tunnels record your
+        IP address and user agent with each event. Security event details store email addresses masked
+        and without tokens.</li>
+      <li><strong>Server logs.</strong> The server&rsquo;s request log records the address of each
+        request (with session tokens and credential-like query values removed), your account
+        identifier, your IP address and your user agent. Log lines about sign-in, administration and
+        email sending mask email addresses. In production these log files are rotated by size (at most
+        five files of 10 MB each). Web-app log lines (section 2.3) go to a separate file capped at
+        10 MB, with one older file kept.</li>
+      <li><strong>Retention of audit and security records.</strong> The server deletes general audit
+        log, sign-in audit log, security event and administrator audit log records older than 90 days
+        (the operator can change this period; 90 days is the default). The purge runs automatically
+        every 15 minutes, together with the session cleanup. Other server records, such as
+        conversations and usage records, have no automatic deletion period; they are kept until they
+        are deleted on request or when your account is deleted (section 7).</li>
+      <li><strong>Server error reporting.</strong> Separately from the app&rsquo;s &ldquo;Send crash
+        reports&rdquo; switch, our servers send their own error reports to Sentry when the operator of
+        the server configures a Sentry key (<code>SENTRY_DSN</code>). Your crash-report switch does not
+        turn this off. These reports contain server errors, some server log messages and performance
+        traces for a sample of requests, and can include your account identifier and the address of the
+        request. They are configured not to attach user details, cookies, request or response bodies,
+        database query data, or forwarding and client-IP headers. Before a report is sent, the
+        <code>Authorization</code>, <code>Cookie</code>, <code>Set-Cookie</code>, Cloudflare Access
+        assertion and <code>X-Api-Key</code> headers, cookies, and token-like parameters in the request
+        address (such as <code>token</code>, <code>access_token</code> or <code>api_key</code>) are
+        removed from it; other request headers can be included. An email address placed in a report&rsquo;s user data is removed, and authorization
+        errors and 401, 403 and 404 responses are not reported.</li>
+    </ul>
+
+    <h3>2.8 Hosted website analytics</h3>
+    <p>
+      The hosted website allows a script from <code>https://static.cloudflareinsights.com</code>
+      (Cloudflare Web Analytics on Cloudflare&rsquo;s free plan). When that product is enabled for the
+      zone, Cloudflare adds the script to pages and the browser loads it. The script is not part of the
+      desktop or mobile apps. The request the script makes goes to Cloudflare, so Cloudflare sees the
+      page address and the browser&rsquo;s IP address, as it does for any script loaded from that host.
+      We keep this host because the free plan does not let us remove or rebrand the beacon; that needs
+      a paid Cloudflare plan. It is separate from sign-in (section 2.1).
+    </p>
+
+    <h3>2.9 Your own mailbox (IMAP)</h3>
+    <p>
+      Off until you connect a mailbox yourself (Connectors, then <strong>IMAP mailbox</strong>). Desktop app only; the
+      web build does not offer it. You type the address of your own mail server, the port, your username and your
+      password or app password. {{product_name}} has no default mail server and contacts none until you press
+      <strong>Test connection</strong> or <strong>Connect</strong>.
+    </p>
+    <p>
+      After you connect, the app contacts that server, and only that server, directly from your device whenever an
+      agent you allowed lists or reads your inbox. No {{product_name}} server sees the connection, your password or your
+      mail. The connection must use TLS (TLS from the first byte, or STARTTLS before the login is sent); an
+      unencrypted connection is accepted only for a server on the same device (loopback). The operating system checks
+      the server certificate, and a certificate that fails the check is not accepted. The mail server receives your IP
+      address, username and password, and handles them under its own terms.
+    </p>
+    <p>
+      Access is read-only by default. The app opens the inbox read-only, lists recent messages and reads one at a time
+      (sender, subject and text); it does not mark messages as read or change the mailbox. An optional switch, off by
+      default, lets an agent write drafts. Drafts stay inside the app, are kept in memory only and are lost when the
+      app closes; nothing is written to your mailbox. This connector has no code to send email, so nothing is sent
+      through it.
+    </p>
+    <p>
+      <strong>Triage inbox now</strong> (on the same page) runs only when you press it. It lists and reads up to 20
+      recent messages and sorts each one as urgent, routine or spam. To decide, the app sends the sender, the subject
+      and the first part of the text to a model running on this computer (Ollama, LM Studio or llama.cpp at a loopback
+      address), never to a remote or cloud model. When no such model is found, or its answer is not usable, built-in
+      keyword rules decide instead. The categories and any draft replies you write are shown in the app and kept in
+      memory only; they are lost when the app closes. The local audit journal records each decision as the category,
+      how it was decided and a short reference derived from a hash of the message identifier, never the subject,
+      sender or text. The app posts triage results nowhere else and sends no notification outside the app.
+    </p>
+    <p>
+      Your password is stored in the operating system&rsquo;s secure storage on this device and is not written to logs,
+      to the audit journal or to any result. Disconnecting deletes the saved password and any drafts from this device.
+      It cannot make the mail server forget a password, so to make an app password stop working, remove it at your mail
+      provider. What an agent does with the text of a message follows the runtime and model you chose, as for any other
+      content you give it.
+    </p>
+
+    <h2>3. How we use information</h2>
+    <ul>
+      <li>to authenticate you and secure your account;</li>
+      <li>to provide, maintain, and improve the app&rsquo;s functionality;</li>
+      <li>to synchronize your data across your devices when you enable cloud sync;</li>
+      <li>to keep your web chat history while you are signed in and Cloud services is on;</li>
+      <li>to diagnose problems and improve reliability and security.</li>
+    </ul>
+    <p>We do not sell your personal information and we do not use it for advertising.</p>
+
+    <h2>4. Google user data</h2>
+    <p>
+      This section applies if you choose to sign in with a Google account. {{product_name}}&rsquo;s use and
+      transfer to any other app of information received from Google APIs will
+      adhere to the
+      <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener noreferrer" target="_blank">Google API Services User Data Policy</a>,
+      including the Limited Use requirements. Specifically:
+    </p>
+    <ul>
+      <li>we use Google account data solely to provide and improve sign-in and the user-facing features you request;</li>
+      <li>we do not transfer Google user data to third parties except as necessary to provide or improve the app, to comply with applicable law, or as part of a merger or acquisition;</li>
+      <li>we do not use Google user data for advertising;</li>
+      <li>we do not allow humans to read Google user data unless we have your consent, it is necessary for security, or it is required by law.</li>
+    </ul>
+
+    <h2>5. How we store and protect your information</h2>
+    <ul>
+      <li><strong>On-device:</strong> app content is stored locally on your machine. Desktop and mobile encrypt <code>local_brain.sqlite</code> with AES-256 (SQLCipher-compatible) and chat history (<code>conversations.json.enc</code>) with AES-256, with keys in the operating system keystore; also protect the volume with your operating system&rsquo;s disk encryption. The Android app opts out of Android system backup, so its data is not copied to cloud backups or to another device during transfer.</li>
+      <li><strong>Authentication:</strong> sign-in is handled by Cloudflare Access; our service stores your email address, account identifier and the profile fields listed in section 2.1, plus the session records in section 2.7. Sign-in tokens copied to a session record are encrypted by our server before they are written to the database.</li>
+      <li><strong>Chat history on our server:</strong> conversations are stored in our database, including message text, only when you are signed in and Cloud services is on (desktop, mobile and web). They are not end-to-end encrypted.</li>
+      <li><strong>In transit:</strong> connections to first-party services use encrypted transport (HTTPS/TLS). Private device-to-device connectivity is available via Tailscale.</li>
+      <li><strong>Local hub access:</strong> the desktop hub listens only on this computer by default. If you turn on &ldquo;Remote hub access&rdquo; in Settings &rarr; Connections, it also accepts devices on your local network or tailnet; that access is off until you enable it and requires a bearer token for every private endpoint.</li>
+    </ul>
+    <p>
+      No method of storage or transmission is completely secure, but we apply reasonable technical and
+      organizational safeguards appropriate to the data involved.
+    </p>
+
+    <h2>6. Sharing and third parties</h2>
+    <p>We share information only in these limited circumstances:</p>
+    <ul>
+      <li><strong>Cloudflare</strong> — to authenticate you when you sign in (Cloudflare Access);</li>
+      <li><strong>Cloudflare Web Analytics</strong> — on the hosted website only, the browser may load <code>https://static.cloudflareinsights.com</code> when Web Analytics is enabled for the zone (section 2.8);</li>
+      <li><strong>Google or GitHub</strong> — only if you choose to sign in with that account;</li>
+      <li><strong>Error diagnostics (Sentry)</strong> — crash reports from the app, only if you turn crash reporting on; error reports from our servers when the server operator configures Sentry (section 2.7);</li>
+      <li><strong>Microsoft speech service</strong> — only when you enable Microsoft online speech, the text of replies read aloud with that online voice;</li>
+      <li><strong>Optional cloud model providers (Zhipu, Moonshot, Google Gemini)</strong> — only when you enable cloud LLM providers, a build includes their API key, and you use that provider;</li>
+      <li><strong>Your mail server</strong> — only if you connect a mailbox: your username, password and the requests to list and read your mail, sent over TLS directly from your device to the host you entered (section 2.10);</li>
+      <li><strong>Runtimes and providers you choose</strong> — only the data you direct {{product_name}} to send to them.</li>
+    </ul>
+    <p>We do not sell, rent, or trade your personal information.</p>
+
+    <h2>7. Data retention and deletion</h2>
+    <p>
+      Content stored locally remains on your device until you delete it or uninstall the app. You can
+      export or permanently delete on-device agent data from Settings &rarr; Storage &rarr; Local agent
+      data (local wipe completes in seconds). The local wipe removes the local database, the encrypted
+      chat history, the avatar Markdown files described in section 2.2 and the app&rsquo;s temporary
+      captures. It does not delete the chat transcript your agent runtime keeps on the machine where it
+      runs; after a wipe the app no longer imports messages from before the wipe, but you must clear that
+      transcript in the runtime itself. For account data held by our authentication provider, you
+      may request deletion of your account and associated authentication records by contacting us at the
+      address below; we will delete such data unless we are required to retain it by law (provider
+      processing target: within a few hours of a verified request).
+    </p>
+    <p>
+      You can delete your account on our server yourself: a signed-in account can call the
+      server&rsquo;s account deletion endpoint, which requires you to send an explicit confirmation
+      phrase and is limited to a few attempts per hour. The app has a &ldquo;Delete my account&rdquo;
+      button for it in General settings, shown only while you are signed in to a cloud account; it
+      asks you to type the confirmation phrase, needs Cloud services to be on (it sends nothing
+      while the switch is off), and signs you out only after the server confirms the deletion. It
+      does not delete data stored on your device (use &ldquo;Delete all local data&rdquo; for that).
+      You can also ask us to delete your account (see below). Both routes use the
+      server&rsquo;s full deletion, which in one step removes your account record, your sessions
+      (including any stored sign-in tokens), subscriptions, conversations and their messages,
+      preferences, usage and activity records, and tunnel records and their access logs. Security
+      audit records (the general audit log and the sign-in audit log) are kept for abuse
+      investigation, but the link to you is removed: the user identifier, IP address, user agent and
+      details are cleared. Security events that name your account identifier or email address keep
+      only the event type and time. A deletion you make yourself leaves one audit record that it
+      happened, without your identity. Audit and security records are in any case deleted after
+      90 days (section 2.7). No automatic deletion period is defined for other server records.
+    </p>
+    <p>
+      Two rules apply to deletion on our server. First, self-service deletion is refused while a
+      paid subscription is still active (status active, trialing or past due, and not already set
+      to end at the period end): the server answers that you must cancel your paid plan first, the
+      app shows the same message, you stay signed in, and nothing is deleted. Once the plan is
+      cancelled (or you have none) the deletion goes ahead. Second, when our administrators delete
+      user accounts in bulk, the default is the same full (hard) deletion. A soft delete, which only
+      marks the account as deleted and keeps its data in place, runs only when an administrator
+      explicitly asks for it; it is not the default.
+    </p>
+
+    <h2>8. Your rights and choices</h2>
+    <ul>
+      <li>access, correct, or delete your account information;</li>
+      <li>export or delete your local data from within the app;</li>
+      <li>turn crash reporting on or off under Settings &rarr; General;</li>
+      <li>turn spoken replies off if you do not want text sent to Microsoft&rsquo;s speech service;</li>
+      <li>cloud model providers (Zhipu, Moonshot, Gemini) are absent unless a build includes their API keys; when present, only prompts you route to that provider are sent;</li>
+      <li>if you signed in with Google, revoke that access at any time via your
+        <a href="https://myaccount.google.com/permissions" rel="noopener noreferrer" target="_blank">Google Account permissions</a>;</li>
+      <li>choose whether to turn on cloud services (Settings &rarr; General &rarr; &ldquo;Cloud services&rdquo;, off by default) or keep {{product_name}} fully local. With it off there is no cloud model fallback, no cloud storage, no telemetry, no device registration and no billing call.</li>
+    </ul>
+
+    <h2>9. Children&rsquo;s privacy</h2>
+    <p>
+      {{product_name}} is not directed to children under 13 (or the minimum age of digital consent in your
+      jurisdiction), and we do not knowingly collect personal information from them. If you believe a
+      child has provided us with personal information, please contact us so we can remove it.
+    </p>
+
+    <h2>10. International users</h2>
+    <p>
+      If you access {{product_name}} from outside the region where our service providers operate, your
+      information may be processed in other countries. We take steps to ensure appropriate protections
+      are in place for such processing.
+    </p>
+
+    <h2>11. Changes to this policy</h2>
+    <p>
+      We may update this Privacy Policy from time to time. When we do, we will revise the &ldquo;Last
+      updated&rdquo; date above and, where appropriate, provide additional notice. Continued use of
+      {{product_name}} after an update constitutes acceptance of the revised policy.
+    </p>
+
+    <h2>12. Contact us</h2>
+    <p>
+      If you have questions or requests regarding this Privacy Policy or your data, contact us at
+      <a href="mailto:{{privacy_email}}">{{privacy_email}}</a>. You can also reach the project at
+      <a href="{{repository_url}}" rel="noopener noreferrer" target="_blank">{{repository_link}}</a>.
+    </p>
