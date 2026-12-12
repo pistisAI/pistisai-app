@@ -247,6 +247,66 @@ void main() {
     expect(pistisaiHeader, contains('BRAND_WINDOW_TITLE "Pistisai"'));
   });
 
+  // #1586: the Linux build reads BINARY_NAME / APPLICATION_ID /
+  // BRAND_DESKTOP_FILE_NAME from the bake so a white-label install carries
+  // the brand, not the upstream product name.
+  test('linux header exposes the brand binary name, app id, and desktop file',
+      () {
+    final header = renderLinuxHeader(example);
+    expect(header, contains('#define BRAND_BINARY_NAME "example"'));
+    expect(header, contains('#define BRAND_APPLICATION_ID "app.example.sample"'));
+    expect(header, contains('#define BRAND_DESKTOP_FILE_NAME "example.desktop"'));
+    // For upstream the literals match the previous CMake values, so the
+    // installed artifacts keep shipping under the upstream names.
+    final upstream = renderLinuxHeader(pistisai);
+    expect(upstream, contains('#define BRAND_BINARY_NAME "pistisai"'));
+    expect(upstream,
+        contains('#define BRAND_APPLICATION_ID "app.pistisai.pistisai"'));
+    expect(upstream,
+        contains('#define BRAND_DESKTOP_FILE_NAME "pistisai.desktop"'));
+  });
+
+  test('linux cmake include drives BINARY_NAME, APPLICATION_ID and the install RENAME',
+      () {
+    final cmake = renderLinuxConfig(example);
+    expect(cmake, contains('set(BRAND_BINARY_NAME "example")'));
+    expect(cmake,
+        contains('set(BRAND_APPLICATION_ID "app.example.sample")'));
+    expect(cmake,
+        contains('set(BRAND_DESKTOP_FILE_NAME "example.desktop")'));
+    final upstream = renderLinuxConfig(pistisai);
+    expect(upstream, contains('set(BRAND_BINARY_NAME "pistisai")'));
+    expect(upstream,
+        contains('set(BRAND_APPLICATION_ID "app.pistisai.pistisai")'));
+    expect(upstream,
+        contains('set(BRAND_DESKTOP_FILE_NAME "pistisai.desktop")'));
+  });
+
+  test('windows header exposes BRAND_EXE_NAME so the installer reads it',
+      () {
+    final header = renderWindowsHeader(example);
+    expect(header, contains('#define BRAND_EXE_NAME "example.exe"'));
+    final upstream = renderWindowsHeader(pistisai);
+    expect(upstream, contains('#define BRAND_EXE_NAME "pistisai.exe"'));
+  });
+
+  test('windows brand.iss include carries the executable name', () {
+    final iss = renderWindowsIss(example);
+    expect(iss, contains('#define BRAND_EXE_NAME "example.exe"'));
+    final upstream = renderWindowsIss(pistisai);
+    expect(upstream, contains('#define BRAND_EXE_NAME "pistisai.exe"'));
+  });
+
+  test('applyInstaller rewrites MyAppExeName so the installer uses the brand binary',
+      () {
+    final template = File('windows/installer/Pistisai.iss').readAsStringSync();
+    final rewritten = applyInstaller(template, example);
+    expect(rewritten, contains('#define MyAppExeName "{#BRAND_EXE_NAME}"'));
+    // Upstream bake still rewrites the same line.
+    final upstream = applyInstaller(template, pistisai);
+    expect(upstream, contains('#define MyAppExeName "{#BRAND_EXE_NAME}"'));
+  });
+
   group('legal page rendering', () {
     test(
         'locked French brand with no body still ships the upstream English '
