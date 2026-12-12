@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:pistisai/brand/brand.dart';
+import 'package:pistisai/services/admin/admin_endpoint_resolver.dart';
 import 'package:pistisai/services/settings_preference_service.dart';
 
 /// Application configuration constants
@@ -276,9 +277,59 @@ class AppConfig {
   /// Loopback port for the app UI. The embedded router stays on 1337.
   static const int pistisaiUiPort = 1338;
 
+  /// Compile-time fallback URL when no admin service is reachable anywhere
+  /// on the host (#1580). Callers must not assume it answers; it is just
+  /// the URL used in unavailable-state UI and Dio configuration.
+  static const String adminServerUrlFallbackDesktop = 'http://127.0.0.1:8080';
+
   // Platform-specific admin server URLs
   static String get adminServerUrlWeb => Brand.current.apiBaseUrl;
-  static const String adminServerUrlDesktop = 'http://127.0.0.1:8080';
+
+  /// Resolved admin URL on desktop (#1580). Returns the cache when one is
+  /// present, otherwise the compile-time fallback. Use
+  /// [resolveAdminEndpoint] at startup to populate the cache before the
+  /// first admin call so callers never see the fallback URL by accident.
+  static String get adminServerUrlDesktop {
+    final cached = _adminEndpointUrlCache;
+    return cached ?? adminServerUrlFallbackDesktop;
+  }
+
+  /// True when [adminServerUrlDesktop] resolved to an actual admin service
+  /// on the last probe. False means the URL is the fallback only — the
+  /// admin service may not be running on this deployment (#1580).
+  static bool get isAdminEndpointAvailable =>
+      _adminEndpointKindCache == AdminEndpointKind.available;
+
+  /// Human-readable reason recorded during the last probe. Useful for the
+  /// Admin Center "unavailable" state and for debug logs.
+  static String? get adminEndpointReason => _adminEndpointReasonCache;
+
+  /// Run the resolver and store the result in the cache. Returns the same
+  /// resolution for caller convenience. Call this at startup before the
+  /// first admin request to avoid an initial fallback miss.
+  static Future<AdminEndpointResolution> resolveAdminEndpoint({
+    String? hermesUrl,
+    AdminEndpointResolver? resolver,
+  }) async {
+    final r = (resolver ?? _adminEndpointResolver).resolve(
+      defaultBaseUrl: adminServerUrlFallbackDesktop,
+      hermesUrl: hermesUrl,
+    );
+    final result = await r;
+    _adminEndpointUrlCache = result.url;
+    _adminEndpointKindCache = result.kind;
+    _adminEndpointReasonCache = result.reason;
+    return result;
+  }
+
+  /// Drop the cached admin resolution so the next read re-probes the host.
+  /// Call this on reconnect or when the user changes the Hermes URL in
+  /// settings.
+  static void resetAdminEndpointCache() {
+    _adminEndpointUrlCache = null;
+    _adminEndpointKindCache = null;
+    _adminEndpointReasonCache = null;
+  }
 
   // Get admin server URL based on platform
   static String get adminServerUrl =>
@@ -320,6 +371,37 @@ class AppConfig {
   static String get bridgePollingUrl => '$apiBaseUrl/v1/bridge-polling';
   static String get bridgeStatusUrl => '$bridgePollingUrl/:bridgeId/status';
   static String get bridgeRegisterUrl => '$bridgePollingUrl/register';
+
+  // ---------------------------------------------------------------------------
+  // Admin endpoint resolver (#1580)
+  //
+  // The resolver runs once per process by default and caches the URL it
+  // found. Tests inject their own resolver via [debugSetAdminEndpointResolver].
+  // The cache is also reset by [resetAdminEndpointCache] after the user
+  // changes the Hermes URL in settings.
+  // ---------------------------------------------------------------------------
+  static AdminEndpointResolver _adminEndpointResolver =
+      AdminEndpointResolver();
+
+  /// Last resolved admin URL. Stores the resolved base URL even when the
+  /// resolver reported `unavailable`; callers pair this with
+  /// [_adminEndpointKindCache] to decide whether the URL is usable.
+  static String? _adminEndpointUrlCache;
+
+  /// Last resolver kind — `available` means the URL answered the probe,
+  /// `unavailable` means the cache holds the compile-time fallback only.
+  static AdminEndpointKind? _adminEndpointKindCache;
+
+  /// Reason captured from the last probe (useful for the Admin Center
+  /// "unavailable" UI and debug logs).
+  static String? _adminEndpointReasonCache;
+
+  /// Test seam: replace the resolver used by [adminServerUrlDesktop].
+  @visibleForTesting
+  static void debugSetAdminEndpointResolver(AdminEndpointResolver resolver) {
+    _adminEndpointResolver = resolver;
+    resetAdminEndpointCache();
+  }
 }
 
 enum AuthProviderType {

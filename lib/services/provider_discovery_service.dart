@@ -23,6 +23,12 @@ class ProviderDiscoveryService {
   ProviderDiscoveryService({HermesEndpointResolver? hermesResolver})
       : _hermesResolver = hermesResolver ?? HermesEndpointResolver();
 
+  /// Expose the resolver so the locator can re-run it without doing a
+  /// full network scan (#1580). Kept narrow on purpose; callers must not
+  /// cache the returned [HermesEndpointResolver] across the
+  /// provider-discovery startup flow.
+  HermesEndpointResolver get hermesResolver => _hermesResolver;
+
   /// Scan for all known endpoint types on the network.
   ///
   /// Agent runtimes are valid main-channel targets. Support model providers

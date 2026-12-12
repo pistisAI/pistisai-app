@@ -21,6 +21,20 @@ class SubagentRegistryException implements Exception {
   String toString() => message;
 }
 
+/// Thrown when no admin service answered the endpoint probe (#1580). The
+/// app is expected to recover by clearing the error and rendering the
+/// "Admin Center unavailable" state; retrying only after the user changes
+/// the Hermes URL or restarts the admin service.
+class SubagentRegistryUnavailableException extends SubagentRegistryException {
+  SubagentRegistryUnavailableException(super.message, {required this.reason});
+
+  /// Reason recorded by the admin endpoint resolver on its last probe.
+  final String reason;
+
+  @override
+  String toString() => '$message (reason: $reason)';
+}
+
 class SubagentRegistryService {
   final String _apiBaseUrl;
   final http.Client _client;
@@ -29,12 +43,24 @@ class SubagentRegistryService {
 
   /// [_accessToken] supplies the signed-in user's bearer token. The registry
   /// routes require it; without one every call is rejected with 401.
+  ///
+  /// When no admin endpoint has been resolved ([AppConfig.isAdminEndpointAvailable]
+  /// is false and [apiBaseUrl] is null) the service starts in an
+  /// "unavailable" state: every call throws
+  /// [SubagentRegistryUnavailableException] without touching the network
+  /// (#1580). Pass an explicit [apiBaseUrl] to skip the cached probe.
   SubagentRegistryService({
     String? apiBaseUrl,
     http.Client? client,
     this._accessToken,
   })  : _apiBaseUrl = apiBaseUrl ?? AppConfig.adminServerUrl,
         _client = client ?? EgressGuard.live.wrapClient();
+
+  /// True when the cached admin endpoint probe reported no service.
+  /// Calls fail fast in this state — no connection-refused log line.
+  bool get isUnavailable =>
+      _apiBaseUrl == AppConfig.adminServerUrlFallbackDesktop &&
+      !AppConfig.isAdminEndpointAvailable;
 
   Future<Map<String, String>> _headers() async {
     final headers = {'Content-Type': 'application/json'};
@@ -50,12 +76,27 @@ class SubagentRegistryService {
     return headers;
   }
 
+  /// Raise a typed "unavailable" exception without making a network call
+  /// when the cached probe (#1580) reports no admin service. The exception
+  /// carries the resolver's reason so the UI can render a clean
+  /// "Admin Center unavailable" state instead of a noisy
+  /// `Error listing subagents: Connection refused` line on every start.
+  Never _throwIfUnavailable() {
+    throw SubagentRegistryUnavailableException(
+      'Admin service is not reachable; the subagent registry is offline',
+      reason: AppConfig.adminEndpointReason ??
+          'no admin service answered the endpoint probe',
+    );
+  }
+
   /// List all subagents (optionally filtered by status or agentId).
   ///
   /// Throws [SubagentRegistryException] when the API rejects the request or
   /// cannot be reached, so the screen can show why the list is empty.
   Future<List<Subagent>> listSubagents(
       {String? status, String? agentId}) async {
+    if (isUnavailable) _throwIfUnavailable();
+
     final queryParams = <String, String>{};
     if (status != null) queryParams['status'] = status;
     if (agentId != null) queryParams['agentId'] = agentId;

@@ -1087,6 +1087,30 @@ Future<void> setupAuthenticatedServices() async {
           '[ServiceLocator] Skipping provider discovery (force setup wizard mode)');
     }
 
+    // Probe the admin endpoint once (#1580). The result fills the cache
+    // that `SubagentRegistryService`, `ConnectionManagerService` and the
+    // Admin Center screen read from, so the first admin call already
+    // has the resolved URL — no fallback "connection refused" log line on
+    // a fresh start.
+    if (!kIsWeb) {
+      AppConfig.verboseLog(
+          '[ServiceLocator] Resolving admin endpoint...');
+      try {
+        final hermesResolution = await providerDiscoveryService
+            .hermesResolver
+            .resolve();
+        final admin = await AppConfig.resolveAdminEndpoint(
+          hermesUrl: hermesResolution.url,
+        );
+        AppConfig.verboseLog(
+            '[ServiceLocator] Admin endpoint resolved: '
+            '${admin.kind.name} on ${admin.url}');
+      } catch (e) {
+        AppConfig.verboseLog(
+            '[ServiceLocator] Admin endpoint resolution failed: $e');
+      }
+    }
+
     if (AppConfig.enableLegacyTunnelServices) {
       // Legacy tunnel configuration manager - disabled in the default runtime
       // path while Tailscale-first connectivity replaces it.

@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../config/app_config.dart';
 import '../../services/admin_center_service.dart';
 import '../../services/platform_adapter.dart';
 import '../../services/auth_service.dart';
@@ -355,7 +357,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
           ),
         ],
       ),
-      body: selectedItem.builder(),
+      body: _buildBodyWithUnavailableBanner(selectedItem.builder()),
       bottomNavigationBar: _buildBottomNavigation(context, visibleItems),
     );
   }
@@ -374,6 +376,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
             child: Column(
               children: [
                 _buildHeader(context, selectedItem),
+                _buildUnavailableBanner(context),
                 Expanded(child: selectedItem.builder()),
               ],
             ),
@@ -397,11 +400,82 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
             child: Column(
               children: [
                 _buildHeader(context, selectedItem),
+                _buildUnavailableBanner(context),
                 Expanded(child: selectedItem.builder()),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Wrap a body widget with the unavailable-state banner when the cached
+  /// admin endpoint probe (#1580) reports no admin service on this host.
+  /// Used by the mobile layout that cannot prepend a column without
+  /// reshaping the Scaffold's body slot.
+  Widget _buildBodyWithUnavailableBanner(Widget body) {
+    final banner = _buildUnavailableBannerRaw();
+    if (banner == null) return body;
+    return Column(
+      children: [banner, Expanded(child: body)],
+    );
+  }
+
+  /// Tablet/desktop wrapper: header is already rendered above this slot,
+  /// so just return the banner widget (or an empty SizedBox when no banner
+  /// is needed). Returning a non-null widget every time keeps the column's
+  /// child count stable.
+  Widget _buildUnavailableBanner(BuildContext context) {
+    final banner = _buildUnavailableBannerRaw();
+    return banner ?? const SizedBox.shrink();
+  }
+
+  /// Returns the unavailable-state banner when the cached admin endpoint
+  /// probe reported no service (#1580), or null when the endpoint is up.
+  /// The banner names the missing piece so an operator reading the screen
+  /// does not have to guess whether it is a missing package, a stopped
+  /// service or a wrong port.
+  Widget? _buildUnavailableBannerRaw() {
+    if (kIsWeb) return null;
+    if (AppConfig.isAdminEndpointAvailable) return null;
+    final reason = AppConfig.adminEndpointReason ??
+        'the admin service did not respond on the expected URL';
+    final url = AppConfig.adminServerUrlDesktop;
+    return Material(
+      color: const Color(0xFFFFF3CD),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.cloud_off, size: 20, color: Color(0xFF856404)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Admin service unavailable',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF856404),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'No admin service answered on $url.\n$reason.\n'
+                      'Tabs below will load data once the admin service is reachable.',
+                      style: const TextStyle(color: Color(0xFF856404)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

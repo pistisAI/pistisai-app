@@ -114,9 +114,32 @@ class ConnectionManagerService extends ChangeNotifier {
   String? _gatewayToken;
   String? get gatewayToken => _gatewayToken;
 
+  /// True when no admin service is reachable on this host (#1580). When
+  /// false, [loadGatewayToken] skips the network call instead of logging a
+  /// `Failed to load gateway token: Connection refused` warning on every
+  /// start.
+  bool get isGatewayTokenSourceUnavailable => !AppConfig.isAdminEndpointAvailable;
+
+  /// Read the gateway token from the resolved admin endpoint (#1580).
+  ///
+  /// The URL is whatever [AppConfig.adminServerUrlDesktop] resolved to at
+  /// startup — loopback 8080 when the legacy single-process deployment is
+  /// running, otherwise the Hermes URL the app already discovered. When no
+  /// admin service answered the resolver, this method is a no-op and
+  /// leaves `_gatewayToken` null so the UI can render the unavailable
+  /// state instead of a noisy error log.
   Future<void> loadGatewayToken() async {
+    if (isGatewayTokenSourceUnavailable) {
+      _log.info(
+        'Skipping gateway-token load: no admin service reachable on '
+        '${AppConfig.adminServerUrlDesktop} '
+        '(${AppConfig.adminEndpointReason ?? "no probe result yet"})',
+      );
+      return;
+    }
     try {
-      final url = Uri.parse('http://127.0.0.1:8080/api/gateway/token');
+      final url =
+          Uri.parse('${AppConfig.adminServerUrlDesktop}/api/gateway/token');
       EgressGuard.live.ensureAllowed(url);
       final client = HttpClient();
       final request = await client.getUrl(url);
