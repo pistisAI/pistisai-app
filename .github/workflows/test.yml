@@ -15,6 +15,12 @@ on:
   # reports them, so it can never merge. The change detection below already
   # runs the suites when no known path matches, which covers docs-only changes.
   pull_request:
+  # Manual trigger so a maintainer can run the brand-naming check on demand
+  # without pushing to main (#1596 acceptance: workflow_dispatch). The `gate`
+  # step falls through to the "Uncovered paths; running Flutter and backend
+  # suites" branch on dispatch, so the brand_naming_check_linux job runs even
+  # when no path filter matches the dispatch ref.
+  workflow_dispatch:
 
 concurrency:
   group: ci-test-${{ github.ref }}
