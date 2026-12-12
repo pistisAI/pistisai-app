@@ -28,12 +28,15 @@ SHA_RE = re.compile(r"\b[0-9a-f]{7,40}\b", re.IGNORECASE)
 # comment that only quotes those was previously counted as no evidence at all
 # (#1483), and an issue that had one had to be re-commented to satisfy the
 # checker (#1478). Each pattern requires the arguments that make it a command,
-# so a file name mentioned in prose is still not evidence.
+# so a file name mentioned in prose is still not evidence. The `tool/` branch
+# and `git diff` head were added after #1592 and #1593 closed with prose
+# mentioning `bash tool/brand.sh` and `git diff --exit-code`; the regex did
+# not read either as "what ran" (#1607).
 COMMAND_RE = re.compile(
     r"(flutter\s+(analyze|test|build)|npm\s+(test|run)|pytest|dart\s+(run|test)|"
-    r"bash\s+scripts/|python3?\s+(scripts/|\S+\.py)|"
+    r"bash\s+(scripts|tool)/|python3?\s+(scripts/|\S+\.py)|"
     r"gh\s+(pr|run|api|issue|release|secret|label|workflow)\s|"
-    r"git\s+(grep|show|ls-tree|log|rev-parse|describe)\s|unzip\s|"
+    r"git\s+(grep|show|ls-tree|log|rev-parse|describe|diff)\s|unzip\s|"
     r"curl\s|node\s|docker\s+(run|exec)\s)",
     re.IGNORECASE,
 )
@@ -43,11 +46,15 @@ COMMAND_RE = re.compile(
 # as missing evidence (#1534 flagged by the daily check in #1545).
 ACTION_RUN_RE = re.compile(r"actions/runs/\d+", re.IGNORECASE)
 # A result stated plainly. An exit status is a result whether or not the word
-# "code" is spelled out — the repo's own closing comments say `exit 0`.
+# "code" is spelled out — the repo's own closing comments say `exit 0`. The
+# `remains` head was added after #1592 closed with the proof line "No literal
+# `pistisai.png` remains"; the previous regex had no verb for "this file is
+# gone", and the comment was reported as missing evidence until a later
+# re-comment quoted `flutter test` (#1607).
 RESULT_RE = re.compile(
     r"(passed|passing|succeeded|success|failed|failing|verified|all green|"
     r"\bpass\b|\b0 non-green|missing evidence:\s*0|"
-    r"exit\s*(code\s*)?[=:]?\s*0)",
+    r"exit\s*(code\s*)?[=:]?\s*0|\bremains?\b)",
     re.IGNORECASE,
 )
 # A closure that is not a completion: a duplicate, a superseded item or a
@@ -275,6 +282,41 @@ SELF_TEST_CASES = [
     ("Closed; the fix is in `718915de` and it works after deployment.", False),
     # A command-shaped word in prose is not evidence of a command.
     ("The backup service dies with `spawn pg_dump ENOENT` — fixed in `ed1fe6c9`.", False),
+    # The brand-bake regression in #1593 closed with `bash tool/brand.sh` and
+    # `git diff --exit-code` in the transcript; the old regex read neither as
+    # "what ran" (#1607).
+    (
+        "Auto-closed by the merge keyword on #1595; this is the acceptance line "
+        "the closure lacked, run on `origin/main` `e69b8460` in a clean detached "
+        "worktree:\n\n"
+        "```\n"
+        "$ bash tool/brand.sh example   # Baked brand example (Example). exit 0\n"
+        "$ bash tool/brand.sh pistisai  # Baked brand pistisai (Pistisai). exit 0\n"
+        "$ git diff --exit-code -- web lib linux windows macos android scripts brand\n"
+        "$ echo $?\n"
+        "0\n"
+        "```",
+        True,
+    ),
+    # The AppImage icon-rename close in #1592 closed with the prose proof line
+    # "No literal `pistisai.png` remains"; the old regex had no verb for "the
+    # file is gone", so the daily check reported it as missing evidence until a
+    # later re-comment quoted `flutter test` (#1607). The fenced block is the
+    # verbatim first comment from #1592 — line numbers and BRAND_BINARY_NAME
+    # reflect the state at that close, not the current tree.
+    (
+        "Auto-closed by the merge keyword on #1594; this is the evidence line the "
+        "closure lacked, read on `origin/main` `e69b8460` after "
+        "`bash tool/brand.sh example`:\n\n"
+        "```\n"
+        "linux/CMakeLists.txt:154-176  install(... RENAME \"${BRAND_BINARY_NAME}.png\")   # all five sizes\n"
+        "linux/runner/my_application.cc:62  \"/usr/share/pixmaps/\" BRAND_BINARY_NAME \".png\"\n"
+        "linux/runner/my_application.cc:63  \"/usr/share/icons/hicolor/128x128/apps/\" BRAND_BINARY_NAME \".png\"\n"
+        "```\n\n"
+        "No literal `pistisai.png` remains in either file, so a branded build "
+        "installs `example.png` and the runner looks up the same name.",
+        True,
+    ),
 ]
 
 
