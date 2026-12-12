@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:markdown/markdown.dart' as md;
+
 import 'package:pistisai/brand/brand_config.dart';
 
 /// Rewrite baked brand outputs under [root].
@@ -24,13 +26,19 @@ void writeBrand(String root, BrandConfig brand) {
   _patch('$root/web/manifest.json', (source) => applyManifest(source, brand));
   _patch(
     '$root/web/privacy.html',
-    (_) =>
-        renderTemplate(_read('$root/tool/brand/templates/privacy.html'), brand),
+    (_) => renderLegalPage(
+      root,
+      kind: LegalPageKind.privacy,
+      brand: brand,
+    ),
   );
   _patch(
     '$root/web/terms.html',
-    (_) =>
-        renderTemplate(_read('$root/tool/brand/templates/terms.html'), brand),
+    (_) => renderLegalPage(
+      root,
+      kind: LegalPageKind.terms,
+      brand: brand,
+    ),
   );
   _patch(
     '$root/web/install.sh',
@@ -200,6 +208,114 @@ String renderTemplate(String template, BrandConfig brand) {
     rendered = rendered.replaceAll('{{${entry.key}}}', entry.value);
   }
   return rendered;
+}
+
+/// Which legal page is being baked.
+enum LegalPageKind { privacy, terms }
+
+extension on LegalPageKind {
+  String get shellFile => switch (this) {
+        LegalPageKind.privacy => 'tool/brand/templates/privacy.html',
+        LegalPageKind.terms => 'tool/brand/templates/terms.html',
+      };
+
+  String get fallbackFile => switch (this) {
+        LegalPageKind.privacy => 'tool/brand/templates/privacy_en.html',
+        LegalPageKind.terms => 'tool/brand/templates/terms_en.html',
+      };
+
+  String get bodyToken => switch (this) {
+        LegalPageKind.privacy => 'privacy_body',
+        LegalPageKind.terms => 'terms_body',
+      };
+}
+
+/// Render a legal page (`privacy.html` or `terms.html`) for the given brand.
+///
+/// The shell template lives in `tool/brand/templates/<kind>.html` and has a
+/// `{{body_token}}` placeholder plus a `{{html_lang}}` attribute token. The
+/// body content comes from [BrandConfig.privacyBody] / [BrandConfig.termsBody]
+/// when supplied (rendered from Markdown), or from the upstream English
+/// fallback file `tool/brand/templates/<kind>_en.html` so the upstream
+/// Pistisai build is unchanged.
+String renderLegalPage(
+  String root, {
+  required LegalPageKind kind,
+  required BrandConfig brand,
+}) {
+  final shell = File('$root/${kind.shellFile}').readAsStringSync();
+  final bodyHtml = _renderLegalBody(
+    root,
+    kind: kind,
+    brand: brand,
+  );
+  final htmlLang = brand.defaultLocale.isEmpty ? 'en' : brand.defaultLocale;
+  return renderTemplate(shell, brand)
+      .replaceAll('{{${kind.bodyToken}}}', bodyHtml)
+      .replaceFirst('{{html_lang}}', htmlLang);
+}
+
+String _renderLegalBody(
+  String root, {
+  required LegalPageKind kind,
+  required BrandConfig brand,
+}) {
+  final markdown = switch (kind) {
+    LegalPageKind.privacy => brand.privacyBody,
+    LegalPageKind.terms => brand.termsBody,
+  };
+  if (markdown.trim().isNotEmpty) {
+    // Substitute brand tokens first so a body line like
+    // "{{product_name}} est un compagnon" renders to the brand name.
+    final interpolated = renderTemplate(markdown, brand);
+    final rendered = md.markdownToHtml(
+      interpolated,
+      extensionSet: md.ExtensionSet.gitHubWeb,
+    );
+    return _trimTrailingBlankLines(rendered);
+  }
+  final fallbackPath = '$root/${kind.fallbackFile}';
+  final fallback = File(fallbackPath).readAsStringSync();
+  return _trimTrailingBlankLines(renderTemplate(fallback, brand));
+}
+
+String _trimTrailingBlankLines(String s) {
+  var end = s.length;
+  while (end > 0 && (s.codeUnitAt(end - 1) == 0x0A || s.codeUnitAt(end - 1) == 0x20)) {
+    end--;
+  }
+  // Strip — do not keep — the trailing newline so the surrounding slot can
+  // sit on its own line without doubling blank lines around the footer.
+  return s.substring(0, end);
+}
+
+/// Warnings to surface when [brand] locks a non-English locale but supplies
+/// no Markdown body for one or both legal pages. The bake prints these so
+/// the gap is visible: a French build that ships English legal pages is a
+/// legal-text problem, not a cosmetic one.
+///
+/// Returns an empty list when no warning applies.
+List<String> checkLegalBodyWarnings(BrandConfig brand) {
+  if (!brand.lockLocale) return const [];
+  final locale = brand.defaultLocale.trim().toLowerCase();
+  if (locale.isEmpty || locale == 'en') return const [];
+
+  final warnings = <String>[];
+  if (brand.privacyBody.trim().isEmpty) {
+    warnings.add(
+      'Brand "${brand.id}" locks locale "$locale" but supplies no '
+      '`privacy_body`. web/privacy.html will fall back to the upstream '
+      'English template.',
+    );
+  }
+  if (brand.termsBody.trim().isEmpty) {
+    warnings.add(
+      'Brand "${brand.id}" locks locale "$locale" but supplies no '
+      '`terms_body`. web/terms.html will fall back to the upstream '
+      'English template.',
+    );
+  }
+  return warnings;
 }
 
 String applyWebIndex(String source, BrandConfig brand) {

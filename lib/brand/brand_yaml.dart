@@ -135,6 +135,8 @@ BrandConfig parseBrandYaml(String source) {
     appstreamSummary: req('appstream_summary'),
     appstreamDescription: req('appstream_description'),
     developerName: req('developer_name'),
+    privacyBody: scalars['privacy_body'] ?? '',
+    termsBody: scalars['terms_body'] ?? '',
   );
 }
 

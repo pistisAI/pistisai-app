@@ -71,6 +71,13 @@ Future<void> main(List<String> args) async {
     stdout.writeln('Licence accepted: ${result.displayStatus}');
   }
 
+  // Warn — not fail — when a locked non-English brand ships the upstream
+  // English legal pages. The legal text on the public web surface is in the
+  // wrong language and silence is what made the gap invisible.
+  for (final message in checkLegalBodyWarnings(brand)) {
+    stderr.writeln('warning: $message');
+  }
+
   writeBrand(root, brand);
 
   // The legal templates are English prose. A brand that locks another locale
