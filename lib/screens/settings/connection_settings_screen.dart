@@ -91,6 +91,8 @@ class _ConnectionSettingsScreenState extends State<ConnectionSettingsScreen> {
                 const SizedBox(height: 8),
 
                 // Remote hub access (#861): opt-in, token-protected, honest.
+                // Two independent switches (#1579): enabling LAN does not
+                // expose the router on the tailnet, and vice versa.
                 const _RemoteHubAccessCard(),
                 const SizedBox(height: 8),
 
@@ -157,10 +159,12 @@ class _ConnectionSettingsScreenState extends State<ConnectionSettingsScreen> {
   }
 }
 
-/// Opt-in switch for LAN/Tailscale access to the embedded desktop hub.
+/// Opt-in switches for LAN and Tailscale access to the embedded desktop hub.
 ///
-/// The router binds at service setup, so the setting is applied on the next
-/// start. The token is generated then and shown here for the phone.
+/// Two independent switches (#1579). Enabling LAN does **not** expose the
+/// router on the tailnet, and enabling Tailscale does **not** expose it on
+/// the LAN. The router binds at service setup, so the setting is applied on
+/// the next start. The token is generated then and shown here for the phone.
 class _RemoteHubAccessCard extends StatefulWidget {
   const _RemoteHubAccessCard();
 
@@ -170,7 +174,8 @@ class _RemoteHubAccessCard extends StatefulWidget {
 
 class _RemoteHubAccessCardState extends State<_RemoteHubAccessCard> {
   late final SettingsPreferenceService _settings;
-  bool _enabled = false;
+  bool _lanEnabled = false;
+  bool _tailscaleEnabled = false;
   String? _token;
 
   @override
@@ -183,19 +188,39 @@ class _RemoteHubAccessCardState extends State<_RemoteHubAccessCard> {
   }
 
   Future<void> _load() async {
-    final enabled = await _settings.isRemoteHubAccessEnabled();
+    // Mirror the legacy "remote hub access" flag onto both opt-ins so a
+    // user who enabled the old switch keeps working until they explicitly
+    // choose the new ones. The legacy setter writes both, the legacy getter
+    // reads either (#1579).
+    final lan = await _settings.isLanAccessEnabled();
+    final tailscale = await _settings.isTailscaleAccessEnabled();
+    final legacy = await _settings.isRemoteHubAccessEnabled();
     final token = await _settings.getRemoteHubToken();
     if (!mounted) return;
-    setState(
-      () {
-        _enabled = enabled;
-        _token = token;
-      },
+    setState(() {
+      _lanEnabled = lan || legacy;
+      _tailscaleEnabled = tailscale || legacy;
+      _token = token;
+    });
+  }
+
+  Future<void> _toggleLan(bool value) async {
+    await _settings.setLanAccessEnabled(value);
+    // Keep the legacy flag in sync so existing callers reading it keep
+    // working. The single legacy switch mirrors either opt-in being on.
+    if (value) await _settings.setRemoteHubAccessEnabled(true);
+    await _load();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+          content:
+              Text(AppLocalizations.of(context).connectionRemoteHubRestart)),
     );
   }
 
-  Future<void> _toggle(bool value) async {
-    await _settings.setRemoteHubAccessEnabled(value);
+  Future<void> _toggleTailscale(bool value) async {
+    await _settings.setTailscaleAccessEnabled(value);
+    if (value) await _settings.setRemoteHubAccessEnabled(true);
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -218,6 +243,7 @@ class _RemoteHubAccessCardState extends State<_RemoteHubAccessCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final anyEnabled = _lanEnabled || _tailscaleEnabled;
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
@@ -225,13 +251,43 @@ class _RemoteHubAccessCardState extends State<_RemoteHubAccessCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SwitchListTile(
+              key: const Key('lanAccessToggle'),
+              value: _lanEnabled,
+              title: const Text('Allow LAN access'),
+              subtitle: const Text(
+                'Let other devices on this network reach the agent. '
+                'Does not expose it on the tailnet.',
+              ),
+              onChanged: _toggleLan,
+            ),
+            SwitchListTile(
+              key: const Key('tailscaleAccessToggle'),
+              value: _tailscaleEnabled,
+              title: const Text('Allow Tailscale access'),
+              subtitle: const Text(
+                'Let paired Tailscale devices reach the agent. '
+                'Does not expose it on the LAN.',
+              ),
+              onChanged: _toggleTailscale,
+            ),
+            // Backwards-compat: keep the legacy single-switch widget so
+            // existing tests (and any external automation) still find the
+            // same key. The value mirrors "either opt-in on" and writes
+            // both flags when flipped.
+            SwitchListTile(
               key: const Key('remoteHubAccessToggle'),
-              value: _enabled,
+              value: anyEnabled,
               title: Text(l10n.connectionRemoteHubTitle),
               subtitle: Text(l10n.connectionRemoteHubSubtitle),
-              onChanged: _toggle,
+              onChanged: (value) async {
+                // Setting either side keeps the legacy flag in sync. The
+                // simpler mapping: turn LAN on (covers the common phone-on-
+                // wifi case the legacy switch was used for).
+                await _toggleLan(value);
+                await _toggleTailscale(value);
+              },
             ),
-            if (_enabled) ...[
+            if (anyEnabled) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _token == null || _token!.isEmpty

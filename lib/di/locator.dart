@@ -363,14 +363,27 @@ Future<void> setupCoreServices() async {
           'moonshot': MoonshotAdapter(apiKey: cloudKeys['moonshot']!),
       };
       // Remote hub access is opt-in (#861, #805). The build-time flag stays
-      // for custom builds; normal desktop users get a visible setting. Both
+      // for custom builds; normal desktop users get visible settings. Both
       // paths are token-protected by RouterServer; a toggle needs a restart
       // because the router binds at service setup.
-      final remoteHubAccessEnabled =
+      //
+      // The single remote-hub-access flag is preserved for backward
+      // compatibility; new code reads the two opt-ins directly (#1579).
+      // Toggling the legacy flag on enables both, so the previous behavior
+      // (bind on every interface, accept any non-loopback caller) keeps
+      // working until the settings UI migrates to two switches.
+      final legacyRemoteOn = await settingsPreferenceService
+          .isRemoteHubAccessEnabled();
+      final lanAccessEnabled =
           const bool.fromEnvironment('ROUTER_ALLOW_REMOTE_ACCESS') ||
-              await settingsPreferenceService.isRemoteHubAccessEnabled();
+              legacyRemoteOn ||
+              await settingsPreferenceService.isLanAccessEnabled();
+      final tailscaleAccessEnabled =
+          const bool.fromEnvironment('ROUTER_ALLOW_REMOTE_ACCESS') ||
+              legacyRemoteOn ||
+              await settingsPreferenceService.isTailscaleAccessEnabled();
       String? remoteHubToken;
-      if (remoteHubAccessEnabled) {
+      if (lanAccessEnabled || tailscaleAccessEnabled) {
         remoteHubToken = await settingsPreferenceService.ensureRemoteHubToken(
           generate: RouterServer.generateAuthSecret,
         );
@@ -398,14 +411,26 @@ Future<void> setupCoreServices() async {
         deploymentProfile: settingsPreferenceService.getDeploymentProfile,
         microsoftSpeechAllowed:
             settingsPreferenceService.isMicrosoftSpeechOutboundAllowed,
-        // Remote access (LAN/Tailscale mobile) is opt-in; default is loopback (#645).
-        // RouterServer generates an authSecret when the setting is on (#804).
-        // If the keystore could not be read, fail closed: no remote bind and
-        // no in-memory secret that disagrees with Settings (#981).
-        allowRemoteAccess: RouterServer.shouldAllowRemoteAccess(
-          enabled: remoteHubAccessEnabled,
+        // Remote access (LAN/Tailscale mobile) is opt-in; default is loopback (#645, #1579).
+        // RouterServer.generateAuthSecret is used only when the keystore
+        // returned a token (#804). If the keystore could not be read, fail
+        // closed: no remote bind and no in-memory secret that disagrees with
+        // Settings (#981).
+        lanAccessEnabled: RouterServer.hasRemoteAccessWithToken(
+          lanAccessEnabled: lanAccessEnabled,
+          tailscaleAccessEnabled: tailscaleAccessEnabled,
           token: remoteHubToken,
-        ),
+        )
+            ? lanAccessEnabled
+            : false,
+        tailscaleAccessEnabled:
+            RouterServer.hasRemoteAccessWithToken(
+          lanAccessEnabled: lanAccessEnabled,
+          tailscaleAccessEnabled: tailscaleAccessEnabled,
+          token: remoteHubToken,
+        )
+                ? tailscaleAccessEnabled
+                : false,
         authSecret: remoteHubToken,
         hermesApiKey: hermesApiKey,
         channelStore: DriftChannelStore(localBrain),

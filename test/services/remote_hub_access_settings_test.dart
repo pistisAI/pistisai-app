@@ -110,6 +110,76 @@ void main() {
       expect(vault.writes, isEmpty);
     });
   });
+
+  group('LAN / Tailscale opt-ins (#1579)', () {
+    test('LAN opt-in persists independently of the legacy flag', () async {
+      final settings = SettingsPreferenceService(secureVault: _MemoryVault());
+      expect(await settings.isLanAccessEnabled(), isFalse);
+
+      await settings.setLanAccessEnabled(true);
+      expect(await settings.isLanAccessEnabled(), isTrue);
+      expect(await settings.isTailscaleAccessEnabled(), isFalse);
+      // Legacy flag untouched — the new opt-in does not flip it.
+      expect(await settings.isRemoteHubAccessEnabled(), isFalse);
+
+      await settings.setLanAccessEnabled(false);
+      expect(await settings.isLanAccessEnabled(), isFalse);
+    });
+
+    test('Tailscale opt-in persists independently of the legacy flag',
+        () async {
+      final settings = SettingsPreferenceService(secureVault: _MemoryVault());
+      expect(await settings.isTailscaleAccessEnabled(), isFalse);
+
+      await settings.setTailscaleAccessEnabled(true);
+      expect(await settings.isTailscaleAccessEnabled(), isTrue);
+      expect(await settings.isLanAccessEnabled(), isFalse);
+      expect(await settings.isRemoteHubAccessEnabled(), isFalse);
+
+      await settings.setTailscaleAccessEnabled(false);
+      expect(await settings.isTailscaleAccessEnabled(), isFalse);
+    });
+
+    test('hasRemoteAccessWithToken requires a token for any opt-in (#1579)',
+        () {
+      expect(
+        RouterServer.hasRemoteAccessWithToken(
+          lanAccessEnabled: true,
+          tailscaleAccessEnabled: false,
+          token: null,
+        ),
+        isFalse,
+        reason: 'no token → no remote access even when LAN is on',
+      );
+      expect(
+        RouterServer.hasRemoteAccessWithToken(
+          lanAccessEnabled: false,
+          tailscaleAccessEnabled: true,
+          token: '',
+        ),
+        isFalse,
+        reason: 'empty token → no remote access even when Tailscale is on',
+      );
+      expect(
+        RouterServer.hasRemoteAccessWithToken(
+          lanAccessEnabled: true,
+          tailscaleAccessEnabled: true,
+          token: 'stored-token',
+        ),
+        isTrue,
+        reason: 'a stored token plus an opt-in enables the bind',
+      );
+      expect(
+        RouterServer.hasRemoteAccessWithToken(
+          lanAccessEnabled: false,
+          tailscaleAccessEnabled: false,
+          token: 'stored-token',
+        ),
+        isFalse,
+        reason: 'no opt-in → no remote access even with a token',
+      );
+    });
+  });
 }
 
 class _ThrowingReadVault implements LocalBrainKeyVault {
