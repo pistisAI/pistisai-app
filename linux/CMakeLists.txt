@@ -153,25 +153,25 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/app.pistisai.desktop"
 # Install icons to standard icon theme locations
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/icons/pistisai-16.png"
   DESTINATION "share/icons/hicolor/16x16/apps"
-  RENAME "pistisai.png"
+  RENAME "${BRAND_BINARY_NAME}.png"
   COMPONENT Runtime)
 
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/icons/pistisai-32.png"
   DESTINATION "share/icons/hicolor/32x32/apps"
-  RENAME "pistisai.png"
+  RENAME "${BRAND_BINARY_NAME}.png"
   COMPONENT Runtime)
 
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/icons/pistisai-48.png"
   DESTINATION "share/icons/hicolor/48x48/apps"
-  RENAME "pistisai.png"
+  RENAME "${BRAND_BINARY_NAME}.png"
   COMPONENT Runtime)
 
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/icons/pistisai-64.png"
   DESTINATION "share/icons/hicolor/64x64/apps"
-  RENAME "pistisai.png"
+  RENAME "${BRAND_BINARY_NAME}.png"
   COMPONENT Runtime)
 
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/icons/pistisai-128.png"
   DESTINATION "share/icons/hicolor/128x128/apps"
-  RENAME "pistisai.png"
+  RENAME "${BRAND_BINARY_NAME}.png"
   COMPONENT Runtime)

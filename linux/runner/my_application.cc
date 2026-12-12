@@ -59,8 +59,8 @@ static void my_application_activate(GApplication* application) {
   const char* icon_paths[] = {
     "data/flutter_assets/assets/images/app_icon.png",
     "assets/images/app_icon.png",
-    "/usr/share/pixmaps/pistisai.png",
-    "/usr/share/icons/hicolor/128x128/apps/pistisai.png",
+    "/usr/share/pixmaps/" BRAND_BINARY_NAME ".png",
+    "/usr/share/icons/hicolor/128x128/apps/" BRAND_BINARY_NAME ".png",
     nullptr
   };
 
