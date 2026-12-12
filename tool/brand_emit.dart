@@ -200,6 +200,7 @@ String renderLinuxConfig(BrandConfig brand) {
 set(BRAND_BINARY_NAME "${brand.executableName}")
 set(BRAND_APPLICATION_ID "${brand.linuxApplicationId}")
 set(BRAND_DESKTOP_FILE_NAME "${brand.executableName}.desktop")
+set(BRAND_ICON_NAME "${brand.executableName}")
 set(BRAND_PRODUCT_NAME "${brand.productName}")
 set(BRAND_ARTIFACT_PREFIX "${brand.artifactPrefix}")
 ''';
