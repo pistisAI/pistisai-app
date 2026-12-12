@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:pistisai/brand/brand_licence.dart';
+import 'package:pistisai/brand/brand_locale_rules.dart';
 import 'package:pistisai/brand/brand_yaml.dart';
 
 import 'brand_emit.dart';
@@ -59,7 +60,9 @@ Future<void> main(List<String> args) async {
       requestedBrand: id,
     );
     if (!result.isActive) {
-      stderr.writeln('Licence rejected for brand "$id": ${result.displayStatus}');
+      stderr.writeln(
+        'Licence rejected for brand "$id": ${result.displayStatus}',
+      );
       if (result.detail != null) {
         stderr.writeln('  ${result.detail}');
       }
@@ -69,6 +72,19 @@ Future<void> main(List<String> args) async {
   }
 
   writeBrand(root, brand);
+
+  // The legal templates are English prose. A brand that locks another locale
+  // still publishes them in English; say so at bake time instead of letting the
+  // build ship a French interface with English privacy and terms.
+  final legalWarning = legalLocaleWarning(
+    brandId: brand.id,
+    defaultLocale: brand.defaultLocale,
+    lockLocale: brand.lockLocale,
+  );
+  if (legalWarning != null) {
+    stderr.writeln('Warning: $legalWarning');
+  }
+
   stdout.writeln('Baked brand ${brand.id} (${brand.productName}).');
   stdout.writeln(
     'Build with: flutter build <target> --dart-define=BRAND=${brand.id}',
