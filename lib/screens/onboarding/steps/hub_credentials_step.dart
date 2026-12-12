@@ -31,7 +31,8 @@ class HubCredentialsStep extends StatefulWidget {
 
 class _HubCredentialsStepState extends State<HubCredentialsStep> {
   late final SettingsPreferenceService _settings;
-  bool _enabled = false;
+  bool _lanEnabled = false;
+  bool _tailscaleEnabled = false;
   String? _token;
   String? _magicDns;
 
@@ -46,16 +47,31 @@ class _HubCredentialsStepState extends State<HubCredentialsStep> {
   }
 
   Future<void> _load() async {
-    var enabled = await _settings.isRemoteHubAccessEnabled();
-    // The hub role exists so another device can join; a hub whose remote port
-    // was never opened leaves that device with nothing to reach. Default it on
-    // when no choice has been made yet — the switch below stays the opt-out.
-    if (await _settings.remoteHubAccessPreference() == null) {
+    var lan = await _settings.isLanAccessEnabled();
+    var tailscale = await _settings.isTailscaleAccessEnabled();
+    final legacyEnabled = await _settings.isRemoteHubAccessEnabled();
+    // The hub role exists so another device can join; a hub whose remote
+    // port was never opened leaves that device with nothing to reach.
+    // Default BOTH opt-ins on when no choice has been made yet — the
+    // switches below stay the opt-out (#1579).
+    final legacyPreference = await _settings.remoteHubAccessPreference();
+    if (legacyPreference == null && !lan && !tailscale) {
+      await _settings.setLanAccessEnabled(true);
+      await _settings.setTailscaleAccessEnabled(true);
+      // Keep the legacy flag in sync so existing callers reading the old
+      // setting keep working.
       await _settings.setRemoteHubAccessEnabled(true);
-      enabled = true;
+      lan = true;
+      tailscale = true;
+    } else {
+      // Existing legacy flag mirrors both opt-ins on; honour that for users
+      // who set the old switch.
+      lan = lan || legacyEnabled;
+      tailscale = tailscale || legacyEnabled;
     }
     var token = await _settings.getRemoteHubToken();
-    if (enabled && (token == null || token.isEmpty)) {
+    final anyEnabled = lan || tailscale;
+    if (anyEnabled && (token == null || token.isEmpty)) {
       token = await _settings.ensureRemoteHubToken(
         generate: RouterServer.generateAuthSecret,
       );
@@ -69,7 +85,8 @@ class _HubCredentialsStepState extends State<HubCredentialsStep> {
     }
     if (!mounted) return;
     setState(() {
-      _enabled = enabled;
+      _lanEnabled = lan;
+      _tailscaleEnabled = tailscale;
       _token = token;
       _magicDns = dns;
     });
@@ -77,8 +94,18 @@ class _HubCredentialsStepState extends State<HubCredentialsStep> {
 
   Future<String?> _defaultMagicDns() => detectLocalMagicDnsName();
 
-  Future<void> _toggle(bool value) async {
-    await _settings.setRemoteHubAccessEnabled(value);
+  Future<void> _toggleLan(bool value) async {
+    await _settings.setLanAccessEnabled(value);
+    if (value) {
+      await _settings.ensureRemoteHubToken(
+        generate: RouterServer.generateAuthSecret,
+      );
+    }
+    await _load();
+  }
+
+  Future<void> _toggleTailscale(bool value) async {
+    await _settings.setTailscaleAccessEnabled(value);
     if (value) {
       await _settings.ensureRemoteHubToken(
         generate: RouterServer.generateAuthSecret,
@@ -99,6 +126,7 @@ class _HubCredentialsStepState extends State<HubCredentialsStep> {
 
   @override
   Widget build(BuildContext context) {
+    final anyEnabled = _lanEnabled || _tailscaleEnabled;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -127,13 +155,45 @@ class _HubCredentialsStepState extends State<HubCredentialsStep> {
           ),
           const SizedBox(height: 24),
           SwitchListTile(
+            key: const Key('lanAccessToggle'),
+            value: _lanEnabled,
+            title: const Text('Allow LAN access'),
+            subtitle: const Text(
+              'Let other devices on this network reach the hub. '
+              'Does not expose it on the tailnet.',
+            ),
+            onChanged: _toggleLan,
+          ),
+          SwitchListTile(
+            key: const Key('tailscaleAccessToggle'),
+            value: _tailscaleEnabled,
+            title: const Text('Allow Tailscale access'),
+            subtitle: const Text(
+              'Let paired Tailscale devices reach the hub. '
+              'Does not expose it on the LAN.',
+            ),
+            onChanged: _toggleTailscale,
+          ),
+          // Backwards-compat: keep the legacy single switch working.
+          // Its value mirrors "either opt-in on"; flipping it sets both.
+          SwitchListTile(
             key: const Key('hubRemoteAccessToggle'),
-            value: _enabled,
+            value: anyEnabled,
             title: Text(BrandCopy.remoteHubAccessTitle),
             subtitle: Text(BrandCopy.remoteHubAccessSubtitle),
-            onChanged: _toggle,
+            onChanged: (value) async {
+              await _settings.setRemoteHubAccessEnabled(value);
+              await _settings.setLanAccessEnabled(value);
+              await _settings.setTailscaleAccessEnabled(value);
+              if (value) {
+                await _settings.ensureRemoteHubToken(
+                  generate: RouterServer.generateAuthSecret,
+                );
+              }
+              await _load();
+            },
           ),
-          if (_enabled) ...[
+          if (anyEnabled) ...[
             const SizedBox(height: 8),
             _CredentialBlock(
               label: BrandCopy.hubCredentialsDnsLabel,

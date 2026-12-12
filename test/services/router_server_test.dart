@@ -162,6 +162,108 @@ void main() {
         expect(server.boundAddressForTest, InternetAddress.loopbackIPv4);
       });
 
+      // (#1579) Strengthen the default-bind test: prove the socket is not
+      // listening on a non-loopback interface, so a device on the LAN or
+      // tailnet cannot reach the router when neither opt-in is on.
+      test('default bind is loopback and not reachable from a LAN IP (#1579)',
+          () async {
+        final port = await _availableLoopbackPort();
+        final server = _buildRouter(port: port);
+        addTearDown(server.stop);
+        await server.start();
+
+        // The bound address must be the loopback address (not anyIPv4).
+        final bound = server.boundAddressForTest;
+        expect(bound, isNotNull);
+        expect(bound!.isLoopback, isTrue);
+        expect(bound, InternetAddress.loopbackIPv4);
+
+        // Find a non-loopback IPv4 on this machine and confirm the router
+        // does not accept a connection on that interface. The test skips
+        // rather than fails when the box has no LAN IP (e.g. some CI), so
+        // the suite keeps working in containers.
+        final interfaces = await NetworkInterface.list(
+          type: InternetAddressType.IPv4,
+          includeLoopback: false,
+          includeLinkLocal: false,
+        );
+        final lan = interfaces
+            .expand((i) => i.addresses)
+            .where((a) => !a.isLoopback && !a.isLinkLocal)
+            .firstOrNull;
+        if (lan == null) {
+          // No LAN interface to verify against; the loopback-only assertion
+          // above is the part the requirement cares about.
+          return;
+        }
+        final result = await Socket.connect(lan, port,
+                timeout: const Duration(seconds: 2))
+            .then<dynamic>((socket) {
+          socket.destroy();
+          return 'connected';
+        }).onError((error, stack) => error.runtimeType.toString());
+        expect(result, isNot('connected'),
+            reason:
+                'router must not be listening on $lan when LAN access is off');
+      });
+
+      // (#1579) Token guard: refuse to bind to a non-loopback address when
+      // no authSecret is configured. The error names the setting so the
+      // failure is actionable.
+      test('non-loopback bind without a token is refused with a named error '
+          'message (#1579)', () async {
+        final port = await _availableLoopbackPort();
+        // LAN enabled but no token: must refuse to start.
+        final lanOnly = RouterServer(
+          port: port,
+          rateLimitManager: _TestRateLimitManager(),
+          providers: {'zhipu': _EchoProvider()},
+          lanAccessEnabled: true,
+        );
+        Object? caught;
+        try {
+          await lanOnly.start();
+        } catch (e) {
+          caught = e;
+        }
+        expect(caught, isA<RouterBindRequiresTokenException>(),
+            reason: 'LAN-only bind without a token must throw');
+        final message = caught.toString();
+        expect(message, contains('token'),
+            reason: 'error must name the missing token requirement');
+        expect(message, contains('Remote hub access'),
+            reason: 'error must name the setting that gates the bind');
+        expect(lanOnly.isRunning, isFalse);
+
+        // Tailscale-only without a token: same guard, same error shape.
+        final tailscaleOnly = RouterServer(
+          port: port,
+          rateLimitManager: _TestRateLimitManager(),
+          providers: {'zhipu': _EchoProvider()},
+          tailscaleAccessEnabled: true,
+        );
+        caught = null;
+        try {
+          await tailscaleOnly.start();
+        } catch (e) {
+          caught = e;
+        }
+        expect(caught, isA<RouterBindRequiresTokenException>(),
+            reason: 'Tailscale-only bind without a token must throw');
+
+        // Loopback-only without a token: still allowed. The guard only
+        // kicks in for non-loopback binds.
+        final loopbackOnly = RouterServer(
+          port: port,
+          rateLimitManager: _TestRateLimitManager(),
+          providers: {'zhipu': _EchoProvider()},
+        );
+        addTearDown(loopbackOnly.stop);
+        await loopbackOnly.start();
+        expect(loopbackOnly.boundAddressForTest,
+            InternetAddress.loopbackIPv4);
+      });
+
       test('binds all interfaces only when remote access is enabled', () async {
         final port = await _availableLoopbackPort();
         final server = RouterServer(
@@ -169,27 +271,37 @@ void main() {
           rateLimitManager: _TestRateLimitManager(),
           providers: {'zhipu': _EchoProvider()},
           authSecret: 'router-secret',
-          allowRemoteAccess: true,
+          lanAccessEnabled: true,
         );
         addTearDown(server.stop);
         await server.start();
         expect(server.boundAddressForTest, InternetAddress.anyIPv4);
       });
 
-      test('generates authSecret when remote access is on without one (#804)',
-          () async {
+      test('refuses to start silently with a non-loopback bind and no token '
+          'instead of minting one in memory (#1579, replaces #804)', () async {
+        // The old behaviour (#804) was to auto-mint a token so the router
+        // could answer immediately. The new behaviour (#1579) is to refuse
+        // to start until the caller has configured a real token — otherwise
+        // Settings would display one value while the running router
+        // answered with a different one.
         final port = await _availableLoopbackPort();
-        final remoteServer = RouterServer(
+        final server = RouterServer(
           port: port,
           rateLimitManager: _TestRateLimitManager(),
           providers: {'zhipu': _EchoProvider()},
-          allowRemoteAccess: true,
+          lanAccessEnabled: true,
         );
-        addTearDown(remoteServer.stop);
-        expect(remoteServer.authSecret, isNotNull);
-        expect(remoteServer.authSecret, isNotEmpty);
-        await remoteServer.start();
-        expect(remoteServer.boundAddressForTest, InternetAddress.anyIPv4);
+        addTearDown(() async {
+          // No clean shutdown — start() refused.
+          await server.stop();
+        });
+        expect(server.authSecret, isNull);
+        await expectLater(
+          server.start(),
+          throwsA(isA<RouterBindRequiresTokenException>()),
+        );
+        expect(server.isRunning, isFalse);
       });
     });
 
@@ -210,6 +322,89 @@ void main() {
         expect(response.body, isNot(contains('/home/')));
         expect(response.body, isNot(contains('FormatException')));
         expect(response.body, isNot(contains('not-json')));
+      });
+    });
+
+    group('source-IP filter for LAN vs Tailscale (#1579)', () {
+      test('LAN-only admits a LAN source but refuses a Tailscale source',
+          () {
+        final lan = RouterServer.accessDecision(
+          path: '/v1/chat/completions',
+          fromLoopback: false,
+          remoteAddress: '192.168.1.42',
+          authorizationHeader: 'Bearer router-secret',
+          authSecret: 'router-secret',
+          host: 'hub.local:1337',
+          method: 'POST',
+          contentType: 'application/json',
+          lanAccessEnabled: true,
+        );
+        expect(lan, isNull,
+            reason: 'LAN source must reach the router when LAN is on');
+
+        final tailscale = RouterServer.accessDecision(
+          path: '/v1/chat/completions',
+          fromLoopback: false,
+          remoteAddress: '100.64.1.20',
+          authorizationHeader: 'Bearer router-secret',
+          authSecret: 'router-secret',
+          host: 'pc.tailnet.ts.net',
+          method: 'POST',
+          contentType: 'application/json',
+          lanAccessEnabled: true,
+        );
+        expect(tailscale, HttpStatus.forbidden,
+            reason: 'Tailscale source must be refused when only LAN is on');
+      });
+
+      test('Tailscale-only admits a Tailscale source but refuses a LAN source',
+          () {
+        final tailscale = RouterServer.accessDecision(
+          path: '/v1/chat/completions',
+          fromLoopback: false,
+          remoteAddress: '100.64.1.20',
+          authorizationHeader: 'Bearer router-secret',
+          authSecret: 'router-secret',
+          host: 'pc.tailnet.ts.net',
+          method: 'POST',
+          contentType: 'application/json',
+          tailscaleAccessEnabled: true,
+        );
+        expect(tailscale, isNull,
+            reason: 'Tailscale source must reach the router when '
+                'Tailscale is on');
+
+        final lan = RouterServer.accessDecision(
+          path: '/v1/chat/completions',
+          fromLoopback: false,
+          remoteAddress: '192.168.1.42',
+          authorizationHeader: 'Bearer router-secret',
+          authSecret: 'router-secret',
+          host: 'hub.local:1337',
+          method: 'POST',
+          contentType: 'application/json',
+          tailscaleAccessEnabled: true,
+        );
+        expect(lan, HttpStatus.forbidden,
+            reason: 'LAN source must be refused when only Tailscale is on');
+      });
+
+      test('both opt-ins admit any non-loopback caller', () {
+        for (final addr in ['192.168.1.42', '10.0.0.5', '100.64.7.8']) {
+          final d = RouterServer.accessDecision(
+            path: '/v1/chat/completions',
+            fromLoopback: false,
+            remoteAddress: addr,
+            authorizationHeader: 'Bearer router-secret',
+            authSecret: 'router-secret',
+            host: 'hub.local:1337',
+            method: 'POST',
+            contentType: 'application/json',
+            lanAccessEnabled: true,
+            tailscaleAccessEnabled: true,
+          );
+          expect(d, isNull, reason: addr);
+        }
       });
     });
 
