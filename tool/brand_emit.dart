@@ -58,6 +58,11 @@ void writeBrand(String root, BrandConfig brand) {
     repoRoot: root,
   );
   _patch(
+    '$root/linux/CMakeLists.txt',
+    (source) => applyLinuxCMake(source, brand),
+    repoRoot: root,
+  );
+  _patch(
     '$root/linux/app.pistisai.desktop',
     (source) => applyDesktopName(source, brand),
     repoRoot: root,
@@ -461,6 +466,18 @@ String applyManifest(String source, BrandConfig brand) {
   out = _replaceJsonString(out, 'background_color', brand.backgroundHex);
   out = _replaceJsonString(out, 'theme_color', brand.backgroundHex);
   return out;
+}
+
+/// Rewrite the literal `set(BINARY_NAME "...")` in `linux/CMakeLists.txt`.
+///
+/// The Flutter tool finds the Linux bundle executable by matching that
+/// literal and does not expand CMake variables, so it cannot reference
+/// `BRAND_BINARY_NAME`. Upstream `pistisai` leaves the file byte-identical.
+String applyLinuxCMake(String source, BrandConfig brand) {
+  return source.replaceFirst(
+    RegExp(r'^set\(BINARY_NAME ".*"\)$', multiLine: true),
+    'set(BINARY_NAME "${brand.executableName}")',
+  );
 }
 
 /// Rewrite the user-facing desktop entry fields so they follow the brand's
