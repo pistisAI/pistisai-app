@@ -282,6 +282,30 @@ void main() {
         contains('set(BRAND_DESKTOP_FILE_NAME "pistisai.desktop")'));
   });
 
+  // The Flutter tool finds the Linux executable by matching the literal
+  // `set(BINARY_NAME "...")` line in linux/CMakeLists.txt; it never expands
+  // CMake variables. A `${BRAND_BINARY_NAME}` reference there made
+  // `flutter test -d linux` try to launch the unexpanded path.
+  test('linux CMakeLists keeps a literal BINARY_NAME the Flutter tool can read',
+      () {
+    final cmake = File('linux/CMakeLists.txt').readAsStringSync();
+    final match = RegExp(r'set\(BINARY_NAME "(.*)"\)').firstMatch(cmake);
+    expect(match, isNotNull);
+    // The tool takes the first match, so exactly one such line may exist
+    // (a commented copy of it would be read instead).
+    expect(RegExp(r'set\(BINARY_NAME ').allMatches(cmake).length, 1);
+    expect(match!.group(1), isNot(contains(r'$')));
+    expect(match.group(1), pistisai.executableName);
+  });
+
+  test('applyLinuxCMake rewrites the literal BINARY_NAME for a brand', () {
+    final source = File('linux/CMakeLists.txt').readAsStringSync();
+    final rewritten = applyLinuxCMake(source, example);
+    expect(rewritten, contains('set(BINARY_NAME "example")'));
+    expect(rewritten, isNot(contains('set(BINARY_NAME "pistisai")')));
+    expect(applyLinuxCMake(source, pistisai), source);
+  });
+
   test('windows header exposes BRAND_EXE_NAME so the installer reads it',
       () {
     final header = renderWindowsHeader(example);
