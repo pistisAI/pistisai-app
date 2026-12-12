@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.Pistisai.Pistisai</id>
+  <id>app.pistisai.pistisai</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Pistisai</name>
@@ -21,7 +21,7 @@
     </ul>
   </description>
   
-  <launchable type="desktop-id">com.Pistisai.Pistisai.desktop</launchable>
+  <launchable type="desktop-id">app.pistisai.pistisai.desktop</launchable>
   
   <url type="homepage">https://github.com/pistisAI/pistisai-app</url>
   <url type="bugtracker">https://github.com/pistisAI/pistisai-app/issues</url>
@@ -30,7 +30,7 @@
   <developer_name>Pistisai Contributors</developer_name>
   
   <provides>
-    <binary>Pistisai</binary>
+    <binary>pistisai</binary>
   </provides>
   
   <releases>

@@ -38,29 +38,59 @@ get_version() {
     grep 'version:' "$PROJECT_ROOT/pubspec.yaml" | awk '{print $2}' | cut -d '+' -f 1
 }
 
+# Read brand values from the cmake include that `tool/brand.sh` regenerates
+# every bake. The script used to hardcode `pistisai` everywhere; for a
+# white-label build the brand drives the binary path, desktop file name,
+# AppImage artifact name, AppDir name and the `Name=` field of the inline
+# desktop entry. For the upstream `pistisai` brand the values are identical
+# to what the hardcoded strings used to be (#1586).
+load_brand_config() {
+    local cmake_file="$PROJECT_ROOT/linux/runner/brand_config.cmake"
+    if [[ ! -f "$cmake_file" ]]; then
+        log_error "Missing $cmake_file — run \`bash tool/brand.sh <brand>\` first."
+        exit 1
+    fi
+    # `set(BRAND_FOO "bar")` → `export BRAND_FOO="bar"`.
+    eval "$(grep -E '^set\(' "$cmake_file" | sed -E 's/^set\(([A-Z_][A-Z0-9_]*) "(.*)"\)$/export \1="\2"/')"
+    if [[ -z "${BRAND_BINARY_NAME:-}" || -z "${BRAND_ARTIFACT_PREFIX:-}" || -z "${BRAND_PRODUCT_NAME:-}" || -z "${BRAND_DESKTOP_FILE_NAME:-}" ]]; then
+        log_error "brand_config.cmake is missing BRAND_BINARY_NAME / BRAND_ARTIFACT_PREFIX / BRAND_PRODUCT_NAME / BRAND_DESKTOP_FILE_NAME."
+        log_error "Run \`dart run tool/brand_codegen.dart\` to refresh the generated config."
+        exit 1
+    fi
+    # AppImage convention: the AppDir directory is capitalized the way the
+    # `Exec` field of the desktop entry is capitalized. For pistisai the
+    # binary is `pistisai` and the AppDir is `Pistisai.AppDir`; for the
+    # example brand the AppDir is `Example.AppDir`. `artifact_prefix`
+    # already gives us that for the upstream brand; in the general case the
+    # rule "first letter of executable_name, uppercased" matches what the
+    # install path (e.g. `$INSTALL_DIR/Example`) uses too.
+    local first="${BRAND_BINARY_NAME:0:1}"
+    BRAND_APP_DIR="$(printf '%s' "$first" | tr '[:lower:]' '[:upper:]')${BRAND_BINARY_NAME:1}.AppDir"
+}
+
 # Check prerequisites
 check_prerequisites() {
     log_info "Checking prerequisites for AppImage package build..."
-    
+
     # Check if we're in the project root
     if [[ ! -f "$PROJECT_ROOT/pubspec.yaml" ]]; then
         log_error "pubspec.yaml not found. Please run from project root."
         exit 1
     fi
-    
+
     # Check if Flutter Linux build exists
-    if [[ ! -f "$PROJECT_ROOT/build/linux/x64/release/bundle/pistisai" ]]; then
+    if [[ ! -f "$PROJECT_ROOT/build/linux/x64/release/bundle/$BRAND_BINARY_NAME" ]]; then
         log_error "Flutter Linux build not found. Please run 'flutter build linux --release' first."
-        log_error "Expected: $PROJECT_ROOT/build/linux/x64/release/bundle/pistisai"
+        log_error "Expected: $PROJECT_ROOT/build/linux/x64/release/bundle/$BRAND_BINARY_NAME"
         exit 1
     fi
-    
+
     # Check for appimagetool
     if ! command -v appimagetool &> /dev/null; then
         log_warning "appimagetool not found. Attempting to download..."
         download_appimagetool
     fi
-    
+
     log_success "All prerequisites satisfied"
 }
 
@@ -86,42 +116,43 @@ download_appimagetool() {
 }
 
 # Variables
+load_brand_config
 VERSION=$(get_version)
-PACKAGE_NAME="Pistisai-Linux-${VERSION}-x86_64.AppImage"
-BUILD_DIR="/tmp/pistisai-appimage-build"
+PACKAGE_NAME="${BRAND_ARTIFACT_PREFIX}-Linux-${VERSION}-x86_64.AppImage"
+BUILD_DIR="/tmp/${BRAND_BINARY_NAME}-appimage-build"
 OUTPUT_DIR="$PROJECT_ROOT/dist/linux"
 OUTPUT_PATH="$OUTPUT_DIR/$PACKAGE_NAME"
 
 # Create build environment
 create_build_environment() {
     log_info "Creating build environment..."
-    
+
     mkdir -p "$OUTPUT_DIR"
-    
+
     # Create temporary build directory
     rm -rf "$BUILD_DIR"
     mkdir -p "$BUILD_DIR"
-    
+
     log_success "Created build directory: $BUILD_DIR"
 }
 
 # Copy AppImage structure and Flutter build
 copy_appimage_files() {
     log_info "Copying AppImage structure..."
-    
+
     # Create AppDir if missing
     if [[ ! -d "$PROJECT_ROOT/build-tools/packaging/appimage/Pistisai.AppDir" ]]; then
         log_warning "AppDir template missing, creating basic structure..."
-        mkdir -p "$BUILD_DIR/Pistisai.AppDir/usr/bin"
-        mkdir -p "$BUILD_DIR/Pistisai.AppDir/usr/share/applications"
-        mkdir -p "$BUILD_DIR/Pistisai.AppDir/usr/share/icons/hicolor/128x128/apps"
-        
+        mkdir -p "$BUILD_DIR/$BRAND_APP_DIR/usr/bin"
+        mkdir -p "$BUILD_DIR/$BRAND_APP_DIR/usr/share/applications"
+        mkdir -p "$BUILD_DIR/$BRAND_APP_DIR/usr/share/icons/hicolor/128x128/apps"
+
         # Create a basic desktop file if template missing
-        cat > "$BUILD_DIR/Pistisai.AppDir/pistisai.desktop" << EOF
+        cat > "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_DESKTOP_FILE_NAME" << EOF
 [Desktop Entry]
-Name=Pistisai
-Exec=pistisai
-Icon=pistisai
+Name=$BRAND_PRODUCT_NAME
+Exec=$BRAND_BINARY_NAME
+Icon=$BRAND_BINARY_NAME
 Type=Application
 Categories=Utility;
 EOF
@@ -130,14 +161,14 @@ EOF
         cp -r "$PROJECT_ROOT/build-tools/packaging/appimage/Pistisai.AppDir" "$BUILD_DIR/"
     fi
     log_success "Copied AppImage structure"
-    
+
     log_info "Copying Flutter Linux build artifacts..."
-    
+
     # Copy Flutter Linux build to AppImage structure
-    cp "$PROJECT_ROOT/build/linux/x64/release/bundle/pistisai" "$BUILD_DIR/Pistisai.AppDir/"
-    cp -r "$PROJECT_ROOT/build/linux/x64/release/bundle/data" "$BUILD_DIR/Pistisai.AppDir/"
-    cp -r "$PROJECT_ROOT/build/linux/x64/release/bundle/lib" "$BUILD_DIR/Pistisai.AppDir/"
-    
+    cp "$PROJECT_ROOT/build/linux/x64/release/bundle/$BRAND_BINARY_NAME" "$BUILD_DIR/$BRAND_APP_DIR/"
+    cp -r "$PROJECT_ROOT/build/linux/x64/release/bundle/data" "$BUILD_DIR/$BRAND_APP_DIR/"
+    cp -r "$PROJECT_ROOT/build/linux/x64/release/bundle/lib" "$BUILD_DIR/$BRAND_APP_DIR/"
+
     log_success "Copied Flutter build files"
 }
 
@@ -146,16 +177,20 @@ update_appimage_metadata() {
     log_info "Updating AppImage metadata..."
 
     # Remove Version line from desktop file (it's optional and causes validation issues)
-    sed -i '/^Version=/d' "$BUILD_DIR/Pistisai.AppDir/pistisai.desktop"
+    sed -i '/^Version=/d' "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_DESKTOP_FILE_NAME"
 
     # Update AppRun script to use current Flutter build structure
-    cat > "$BUILD_DIR/Pistisai.AppDir/AppRun" << 'EOF'
+    cat > "$BUILD_DIR/$BRAND_APP_DIR/AppRun" << 'EOF'
 #!/bin/bash
 HERE="$(dirname "$(readlink -f "${0}")")"
 export LD_LIBRARY_PATH="${HERE}/lib:${LD_LIBRARY_PATH}"
 cd "${HERE}"
-exec ./pistisai "$@"
+exec ./__BRAND_BINARY_NAME__ "$@"
 EOF
+    # Substitute the brand binary name into the AppRun placeholder. The
+    # heredoc is single-quoted so `${HERE}` and `$(dirname ...)` reach the
+    # AppRun file verbatim; only the placeholder gets the brand value.
+    sed -i "s|__BRAND_BINARY_NAME__|$BRAND_BINARY_NAME|g" "$BUILD_DIR/$BRAND_APP_DIR/AppRun"
 
     log_success "Updated AppImage metadata"
 }
@@ -163,13 +198,13 @@ EOF
 # Copy additional assets
 copy_assets() {
     log_info "Copying application assets..."
-    
+
     # Copy icon if available
     if [[ -f "$PROJECT_ROOT/assets/images/app_icon.png" ]]; then
-        cp "$PROJECT_ROOT/assets/images/app_icon.png" "$BUILD_DIR/Pistisai.AppDir/pistisai.png"
+        cp "$PROJECT_ROOT/assets/images/app_icon.png" "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_BINARY_NAME.png"
         log_success "Updated app icon from assets/images/"
     elif [[ -f "$PROJECT_ROOT/assets/images/icon.png" ]]; then
-        cp "$PROJECT_ROOT/assets/icons/app_icon.png" "$BUILD_DIR/Pistisai.AppDir/pistisai.png"
+        cp "$PROJECT_ROOT/assets/icons/app_icon.png" "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_BINARY_NAME.png"
         log_success "Updated app icon from assets/icons/"
     else
         log_warning "Using existing icon from AppImage structure"
@@ -179,21 +214,21 @@ copy_assets() {
 # Set file permissions
 set_permissions() {
     log_info "Setting file permissions..."
-    
+
     # Set executable permissions
-    chmod +x "$BUILD_DIR/Pistisai.AppDir/AppRun"
-    chmod +x "$BUILD_DIR/Pistisai.AppDir/pistisai"
-    
+    chmod +x "$BUILD_DIR/$BRAND_APP_DIR/AppRun"
+    chmod +x "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_BINARY_NAME"
+
     # Set data and lib permissions
-    find "$BUILD_DIR/Pistisai.AppDir/data" -type f -exec chmod 644 {} \; 2>/dev/null || true
-    find "$BUILD_DIR/Pistisai.AppDir/data" -type d -exec chmod 755 {} \; 2>/dev/null || true
-    find "$BUILD_DIR/Pistisai.AppDir/lib" -type f -exec chmod 644 {} \; 2>/dev/null || true
-    find "$BUILD_DIR/Pistisai.AppDir/lib" -type d -exec chmod 755 {} \; 2>/dev/null || true
-    
+    find "$BUILD_DIR/$BRAND_APP_DIR/data" -type f -exec chmod 644 {} \; 2>/dev/null || true
+    find "$BUILD_DIR/$BRAND_APP_DIR/data" -type d -exec chmod 755 {} \; 2>/dev/null || true
+    find "$BUILD_DIR/$BRAND_APP_DIR/lib" -type f -exec chmod 644 {} \; 2>/dev/null || true
+    find "$BUILD_DIR/$BRAND_APP_DIR/lib" -type d -exec chmod 755 {} \; 2>/dev/null || true
+
     # Set desktop file permissions
-    chmod 644 "$BUILD_DIR/Pistisai.AppDir/pistisai.desktop"
-    chmod 644 "$BUILD_DIR/Pistisai.AppDir/pistisai.png"
-    
+    chmod 644 "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_DESKTOP_FILE_NAME"
+    chmod 644 "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_BINARY_NAME.png"
+
     log_success "Set correct permissions"
 }
 
@@ -201,7 +236,7 @@ set_permissions() {
 validate_appdir() {
     log_info "Validating AppDir structure..."
 
-    local appdir="$BUILD_DIR/Pistisai.AppDir"
+    local appdir="$BUILD_DIR/$BRAND_APP_DIR"
 
     if [[ ! -f "$appdir/AppRun" ]]; then
         log_error "AppRun missing from AppDir! The AppImage will not launch."
@@ -214,12 +249,12 @@ validate_appdir() {
         exit 1
     fi
 
-    if [[ ! -f "$appdir/pistisai" ]]; then
-        log_error "pistisai binary missing from AppDir"
+    if [[ ! -f "$appdir/$BRAND_BINARY_NAME" ]]; then
+        log_error "$BRAND_BINARY_NAME binary missing from AppDir"
         exit 1
     fi
 
-    log_success "AppDir validated (AppRun ✓, pistisai ✓)"
+    log_success "AppDir validated (AppRun ✓, $BRAND_BINARY_NAME ✓)"
 }
 
 # Build the AppImage package
@@ -232,7 +267,7 @@ build_appimage_package() {
     validate_appdir
 
     # Build the AppImage
-    if APPIMAGE_EXTRACT_AND_RUN=1 appimagetool Pistisai.AppDir "$OUTPUT_PATH"; then
+    if APPIMAGE_EXTRACT_AND_RUN=1 appimagetool "$BRAND_APP_DIR" "$OUTPUT_PATH"; then
         log_success "AppImage package built successfully"
     else
         log_error "Failed to build AppImage package"
@@ -267,29 +302,25 @@ validate_package() {
             log_warning "AppImage may not be executable"
         fi
 
-        # Verify AppRun is inside the squashfs
+        # Verify AppRun is inside the squashfs. The previous version of this
+        # script shipped an AppImage whose squashfs-root had no AppRun, so
+        # the launcher failed with "AppRun not found" — extract here, find
+        # AppRun, and refuse to declare success otherwise (#1586).
         local extract_dir
-        extract_dir=$(mktemp -d)
-        "$OUTPUT_PATH" --appimage-extract >/dev/null 2>&1
-        local squashfs_root
-        squashfs_root="$(ls -d "$extract_dir"/squashfs-root 2>/dev/null || echo "")"
-        if [[ -z "$squashfs_root" ]]; then
-            # AppImage-extract next to the binary
-            squashfs_root="$(ls -d "$(dirname "$OUTPUT_PATH")/squashfs-root" 2>/dev/null || echo "")"
-        fi
-        # The --appimage-extract extracts CWD-relative; find it
-        local found_apprun
-        found_apprun=$(find "$(dirname "$OUTPUT_PATH")" -maxdepth 2 -name "AppRun" -path "*/squashfs-root/*" 2>/dev/null | head -1)
-        if [[ -n "$found_apprun" ]]; then
+        extract_dir="$(mktemp -d)"
+        local prev_pwd="$PWD"
+        cd "$extract_dir"
+        APPIMAGE_EXTRACT_AND_RUN=1 "$OUTPUT_PATH" --appimage-extract >/dev/null 2>&1 || true
+        if [[ -f "$extract_dir/squashfs-root/AppRun" ]]; then
             log_success "AppRun found inside AppImage squashfs ✓"
         else
             log_error "AppRun NOT found inside AppImage squashfs — AppImage will not launch!"
-            log_error "This is the bug that caused the broken release."
+            log_error "This is the bug that caused the broken release (#1586)."
+            cd "$prev_pwd"
             rm -rf "$extract_dir"
             exit 1
         fi
-        # Clean up extracted dir
-        rm -rf "$(dirname "$OUTPUT_PATH")/squashfs-root"
+        cd "$prev_pwd"
         rm -rf "$extract_dir"
     else
         log_error "Failed to create AppImage package"
@@ -308,10 +339,10 @@ cleanup_build() {
 
 # Main execution function
 main() {
-    log_info "Starting Pistisai AppImage package build..."
+    log_info "Starting $BRAND_PRODUCT_NAME AppImage package build..."
     log_info "Version: $VERSION"
     log_info "Package: $PACKAGE_NAME"
-    
+
     check_prerequisites
     create_build_environment
     copy_appimage_files
@@ -322,7 +353,7 @@ main() {
     generate_checksums
     validate_package
     cleanup_build
-    
+
     log_success "AppImage package build completed successfully!"
     log_info "Package: $OUTPUT_PATH"
     log_info "Checksum: $OUTPUT_PATH.sha256"
