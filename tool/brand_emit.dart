@@ -12,10 +12,7 @@ import 'package:pistisai/brand/brand_config.dart';
 void writeBrand(String root, BrandConfig brand) {
   _write('$root/lib/brand/active_brand.g.dart', renderActiveBrandDart(brand));
   _write('$root/linux/runner/brand_config.h', renderLinuxHeader(brand));
-  _write(
-    '$root/linux/runner/brand_config.cmake',
-    renderLinuxConfig(brand),
-  );
+  _write('$root/linux/runner/brand_config.cmake', renderLinuxConfig(brand));
   _write('$root/windows/runner/brand_config.h', renderWindowsHeader(brand));
   _write('$root/windows/runner/brand.iss', renderWindowsIss(brand));
   _write('$root/macos/Runner/Configs/Brand.xcconfig', renderMacXcconfig(brand));
@@ -26,58 +23,69 @@ void writeBrand(String root, BrandConfig brand) {
   _patch(
     '$root/android/app/src/main/AndroidManifest.xml',
     (source) => applyAndroidManifest(source, brand),
+    repoRoot: root,
   );
-  _patch('$root/web/index.html', (source) => applyWebIndex(source, brand));
-  _patch('$root/web/manifest.json', (source) => applyManifest(source, brand));
+  _patch(
+    '$root/web/index.html',
+    (source) => applyWebIndex(source, brand),
+    repoRoot: root,
+  );
+  _patch(
+    '$root/web/manifest.json',
+    (source) => applyManifest(source, brand),
+    repoRoot: root,
+  );
   _patch(
     '$root/web/privacy.html',
-    (_) => renderLegalPage(
-      root,
-      kind: LegalPageKind.privacy,
-      brand: brand,
-    ),
+    (_) => renderLegalPage(root, kind: LegalPageKind.privacy, brand: brand),
+    repoRoot: root,
   );
   _patch(
     '$root/web/terms.html',
-    (_) => renderLegalPage(
-      root,
-      kind: LegalPageKind.terms,
-      brand: brand,
-    ),
+    (_) => renderLegalPage(root, kind: LegalPageKind.terms, brand: brand),
+    repoRoot: root,
   );
   _patch(
     '$root/web/install.sh',
     (_) =>
         renderTemplate(_read('$root/tool/brand/templates/install.sh'), brand),
+    repoRoot: root,
   );
   _patch(
     '$root/web/install.ps1',
     (_) =>
         renderTemplate(_read('$root/tool/brand/templates/install.ps1'), brand),
+    repoRoot: root,
   );
   _patch(
     '$root/linux/app.pistisai.desktop',
     (source) => applyDesktopName(source, brand),
+    repoRoot: root,
   );
   _patch(
     '$root/assets/linux/pistisai.desktop',
     (source) => applyDesktopName(source, brand),
+    repoRoot: root,
   );
   _patch(
     '$root/windows/installer/Pistisai.iss',
     (source) => applyInstaller(source, brand),
+    repoRoot: root,
   );
   _patch(
     '$root/linux/com.Pistisai.Pistisai.metainfo.xml',
     (source) => applyMetainfo(source, brand),
+    repoRoot: root,
   );
   _patch(
     '$root/scripts/packaging/installer-template.sh',
     (source) => applyInstallerTemplate(source, brand),
+    repoRoot: root,
   );
   _patch(
     '$root/windows/runner/Runner.rc',
     (source) => applyWindowsRc(source, brand),
+    repoRoot: root,
   );
 }
 
@@ -273,19 +281,19 @@ enum LegalPageKind { privacy, terms }
 
 extension on LegalPageKind {
   String get shellFile => switch (this) {
-        LegalPageKind.privacy => 'tool/brand/templates/privacy.html',
-        LegalPageKind.terms => 'tool/brand/templates/terms.html',
-      };
+    LegalPageKind.privacy => 'tool/brand/templates/privacy.html',
+    LegalPageKind.terms => 'tool/brand/templates/terms.html',
+  };
 
   String get fallbackFile => switch (this) {
-        LegalPageKind.privacy => 'tool/brand/templates/privacy_en.html',
-        LegalPageKind.terms => 'tool/brand/templates/terms_en.html',
-      };
+    LegalPageKind.privacy => 'tool/brand/templates/privacy_en.html',
+    LegalPageKind.terms => 'tool/brand/templates/terms_en.html',
+  };
 
   String get bodyToken => switch (this) {
-        LegalPageKind.privacy => 'privacy_body',
-        LegalPageKind.terms => 'terms_body',
-      };
+    LegalPageKind.privacy => 'privacy_body',
+    LegalPageKind.terms => 'terms_body',
+  };
 }
 
 /// Render a legal page (`privacy.html` or `terms.html`) for the given brand.
@@ -302,11 +310,7 @@ String renderLegalPage(
   required BrandConfig brand,
 }) {
   final shell = File('$root/${kind.shellFile}').readAsStringSync();
-  final bodyHtml = _renderLegalBody(
-    root,
-    kind: kind,
-    brand: brand,
-  );
+  final bodyHtml = _renderLegalBody(root, kind: kind, brand: brand);
   final htmlLang = brand.defaultLocale.isEmpty ? 'en' : brand.defaultLocale;
   return renderTemplate(shell, brand)
       .replaceAll('{{${kind.bodyToken}}}', bodyHtml)
@@ -339,7 +343,8 @@ String _renderLegalBody(
 
 String _trimTrailingBlankLines(String s) {
   var end = s.length;
-  while (end > 0 && (s.codeUnitAt(end - 1) == 0x0A || s.codeUnitAt(end - 1) == 0x20)) {
+  while (end > 0 &&
+      (s.codeUnitAt(end - 1) == 0x0A || s.codeUnitAt(end - 1) == 0x20)) {
     end--;
   }
   // Strip — do not keep — the trailing newline so the surrounding slot can
@@ -379,22 +384,37 @@ List<String> checkLegalBodyWarnings(BrandConfig brand) {
 String applyWebIndex(String source, BrandConfig brand) {
   var out = source;
   out = _replaceAttr(out, 'name="description" content', brand.webDescription);
-  out = _replaceAttr(out, 'property="og:title" content',
-      '${brand.productName} — ${brand.tagline}');
   out = _replaceAttr(
-      out, 'property="og:description" content', brand.socialDescription);
+    out,
+    'property="og:title" content',
+    '${brand.productName} — ${brand.tagline}',
+  );
+  out = _replaceAttr(
+    out,
+    'property="og:description" content',
+    brand.socialDescription,
+  );
   out = _replaceAttr(out, 'property="og:url" content', brand.websiteUrl);
   out = _replaceAttr(
     out,
     'property="og:image" content',
     '${brand.websiteUrl}/icons/Icon-512.png',
   );
-  out = _replaceAttr(out, 'name="twitter:title" content',
-      '${brand.productName} — ${brand.tagline}');
   out = _replaceAttr(
-      out, 'name="twitter:description" content', brand.socialDescription);
+    out,
+    'name="twitter:title" content',
+    '${brand.productName} — ${brand.tagline}',
+  );
   out = _replaceAttr(
-      out, 'name="apple-mobile-web-app-title" content', brand.productName);
+    out,
+    'name="twitter:description" content',
+    brand.socialDescription,
+  );
+  out = _replaceAttr(
+    out,
+    'name="apple-mobile-web-app-title" content',
+    brand.productName,
+  );
   out = out.replaceFirst(
     RegExp(r'<title>[^<]*</title>'),
     '<title>${_html(brand.webTitle)}</title>',
@@ -404,8 +424,10 @@ String applyWebIndex(String source, BrandConfig brand) {
     'background-color: ${brand.backgroundHex}',
   );
   out = out.replaceFirst(
-    RegExp(r'^ *https://\*\.\S+.* ws://127\.0\.0\.1:\* wss://\*\.\S+.*$',
-        multiLine: true),
+    RegExp(
+      r'^ *https://\*\.\S+.* ws://127\.0\.0\.1:\* wss://\*\.\S+.*$',
+      multiLine: true,
+    ),
     '      ${cspBrandHosts(brand)}',
   );
   return out;
@@ -569,10 +591,7 @@ String applyInstallerTemplate(String source, BrandConfig brand) {
   );
 
   // Icon files installed next to the desktop entry.
-  out = out.replaceAll(
-    RegExp(r'\bpistisai\.png\b'),
-    '$binary.png',
-  );
+  out = out.replaceAll(RegExp(r'\bpistisai\.png\b'), '$binary.png');
 
   // The launchable wrapper the desktop entry points at: the installer copies
   // the AppImage to $INSTALL_DIR/<binaryCap> so the launcher can `Exec=` it
@@ -593,10 +612,7 @@ String applyInstallerTemplate(String source, BrandConfig brand) {
   // Update-daemon unit filenames follow `executable_name` so a whitelabel
   // install can install its own `pistisai-updated.timer` without colliding
   // with the upstream product on the same machine.
-  out = out.replaceAll(
-    RegExp(r'\bpistisai-updated\b'),
-    '$binary-updated',
-  );
+  out = out.replaceAll(RegExp(r'\bpistisai-updated\b'), '$binary-updated');
 
   // Final success log.
   out = out.replaceFirst(
@@ -681,18 +697,18 @@ String applyMetainfo(String source, BrandConfig brand) {
     RegExp(r'<developer_name>[^<]*</developer_name>'),
     '<developer_name>${_xml(brand.developerName)}</developer_name>',
   );
-  out = out.replaceFirstMapped(
-    RegExp(r'(<description>\s*<p>)([\s\S]*?)(</p>)'),
-    (match) {
-      final current = match.group(2)!.replaceAll(RegExp(r'\s+'), ' ').trim();
-      final next =
-          brand.appstreamDescription.replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (current == next) {
-        return match.group(0)!;
-      }
-      return '${match.group(1)}\n      ${_xml(brand.appstreamDescription)}\n    ${match.group(3)}';
-    },
-  );
+  out = out.replaceFirstMapped(RegExp(r'(<description>\s*<p>)([\s\S]*?)(</p>)'), (
+    match,
+  ) {
+    final current = match.group(2)!.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final next = brand.appstreamDescription
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (current == next) {
+      return match.group(0)!;
+    }
+    return '${match.group(1)}\n      ${_xml(brand.appstreamDescription)}\n    ${match.group(3)}';
+  });
   return out;
 }
 
@@ -775,14 +791,57 @@ void _write(String path, String contents) {
   file.writeAsStringSync(contents);
 }
 
-void _patch(String path, String Function(String source) transform) {
+/// Patch [path] in place using [transform].
+///
+/// The transform always reads the **pristine** tracked source for [path]
+/// (resolved via `git show HEAD:<rel-path>`), rather than the working
+/// copy, so a re-bake after a different brand has already touched the
+/// file starts from the upstream tree (#1593). On a clean checkout the
+/// working copy and the pristine source are identical, so the upstream
+/// `pistisai` bake stays byte-identical. When [path] is not tracked, or
+/// git is unavailable, the helper falls back to the working copy so it
+/// still works in tooling contexts that run outside the repo.
+void _patch(
+  String path,
+  String Function(String source) transform, {
+  required String repoRoot,
+}) {
   final file = File(path);
   if (!file.existsSync()) {
     stdout.writeln('Skipped $path (not present)');
     return;
   }
-  final next = transform(file.readAsStringSync());
+  final source = _readSourceFromHead(path, repoRoot);
+  final next = transform(source);
   if (next != file.readAsStringSync()) {
     file.writeAsStringSync(next);
   }
+}
+
+/// Read the tracked source for [absolutePath] via `git show HEAD:<rel-path>`.
+///
+/// Returns the working-copy contents when the path is not tracked or git is
+/// unavailable, so callers do not have to special-case tooling contexts.
+String _readSourceFromHead(String absolutePath, String repoRoot) {
+  // Normalize to forward slashes for both the prefix check and the git
+  // argument. `Directory.current.path` on Windows yields backslashes, but
+  // git always takes forward slashes regardless of platform.
+  final forwardAbsolute = absolutePath.replaceAll(r'\', '/');
+  final forwardRoot = repoRoot.replaceAll(r'\', '/');
+  final repoPrefix = '$forwardRoot/';
+  final relPath = forwardAbsolute.startsWith(repoPrefix)
+      ? forwardAbsolute.substring(repoPrefix.length)
+      : forwardAbsolute;
+  try {
+    final result = Process.runSync('git', [
+      'show',
+      'HEAD:$relPath',
+    ], workingDirectory: repoRoot);
+    if (result.exitCode == 0) {
+      return result.stdout.toString();
+    }
+  } on ProcessException {
+    // git is not on PATH — fall through to the working copy.
+  }
+  return File(absolutePath).readAsStringSync();
 }
