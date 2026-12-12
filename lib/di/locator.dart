@@ -46,6 +46,7 @@ import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
 import 'package:pistisai/services/knowledge/knowledge_embedding_detector.dart';
 import 'package:pistisai/services/local_conversation_storage.dart';
 import 'package:pistisai/services/agent_session/drift_channel_store.dart';
+import 'package:pistisai/services/admin/admin_endpoint_resolver.dart';
 import 'package:pistisai/models/conversation.dart' as models;
 import 'package:pistisai/services/provider_configuration_manager.dart';
 import 'package:pistisai/services/admin_center_service.dart';
@@ -1134,13 +1135,41 @@ Future<void> setupAuthenticatedServices() async {
       }),
     );
 
-    // Connection Manager - requires authentication for tunnel/cloud connections
+    // Resolve the admin endpoint once at startup, before any admin service
+    // is constructed (#1580). Loopback is the first candidate; the shipped
+    // Hermes discovery is the fallback. When nothing answered anywhere the
+    // admin services start with `isAvailable = false` so the screens can
+    // show an unavailable state without ever firing the noisy
+    // "Connection refused" log.
+    final adminEndpointResolver = AdminEndpointResolver();
+    AdminEndpointResolution adminResolution;
+    try {
+      adminResolution = await adminEndpointResolver
+          .resolve()
+          .timeout(const Duration(seconds: 5));
+    } catch (e) {
+      AppConfig.verboseLog(
+          '[ServiceLocator] AdminEndpointResolver failed: $e');
+      adminResolution = AdminEndpointResolution.unreachable;
+    }
+    AppConfig.verboseLog(
+        '[ServiceLocator] Admin endpoint resolved: '
+        'isReachable=${adminResolution.isReachable} '
+        'url=${adminResolution.url} '
+        'source=${adminResolution.source.name}');
+    serviceLocator
+        .registerSingleton<AdminEndpointResolver>(adminEndpointResolver);
+
+    // Connection Manager - requires authentication for tunnel/cloud connections.
+    // The admin endpoint resolver is injected so loadGatewayToken shares the
+    // same loopback-first / Hermes-fallback probe as the Admin Center (#1580).
     final hermesStreamingService = serviceLocator.get<HermesStreamingService>();
     final connectionManager = ConnectionManagerService(
       hermesStreamingService: hermesStreamingService,
       settingsPreferenceService:
           serviceLocator.get<SettingsPreferenceService>(),
     );
+    connectionManager.setAdminEndpointResolver(adminEndpointResolver);
     try {
       await connectionManager.initialize().timeout(const Duration(seconds: 10));
       final providerConfigurations = await serviceLocator
@@ -1217,11 +1246,18 @@ Future<void> setupAuthenticatedServices() async {
     serviceLocator
         .registerSingleton<AgentLifecycleService>(agentLifecycleService);
 
-    // Subagent Registry Service - manages subagent lifecycle via API
+    // Subagent Registry Service - manages subagent lifecycle via API.
+    // The admin endpoint was resolved once at startup before the
+    // Connection Manager was constructed (above). When the resolver said
+    // nothing answered anywhere the registry short-circuits instead of
+    // firing the noisy "Error listing subagents: Connection refused" log
+    // (#1580).
     AppConfig.verboseLog(
         '[ServiceLocator] Initializing SubagentRegistryService...');
     final subagentRegistryService = SubagentRegistryService(
       accessToken: authService.getAccessToken,
+      apiBaseUrl: adminResolution.url,
+      isAvailable: adminResolution.isReachable,
     );
     serviceLocator
         .registerSingleton<SubagentRegistryService>(subagentRegistryService);
@@ -1267,6 +1303,7 @@ Future<void> setupAuthenticatedServices() async {
     final adminCenterService = AdminCenterService(
       authService: authService,
       cloudAllowed: cloudAllowed,
+      isAvailable: adminResolution.isReachable,
     );
     serviceLocator.registerSingleton<AdminCenterService>(adminCenterService);
 

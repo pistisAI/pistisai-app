@@ -29,10 +29,16 @@ class AdminCenterService extends ChangeNotifier {
   List<AdminRoleModel> get adminRoles => _adminRoles;
   Map<String, dynamic>? get dashboardMetrics => _dashboardMetrics;
 
+  /// True when an admin endpoint has been resolved against a reachable
+  /// service. False when the resolver said nothing answered; the screen
+  /// shows "Admin Center is unavailable" instead of an HTTP error (#1580).
+  bool isAvailable = true;
+
   AdminCenterService({
     required this._authService,
     Dio? dio,
     this._cloudAllowed,
+    this.isAvailable = true,
   })  : _dio = dio ?? EgressGuard.live.guardedDio() {
     _setupDio();
     _authService.addListener(_onAuthStateChanged);
