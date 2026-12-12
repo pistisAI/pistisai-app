@@ -110,10 +110,23 @@ These stay as they are in upstream. The brand file records some of them so a lat
 - Hub path `GET /api/pistisai/hub`
 - Hermes platform id `pistisai`, the Hermes plugin id, and the on-disk Hermes package directory
 - The local data directory `Pistisai`
-- Desktop `Exec`, `Icon`, and `StartupWMClass` entries, which follow the binary name
+- Desktop `StartupWMClass` (left to the GTK runner; brand rewrite here would only match brands whose `linux_application_id` is also the window class)
 - Kubernetes namespaces, package manifests, and internal log lines
+- The source filenames of the rebranded artifacts: `linux/app.pistisai.desktop`, `assets/linux/pistisai.desktop`, `linux/com.Pistisai.Pistisai.metainfo.xml`, `windows/installer/Pistisai.iss`
 
 `executable_name`, `app_id`, `bundle_id`, and `linux_application_id` in `brand.yaml` are stored for the brand. Only the user-facing window title, launcher label, and installer display name are rewritten today. Download links in the app use `releases_url` and `artifact_prefix`. The Linux and Windows launch instructions still name the binaries this build emits (`pistisai` and `Pistisai.exe`). The macOS quarantine hint uses the product name, which `Brand.xcconfig` applies as `PRODUCT_NAME`. Upstream release files are still published with the upstream artifact names until a brand publishes its own.
+
+## Switched by the bake (#1586)
+
+The white-label bake now drives the artifact-naming half of the binary rename, so a Linux install drops `<executable_name>.desktop` and a Windows installer emits `<executable_name>.exe` for any brand — upstream `pistisai` is unchanged byte-for-byte:
+
+- `linux/runner/brand_config.cmake` (generated) exposes `BRAND_BINARY_NAME`, `BRAND_APPLICATION_ID`, and `BRAND_DESKTOP_FILE_NAME`. `linux/CMakeLists.txt` `include`s it, then sets `BINARY_NAME`, `APPLICATION_ID`, and the install `RENAME` from those values.
+- `linux/runner/brand_config.h` (generated) exposes `BRAND_BINARY_NAME`, `BRAND_APPLICATION_ID`, and `BRAND_DESKTOP_FILE_NAME` so the C/C++ side sees the same values.
+- `applyDesktopName` rewrites `Icon=` and `Exec=` to the brand's `executable_name` while preserving the source line's trailing args, so `Exec=pistisai` and `Exec=pistisai %u` both stay byte-stable for upstream.
+- `windows/runner/brand.iss` (generated) exposes `BRAND_EXE_NAME`; `windows/installer/Pistisai.iss` `#include`s it, then `MyAppExeName` resolves to `{#BRAND_EXE_NAME}` so the installer emits `<executable_name>.exe`.
+- `windows/runner/brand_config.h` (generated) exposes the same `BRAND_EXE_NAME` so the C/C++ side sees it.
+
+The remaining gap is the binary itself: `linux/CMakeLists.txt` sets `BINARY_NAME` from the brand but Flutter still wires it the same way it did when the value was a literal, and the Windows target name in `windows/runner/` follows the same hand-edited pattern. Until those follow the brand values, only the file names and installer display name move — the launched binary stays `pistisai` / `Pistisai.exe`. The source filenames (see "Not switched yet") are still upstream-named and would need a separate `git mv` plus workflow / script / test updates to follow the brand.
 
 ## Check a build
 
