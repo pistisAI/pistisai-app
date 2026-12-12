@@ -279,7 +279,7 @@ void main() {
 
 ## 2. Données que nous collectons
 
-L\'application est conçue pour garder vos données sur votre appareil.
+L'application est conçue pour garder vos données sur votre appareil.
 ''';
       final branded = example.copyWith(
         privacyBody: frenchBody,
