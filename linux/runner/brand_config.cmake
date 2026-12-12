@@ -2,3 +2,5 @@
 set(BRAND_BINARY_NAME "pistisai")
 set(BRAND_APPLICATION_ID "app.pistisai.pistisai")
 set(BRAND_DESKTOP_FILE_NAME "pistisai.desktop")
+set(BRAND_PRODUCT_NAME "Pistisai")
+set(BRAND_ARTIFACT_PREFIX "Pistisai")

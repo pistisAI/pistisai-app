@@ -307,6 +307,74 @@ void main() {
     expect(upstream, contains('#define MyAppExeName "{#BRAND_EXE_NAME}"'));
   });
 
+  test('applyMetainfo rewrites id, launchable and binary so AppStream matches the brand',
+      () {
+    final template =
+        File('linux/com.Pistisai.Pistisai.metainfo.xml').readAsStringSync();
+    final rewritten = applyMetainfo(template, example);
+    // AppStream component id follows linux_application_id, not the legacy
+    // `com.<Product>.<Product>` literal — a whitelabel AppImage previously
+    // shipped with the upstream id and was rejected by AppStream validators
+    // (#1586).
+    expect(rewritten, contains('<id>app.example.sample</id>'));
+    // <launchable> matches the desktop file id, also derived from
+    // linux_application_id.
+    expect(rewritten,
+        contains('<launchable type="desktop-id">app.example.sample.desktop</launchable>'));
+    // <binary> is the basename the AppImage launches — the brand's
+    // executable_name, not a hardcoded product literal.
+    expect(rewritten, contains('<binary>example</binary>'));
+    // Upstream brand also uses the linux_application_id, so the existing
+    // legacy `com.Pistisai.Pistisai` literals go away too.
+    final upstream = applyMetainfo(template, pistisai);
+    expect(upstream, contains('<id>app.pistisai.pistisai</id>'));
+    expect(upstream, contains('<binary>pistisai</binary>'));
+  });
+
+  test('renderLinuxConfig exposes product name and artifact prefix so packaging scripts can read them',
+      () {
+    final cmake = renderLinuxConfig(example);
+    expect(cmake, contains('set(BRAND_BINARY_NAME "example")'));
+    expect(cmake, contains('set(BRAND_PRODUCT_NAME "Example")'));
+    expect(cmake, contains('set(BRAND_ARTIFACT_PREFIX "Example")'));
+    // Upstream bake is byte-identical with the existing linux config so
+    // existing CI doesn't notice the new fields.
+    expect(renderLinuxConfig(pistisai),
+        contains('set(BRAND_PRODUCT_NAME "Pistisai")'));
+    expect(renderLinuxConfig(pistisai),
+        contains('set(BRAND_ARTIFACT_PREFIX "Pistisai")'));
+  });
+
+  test('applyInstallerTemplate rewrites the user-facing installer so desktop entry and AppImage name match the brand',
+      () {
+    final template =
+        File('scripts/packaging/installer-template.sh').readAsStringSync();
+    final rewritten = applyInstallerTemplate(template, example);
+    // The installer's help banner names the brand product.
+    expect(rewritten, contains('# Example Linux Installer'));
+    expect(rewritten, contains('Example Linux Installer'));
+    // Default install dirs follow executable_name so the AppImage lands
+    // under /opt/example and $HOME/.local/share/example, matching what
+    // `flutter build linux --dart-define=BRAND=example` emits.
+    expect(rewritten, contains('install_dir="/opt/example"'));
+    expect(rewritten, contains(r'install_dir="$HOME/.local/share/example"'));
+    // The desktop entry the installer writes points at the brand binary.
+    expect(rewritten, contains(r'${desktop_dir}/example.desktop'));
+    expect(rewritten, contains('Name=Example'));
+    expect(rewritten, contains('Icon=example'));
+    expect(rewritten, contains(r'Exec=${install_dir}/Example %u'));
+    expect(rewritten, contains('StartupWMClass=Example'));
+    expect(rewritten, contains('x-scheme-handler/example;'));
+    // AppImage artifact name follows artifact_prefix.
+    expect(rewritten, contains(r'Example-Linux-${version}-x86_64.AppImage'));
+    // Update-daemon unit filenames follow executable_name.
+    expect(rewritten, contains('example-updated.service'));
+    // Upstream bake is byte-identical for upstream pistisai.
+    final upstream = applyInstallerTemplate(template, pistisai);
+    expect(upstream, template,
+        reason: 'upstream pistisai bake must produce a byte-identical installer');
+  });
+
   group('legal page rendering', () {
     test(
         'locked French brand with no body still ships the upstream English '
