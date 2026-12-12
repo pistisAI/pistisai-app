@@ -7,39 +7,40 @@ import 'package:flutter_test/flutter_test.dart';
 /// therefore shipped `Icon=iacle` while installing `pistisai.png`, and the GTK
 /// runner looked for the upstream file by name.
 ///
-/// These are read-the-source guards: the values must come from
-/// `BRAND_BINARY_NAME`, not from a literal.
+/// These are read-the-source guards: the icon basename must come from
+/// `BRAND_ICON_NAME` (the brand-driven icon key emitted by
+/// `tool/brand_emit.dart`), not from a literal.
 void main() {
   group('the Linux icon name follows the brand', () {
-    test('CMake installs the icon under the brand binary name', () {
+    test('CMake installs the icon under the brand icon name', () {
       final cmake = File('linux/CMakeLists.txt').readAsStringSync();
       final hardcoded = RegExp(r'RENAME\s+"pistisai\.png"').allMatches(cmake);
       expect(
         hardcoded,
         isEmpty,
-        reason: 'icon RENAME must use the BRAND_BINARY_NAME variable',
+        reason: 'icon RENAME must use the BRAND_ICON_NAME variable',
       );
       expect(
-        RegExp(r'RENAME\s+"\$\{BRAND_BINARY_NAME\}\.png"').allMatches(cmake),
+        RegExp(r'RENAME\s+"\$\{BRAND_ICON_NAME\}\.png"').allMatches(cmake),
         hasLength(5),
         reason: 'all five icon sizes (16/32/48/64/128) must be renamed',
       );
     });
 
-    test('the GTK runner looks for the icon under the brand binary name', () {
+    test('the GTK runner looks for the icon under the brand icon name', () {
       final runner = File('linux/runner/my_application.cc').readAsStringSync();
       expect(
         runner.contains('"/usr/share/pixmaps/pistisai.png"'),
         isFalse,
-        reason: 'the pixmaps fallback must take BRAND_BINARY_NAME',
+        reason: 'the pixmaps fallback must take BRAND_ICON_NAME',
       );
       expect(
-        runner.contains('"/usr/share/pixmaps/" BRAND_BINARY_NAME ".png"'),
+        runner.contains('"/usr/share/pixmaps/" BRAND_ICON_NAME ".png"'),
         isTrue,
       );
       expect(
         runner.contains(
-          '"/usr/share/icons/hicolor/128x128/apps/" BRAND_BINARY_NAME ".png"',
+          '"/usr/share/icons/hicolor/128x128/apps/" BRAND_ICON_NAME ".png"',
         ),
         isTrue,
       );
@@ -50,7 +51,7 @@ void main() {
       expect(
         runner.contains('#include "brand_config.h"'),
         isTrue,
-        reason: 'BRAND_BINARY_NAME comes from the generated brand header',
+        reason: 'BRAND_ICON_NAME comes from the generated brand header',
       );
     });
   });

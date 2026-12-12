@@ -44,26 +44,40 @@ get_version() {
 # AppImage artifact name, AppDir name and the `Name=` field of the inline
 # desktop entry. For the upstream `pistisai` brand the values are identical
 # to what the hardcoded strings used to be (#1586).
+#
+# When `tool/brand.sh` has not been run (or has been wiped) the script falls
+# back to the upstream literals below — the documented defaults. That way a
+# developer who runs `flutter build linux` and immediately `./build_appimage.sh`
+# without a bake still gets a working AppImage that matches the upstream
+# product name, and a CI run that exercises the non-default `example` brand
+# only needs the bake for that path.
 load_brand_config() {
     local cmake_file="$PROJECT_ROOT/linux/runner/brand_config.cmake"
-    if [[ ! -f "$cmake_file" ]]; then
-        log_error "Missing $cmake_file — run \`bash tool/brand.sh <brand>\` first."
-        exit 1
-    fi
-    # `set(BRAND_FOO "bar")` → `export BRAND_FOO="bar"`.
-    eval "$(grep -E '^set\(' "$cmake_file" | sed -E 's/^set\(([A-Z_][A-Z0-9_]*) "(.*)"\)$/export \1="\2"/')"
-    if [[ -z "${BRAND_BINARY_NAME:-}" || -z "${BRAND_ARTIFACT_PREFIX:-}" || -z "${BRAND_PRODUCT_NAME:-}" || -z "${BRAND_DESKTOP_FILE_NAME:-}" ]]; then
-        log_error "brand_config.cmake is missing BRAND_BINARY_NAME / BRAND_ARTIFACT_PREFIX / BRAND_PRODUCT_NAME / BRAND_DESKTOP_FILE_NAME."
-        log_error "Run \`dart run tool/brand_codegen.dart\` to refresh the generated config."
-        exit 1
+    # Defaults documented here: the upstream `pistisai` literals that used to
+    # be hardcoded across this script. Re-baking with `tool/brand.sh pistisai`
+    # regenerates brand_config.cmake with exactly these values, so a plain
+    # `flutter build linux && ./build_appimage.sh` works without a bake too.
+    BRAND_BINARY_NAME="${BRAND_BINARY_NAME:-pistisai}"
+    BRAND_APPLICATION_ID="${BRAND_APPLICATION_ID:-app.pistisai.pistisai}"
+    BRAND_DESKTOP_FILE_NAME="${BRAND_DESKTOP_FILE_NAME:-pistisai.desktop}"
+    BRAND_ICON_NAME="${BRAND_ICON_NAME:-pistisai}"
+    BRAND_PRODUCT_NAME="${BRAND_PRODUCT_NAME:-Pistisai}"
+    BRAND_ARTIFACT_PREFIX="${BRAND_ARTIFACT_PREFIX:-Pistisai}"
+    if [[ -f "$cmake_file" ]]; then
+        # `set(BRAND_FOO "bar")` → `export BRAND_FOO="bar"`. The default
+        # assignments above ensure unset entries fall back to the upstream
+        # literals; an existing cmake include overrides them.
+        eval "$(grep -E '^set\(' "$cmake_file" | sed -E 's/^set\(([A-Z_][A-Z0-9_]*) "(.*)"\)$/export \1="\2"/')"
+    else
+        log_warning "Missing $cmake_file — falling back to upstream pistisai defaults."
     fi
     # AppImage convention: the AppDir directory is capitalized the way the
     # `Exec` field of the desktop entry is capitalized. For pistisai the
     # binary is `pistisai` and the AppDir is `Pistisai.AppDir`; for the
-    # example brand the AppDir is `Example.AppDir`. `artifact_prefix`
-    # already gives us that for the upstream brand; in the general case the
-    # rule "first letter of executable_name, uppercased" matches what the
-    # install path (e.g. `$INSTALL_DIR/Example`) uses too.
+    # example brand the AppDir is `Example.AppDir`. Capitalizing the first
+    # letter of `executable_name` matches what the installer at
+    # scripts/packaging/installer-template.sh uses for `$INSTALL_DIR/<cap>`
+    # too, so the on-disk layout is consistent (#1586).
     local first="${BRAND_BINARY_NAME:0:1}"
     BRAND_APP_DIR="$(printf '%s' "$first" | tr '[:lower:]' '[:upper:]')${BRAND_BINARY_NAME:1}.AppDir"
 }
@@ -140,9 +154,15 @@ create_build_environment() {
 copy_appimage_files() {
     log_info "Copying AppImage structure..."
 
+    # The AppDir template directory name is brand-driven: `Example.AppDir` for
+    # the example brand, `Pistisai.AppDir` for upstream. `BRAND_APP_DIR` is
+    # derived from `BRAND_BINARY_NAME` in `load_brand_config`, so there is no
+    # product-specific literal here (#1586).
+    local appdir_source="$PROJECT_ROOT/build-tools/packaging/appimage/$BRAND_APP_DIR"
+
     # Create AppDir if missing
-    if [[ ! -d "$PROJECT_ROOT/build-tools/packaging/appimage/Pistisai.AppDir" ]]; then
-        log_warning "AppDir template missing, creating basic structure..."
+    if [[ ! -d "$appdir_source" ]]; then
+        log_warning "AppDir template missing at $appdir_source, creating basic structure..."
         mkdir -p "$BUILD_DIR/$BRAND_APP_DIR/usr/bin"
         mkdir -p "$BUILD_DIR/$BRAND_APP_DIR/usr/share/applications"
         mkdir -p "$BUILD_DIR/$BRAND_APP_DIR/usr/share/icons/hicolor/128x128/apps"
@@ -152,13 +172,13 @@ copy_appimage_files() {
 [Desktop Entry]
 Name=$BRAND_PRODUCT_NAME
 Exec=$BRAND_BINARY_NAME
-Icon=$BRAND_BINARY_NAME
+Icon=$BRAND_ICON_NAME
 Type=Application
 Categories=Utility;
 EOF
     else
         # Copy AppImage directory structure
-        cp -r "$PROJECT_ROOT/build-tools/packaging/appimage/Pistisai.AppDir" "$BUILD_DIR/"
+        cp -r "$appdir_source" "$BUILD_DIR/"
     fi
     log_success "Copied AppImage structure"
 
