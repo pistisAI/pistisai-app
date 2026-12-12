@@ -383,7 +383,19 @@ jobs:
       - name: Assert reversibility of the brand bake
         run: |
           bash tool/brand.sh pistisai
-          git diff --exit-code -- web lib linux windows macos android scripts brand tool || {
+          # Flutter regenerates its plugin registrants on every pub get /
+          # build (a release build drops dev-only plugins such as
+          # integration_test). They are not brand bake output, so they are
+          # excluded; any other drift still fails this step.
+          GEN=(
+            ':(exclude)android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java'
+            ':(exclude)linux/flutter/generated_plugin_registrant.*'
+            ':(exclude)linux/flutter/generated_plugins.cmake'
+            ':(exclude)macos/Flutter/GeneratedPluginRegistrant.swift'
+            ':(exclude)windows/flutter/generated_plugin_registrant.*'
+            ':(exclude)windows/flutter/generated_plugins.cmake'
+          )
+          git diff --exit-code -- web lib linux windows macos android scripts brand tool "${GEN[@]}" || {
             echo "::error::brand bake is not reversible — re-baking with the same brand must restore the tracked source byte-for-byte."
             exit 1
           }
