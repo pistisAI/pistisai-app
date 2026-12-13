@@ -21,19 +21,42 @@ class SubagentRegistryException implements Exception {
   String toString() => message;
 }
 
+/// The admin service itself did not answer anywhere. Distinct from
+/// [SubagentRegistryException] so the screen can show "Admin Center is
+/// unavailable" instead of an HTTP error (#1580).
+class SubagentRegistryUnavailableException implements Exception {
+  const SubagentRegistryUnavailableException();
+
+  @override
+  String toString() => 'Agent registry is unavailable on this machine';
+}
+
 class SubagentRegistryService {
   final String _apiBaseUrl;
   final http.Client _client;
   final Future<String?> Function()? _accessToken;
   Timer? _refreshTimer;
 
+  /// True when the registry URL has been resolved against a reachable admin
+  /// service. False when the resolver said nothing answered; in that case
+  /// [listSubagents] short-circuits so the noisy "Connection refused"
+  /// log line never fires on a clean launch (#1580).
+  bool isAvailable;
+
   /// [_accessToken] supplies the signed-in user's bearer token. The registry
   /// routes require it; without one every call is rejected with 401.
+  ///
+  /// When [apiBaseUrl] is null or empty the registry falls back to the
+  /// loopback default; [isAvailable] is the only thing that stops
+  /// [listSubagents] from firing when the resolver said nothing answered.
   SubagentRegistryService({
     String? apiBaseUrl,
     http.Client? client,
     this._accessToken,
-  })  : _apiBaseUrl = apiBaseUrl ?? AppConfig.adminServerUrl,
+    this.isAvailable = true,
+  })  : _apiBaseUrl = (apiBaseUrl != null && apiBaseUrl.isNotEmpty)
+            ? apiBaseUrl
+            : AppConfig.adminServerUrl,
         _client = client ?? EgressGuard.live.wrapClient();
 
   Future<Map<String, String>> _headers() async {
@@ -54,8 +77,15 @@ class SubagentRegistryService {
   ///
   /// Throws [SubagentRegistryException] when the API rejects the request or
   /// cannot be reached, so the screen can show why the list is empty.
+  /// When the resolver said nothing answered anywhere, throws
+  /// [SubagentRegistryUnavailableException] without making an HTTP request
+  /// (#1580) — no "Connection refused" log line fires on a clean launch.
   Future<List<Subagent>> listSubagents(
       {String? status, String? agentId}) async {
+    if (!isAvailable) {
+      throw const SubagentRegistryUnavailableException();
+    }
+
     final queryParams = <String, String>{};
     if (status != null) queryParams['status'] = status;
     if (agentId != null) queryParams['agentId'] = agentId;
