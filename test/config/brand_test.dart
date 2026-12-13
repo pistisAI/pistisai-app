@@ -399,6 +399,38 @@ void main() {
         reason: 'upstream pistisai bake must produce a byte-identical installer');
   });
 
+  test(
+      'applyDesktopName rewrites MimeType=x-scheme-handler/<scheme>; so the '
+      'launcher registers the brand URL scheme, not the upstream one (#1598)',
+      () {
+    // The linux/CMakeLists.txt install rule ships `linux/app.pistisai.desktop`
+    // renamed to `<brand>.desktop` into the bundle's
+    // `share/applications/`. Without this rewrite a baked brand keeps
+    // advertising `x-scheme-handler/pistisai;` so `<brand>://...` URLs do
+    // not open the app while `pistisai://...` still does.
+    final template = File('linux/app.pistisai.desktop').readAsStringSync();
+    final rewritten = applyDesktopName(template, example);
+    expect(rewritten, contains('MimeType=x-scheme-handler/example;'),
+        reason: 'example brand must register its own URL scheme');
+    expect(rewritten, isNot(contains('x-scheme-handler/pistisai;')),
+        reason: 'a baked brand must not advertise the upstream URL scheme');
+    // Upstream bake must keep the line byte-identical so existing CI that
+    // diffs against origin/main does not flag a clean pistisai bake.
+    final upstream = applyDesktopName(template, pistisai);
+    expect(upstream, template,
+        reason: 'upstream pistisai bake must produce a byte-identical desktop entry');
+  });
+
+  test(
+      'renderLinuxConfig exposes BRAND_URL_SCHEME so the AppImage script '
+      'can bind the brand URL scheme without a Dart round-trip (#1598)',
+      () {
+    final cmake = renderLinuxConfig(example);
+    expect(cmake, contains('set(BRAND_URL_SCHEME "example")'));
+    final upstream = renderLinuxConfig(pistisai);
+    expect(upstream, contains('set(BRAND_URL_SCHEME "pistisai")'));
+  });
+
   group('legal page rendering', () {
     test(
         'locked French brand with no body still ships the upstream English '
