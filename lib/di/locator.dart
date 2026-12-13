@@ -66,6 +66,7 @@ import 'package:pistisai/services/providers/base_provider.dart' as llm;
 import 'package:pistisai/services/providers/zhipu_adapter.dart';
 import 'package:pistisai/services/providers/google_adapter.dart';
 import 'package:pistisai/services/providers/moonshot_adapter.dart';
+import 'package:pistisai/services/providers/hermes_adapter.dart';
 import 'package:pistisai/services/hermes/hermes_local_agent_api.dart';
 import 'package:pistisai/services/hermes/hermes_streaming_service.dart';
 import 'package:pistisai/models/provider_configuration.dart';
@@ -355,7 +356,22 @@ Future<void> setupCoreServices() async {
         geminiKey: geminiKey,
         kimiKey: kimiKey,
       );
-      final cloudProviders = <String, llm.LlmProvider>{
+      // Discover the local gateway key before building the router: the hub
+      // proxy must send Hermes its own API_SERVER_KEY, never the caller's
+      // remote-access token (#981).
+      final hermesUrl = await settingsPreferenceService.getHermesUrl();
+      final hermesApiKey = await settingsPreferenceService.getHermesApiKey();
+      // The co-resident Hermes gateway is a local provider, so it registers
+      // without cloud consent: the router really serves it, and
+      // `/v1/models` must advertise what it can serve rather than an empty
+      // list (#1579). The cloud adapters below stay opt-in (#647).
+      final routerProviders = <String, llm.LlmProvider>{
+        if (hermesUrl != null && hermesUrl.isNotEmpty)
+          'hermes': HermesProviderAdapter(
+            baseUrl: AppConfig.normalizeHermesUrl(hermesUrl),
+            apiKey: hermesApiKey,
+          ),
+
         if (cloudKeys.containsKey('zhipu'))
           'zhipu': ZhipuAdapter(apiKey: cloudKeys['zhipu']!),
         if (cloudKeys.containsKey('google'))
@@ -389,15 +405,10 @@ Future<void> setupCoreServices() async {
           generate: RouterServer.generateAuthSecret,
         );
       }
-      // Discover the local gateway key before building the router: the hub
-      // proxy must send Hermes its own API_SERVER_KEY, never the caller's
-      // remote-access token (#981).
-      final hermesUrl = await settingsPreferenceService.getHermesUrl();
-      final hermesApiKey = await settingsPreferenceService.getHermesApiKey();
       final routerServer = RouterServer(
         port: routerPortForTest,
         rateLimitManager: rateLimitManager,
-        providers: cloudProviders,
+        providers: routerProviders,
         personalityEngine: personalityEngine,
         evolutionTracker: evolutionTracker,
         conscienceStorage: conscienceStorageService,

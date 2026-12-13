@@ -791,6 +791,32 @@ void main() {
       });
     });
 
+    test('advertises the local Hermes model once its provider is registered',
+        () async {
+      // #1579: with no cloud consent the router served only cloud adapters,
+      // so `/v1/models` answered an empty list even though the app has a
+      // co-resident Hermes gateway. Registering the local provider must make
+      // the catalog honest, without needing cloud consent.
+      final baseUrl = await _startRouter(
+        serverRef: (value) => server = value,
+        providers: {'hermes': _EchoProvider()},
+        cloudLlmAllowed: () async => false,
+      );
+
+      final response = await http.get(baseUrl.replace(path: '/v1/models'));
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      final data = (body['data'] as List<dynamic>).cast<Map<String, dynamic>>();
+
+      expect(response.statusCode, HttpStatus.ok);
+      expect(data.map((m) => m['id']), contains('hermes-agent'));
+      expect(
+        data.where((m) => m['id'] == 'hermes-agent').single['owned_by'],
+        'hermes',
+      );
+      // The filter still holds: no unregistered cloud model may appear.
+      expect(data.map((m) => m['id']), isNot(contains('gpt-4-turbo')));
+    });
+
     test('lists only models whose provider is registered', () async {
       final baseUrl = await _startRouter(serverRef: (value) => server = value);
 
@@ -964,11 +990,12 @@ RouterServer _buildRouter({
   Future<DeploymentProfile> Function()? deploymentProfile,
   Future<bool> Function()? microsoftSpeechAllowed,
   CloudTtsService? ttsService,
+  Map<String, provider.LlmProvider>? providers,
 }) {
   return RouterServer(
     port: port,
     rateLimitManager: _TestRateLimitManager(),
-    providers: {'zhipu': _EchoProvider()},
+    providers: providers ?? {'zhipu': _EchoProvider()},
     authSecret: 'router-secret',
     // Existing suite exercises registered providers with consent granted.
     cloudLlmAllowed: cloudLlmAllowed ?? () async => true,
@@ -984,6 +1011,7 @@ Future<Uri> _startRouter({
   Future<DeploymentProfile> Function()? deploymentProfile,
   Future<bool> Function()? microsoftSpeechAllowed,
   CloudTtsService? ttsService,
+  Map<String, provider.LlmProvider>? providers,
 }) async {
   final port = await _availableLoopbackPort();
   final server = _buildRouter(
@@ -992,6 +1020,7 @@ Future<Uri> _startRouter({
     deploymentProfile: deploymentProfile,
     microsoftSpeechAllowed: microsoftSpeechAllowed,
     ttsService: ttsService,
+    providers: providers,
   );
   serverRef(server);
   await server.start();
