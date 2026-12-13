@@ -564,6 +564,10 @@ jobs:
       - whitelabel_leak_check
       - build_linux
       - backend
+      # The brand-naming leg must be able to fail the merge (#1596). It is
+      # conditional on the path filter, and this gate treats `skipped` as
+      # pass, so an unrelated PR still reports the required context.
+      - brand_naming_check_linux
     if: always()
     steps:
       - name: "Require every needed job to succeed or skip"
@@ -576,9 +580,10 @@ jobs:
           WHITELABEL: ${{ needs.whitelabel_leak_check.result }}
           LINUX: ${{ needs.build_linux.result }}
           BACKEND: ${{ needs.backend.result }}
+          BRAND_NAMING: ${{ needs.brand_naming_check_linux.result }}
         run: |
           fail=0
-          for result in "$CHANGES" "$ACTIONLINT" "$ANALYZE" "$SMOKE" "$WEB" "$WHITELABEL" "$LINUX" "$BACKEND"; do
+          for result in "$CHANGES" "$ACTIONLINT" "$ANALYZE" "$SMOKE" "$WEB" "$WHITELABEL" "$LINUX" "$BACKEND" "$BRAND_NAMING"; do
             case "$result" in
               success|skipped) ;;
               *)
@@ -588,7 +593,7 @@ jobs:
             esac
           done
           if [ "$fail" -ne 0 ]; then
-            echo "CHANGES=$CHANGES ACTIONLINT=$ACTIONLINT ANALYZE=$ANALYZE SMOKE=$SMOKE WEB=$WEB WHITELABEL=$WHITELABEL LINUX=$LINUX BACKEND=$BACKEND"
+            echo "CHANGES=$CHANGES ACTIONLINT=$ACTIONLINT ANALYZE=$ANALYZE SMOKE=$SMOKE WEB=$WEB WHITELABEL=$WHITELABEL LINUX=$LINUX BACKEND=$BACKEND BRAND_NAMING=$BRAND_NAMING"
             exit 1
           fi
           echo "All needed jobs succeeded or were skipped."
