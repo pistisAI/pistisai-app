@@ -45,6 +45,17 @@ class ModelRegistry {
       tier: 1,
     ),
 
+    // The co-resident Hermes gateway. Served by the router through
+    // `HermesProviderAdapter` whenever a Hermes endpoint is configured, and
+    // advertised by `/v1/models` so an OpenAI-style client sees a model it
+    // can actually call (#1579).
+    'hermes-agent': ModelConfig(
+      id: 'hermes-agent',
+      provider: 'hermes',
+      contextWindow: 200000,
+      tier: 1,
+    ),
+
     // Tier 2 - Fast/efficient models
     'claude-3-haiku': ModelConfig(
       id: 'claude-3-haiku',
