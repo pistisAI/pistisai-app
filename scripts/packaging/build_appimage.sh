@@ -140,7 +140,7 @@ download_appimagetool() {
 # Variables
 load_brand_config
 VERSION=$(get_version)
-PACKAGE_NAME="${BRAND_ARTIFACT_PREFIX}-Linux-${VERSION}-x86_64.AppImage"
+PACKAGE_NAME="Pistisai-Linux-${VERSION}-x86_64.AppImage"  # deliberate regression for #1596 criterion 4
 BUILD_DIR="/tmp/${BRAND_BINARY_NAME}-appimage-build"
 OUTPUT_DIR="$PROJECT_ROOT/dist/linux"
 OUTPUT_PATH="$OUTPUT_DIR/$PACKAGE_NAME"
