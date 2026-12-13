@@ -35,6 +35,13 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+
+# Infrastructure-aware download retry (#1605): raw.githubusercontent.com
+# answers 429/5xx often enough that one transient failure used to fail
+# the acceptance leg indistinguishable from a product regression.
+# shellcheck source=scripts/hermes/retry_install_download.sh
+. "$root/scripts/hermes/retry_install_download.sh"
+
 manifest="${HERMES_MANIFEST:-$root/assets/pistisai/hermes/supported-hermes.json}"
 dir=""
 verify_only=0
@@ -200,8 +207,7 @@ if ! HERMES_MANIFEST="$manifest" python3 "$root/scripts/hermes/check_python_vers
 fi
 
 echo "Downloading $INSTALL_URL"
-if ! curl -fsSL --connect-timeout 15 --max-time 600 \
-    -o "$tmp_installer" "$INSTALL_URL"; then
+if ! download_installer_with_retry "$INSTALL_URL" "$tmp_installer"; then
   cat <<EOF >&2
 FAIL: cannot download the Hermes installer from $INSTALL_URL.
   Check: internet connectivity, the URL, or the configured proxy.
