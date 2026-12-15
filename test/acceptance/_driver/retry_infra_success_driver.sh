@@ -21,6 +21,11 @@ SUMMARY="$(mktemp -t retry_summary_A.XXXXXX)"
 CALLS="$(mktemp -t retry_calls_A.XXXXXX)"
 trap 'rm -f "$LOG" "$SUMMARY" "$CALLS"' EXIT
 export GITHUB_STEP_SUMMARY="$SUMMARY"
+# #1523 acceptance criterion 1: the retry helper must name the model id in
+# the summary line alongside the provider status. The acceptance workflow
+# exports ACCEPTANCE_MODEL_ID from the CI variables; the helper picks it
+# up directly, so we set it here the same way.
+export ACCEPTANCE_MODEL_ID="nvidia/nemotron-3-ultra-550b-a55b:free"
 echo 0 >"$CALLS"
 
 # Fake run_flutter: first call returns 1 with a 429 signal in the log,
@@ -68,6 +73,15 @@ if ! grep -q 'recovered on retry' "$SUMMARY"; then
 fi
 if ! grep -q 'model route unavailable' "$SUMMARY"; then
   echo "FAIL: expected summary to mention 'model route unavailable', got:" >&2
+  cat "$SUMMARY" >&2
+  exit 1
+fi
+# #1523 acceptance criterion 1: the line must also name the model id so an
+# operator can tell which route failed. Reverting the model-suffix change
+# in retry_with_infra_check.sh turns this assertion red because the
+# helper would fall back to "HTTP 429 — …" with no model id.
+if ! grep -q 'nvidia/nemotron-3-ultra-550b-a55b:free' "$SUMMARY"; then
+  echo "FAIL: expected summary to name the model id, got:" >&2
   cat "$SUMMARY" >&2
   exit 1
 fi
