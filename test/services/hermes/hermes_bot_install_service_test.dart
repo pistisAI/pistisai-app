@@ -209,10 +209,6 @@ void main() {
         contains('skills/pistisai-pillars/SKILL.md left in place'),
       );
       expect(
-        again.stepNamed(HermesBotInstallService.skillsStep)!.detail,
-        contains('skills/aiman-face/SKILL.md unchanged'),
-      );
-      expect(
         again.stepNamed(HermesBotInstallService.profileStep)!.status,
         HermesBotInstallStatus.skipped,
       );
@@ -237,6 +233,57 @@ void main() {
       expect(
         calls.where((call) => _cronVerb(call.args) == 'list'),
         hasLength(2),
+      );
+    });
+
+    test(
+        'an existing install with the retired split pillar dirs is pruned '
+        'and the next run is idempotent', () async {
+      // Simulate a home that was installed by an older version of the bundle.
+      for (final dir in HermesBotInstallService.retiredSkillDirs) {
+        final retired = Directory(_join(home.path, dir))
+          ..createSync(recursive: true);
+        File(_join(retired.path, 'SKILL.md'))
+            .writeAsStringSync('name: retired\n');
+      }
+      expect(
+        Directory(_join(home.path, 'skills/aiman-face')).existsSync(),
+        isTrue,
+      );
+
+      final service = _service(home: home, calls: calls);
+      final first = await service.install();
+
+      expect(first.succeeded, isTrue);
+      for (final dir in HermesBotInstallService.retiredSkillDirs) {
+        expect(
+          Directory(_join(home.path, dir)).existsSync(),
+          isFalse,
+          reason: '$dir should have been pruned',
+        );
+      }
+      expect(
+        first.stepNamed(HermesBotInstallService.skillsStep)!.status,
+        HermesBotInstallStatus.installed,
+      );
+      expect(
+        first.stepNamed(HermesBotInstallService.skillsStep)!.detail,
+        contains('pruned 4 retired dir(s)'),
+      );
+
+      final again = await service.install();
+
+      expect(again.succeeded, isTrue);
+      for (final dir in HermesBotInstallService.retiredSkillDirs) {
+        expect(
+          Directory(_join(home.path, dir)).existsSync(),
+          isFalse,
+          reason: '$dir should not be recreated',
+        );
+      }
+      expect(
+        again.stepNamed(HermesBotInstallService.skillsStep)!.status,
+        HermesBotInstallStatus.skipped,
       );
     });
 

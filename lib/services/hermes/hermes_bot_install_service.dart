@@ -63,13 +63,15 @@ typedef HermesAssetLoader = Future<List<int>> Function(String relativePath);
 
 typedef HermesProcessHome = Future<String?> Function(int port);
 
-/// Copies the pistisai package, four pillar skills plus one router skill
-/// (five files, four pillars), and the aigent-watch profile into a Hermes
-/// home, enables the plugin, and creates the profile-owned drift-scan
-/// routine once.
+/// Copies the pistisai package, one router skill, and the aigent-watch
+/// profile into a Hermes home, enables the plugin, and creates the
+/// profile-owned drift-scan routine once.
 ///
-/// `pistisai-pillars` is the router skill. `aiman-face`, `aigent-engine`,
-/// `aidration-flow`, and `aimotions-heart` are the four pillars.
+/// `pistisai-pillars` is the router skill. The four retired split pillar
+/// skills (`aiman-face`, `aigent-engine`, `aidration-flow`,
+/// `aimotions-heart`) are not bundled and not installed; an existing install
+/// that still has them has them removed on the next run so the install is
+/// idempotent and converges to one state.
 ///
 /// The home is the Hermes the wizard connected to. A directory that merely
 /// matches a Windows default install is not used in its place. [install]
@@ -110,14 +112,21 @@ class HermesBotInstallService {
     'plugins/pistisai/desktop/plugin.js',
   ];
 
-  /// Four pillar skills plus one router skill (five files, four pillars).
-  /// `pistisai-pillars` is the router skill. The other four are the pillars.
+  /// One router skill. The four retired split pillar skills are no longer
+  /// bundled or installed; they live in [retiredSkillDirs] and are pruned
+  /// from an existing home on the next install so the result converges.
   static const List<String> skillFiles = <String>[
     'skills/pistisai-pillars/SKILL.md',
-    'skills/aiman-face/SKILL.md',
-    'skills/aigent-engine/SKILL.md',
-    'skills/aidration-flow/SKILL.md',
-    'skills/aimotions-heart/SKILL.md',
+  ];
+
+  /// Skill directories retired from the bundle. A previous install may have
+  /// created them on disk; the install step removes them so an existing home
+  /// converges to the current bundle instead of accumulating retired skills.
+  static const List<String> retiredSkillDirs = <String>[
+    'skills/aiman-face',
+    'skills/aigent-engine',
+    'skills/aidration-flow',
+    'skills/aimotions-heart',
   ];
 
   static const List<String> profileFiles = <String>[
@@ -165,7 +174,12 @@ class HermesBotInstallService {
           upgradeOlder: true,
         ),
         await _copyGroup(name: desktopStep, files: desktopFiles, home: home),
-        await _copyGroup(name: skillsStep, files: skillFiles, home: home),
+        await _copyGroup(
+          name: skillsStep,
+          files: skillFiles,
+          home: home,
+          pruneDirs: retiredSkillDirs,
+        ),
         await _copyGroup(name: profileStep, files: profileFiles, home: home),
         await _enablePlugin(home),
         await _ensureRoutine(home),
@@ -202,6 +216,7 @@ class HermesBotInstallService {
     required List<String> files,
     required String home,
     bool upgradeOlder = false,
+    List<String> pruneDirs = const <String>[],
   }) async {
     int wrote = 0;
     final notes = <String>[];
@@ -238,10 +253,27 @@ class HermesBotInstallService {
         return _failed(name, '$relative: $error');
       }
     }
-    if (wrote > 0) {
-      final detail = notes.isEmpty
-          ? 'Wrote $wrote file(s).'
-          : 'Wrote $wrote file(s). ${notes.join('; ')}';
+    int pruned = 0;
+    for (final relative in pruneDirs) {
+      try {
+        final dir = Directory(_join(home, relative));
+        if (!await dir.exists()) {
+          continue;
+        }
+        await dir.delete(recursive: true);
+        notes.add('$relative pruned');
+        pruned++;
+      } catch (error) {
+        return _failed(name, '$relative: $error');
+      }
+    }
+    if (wrote > 0 || pruned > 0) {
+      final summary = <String>[
+        if (wrote > 0) 'Wrote $wrote file(s)',
+        if (pruned > 0) 'pruned $pruned retired dir(s)',
+      ].join('; ');
+      final detail =
+          notes.isEmpty ? '$summary.' : '$summary. ${notes.join('; ')}';
       return HermesBotInstallStep(
         name: name,
         status: HermesBotInstallStatus.installed,
