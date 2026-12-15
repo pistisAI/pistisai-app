@@ -176,6 +176,7 @@ jobs:
           flutter build linux --release --dart-define=BRAND="$BRAND"
 
       - name: Package the AppImage
+        id: package
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
           VERSION: ${{ steps.version.outputs.version }}
@@ -199,7 +200,7 @@ jobs:
       - name: Drive the wizard headlessly
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
-          APPIMAGE_PATH: ${{ steps.version.outputs.appimage }}
+          APPIMAGE_PATH: ${{ steps.package.outputs.appimage }}
           APPIMAGE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -uo pipefail
