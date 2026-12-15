@@ -156,13 +156,16 @@ class HermesBotInstallService {
 
       final home = (await _resolveHome(agentPort))?.trim();
       if (home == null || home.isEmpty) {
+        final detail = agentPort != null && agentPort > 0
+            ? 'Hermes home was not found (port $agentPort).'
+            : 'Hermes home was not found.';
         return HermesBotInstallReport(<HermesBotInstallStep>[
-          _failed(agentStep, 'Hermes home was not found.'),
-          _failed(desktopStep, 'Hermes home was not found.'),
-          _failed(skillsStep, 'Hermes home was not found.'),
-          _failed(profileStep, 'Hermes home was not found.'),
-          _failed(enableStep, 'Hermes home was not found.'),
-          _failed(routineStep, 'Hermes home was not found.'),
+          _failed(agentStep, detail),
+          _failed(desktopStep, detail),
+          _failed(skillsStep, detail),
+          _failed(profileStep, detail),
+          _failed(enableStep, detail),
+          _failed(routineStep, detail),
         ]);
       }
 
@@ -512,25 +515,25 @@ class HermesBotInstallService {
 /// exists on disk.
 String? hermesHomeFromProcessText(String text) {
   final windowsAgent = RegExp(
-    r'([A-Za-z]:\\(?:[^\\\r\n"]+\\)*?)hermes-agent(?:\\|"|\s|$)',
+    r'''([A-Za-z]:\\(?:[^\\\r\n"]+\\)*?)hermes-agent(?:\\|\"|\'|\)|;|\s|$)''',
   ).firstMatch(text);
   if (windowsAgent != null) {
     return _trimHome(windowsAgent.group(1));
   }
   final posixAgent = RegExp(
-    r'((?:/[^/\s"]+)+)/hermes-agent(?:/|"|\s|$)',
+    r'''((?:/[^/\s"]+)+)/hermes-agent(?:/|\"|\'|\)|;|\s|$)''',
   ).firstMatch(text);
   if (posixAgent != null) {
     return _trimHome(posixAgent.group(1));
   }
   final windowsDot = RegExp(
-    r'([A-Za-z]:\\(?:[^\\\r\n"]+\\)*?\.hermes)(?:\\|"|\s|$)',
+    r'''([A-Za-z]:\\(?:[^\\\r\n"]+\\)*?\.hermes)(?:\\|\"|\'|\)|;|\s|$)''',
   ).firstMatch(text);
   if (windowsDot != null) {
     return _trimHome(windowsDot.group(1));
   }
   final posixDot = RegExp(
-    r'((?:/[^/\s"]+)+/\.hermes)(?:/|"|\s|$)',
+    r'''((?:/[^/\s"]+)+/\.hermes)(?:/|\"|\'|\)|;|\s|$)''',
   ).firstMatch(text);
   return _trimHome(posixDot?.group(1));
 }
@@ -550,38 +553,208 @@ String? _trimHome(String? raw) {
 }
 
 /// Home of the Hermes process listening on [port], or null when it cannot be seen.
+///
+/// Linux: the gateway is launched with `HERMES_HOME=<path>` in its environment
+/// and that env var is the authoritative home (the `~/.hermes/bin/hermes` path
+/// in `ps -o command=` is unrelated — the wizard pins a private home in
+/// `~/.local/share/app.pistisai.pistisai/home`). Reads `/proc/<pid>/environ`
+/// first, falls back to `ps`+`hermesHomeFromProcessText`. PID lookup tries
+/// `lsof` then walks `/proc/net/tcp`+`/proc/*/fd` so hosts without `lsof`
+/// (the published Linux AppImage target) still resolve.
+///
+/// Windows: same approach — process environment first, command line as the
+/// fallback.
 Future<String?> listeningHermesHome(int port) async {
   try {
     if (Platform.isWindows) {
-      final net = await Process.run('netstat', <String>['-ano', '-p', 'tcp']);
-      final pid = listeningPidFromNetstat('${net.stdout}', port);
-      if (pid == null) {
-        return null;
-      }
-      final info = await Process.run(
-        'powershell',
-        <String>[
-          '-NoProfile',
-          '-Command',
-          '\$p = Get-CimInstance Win32_Process -Filter "ProcessId=$pid"; '
-              'Write-Output \$p.ExecutablePath; Write-Output \$p.CommandLine',
-        ],
-      );
-      return hermesHomeFromProcessText('${info.stdout}\n${info.stderr}');
+      return await _listeningHermesHomeWindows(port);
     }
-    final net = await Process.run(
-      'lsof',
-      <String>['-nP', '-iTCP:$port', '-sTCP:LISTEN', '-Fn'],
-    );
-    final pid = _lsofPid('${net.stdout}');
-    if (pid == null) {
-      return null;
-    }
-    final info = await Process.run('ps', <String>['-p', pid, '-o', 'command=']);
-    return hermesHomeFromProcessText('${info.stdout}');
+    return await _listeningHermesHomeLinux(port);
   } catch (_) {
     return null;
   }
+}
+
+Future<String?> _listeningHermesHomeWindows(int port) async {
+  final net = await Process.run('netstat', <String>['-ano', '-p', 'tcp']);
+  final pid = listeningPidFromNetstat('${net.stdout}', port);
+  if (pid == null) {
+    return null;
+  }
+  final info = await Process.run(
+    'powershell',
+    <String>[
+      '-NoProfile',
+      '-Command',
+      '\$p = Get-CimInstance Win32_Process -Filter "ProcessId=$pid"; '
+          'Write-Output \$p.ExecutablePath; Write-Output \$p.CommandLine',
+    ],
+  );
+  return hermesHomeFromProcessText('${info.stdout}\n${info.stderr}');
+}
+
+Future<String?> _listeningHermesHomeLinux(int port) async {
+  final pid = await _listeningPidLinux(port);
+  if (pid == null) {
+    return null;
+  }
+  // Prefer HERMES_HOME in the gateway's environment — that is the home the
+  // wizard actually installed to. Fall back to parsing the command line so
+  // a hermes launched from a known layout (e.g. macOS dev) still resolves.
+  final home = await _homeFromEnviron(pid);
+  if (home != null) {
+    return home;
+  }
+  try {
+    final ps = await Process.run('ps', <String>['-p', pid, '-o', 'command=']);
+    return hermesHomeFromProcessText('${ps.stdout}');
+  } catch (_) {
+    return null;
+  }
+}
+
+/// PID of the process listening on [port] on Linux, or null when none is found.
+/// Tries `lsof` first; falls back to `/proc/net/tcp`+`/proc/*/fd` so a host
+/// without `lsof` (stock ubuntu AppImage target) still resolves.
+Future<String?> _listeningPidLinux(int port) async {
+  try {
+    final lsof = await Process.run(
+      'lsof',
+      <String>['-nP', '-iTCP:$port', '-sTCP:LISTEN', '-Fn'],
+    );
+    final pid = _lsofPid('${lsof.stdout}');
+    if (pid != null) {
+      return pid;
+    }
+  } catch (_) {
+    // lsof not installed — fall through to /proc/net/tcp.
+  }
+  return _listeningPidFromProcNetTcp(port);
+}
+
+/// PID that owns the socket listening on [port] on Linux, walked from
+/// `/proc/net/tcp` (or `/proc/net/tcp6` — Hermes binds IPv6 by default).
+/// Port is hex-encoded in column 2; column 3 is state (`0A` = LISTEN); column
+/// 10 is the socket inode. The owning PID is the one whose `/proc/<pid>/fd/*`
+/// is a symlink to `socket:[<inode>]`.
+Future<String?> _listeningPidFromProcNetTcp(int port) async {
+  final inode = await _findListeningInode('/proc/net/tcp', port) ??
+      await _findListeningInode('/proc/net/tcp6', port);
+  if (inode == null) {
+    return null;
+  }
+  final procDir = Directory('/proc');
+  if (!await procDir.exists()) {
+    return null;
+  }
+  await for (final entry in procDir.list()) {
+    final name = entry.path.split('/').last;
+    if (int.tryParse(name) == null) {
+      continue;
+    }
+    final fdDir = Directory('${entry.path}/fd');
+    if (!await fdDir.exists()) {
+      continue;
+    }
+    await for (final fd in fdDir.list()) {
+      try {
+        if (FileSystemEntity.typeSync(fd.path) !=
+            FileSystemEntityType.link) {
+          continue;
+        }
+        if (await Link(fd.path).resolveSymbolicLinks() ==
+            'socket:[$inode]') {
+          return name;
+        }
+      } catch (_) {
+        // fd vanished mid-walk, or procfs permission denied — skip.
+      }
+    }
+  }
+  return null;
+}
+
+/// Pure parser for `/proc/net/tcp` (or `/proc/net/tcp6`). Returns the socket
+/// inode of the entry listening on [port] (decimal), or null when none is
+/// found. Exposed for unit tests; production code calls this after reading
+/// the file.
+@visibleForTesting
+String? listeningInodeInProcNetText(String netstatText, int port) {
+  final hexPort = port.toRadixString(16).toUpperCase();
+  for (final raw in netstatText.split('\n')) {
+    final line = raw.trimLeft();
+    if (line.isEmpty || line.startsWith('sl')) {
+      continue; // header
+    }
+    final parts = line.split(RegExp(r'\s+'));
+    // sl local_address rem_address st tx_queue:rx_queue tr:tm->when retrnsmt
+    // uid timeout inode
+    if (parts.length < 10) {
+      continue;
+    }
+    if (parts[3] != '0A') {
+      continue; // TCP_LISTEN
+    }
+    final local = parts[1];
+    final colon = local.lastIndexOf(':');
+    if (colon < 0) {
+      continue;
+    }
+    if (local.substring(colon + 1).toUpperCase() != hexPort) {
+      continue;
+    }
+    return parts.last;
+  }
+  return null;
+}
+
+Future<String?> _findListeningInode(String path, int port) async {
+  final file = File(path);
+  if (!await file.exists()) {
+    return null;
+  }
+  return listeningInodeInProcNetText(await file.readAsString(), port);
+}
+
+/// Pure parser for `/proc/<pid>/environ` content (NUL-separated key=value).
+/// Returns the value of `HERMES_HOME`, or null when unset. Exposed for unit
+/// tests; production code calls this after reading the file.
+@visibleForTesting
+String? hermesHomeFromEnvironText(String environText) {
+  for (final entry in environText.split('\u0000')) {
+    if (entry.isEmpty) {
+      continue;
+    }
+    final eq = entry.indexOf('=');
+    if (eq <= 0) {
+      continue;
+    }
+    if (entry.substring(0, eq) == 'HERMES_HOME') {
+      final home = entry.substring(eq + 1);
+      if (home.isNotEmpty) {
+        return home;
+      }
+    }
+  }
+  return null;
+}
+
+/// `HERMES_HOME` from `/proc/<pid>/environ`, or null when the file is unreadable
+/// (procfs permission) or the var is not set.
+Future<String?> _homeFromEnviron(String pid) async {
+  final environ = File('/proc/$pid/environ');
+  if (!await environ.exists()) {
+    return null;
+  }
+  try {
+    final bytes = await environ.readAsBytes();
+    return hermesHomeFromEnvironText(latin1.decode(bytes));
+  } catch (_) {
+    // /proc/<pid>/environ is readable only by the process owner (and root);
+    // a regular user running the wizard against another user's gateway will
+    // silently fall back to the command-line parse.
+  }
+  return null;
 }
 
 /// PID of the process listening on exactly [port] in `netstat -ano` output.

@@ -423,6 +423,113 @@ void main() {
         HermesBotInstallStatus.failed,
       );
     });
+
+    test(
+        'a missing home on a known port names the port in the failure detail',
+        () async {
+      var ran = false;
+      final service = HermesBotInstallService(
+        readHome: () => null,
+        loadAsset: _loadAsset,
+        runHermes: (List<String> args, {required String hermesHome}) async {
+          ran = true;
+          return const HermesCommandResult(exitCode: 0);
+        },
+      );
+
+      final report = await service.install(agentPort: 8642);
+
+      expect(ran, isFalse);
+      expect(report.hasFailures, isTrue);
+      expect(
+        report.stepNamed(HermesBotInstallService.agentStep)!.detail,
+        'Hermes home was not found (port 8642).',
+      );
+      expect(
+        report.stepNamed(HermesBotInstallService.desktopStep)!.detail,
+        'Hermes home was not found (port 8642).',
+      );
+    });
+
+    test(
+        'hermesHomeFromProcessText accepts a trailing paren after a '
+        'quoted python -c command (j1 hermes)', () {
+      // Real cmdline captured from the wizard on the AppImage rig (issue
+      // #1623): the gateway is launched as `python3 -I -c "<script>"` and the
+      // path appears inside the quoted script, followed by `')`. The previous
+      // regex required `/` or `"` or whitespace or end after `hermes-agent`,
+      // so `')` failed to terminate the match and the function returned null.
+      expect(
+        hermesHomeFromProcessText(
+          'python3 -I -c "import sys; sys.path.insert(0, '
+          "'/root/.local/share/app.pistisai.pistisai/home/bin/hermes-agent')\" "
+          '/root/.local/share/app.pistisai.pistisai/home/bin/hermes',
+        ),
+        // The cmdline parse returns the parent of `hermes-agent` — i.e. the
+        // `bin/` dir next to the binary. The authoritative home (`home/`
+        // itself) comes from `/proc/<pid>/environ` and is exercised below.
+        '/root/.local/share/app.pistisai.pistisai/home/bin',
+      );
+      expect(
+        hermesHomeFromProcessText(
+          '/Users/someone/.hermes/bin/hermes',
+        ),
+        '/Users/someone/.hermes',
+      );
+      expect(
+        hermesHomeFromProcessText(
+          '/Users/someone/.hermes/bin/hermes; rm -rf /',
+        ),
+        '/Users/someone/.hermes',
+      );
+    });
+
+    test('listeningInodeInProcNetText returns the inode for the listening port',
+        () {
+      // Two TCP entries: one ESTABLISHED (state 01) on 8642 and one LISTEN
+      // (state 0A) on 8642. Only the LISTEN one should match.
+      expect(
+        listeningInodeInProcNetText(
+          '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when '
+              'retrnsmt uid  timeout inode\n'
+              '  0:  0100007F:21C2 0100007F:1F90 01 00000000:00000000 '
+              '00:00000000 00000000 1000        0 12345\n'
+              '  1:  00000000:21C2 00000000:0000 0A 00000000:00000000 '
+              '00:00000000 00000000 1000        0 67890\n',
+          8642,
+        ),
+        '67890',
+      );
+      expect(
+        listeningInodeInProcNetText(
+          '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when '
+              'retrnsmt uid  timeout inode\n'
+              '  0:  00000000:21C2 00000000:0000 0A 00000000:00000000 '
+              '00:00000000 00000000 1000        0 67890\n',
+          18642,
+        ),
+        isNull,
+      );
+    });
+
+    test('hermesHomeFromEnvironText reads HERMES_HOME from NUL-separated env',
+        () {
+      expect(
+        hermesHomeFromEnvironText(
+          'PATH=/usr/bin\u0000'
+          'HERMES_HOME=/root/.local/share/app.pistisai.pistisai/home\u0000'
+          'USER=root\u0000',
+        ),
+        '/root/.local/share/app.pistisai.pistisai/home',
+      );
+      expect(
+        hermesHomeFromEnvironText('PATH=/usr/bin\u0000USER=root\u0000'),
+        isNull,
+      );
+      expect(hermesHomeFromEnvironText(''), isNull);
+      // Empty value is treated as unset.
+      expect(hermesHomeFromEnvironText('HERMES_HOME=\u0000'), isNull);
+    });
   });
 }
 
