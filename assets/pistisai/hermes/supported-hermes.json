@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "package": "hermes-agent",
-  "version": "1.0.3",
-  "tag": "v1.0.3",
+  "version": "1.0.4",
+  "tag": "v1.0.4",
   "channel": "stable",
-  "source": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.3",
+  "source": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.4",
   "python": {
     "min": "3.11",
     "maxExclusive": "3.15"
