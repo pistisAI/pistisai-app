@@ -189,6 +189,9 @@ copy the row to a bug report with the receipt image attached.
 
 ## J5 — scanned invoice → receipt, one approval  [#1336](https://github.com/pistisAI/pistisai-app/issues/1336)
 
+Behaviour, code references, test coverage and known limits:
+[J5 journey page](journey-j5-scanned-invoice.md).
+
 **Open:** the chat hub (after J1). Then **Settings → Bookkeeping**.
 
 **Do:**
