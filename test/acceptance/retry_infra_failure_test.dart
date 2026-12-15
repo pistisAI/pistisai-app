@@ -72,4 +72,24 @@ void main() {
       reason: 'driver stdout:\n${r.stdout}\ndriver stderr:\n${r.stderr}',
     );
   });
+
+  // #1523 acceptance criterion 1: the helper must include the model id
+  // (read from ACCEPTANCE_MODEL_ID) in the retry summary line. Scenario D
+  // pins the backward-compat path: when ACCEPTANCE_MODEL_ID is unset
+  // (local model leg, fork PR without the secret) the original
+  // "HTTP <code> — …" format must be preserved, with no "(model:"
+  // suffix.
+  test(
+    'retry omits the model suffix when ACCEPTANCE_MODEL_ID is unset',
+    () async {
+      final r = await _runDriver(
+        '$_driverDir/retry_no_model_id_driver.sh',
+      );
+      expect(
+        r.exitCode,
+        0,
+        reason: 'driver stdout:\n${r.stdout}\ndriver stderr:\n${r.stderr}',
+      );
+    },
+  );
 }
