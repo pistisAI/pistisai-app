@@ -148,13 +148,44 @@ def activate_window() -> None:
     )
 
 
-def click(x: int, y: int, *, settle_ms: int = 1500) -> None:
-    subprocess.run(
-        ["xdotool", "mousemove", "--sync", str(x), str(y), "click", "1"],
-        check=True, timeout=10,
-        env={**os.environ, "DISPLAY": os.environ["DISPLAY"]},
-    )
+def click(x: int, y: int, *, settle_ms: int = 1500) -> Optional[str]:
+    """Move to (x, y), settle, then click. Returns None on success.
+
+    On a timeout or non-zero exit, returns a short error string and
+    does NOT raise — a failed click is a recorded FAIL for the step, not
+    a fatal error for the wizard.
+
+    Why not `xdotool mousemove --sync X Y click 1` (the old one-shot):
+    `--sync` makes mousemove block on a "pointer position changed" reply
+    from the X server. Under Xvfb with the pointer already at (x, y) —
+    STEPS[0] and STEPS[1] both click Next at (951, 769), so step 2's
+    move is a no-op — Xvfb never re-emits the position-change event and
+    the call hangs until the 10 s timeout. Splitting into a plain
+    mousemove + click keeps the move idempotent at the same coordinate
+    (xdotool still sends the motion; Xvfb is allowed to ignore it as a
+    no-op) and the click lands at the current pointer position. The
+    settle (250 ms) gives Xvfb a beat to register the motion before the
+    click is sent.
+    """
+    env = {**os.environ, "DISPLAY": os.environ["DISPLAY"]}
+    try:
+        subprocess.run(
+            ["xdotool", "mousemove", str(x), str(y)],
+            check=True, timeout=10, env=env,
+        )
+        # Short settle so Xvfb registers the motion before the click lands.
+        time.sleep(0.25)
+        subprocess.run(
+            ["xdotool", "click", "1"],
+            check=True, timeout=10, env=env,
+        )
+    except subprocess.TimeoutExpired as exc:
+        cmd_name = exc.cmd[0] if exc.cmd else "xdotool"
+        return f"timeout on {cmd_name}"
+    except subprocess.CalledProcessError as exc:
+        return f"xdotool exit {exc.returncode}"
     time.sleep(settle_ms / 1000.0)
+    return None
 
 
 def poll_until_different(prev: Path, out: Path, *, cap_ms: int, step_ms: int = 200) -> bool:
@@ -225,15 +256,30 @@ def main(argv: list[str]) -> int:
         log(f"step {step.n} ({step.label}) cap={cap}ms file={out.name}")
 
         activate_window()
+        click_err: Optional[str] = None
         for x, y in step.clicks:
-            click(x, y)
+            click_err = click(x, y)
+            if click_err is not None:
+                log(f"step {step.n} click({x},{y}) failed: {click_err}")
+                break
 
-        advanced = poll_until_different(prev, out, cap_ms=cap)
+        # If the click(s) succeeded, poll for the wizard to advance. If
+        # the click(s) failed, skip the advance poll (no click landed,
+        # so no advance is possible) and capture a single screenshot for
+        # evidence.
+        if click_err is None:
+            advanced = poll_until_different(prev, out, cap_ms=cap)
+        else:
+            screenshot(out)
+            advanced = False
         elapsed = f"{time.monotonic() - step_t0:.1f}"
         blank = screenshot_is_blank(out)
         size = out.stat().st_size if out.exists() else 0
         note = f"file={out.name} bytes={size}"
-        if blank:
+        if click_err is not None:
+            status = "FAIL"
+            note += f" click-error={click_err}"
+        elif blank:
             status = "FAIL"
             note += " blank-screen"
         elif not step.expect_advance or advanced:
