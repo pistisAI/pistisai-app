@@ -1,6 +1,6 @@
 # Pistisai — Agent Guide
 
-Flutter desktop/web app + Node.js backend services: local-first companion layer for agent runtimes (Hermes primary test path, OpenClaw Gateway, compatible gateways). Ollama/LM Studio are support model providers for app-owned features (e.g. embeddings) — not primary runtimes unless wrapped by an agent runtime.
+Flutter desktop/web app + Node.js backend services: local-first companion layer for an agent runtime. **Hermes is the only runtime the app connects to** — the setup wizard targets Hermes and nothing else. OpenClaw is an optional harness that exists here only as a skill package (`services/openclaw-skills/pistisai/`): the app has no OpenClaw backend type and does not discover or control its gateway. Compatible-gateway shapes are in `docs/architecture/AGENT_RUNTIME_CONTRACT.md` and are planned, not wired. Ollama/LM Studio are support model providers for app-owned features (e.g. embeddings) — not primary runtimes unless wrapped by an agent runtime.
 
 ## Standing rules (read first; these override anything else in this repo)
 
