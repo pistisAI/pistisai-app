@@ -1,6 +1,6 @@
 # Pistisai — Agent Guide
 
-Flutter desktop/web app + Node.js backend services: local-first companion layer for an agent runtime. **Hermes is the only runtime the app connects to** — the setup wizard targets Hermes and nothing else. OpenClaw is an optional harness that exists here only as a skill package (`services/openclaw-skills/pistisai/`): the app has no OpenClaw backend type and does not discover or control its gateway. Compatible-gateway shapes are in `docs/architecture/AGENT_RUNTIME_CONTRACT.md` and are planned, not wired. Ollama/LM Studio are support model providers for app-owned features (e.g. embeddings) — not primary runtimes unless wrapped by an agent runtime.
+Flutter desktop/web app + Node.js backend services: local-first companion layer for the Hermes agent runtime. The setup wizard connects to Hermes and nothing else. Ollama/LM Studio are support model providers for app-owned features (e.g. embeddings) — not agent runtimes.
 
 ## Standing rules (read first; these override anything else in this repo)
 
@@ -34,9 +34,8 @@ These come from the product's promises to users (README, privacy policy) and the
 - `services/tailscale-relay/` — Express 4 ESM, `PORT || 3002`; has only `start`/`dev` scripts (no lint/test)
 - `backend/auth/` — quarantined legacy Auth0 package (CommonJS). `node handlers.js` exits non-zero and does not listen. Active auth is Cloudflare Access in `services/api-backend`. Do not start it.
 - `services/sdk/` — TypeScript SDK (ESM, Node `>=26 <28`), `main: dist/index.js` — run `npm run build` (`tsc`) before use
-- `services/openclaw-skills/pistisai/` — avatar personality skill; its own `package.json` (no lint script); tests use **Vitest** (`vitest run`), not Jest
 - `assets/pistisai/hermes/supported-hermes.json` — the one supported Hermes release (GitHub release version, pinned commit, Python range); read by `lib/services/hermes/hermes_installer.dart`, `scripts/hermes/*.sh` and the `hermes-install.yml` job. Bump it in one place, then rerun `bash scripts/hermes/install-hermes.sh --venv DIR && bash scripts/hermes/health-check-hermes.sh --venv DIR`. The scheduled `hermes-pin-freshness.yml` job runs `scripts/hermes/check_pin_freshness.py` and fails (and opens an issue) when the pin falls behind the newest GitHub release.
-- Discovery defaults: OpenClaw Gateway `localhost:18789`, Hermes `127.0.0.1:8642`, Ollama `localhost:11434`, LM Studio `localhost:1234`
+- Discovery defaults: Hermes `127.0.0.1:8642`, Ollama `localhost:11434`, LM Studio `localhost:1234`
 
 ## Setup & verify (exact commands, from repo root)
 
@@ -66,7 +65,6 @@ npm run test:full          # full root Jest run (cross-env NODE_ENV=test); most 
 # api-backend:     npm run dev | npm run test:unit (../../test/api-backend/, --detectOpenHandles) | npm run test:auth (single file) | npm run lint | npm run db:validate | npm run db:stats | npm run db:test
 # streaming-proxy: npm run dev (node --inspect) | npm run health | npm test (uses root jest) | npm run build (tsc) | npm run lint
 # sdk:             npm run build (tsc) | npm test (jest ^29) | npm run lint
-# openclaw skill:  npm run build (tsc) | npm test (vitest run)
 ```
 
 ## Versioning
@@ -102,7 +100,7 @@ Restart OpenCode after editing `opencode.json` so it refetches server tools.
 - Jest `testPathIgnorePatterns` intentionally skips tunnel-*, `*-properties`, `*-integration`, and `test/archive/`; check `jest.config.js` before assuming a test runs or "passes" by being skipped
 - api-backend Jest needs `node --experimental-vm-modules ... --forceExit`; sdk uses plain `jest`
 - Don't edit `lib/**/*.g.dart` / `lib/**/*.freezed.dart` — regenerate via build_runner
-- Preserve branding exactly: `Pistisai`, `OpenClaw`
+- Preserve branding exactly: `Pistisai`
 
 ## Naming and infrastructure (rename of 2026-11-11)
 
