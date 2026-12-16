@@ -33,17 +33,15 @@ These come from the product's promises to users (README, privacy policy) and the
 - `services/streaming-proxy/` — Express 5 ESM, `PORT || 3001` (`proxy-server.js`); `dev` is `node --inspect`, not nodemon
 - `services/tailscale-relay/` — Express 4 ESM, `PORT || 3002`; has only `start`/`dev` scripts (no lint/test)
 - `backend/auth/` — quarantined legacy Auth0 package (CommonJS). `node handlers.js` exits non-zero and does not listen. Active auth is Cloudflare Access in `services/api-backend`. Do not start it.
-- `services/sdk/` — TypeScript SDK (ESM, Node `>=18`), `main: dist/index.js` — run `npm run build` (`tsc`) before use
-- `services/openclaw-skills/` — avatar personality skill, tests use **Vitest** (`vitest run`), not Jest
+- `services/sdk/` — TypeScript SDK (ESM, Node `>=26 <28`), `main: dist/index.js` — run `npm run build` (`tsc`) before use
+- `services/openclaw-skills/pistisai/` — avatar personality skill; its own `package.json` (no lint script); tests use **Vitest** (`vitest run`), not Jest
 - `assets/pistisai/hermes/supported-hermes.json` — the one supported Hermes release (GitHub release version, pinned commit, Python range); read by `lib/services/hermes/hermes_installer.dart`, `scripts/hermes/*.sh` and the `hermes-install.yml` job. Bump it in one place, then rerun `bash scripts/hermes/install-hermes.sh --venv DIR && bash scripts/hermes/health-check-hermes.sh --venv DIR`. The scheduled `hermes-pin-freshness.yml` job runs `scripts/hermes/check_pin_freshness.py` and fails (and opens an issue) when the pin falls behind the newest GitHub release.
-- `lib/shared/` — separate shared package (Dart `>=3.9.0 <4.0.0`, version `1.0.6+33`) needing its own `flutter pub get`
 - Discovery defaults: OpenClaw Gateway `localhost:18789`, Hermes `127.0.0.1:8642`, Ollama `localhost:11434`, LM Studio `localhost:1234`
 
 ## Setup & verify (exact commands, from repo root)
 
 ```bash
 flutter pub get
-cd lib/shared && flutter pub get && cd ../..   # shared package deps are separate
 npm install                                     # root Node tooling (backend only, NOT the Flutter package)
 cd services/api-backend && npm install          # repeat per service you touch
 ```
@@ -89,7 +87,7 @@ Releases are tags. Merging to `main` never bumps. To cut a release, run the "Aut
 - Platform splits via conditional imports (`dart.library.io` / `dart.library.html`); never import `dart:io` directly in shared code
 - Register services via `setupCoreServices()` / `setupAuthenticatedServices()` in `lib/di/locator.dart`; consume via `serviceLocator.get<T>()` — don't instantiate registered services directly
 - Desktop auto-bootstraps authenticated services (30s timeout); web requires explicit auth/session bootstrap first
-- GitHub issues (`github.com/pistisAI/pistisai-app/issues`, launch tracker #39) are the work-tracking source of truth — check before substantive work
+- GitHub issues (`github.com/pistisAI/pistisai-app/issues`, v1 tracking #1331) are the work-tracking source of truth — check before substantive work
 
 ## MCP (OpenCode)
 
