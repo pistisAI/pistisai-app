@@ -1,6 +1,6 @@
 # Pistisai — Agent Guide
 
-Flutter desktop/web app + Node.js backend services: local-first companion layer for agent runtimes (Hermes primary test path, OpenClaw Gateway, compatible gateways). Ollama/LM Studio are support model providers for app-owned features (e.g. embeddings) — not primary runtimes unless wrapped by an agent runtime.
+Flutter desktop/web app + Node.js backend services: local-first companion layer for the Hermes agent runtime. The setup wizard connects to Hermes and nothing else. Ollama/LM Studio are support model providers for app-owned features (e.g. embeddings) — not agent runtimes.
 
 ## Standing rules (read first; these override anything else in this repo)
 
@@ -33,17 +33,14 @@ These come from the product's promises to users (README, privacy policy) and the
 - `services/streaming-proxy/` — Express 5 ESM, `PORT || 3001` (`proxy-server.js`); `dev` is `node --inspect`, not nodemon
 - `services/tailscale-relay/` — Express 4 ESM, `PORT || 3002`; has only `start`/`dev` scripts (no lint/test)
 - `backend/auth/` — quarantined legacy Auth0 package (CommonJS). `node handlers.js` exits non-zero and does not listen. Active auth is Cloudflare Access in `services/api-backend`. Do not start it.
-- `services/sdk/` — TypeScript SDK (ESM, Node `>=18`), `main: dist/index.js` — run `npm run build` (`tsc`) before use
-- `services/openclaw-skills/` — avatar personality skill, tests use **Vitest** (`vitest run`), not Jest
+- `services/sdk/` — TypeScript SDK (ESM, Node `>=26 <28`), `main: dist/index.js` — run `npm run build` (`tsc`) before use
 - `assets/pistisai/hermes/supported-hermes.json` — the one supported Hermes release (GitHub release version, pinned commit, Python range); read by `lib/services/hermes/hermes_installer.dart`, `scripts/hermes/*.sh` and the `hermes-install.yml` job. Bump it in one place, then rerun `bash scripts/hermes/install-hermes.sh --venv DIR && bash scripts/hermes/health-check-hermes.sh --venv DIR`. The scheduled `hermes-pin-freshness.yml` job runs `scripts/hermes/check_pin_freshness.py` and fails (and opens an issue) when the pin falls behind the newest GitHub release.
-- `lib/shared/` — separate shared package (Dart `>=3.9.0 <4.0.0`, version `1.0.6+33`) needing its own `flutter pub get`
-- Discovery defaults: OpenClaw Gateway `localhost:18789`, Hermes `127.0.0.1:8642`, Ollama `localhost:11434`, LM Studio `localhost:1234`
+- Discovery defaults: Hermes `127.0.0.1:8642`, Ollama `localhost:11434`, LM Studio `localhost:1234`
 
 ## Setup & verify (exact commands, from repo root)
 
 ```bash
 flutter pub get
-cd lib/shared && flutter pub get && cd ../..   # shared package deps are separate
 npm install                                     # root Node tooling (backend only, NOT the Flutter package)
 cd services/api-backend && npm install          # repeat per service you touch
 ```
@@ -68,7 +65,6 @@ npm run test:full          # full root Jest run (cross-env NODE_ENV=test); most 
 # api-backend:     npm run dev | npm run test:unit (../../test/api-backend/, --detectOpenHandles) | npm run test:auth (single file) | npm run lint | npm run db:validate | npm run db:stats | npm run db:test
 # streaming-proxy: npm run dev (node --inspect) | npm run health | npm test (uses root jest) | npm run build (tsc) | npm run lint
 # sdk:             npm run build (tsc) | npm test (jest ^29) | npm run lint
-# openclaw skill:  npm run build (tsc) | npm test (vitest run)
 ```
 
 ## Versioning
@@ -89,7 +85,7 @@ Releases are tags. Merging to `main` never bumps. To cut a release, run the "Aut
 - Platform splits via conditional imports (`dart.library.io` / `dart.library.html`); never import `dart:io` directly in shared code
 - Register services via `setupCoreServices()` / `setupAuthenticatedServices()` in `lib/di/locator.dart`; consume via `serviceLocator.get<T>()` — don't instantiate registered services directly
 - Desktop auto-bootstraps authenticated services (30s timeout); web requires explicit auth/session bootstrap first
-- GitHub issues (`github.com/pistisAI/pistisai-app/issues`, launch tracker #39) are the work-tracking source of truth — check before substantive work
+- GitHub issues (`github.com/pistisAI/pistisai-app/issues`, v1 tracking #1331) are the work-tracking source of truth — check before substantive work
 
 ## MCP (OpenCode)
 
@@ -104,7 +100,7 @@ Restart OpenCode after editing `opencode.json` so it refetches server tools.
 - Jest `testPathIgnorePatterns` intentionally skips tunnel-*, `*-properties`, `*-integration`, and `test/archive/`; check `jest.config.js` before assuming a test runs or "passes" by being skipped
 - api-backend Jest needs `node --experimental-vm-modules ... --forceExit`; sdk uses plain `jest`
 - Don't edit `lib/**/*.g.dart` / `lib/**/*.freezed.dart` — regenerate via build_runner
-- Preserve branding exactly: `Pistisai`, `OpenClaw`
+- Preserve branding exactly: `Pistisai`
 
 ## Naming and infrastructure (rename of 2026-11-11)
 
