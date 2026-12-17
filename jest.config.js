@@ -63,5 +63,8 @@ export default {
     // `npm run test:restore-roundtrip` only.
     "backup-restore-roundtrip-1122\\.test\\.js$",
     "/test/archive/",
+    // tailscale-relay tests use node:test and run via `npm test` in that service;
+    // Jest would report them as suites with no tests.
+    "/services/tailscale-relay/test/",
   ],
 };
