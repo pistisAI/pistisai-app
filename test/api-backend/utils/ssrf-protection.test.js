@@ -1,6 +1,6 @@
 import { describe, it, expect, jest } from '@jest/globals';
 
-jest.unstable_mockModule('../../services/api-backend/utils/ssrf-protection.js', () => ({
+jest.unstable_mockModule('../../../services/api-backend/utils/ssrf-protection.js', () => ({
   isUrlSafe: jest.fn(async (url) => {
     // Simplified mock that blocks known-bad URLs for testing
     try {
@@ -30,7 +30,7 @@ jest.unstable_mockModule('../../services/api-backend/utils/ssrf-protection.js', 
   }),
 }));
 
-const { isUrlSafe } = await import('../../services/api-backend/utils/ssrf-protection.js');
+const { isUrlSafe } = await import('../../../services/api-backend/utils/ssrf-protection.js');
 
 describe('SSRF protection — isUrlSafe', () => {
   it('blocks loopback 127.0.0.1', async () => {
