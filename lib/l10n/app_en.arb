@@ -42,7 +42,23 @@
   },
   "appearanceAccentColor": "Accent Color",
   "@appearanceAccentColor": {
-    "description": "Label of the brand accent color row."
+    "description": "Label of the accent color preview tile on the appearance settings screen."
+  },
+  "appearanceLanguage": "Language",
+  "@appearanceLanguage": {
+    "description": "Label of the app language picker on the appearance settings screen. Independent of the brand lock: a brand that does not lock its locale respects this choice."
+  },
+  "appearanceLanguageSystem": "Follow device",
+  "@appearanceLanguageSystem": {
+    "description": "Option in the language picker meaning 'use the operating system locale'."
+  },
+  "appearanceLanguageEnglish": "English",
+  "@appearanceLanguageEnglish": {
+    "description": "Explicit option to choose English in the language picker."
+  },
+  "appearanceLanguageFrench": "Français",
+  "@appearanceLanguageFrench": {
+    "description": "Explicit option to choose French in the language picker."
   },
   "commonBackToSettings": "Back to Settings",
   "commonCancel": "Cancel",

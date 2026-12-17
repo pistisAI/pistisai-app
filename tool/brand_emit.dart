@@ -349,9 +349,48 @@ String _renderLegalBody(
     );
     return _trimTrailingBlankLines(rendered);
   }
-  final fallbackPath = '$root/${kind.fallbackFile}';
-  final fallback = File(fallbackPath).readAsStringSync();
+  final fallbackPath = _localizedFallbackPath(root, kind: kind, brand: brand);
+  var fallback = File(fallbackPath).readAsStringSync();
+  // The French templates carry a `{{english_body_fallback}}` token where
+  // the upstream English prose should land. Substituting it here means the
+  // English file is the single source of truth for legal text and the
+  // French chrome lives only in the `_fr.html` shell. (#1603)
+  if (fallback.contains('{{english_body_fallback}}')) {
+    final enPath = '$root/${kind.fallbackFile}';
+    final enBody = File(enPath).readAsStringSync();
+    fallback = fallback.replaceFirst(
+      '{{english_body_fallback}}',
+      enBody,
+    );
+  }
   return _trimTrailingBlankLines(renderTemplate(fallback, brand));
+}
+
+/// Resolve the legal-body fallback file. Picks the locale-specific template
+/// (`privacy_fr.html` / `terms_fr.html`) when the brand's `default_locale`
+/// is French — even if the brand is unlocked and the user picks French in
+/// the runtime. The English fallback is the safe default. A French file
+/// that is missing is treated as if it were the English file: the warning
+/// in `checkLegalBodyWarnings` already names the gap, so a missing file
+/// is a hard error worth surfacing rather than silently swallowing.
+String _localizedFallbackPath(
+  String root, {
+  required LegalPageKind kind,
+  required BrandConfig brand,
+}) {
+  final baseName = kind.fallbackFile; // privacy_en.html / terms_en.html
+  final enPath = '$root/$baseName';
+  final language = brand.defaultLocale
+      .split(RegExp(r'[_-]'))
+      .first
+      .toLowerCase();
+  if (language == 'fr') {
+    final localized = '$root/${baseName.replaceFirst('_en', '_fr')}';
+    if (File(localized).existsSync()) {
+      return localized;
+    }
+  }
+  return enPath;
 }
 
 String _trimTrailingBlankLines(String s) {

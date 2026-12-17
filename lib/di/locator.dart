@@ -52,6 +52,7 @@ import 'package:pistisai/services/provider_configuration_manager.dart';
 import 'package:pistisai/services/admin_center_service.dart';
 import 'package:pistisai/services/backup_status_service.dart';
 import 'package:pistisai/services/machine_info_service.dart';
+import 'package:pistisai/services/locale_provider.dart';
 import 'package:pistisai/services/theme_provider.dart';
 import 'package:pistisai/services/platform_detection_service.dart';
 import 'package:pistisai/services/platform_adapter.dart';
@@ -765,6 +766,11 @@ Future<void> setupCoreServices() async {
     final themeProvider = ThemeProvider();
     serviceLocator.registerSingleton<ThemeProvider>(themeProvider);
 
+    // Locale provider - manages user-chosen app language on unlocked brands.
+    // A locked brand (`lock_locale: true`) bypasses this; see lib/main.dart.
+    final localeProvider = LocaleProvider();
+    serviceLocator.registerSingleton<LocaleProvider>(localeProvider);
+
     // Provider configuration manager - manages local LLM provider configurations
     final providerConfigurationManager = ProviderConfigurationManager();
     serviceLocator.registerSingleton<ProviderConfigurationManager>(
@@ -966,6 +972,10 @@ Future<void> _registerWebFallbackCoreServices() async {
 
   if (!serviceLocator.isRegistered<ThemeProvider>()) {
     serviceLocator.registerSingleton<ThemeProvider>(ThemeProvider());
+  }
+
+  if (!serviceLocator.isRegistered<LocaleProvider>()) {
+    serviceLocator.registerSingleton<LocaleProvider>(LocaleProvider());
   }
 
   if (!serviceLocator.isRegistered<ProviderConfigurationManager>()) {
