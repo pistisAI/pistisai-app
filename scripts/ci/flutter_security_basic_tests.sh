@@ -18,6 +18,7 @@ flutter test \
   test/screens/onboarding/hermes_install_step_test.dart \
   test/screens/onboarding/welcome_step_test.dart \
   test/screens/onboarding/welcome_layout_test.dart \
+  test/screens/onboarding/completion_step_layout_test.dart \
   test/screens/onboarding/connection_test_step_hermes_default_test.dart \
   test/services/hardware/ \
   test/native/native_channel_surface_test.dart \
