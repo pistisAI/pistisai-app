@@ -35,11 +35,9 @@ class _CompletionStepState extends State<CompletionStep> {
                   minHeight: constraints.maxHeight - 64,
                   minWidth: constraints.maxWidth,
                 ),
-                // Not IntrinsicHeight: it measures the wrapping install report
-                // differently from how it lays it out, so the centered column
-                // came out taller than the viewport and overflowed the bottom
-                // (#1637). Centre a shrink-wrapped column inside the scroll
-                // view instead; the scroll view handles the overflow.
+                // Not IntrinsicHeight: it measures the wrapping install
+                // report differently from how it lays it out and the column
+                // overflowed (#1637). Centre a shrink-wrapped column instead.
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
