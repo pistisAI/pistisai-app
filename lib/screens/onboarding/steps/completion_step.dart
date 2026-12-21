@@ -35,9 +35,12 @@ class _CompletionStepState extends State<CompletionStep> {
                   minHeight: constraints.maxHeight - 64,
                   minWidth: constraints.maxWidth,
                 ),
-                child: IntrinsicHeight(
+                // Not IntrinsicHeight: it measures the wrapping install
+                // report differently from how it lays it out and the column
+                // overflowed (#1637). Centre a shrink-wrapped column instead.
+                child: Center(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       // Success animation
                       if (!wizard.state.isLoading) ...[
