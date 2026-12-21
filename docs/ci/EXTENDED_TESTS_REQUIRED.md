@@ -28,11 +28,19 @@ gh api --method PATCH \
     "🔒 Backend — extended auth & access",
     "🔎 actionlint",
     "🧪 CI — Test & Build Every Branch",
-    "🧪 Flutter — extended"
+    "🧪 Flutter — extended",
+    "🧪 Full Flutter suite"
   ]
 }
 EOF
 ```
+
+The `🧪 Full Flutter suite` entry is the Q95 full-suite gate from #1639
+(`full-suite.yml`, one job running every `test/**/*_test.dart`). It is the
+authoritative statement of what "the full suite" means; see
+[FULL_SUITE_GATE.md](./FULL_SUITE_GATE.md). This page remains the record of
+why `🧪 Flutter — extended` is required, and that job still runs as
+additional coverage.
 
 ## Verification
 
