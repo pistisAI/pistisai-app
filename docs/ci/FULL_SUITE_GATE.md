@@ -129,6 +129,17 @@ Only `--skip-tier-b` bypasses the whole Tier B gate, and that is the
 operator's explicit acknowledgement of cutting a release without the full
 signal; it is never the default.
 
+## Cost and follow-up
+
+The job runs on every pull request and takes roughly the same wall clock as
+the two split Flutter jobs it subsumes: it is one `flutter test` over all 301
+files instead of two runs over disjoint subsets. Because it is a strict
+superset of the Flutter jobs in "🧪 Flutter — smoke" and "🧪 Flutter —
+extended", those two remain today only as the pre-existing required checks;
+dropping them from the required list is a separate branch-protection decision
+for the owner, not something this change makes silently. Backend jobs in
+`extended-tests.yml` are untouched and still run.
+
 ## Local checks
 
 ```bash
