@@ -114,17 +114,20 @@ class _AgentStatusWidgetState extends State<AgentStatusWidget> {
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 16),
-            Text(
-              'Connecting to the agent runtime...',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
+      child: SingleChildScrollView(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(
+                'Connecting to the agent runtime...',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -142,41 +145,44 @@ class _AgentStatusWidgetState extends State<AgentStatusWidget> {
           color: Theme.of(context).colorScheme.error.withValues(alpha: 0.5),
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              color: Theme.of(context).colorScheme.error,
-              size: 48,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Connection Problem',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              _error ?? 'Unknown error occurred',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: () {
-                setState(() {
-                  _isLoading = true;
-                  _error = null;
-                });
-                widget.service?.startPolling();
-              },
-              icon: const Icon(Icons.refresh),
-              label: Text(AppLocalizations.of(context).commonRetry),
-            ),
-          ],
+      child: SingleChildScrollView(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline,
+                color: Theme.of(context).colorScheme.error,
+                size: 48,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Connection Problem',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _error ?? 'Unknown error occurred',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _isLoading = true;
+                    _error = null;
+                  });
+                  widget.service?.startPolling();
+                },
+                icon: const Icon(Icons.refresh),
+                label: Text(AppLocalizations.of(context).commonRetry),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -194,32 +200,35 @@ class _AgentStatusWidgetState extends State<AgentStatusWidget> {
           color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              'assets/images/agent_avatar_128.png',
-              width: 64,
-              height: 64,
-              filterQuality: FilterQuality.medium,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'No agents detected',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Start an agent session to see status',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.6),
-                  ),
-            ),
-          ],
+      child: SingleChildScrollView(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/images/agent_avatar_128.png',
+                width: 64,
+                height: 64,
+                filterQuality: FilterQuality.medium,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'No agents detected',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Start an agent session to see status',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.6),
+                    ),
+              ),
+            ],
+          ),
         ),
       ),
     );
