@@ -96,10 +96,12 @@ git status
 ### Step 4: Create GitHub Release
 
 > **Release gate:** the release may not be tagged (and `create_github_release.sh`
-> will refuse to publish) until the three Tier B workflows are green on the
+> will refuse to publish) until the four Tier B workflows are green on the
 > tag's commit. Tier B workflows are intentionally off every-PR CI and live on
 > nightly + release-tag triggers only:
 >
+> - `.github/workflows/full-suite.yml` — Q95 full Flutter suite (every
+>   `test/**/*_test.dart`), ~30 min cold-cache; required by #1639.
 > - `.github/workflows/desktop-e2e.yml` — J6, ~25 min cold-cache.
 > - `.github/workflows/visual-regression-device.yml` — device visual leg, ~25 min.
 > - `.github/workflows/acceptance-real-hermes.yml` — real-Hermes acceptance legs.
@@ -107,13 +109,14 @@ git status
 > Verify before tagging (one line per workflow, status success):
 >
 > ```bash
+> gh run list --commit <sha> --workflow full-suite.yml
 > gh run list --commit <sha> --workflow desktop-e2e.yml
 > gh run list --commit <sha> --workflow visual-regression-device.yml
 > gh run list --commit <sha> --workflow acceptance-real-hermes.yml
 > ```
 >
-> Or, equivalently, run the bundled verifier (it polls for up to 25 min and
-> exits 0 only when all three are green):
+> Or, equivalently, run the bundled verifier (it polls for up to 60 min and
+> exits 0 only when all four are green; a finished red leg fails it at once):
 >
 > ```bash
 > scripts/release/verify_tier_b.sh <tag-commit-sha>
@@ -128,7 +131,7 @@ git status
    ```bash
    # scripts/release/create_github_release.sh will:
    #   1. resolve the commit the tag will point at
-   #   2. wait for the three Tier B workflows to be green on that commit
+   #   2. wait for the four Tier B workflows (incl. the Q95 full suite) to be green on that commit
    #   3. push the tag and create the GitHub release with the assets
    ./scripts/release/create_github_release.sh
    ```
@@ -278,8 +281,9 @@ gh run list --workflow=deploy-web.yml --limit 5
 - [ ] GitHub CLI authenticated
 - [ ] **Tier B release gate green on the tag's commit** —
       `scripts/release/verify_tier_b.sh <tag-commit-sha>` exits 0
-      (the three Tier B workflows each report at least one run with
-      `status: success` on `<sha>`). See Step 4 above.
+      (the four Tier B workflows each report at least one push/schedule run
+      with `status: success` on `<sha>`, including the Q95 full Flutter
+      suite). See Step 4 above.
 
 ### Release Checklist
 

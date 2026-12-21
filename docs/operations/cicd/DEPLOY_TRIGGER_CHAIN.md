@@ -37,11 +37,12 @@ CI is split into two tiers so a test we do not rely on does not slow every PR:
 
 - **Tier A (every-PR, fast):** analyze, unit tests, smoke, J3 Triage vs real IMAP (`triage-real-imap.yml`), and the fast headless acceptance tests J2 / J4 / J5.
 - **Tier B (nightly canary + release tag, NOT every PR):**
+  - `full-suite.yml` — Q95 full Flutter suite (every `test/**/*_test.dart`), on the release tag push.
   - `desktop-e2e.yml` — J6, ~25 min cold-cache.
   - `visual-regression-device.yml` — device visual leg, ~25 min.
   - `acceptance-real-hermes.yml` — real-Hermes acceptance legs.
 
-  These three workflows have no `pull_request` trigger. They run on `schedule`
+  These four workflows have no `pull_request` trigger. They run on `schedule`
   (staggered 01:01, 03:05, 04:17 UTC) and on the release tag push
   (`push: tags: v*`). `workflow_dispatch` remains for ad-hoc runs. The
   internal relevance gate in `desktop-e2e.yml` is kept — on schedule and tag
@@ -49,10 +50,12 @@ CI is split into two tiers so a test we do not rely on does not slow every PR:
 
 **Tier B is the release gate.** The release may not be tagged (and
 `scripts/release/create_github_release.sh` will refuse to publish) until all
-three Tier B workflows are green on the tag's commit. Verify with
+four Tier B workflows are green on the tag's commit, including the Q95 full
+Flutter suite (#1639). Verify with
 `scripts/release/verify_tier_b.sh <tag-commit-sha>`, or directly:
 
 ```bash
+gh run list --commit <sha> --workflow full-suite.yml
 gh run list --commit <sha> --workflow desktop-e2e.yml
 gh run list --commit <sha> --workflow visual-regression-device.yml
 gh run list --commit <sha> --workflow acceptance-real-hermes.yml

@@ -1,0 +1,97 @@
+name: "🧪 Full Flutter suite (Q95 gate)"
+
+# Q95 item 1 / issue #1639: the one required full-suite gate.
+#
+# ONE job runs EVERY Flutter test under test/ in one place
+# (scripts/ci/flutter_full_suite.sh), on every pull request, every push to
+# main, every release tag and on demand. There is deliberately no path
+# filter and no job-level `if:`:
+#
+#   * A required status check that does not report leaves the pull request
+#     blocked with no signal. The old split (test.yml smoke + extended-tests)
+#     could skip a job on a path filter and leave the required context
+#     unsatisfied. This job always reports, so a docs-only PR still gets a
+#     green — or red — answer about the full suite.
+#   * One job, one command, one definition of "the full suite". A test file
+#     cannot fall between two jobs' path lists; adding a test under test/
+#     covers it automatically.
+#
+# The check name GitHub reports is the JOB name, not the workflow name
+# (🧪 Full Flutter suite), so a ruleset must require that exact string —
+# see docs/ci/FULL_SUITE_GATE.md for the API call.
+#
+# Scope boundary: this is the unit/widget/acceptance suite under test/.
+# Device-only integration_test/**/*_test.dart need an emulator and are run by
+# the desktop-e2e Tier B job on release tags (see
+# docs/ci/FULL_SUITE_GATE.md). Backend Jest suites are separate (nightly-full
+# and extended-tests) and are not part of Q95 item 1's Flutter gate.
+#
+# Outbound hosts, CI only (the app gains none, nothing is deployed): the
+# package indexes and the sqlite3 prebuilt download the build hook uses, plus
+# apt mirrors for the native build deps. Same as every other test job.
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: full-suite-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  full-suite:
+    name: "🧪 Full Flutter suite"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: "📦 flutter pub get"
+        run: flutter pub get
+
+      # A transient egress error while the sqlite3 build hook downloads its
+      # prebuilt SQLite library fails the job, and the hook does not retry
+      # (#1303). Restore the verified download instead of fetching it again.
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
+      # Same as test.yml / extended-tests.yml: the linux_native_deps build
+      # hook installs these itself, silently, inside the first `dart run`. On
+      # a slow mirror that used the whole 10 minutes and the job was cancelled
+      # in "Bake". Installing them here makes the time visible and lets apt
+      # retry.
+      - name: "📦 Native build deps (for build hooks)"
+        run: |
+          apt_opts="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get update -qq $apt_opts
+          sudo apt-get install -y -qq --no-install-recommends $apt_opts \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev libx11-dev libxi-dev liblzma-dev libstdc++-12-dev
+
+      - name: Bake Pistisai brand
+        run: bash tool/brand.sh pistisai
+
+      # The committed tree must already be the pistisai bake (#861): if the
+      # bake changes web/ or lib/ (privacy page, generated l10n), the
+      # template and the committed output have drifted.
+      - name: Check brand bake drift
+        run: git diff --exit-code --stat -- web lib
+
+      - name: "🧪 Full Flutter suite (every test under test/)"
+        run: bash scripts/ci/flutter_full_suite.sh

@@ -254,9 +254,9 @@ EOF
 
 # Resolve the commit SHA of the tag-to-be (or tag-already) before we create
 # anything. The release may not be tagged (or, equivalently, the GitHub
-# release may not be published) until the three Tier B workflows are green
+# release may not be published) until the four Tier B workflows are green
 # on that commit — see docs/development/release/RELEASE_WORKFLOW.md and
-# scripts/release/verify_tier_b.sh. The verification polls for up to 25 min;
+# scripts/release/verify_tier_b.sh. The verification polls for up to 60 min;
 # a tag push fires the Tier B workflows on the same commit, so a freshly
 # pushed tag usually reports within one poll cycle.
 verify_tier_b() {
@@ -316,7 +316,7 @@ create_release() {
     fi
 
     # Push tag (force push if recreating). The tag push is what fires the
-    # three Tier B workflows on this commit, so the Tier B verification has
+    # four Tier B workflows on this commit, so the Tier B verification has
     # to come after this — a check before the push would look at runs that
     # cannot exist yet (Tier B is not a `pull_request` trigger; only
     # `schedule`, `workflow_dispatch`, or this `push: tags: v*`).
@@ -327,9 +327,10 @@ create_release() {
     fi
 
     # Tier B release gate: the release may not be tagged (or, equivalently,
-    # the GitHub release may not be published) until the three Tier B
-    # workflows are green on the tag's commit. We just pushed the tag, so
-    # the runs exist (or will exist shortly); the verifier polls for them.
+    # the GitHub release may not be published) until the four Tier B
+    # workflows are green on the tag's commit — including the Q95 full
+    # Flutter suite (#1639). We just pushed the tag, so the runs exist (or
+    # will exist shortly); the verifier polls for them.
     # Skip only with --skip-tier-b (the operator's explicit acknowledgement
     # that they are cutting a release without the full Tier B signal —
     # never the default).
