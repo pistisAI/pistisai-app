@@ -106,9 +106,9 @@ git status
 > - `.github/workflows/visual-regression-device.yml` — device visual leg, ~25 min.
 > - `.github/workflows/acceptance-real-hermes.yml` — real-Hermes acceptance legs.
 > - `.github/workflows/clean-install.yml` — clean install of the published
->   Linux artifact (proved to reach chat and send a probe message) and the
->   Windows installer (proved to reach chat and send the same probe), required
->   by #1638.
+>   Linux artifact and the Windows installer; on a run it drives the
+>   onboarding-to-chat path and sends one probe to a loopback fake Hermes
+>   (not yet run at the time of writing), required by #1638.
 >
 > Verify before tagging (one line per workflow, status success):
 >
