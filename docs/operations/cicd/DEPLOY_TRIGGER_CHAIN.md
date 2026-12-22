@@ -41,8 +41,11 @@ CI is split into two tiers so a test we do not rely on does not slow every PR:
   - `desktop-e2e.yml` — J6, ~25 min cold-cache.
   - `visual-regression-device.yml` — device visual leg, ~25 min.
   - `acceptance-real-hermes.yml` — real-Hermes acceptance legs.
+  - `clean-install.yml` — clean install of the published Linux artifact
+    (proved to reach chat and send a probe message) and the Windows installer
+    (proved to reach chat and send the same probe), #1638.
 
-  These four workflows have no `pull_request` trigger. They run on `schedule`
+  These five workflows have no `pull_request` trigger. They run on `schedule`
   (staggered 01:01, 03:05, 04:17 UTC) and on the release tag push
   (`push: tags: v*`). `workflow_dispatch` remains for ad-hoc runs. The
   internal relevance gate in `desktop-e2e.yml` is kept — on schedule and tag
@@ -50,7 +53,7 @@ CI is split into two tiers so a test we do not rely on does not slow every PR:
 
 **Tier B is the release gate.** The release may not be tagged (and
 `scripts/release/create_github_release.sh` will refuse to publish) until all
-four Tier B workflows are green on the tag's commit, including the Q95 full
+five Tier B workflows are green on the tag's commit, including the Q95 full
 Flutter suite (#1639). Verify with
 `scripts/release/verify_tier_b.sh <tag-commit-sha>`, or directly:
 

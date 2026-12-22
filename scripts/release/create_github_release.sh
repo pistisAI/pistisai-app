@@ -254,7 +254,7 @@ EOF
 
 # Resolve the commit SHA of the tag-to-be (or tag-already) before we create
 # anything. The release may not be tagged (or, equivalently, the GitHub
-# release may not be published) until the four Tier B workflows are green
+# release may not be published) until the five Tier B workflows are green
 # on that commit — see docs/development/release/RELEASE_WORKFLOW.md and
 # scripts/release/verify_tier_b.sh. The verification polls for up to 60 min;
 # a tag push fires the Tier B workflows on the same commit, so a freshly
@@ -316,7 +316,7 @@ create_release() {
     fi
 
     # Push tag (force push if recreating). The tag push is what fires the
-    # four Tier B workflows on this commit, so the Tier B verification has
+    # five Tier B workflows on this commit, so the Tier B verification has
     # to come after this — a check before the push would look at runs that
     # cannot exist yet (Tier B is not a `pull_request` trigger; only
     # `schedule`, `workflow_dispatch`, or this `push: tags: v*`).
