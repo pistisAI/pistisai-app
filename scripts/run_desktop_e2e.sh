@@ -19,13 +19,14 @@ LOG_DIR="${LOG_DIR:-build/desktop-e2e}"
 mkdir -p "$LOG_DIR"
 
 run_flutter() {
-  if [[ -n "${DISPLAY:-}" ]]; then
-    flutter test integration_test/desktop_e2e_test.dart -d linux \
+  command -v xvfb-run >/dev/null 2>&1 || {
+    echo "xvfb-run is required to isolate Linux desktop E2E from the live desktop" >&2
+    return 1
+  }
+  env -u DISPLAY -u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u XDG_RUNTIME_DIR \
+    -u DBUS_SESSION_BUS_ADDRESS -u SESSION_MANAGER -u XAUTHORITY -u GDK_BACKEND \
+    xvfb-run -a -s "-screen 0 1280x900x24" flutter test integration_test/desktop_e2e_test.dart -d linux \
       --dart-define=BRAND=pistisai
-  else
-    xvfb-run -a flutter test integration_test/desktop_e2e_test.dart -d linux \
-      --dart-define=BRAND=pistisai
-  fi
 }
 
 for i in $(seq 1 "$RUNS"); do

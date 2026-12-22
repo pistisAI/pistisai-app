@@ -24,6 +24,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import shutil
 import signal
 import subprocess
@@ -32,9 +33,9 @@ import tempfile
 import time
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DRIVER = Path(__file__).resolve().parent / "clean_install_driver.py"
-FAKE = Path(__file__).resolve().parent / "fake_hermes.py"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DRIVER = Path(__file__).resolve().parent / "ci" / "clean_install_driver.py"
+FAKE = Path(__file__).resolve().parent / "ci" / "fake_hermes.py"
 
 
 def log(msg: str) -> None:
@@ -51,6 +52,147 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def validate_release_tag(tag: str) -> str:
+    """Validate the tag shape and return its semantic version."""
+    import re
+
+    match = re.fullmatch(r"v(\d+\.\d+\.\d+)\+(\d+)", tag)
+    if not match:
+        raise ValueError(f"release tag {tag!r} is not vX.Y.Z+BUILD")
+    return match.group(1)
+
+
+def validate_tag_matches_source(tag: str, root: Path) -> None:
+    """Require a release-triggered tag to match this checked-out source."""
+    import re
+
+    version = validate_release_tag(tag)
+    build = tag.rsplit("+", 1)[1]
+    pubspec = (root / "pubspec.yaml").read_text(encoding="utf-8")
+    version_match = re.search(r"^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$", pubspec, re.MULTILINE)
+    metadata = json.loads((root / "assets" / "version.json").read_text(encoding="utf-8"))
+    expected = (version_match.group(1), version_match.group(2)) if version_match else None
+    recorded = (str(metadata.get("version", "")), str(metadata.get("build_number", "")))
+    actual = (version, build)
+    if expected is None or expected != recorded or actual != expected:
+        raise ValueError(
+            f"release tag {tag} does not match checked-out version metadata "
+            f"(pubspec={expected}, version.json={recorded})"
+        )
+
+
+def validate_tag_matches_release_commit(tag: str, sha: str, root: Path) -> None:
+    """For tag workflows, require the tag to point at the tested commit."""
+    if not sha:
+        raise ValueError("a tag-triggered clean-install run requires GITHUB_SHA")
+    proc = run(["git", "-C", str(root), "rev-parse", f"{tag}^{{commit}}"])
+    if proc.returncode != 0:
+        raise ValueError(f"release tag {tag} is not available in the checkout")
+    tagged_commit = proc.stdout.strip().lower()
+    if tagged_commit != sha.lower():
+        raise ValueError(
+            f"release tag {tag} points to {tagged_commit}, not tested commit {sha}"
+        )
+    validate_tag_matches_source(tag, root)
+
+
+def require_source_tag_if_requested(tag: str, root: Path, require_match: bool) -> None:
+    if require_match:
+        validate_tag_matches_source(tag, root)
+
+
+def validate_asset_matches_tag(asset_name: str, tag: str, os_name: str | None = None) -> None:
+    """Reject an asset whose embedded semantic version differs from its tag."""
+    import re
+
+    match = re.fullmatch(r"v(\d+\.\d+\.\d+)\+\d+", tag)
+    if not match:
+        raise ValueError(f"release tag {tag!r} is not vX.Y.Z+BUILD")
+    checked_name = asset_name.removesuffix(".sha256")
+    asset_patterns = (
+        r"Pistisai-Linux-(\d+\.\d+\.\d+)-x86_64\.AppImage",
+        r"Pistisai_(\d+\.\d+\.\d+)_amd64\.deb",
+        r"Pistisai-Linux-(\d+\.\d+\.\d+)-x64\.tar\.gz",
+        r"Pistisai-Windows-(\d+\.\d+\.\d+)-x64-portable\.zip",
+        r"Pistisai-Windows-(\d+\.\d+\.\d+)-x64-Setup\.exe",
+    )
+    asset_match = None
+    for pattern in asset_patterns:
+        asset_match = re.fullmatch(pattern, checked_name, re.IGNORECASE)
+        if asset_match:
+            break
+    if asset_match is None:
+        raise ValueError(f"release asset {asset_name} has no recognized versioned package name")
+    if asset_match.group(1) != match.group(1):
+        raise ValueError(
+            f"release asset {asset_name} version {asset_match.group(1)} "
+            f"does not match tag {tag} version {match.group(1)}"
+        )
+    if os_name == "linux" and not checked_name.lower().endswith((".deb", ".appimage")):
+        raise ValueError(f"release asset {asset_name} is not a Linux install package")
+    if os_name == "windows" and not checked_name.lower().endswith((".zip", ".exe")):
+        raise ValueError(f"release asset {asset_name} is not a Windows install package")
+
+
+def selected_install_asset(
+    assets: list[Path], os_name: str, windows_use_setup: bool = False
+) -> Path | None:
+    """Return the package install_* will use, so it can be checked before install."""
+    if os_name == "linux":
+        return selected_linux_asset(assets)
+    if os_name == "windows":
+        return selected_windows_asset(assets, windows_use_setup)
+    raise ValueError(f"unsupported clean-install OS: {os_name}")
+
+
+def selected_linux_asset(assets: list[Path]) -> Path | None:
+    return pick(assets, ["*amd64.deb", "*.deb"]) or pick(
+        assets, ["*AppImage", "*x86_64.AppImage"]
+    )
+
+
+def selected_windows_asset(assets: list[Path], use_setup: bool = False) -> Path | None:
+    portable = pick(assets, ["*portable*.zip", "*portable*.ZIP"])
+    setup = pick(assets, ["*Setup*.exe", "*setup*.exe"])
+    return (setup or portable) if use_setup else portable
+
+
+def require_private_xvfb(display: str | None, proc_root: Path = Path("/proc")) -> None:
+    """Refuse Linux GUI runs unless DISPLAY belongs to an Xvfb process."""
+    if not display:
+        raise RuntimeError(
+            "Linux clean install requires a private Xvfb display; "
+            "run scripts/release/clean_install_test.sh"
+        )
+
+    server_display = display.split(".", 1)[0]
+    if not server_display.startswith(":"):
+        raise RuntimeError(
+            f"DISPLAY={display} is not a local private Xvfb display; refusing to open a window"
+        )
+    if not proc_root.is_dir():
+        raise RuntimeError("cannot verify the Linux display server; refusing GUI launch")
+    for proc_dir in proc_root.iterdir():
+        if not proc_dir.name.isdigit():
+            continue
+        try:
+            argv = proc_dir.joinpath("cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        if not argv or not argv[0]:
+            continue
+        executable = Path(os.fsdecode(argv[0])).name.lower()
+        argv_text = [os.fsdecode(arg) for arg in argv[1:] if arg]
+        if executable not in {"xvfb", "xvfb.bin"}:
+            continue
+        if server_display in argv_text:
+            return
+    raise RuntimeError(
+        f"DISPLAY={display} is not served by Xvfb; refusing to open a window. "
+        "Run scripts/release/clean_install_test.sh instead."
+    )
 
 
 def resolve_tag(sha: str, repo: str) -> str | None:
@@ -81,8 +223,7 @@ def download_release(tag: str, repo: str, dest: Path) -> list[Path]:
         if proc.returncode != 0:
             raise RuntimeError(f"gh release download failed: {proc.stderr.strip()}")
         return [p for p in dest.iterdir() if p.is_file()]
-    # Public-release fallback: read asset names from the API and download them.
-    import json
+
     import urllib.request
 
     url = f"https://api.github.com/repos/{repo}/releases/tags/{tag}"
@@ -91,8 +232,7 @@ def download_release(tag: str, repo: str, dest: Path) -> list[Path]:
         release = json.load(resp)
     downloaded = []
     for asset in release.get("assets", []):
-        name = asset["name"]
-        out = dest / name
+        out = dest / asset["name"]
         req = urllib.request.Request(asset["browser_download_url"])
         with urllib.request.urlopen(req, timeout=120) as src, out.open("wb") as dst:
             shutil.copyfileobj(src, dst)
@@ -127,8 +267,9 @@ def pick(assets: list[Path], patterns: list[str]) -> Path | None:
 
 
 def install_linux(assets: list[Path], work: Path, keep: bool) -> dict:
-    deb = pick(assets, ["*amd64.deb", "*.deb"])
-    appimage = pick(assets, ["*AppImage", "*x86_64.AppImage"])
+    selected = selected_linux_asset(assets)
+    deb = selected if selected and selected.name.lower().endswith(".deb") else None
+    appimage = selected if selected and selected.name.lower().endswith(".appimage") else None
     if deb:
         log(f"installing {deb.name} with apt (clean system package install)")
         cmd = ["apt-get", "install", "-y", str(deb)] if os.geteuid() == 0 else [
@@ -188,9 +329,11 @@ def install_linux(assets: list[Path], work: Path, keep: bool) -> dict:
 def install_windows(assets: list[Path], work: Path, use_setup: bool) -> dict:
     import zipfile
 
-    portable = pick(assets, ["*portable*.zip", "*portable*.ZIP"])
-    setup = pick(assets, ["*Setup*.exe", "*setup*.exe"])
-    if use_setup and setup:
+    selected = selected_windows_asset(assets, use_setup)
+    if selected is None:
+        raise RuntimeError("no Windows portable or setup asset in the release")
+    if use_setup and selected.name.lower().endswith(".exe"):
+        setup = selected
         log(f"running the published installer {setup.name} silently")
         target = work / "installed"
         target.mkdir(exist_ok=True)
@@ -204,7 +347,8 @@ def install_windows(assets: list[Path], work: Path, use_setup: bool) -> dict:
         if not exe:
             raise RuntimeError("installer finished but no executable was found")
         return {"method": "setup", "binary": str(exe), "package": setup.name, "installed": True}
-    if portable:
+    if selected.name.lower().endswith(".zip"):
+        portable = selected
         log(f"extracting the published portable package {portable.name}")
         target = work / "portable"
         target.mkdir(exist_ok=True)
@@ -227,8 +371,6 @@ def clean_env(root: Path) -> dict[str, str]:
     start without persisting its local brain key. The value is throwaway and
     never persisted by the harness.
     """
-    import secrets
-
     brain_key = secrets.token_urlsafe(32)
     if os.name == "nt":
         home = root / "userprofile"
@@ -262,22 +404,27 @@ def clean_env(root: Path) -> dict[str, str]:
         "PATH": "/usr/local/bin:/usr/bin:/bin",
         "LANG": "C.UTF-8",
         "PISTISAI_LOCAL_BRAIN_KEY": brain_key,
+        **({"XAUTHORITY": os.environ["XAUTHORITY"]} if os.environ.get("XAUTHORITY") else {}),
     }
 
 
-def launch_app(binary: str, env: dict, display: str | None, log_path: Path) -> subprocess.Popen:
+def launch_app(binary: str, env: dict[str, str], display: str | None, log_path: Path) -> subprocess.Popen:
     if os.name == "nt":
         return subprocess.Popen([binary], env=env, stdout=log_path.open("ab"), stderr=subprocess.STDOUT)
-    cmd = ["env"]
+    child_env = dict(env)
     for key in (
-        "HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "TMPDIR",
-        "PATH", "LANG", "PISTISAI_LOCAL_BRAIN_KEY",
+        "WAYLAND_DISPLAY", "WAYLAND_SOCKET", "XDG_RUNTIME_DIR",
+        "DBUS_SESSION_BUS_ADDRESS", "SESSION_MANAGER", "DISPLAY",
     ):
-        cmd += [f"{key}={env[key]}"]
-    if display:
-        cmd.append(f"DISPLAY={display}")
-    cmd.append(binary)
-    return subprocess.Popen(cmd, stdout=log_path.open("ab"), stderr=subprocess.STDOUT)
+        child_env.pop(key, None)
+    child_env.pop("GDK_BACKEND", None)
+    if display is None:
+        raise RuntimeError("Linux GUI launch requires a verified Xvfb display")
+    child_env["DISPLAY"] = display
+    child_env["GDK_BACKEND"] = "x11"
+    return subprocess.Popen(
+        [binary], env=child_env, stdout=log_path.open("ab"), stderr=subprocess.STDOUT
+    )
 
 
 def wait_for_window(title_regex: str, timeout: float, os_name: str) -> bool:
@@ -327,6 +474,14 @@ def main() -> int:
     parser.add_argument("--os", choices=["linux", "windows"], required=True)
     parser.add_argument("--repo", default="pistisAI/pistisai-app")
     parser.add_argument("--tag", default="", help="release tag (required unless --artifact-dir)")
+    parser.add_argument(
+        "--validate-source-tag", action="store_true",
+        help="require --tag to match the version metadata in this checkout (tag-triggered CI)",
+    )
+    parser.add_argument(
+        "--validate-tag-commit", action="store_true",
+        help="require --tag to point at --sha and match source metadata",
+    )
     parser.add_argument("--artifact-dir", default="", help="test-only local assets; not used by CI")
     parser.add_argument("--message", default="clean install probe")
     parser.add_argument("--timeout", type=float, default=300)
@@ -345,6 +500,22 @@ def main() -> int:
                   file=sys.stderr)
             return 2
         args.tag = tag
+    if args.tag and not args.artifact_dir:
+        try:
+            validate_release_tag(args.tag)
+            if args.validate_tag_commit:
+                validate_tag_matches_release_commit(args.tag, args.sha, REPO_ROOT)
+            else:
+                require_source_tag_if_requested(args.tag, REPO_ROOT, args.validate_source_tag)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+    if args.os == "linux":
+        try:
+            require_private_xvfb(os.environ.get("DISPLAY"))
+        except RuntimeError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
     log(f"release {args.tag} on {args.os}")
 
     work = Path(tempfile.mkdtemp(prefix="pistisai-clean-install-"))
@@ -371,10 +542,20 @@ def main() -> int:
             assets = download_release(args.tag, args.repo, work / "release")
         evidence["assets"] = verify_checksums(assets)
 
+        selected_asset = selected_install_asset(assets, args.os, args.windows_use_setup)
+        if selected_asset is None:
+            raise RuntimeError(f"no desktop package asset available for {args.os}")
+        if args.tag:
+            validate_asset_matches_tag(selected_asset.name, args.tag, args.os)
+        evidence["selected_asset"] = {
+            "name": selected_asset.name,
+            "version_checked_against_tag": bool(args.tag),
+        }
+
         if args.os == "linux":
             installed = install_linux(assets, work, args.keep)
         else:
-            installed = install_windows(assets, work, args.windows_setup)
+            installed = install_windows(assets, work, args.windows_use_setup)
         evidence["install"] = installed
         log(f"install method: {installed['method']} -> {installed['binary']}")
 
@@ -390,11 +571,6 @@ def main() -> int:
         # GUI is always driven on an inherited virtual display (the caller must
         # run this under `xvfb-run -a` on Linux; never the user's desktop :0).
         display = os.environ.get("DISPLAY")
-        if args.os == "linux" and not display:
-            raise RuntimeError(
-                "Linux clean install needs a virtual display; run the entry point "
-                "under `xvfb-run -a` (never the user's desktop display)"
-            )
         if display:
             env["DISPLAY"] = display
 

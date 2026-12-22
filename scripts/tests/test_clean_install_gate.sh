@@ -40,7 +40,9 @@ fi
 # --- real functions: checksum verification and the missing-asset failure ---
 ROOT="$ROOT" WRAP="$WRAP" TMP="$TMP" python3 - <<'PY' || fail=1
 import hashlib
+import contextlib
 import importlib.util
+import io
 import os
 import pathlib
 import subprocess
@@ -53,6 +55,22 @@ spec = importlib.util.spec_from_file_location(
 )
 cit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cit)
+
+# The defaults must resolve to this checkout, not to a parent directory.
+if cit.REPO_ROOT != root:
+    print(f"FAIL [default repo root]: {cit.REPO_ROOT} != {root}")
+    sys.exit(1)
+if cit.DRIVER != root / "scripts/release/ci/clean_install_driver.py":
+    print(f"FAIL [default driver]: {cit.DRIVER}")
+    sys.exit(1)
+if cit.FAKE != root / "scripts/release/ci/fake_hermes.py":
+    print(f"FAIL [default fake hermes]: {cit.FAKE}")
+    sys.exit(1)
+for path in (cit.REPO_ROOT, cit.DRIVER, cit.FAKE):
+    if not path.exists():
+        print(f"FAIL [default path exists]: {path}")
+        sys.exit(1)
+print("ok [defaults resolve to this checkout]")
 
 
 def expect(label, fn, needle):
@@ -100,30 +118,243 @@ expect(
     "no Linux desktop asset",
 )
 
-# The documented entry point forwards the tag and reaches the python tool:
-# a stub `python3` on PATH proves the argument shape without running a release.
+# A clean-install run must be tied to the version files in the checked-out
+# source. It must not quietly relabel an old published artifact as this build.
+version_root = tmp / "version-check"
+(version_root / "assets").mkdir(parents=True)
+(version_root / "pubspec.yaml").write_text("version: 1.2.3+4\n")
+(version_root / "assets/version.json").write_text(
+    '{"version":"1.2.3","build_number":"4"}\n'
+)
+if cit.validate_release_tag("v1.2.3+4") != "1.2.3":
+    print("FAIL [release tag version parsed]: wrong version returned")
+    sys.exit(1)
+expect(
+    "malformed release tag refuses",
+    lambda: cit.validate_release_tag("v1.2.3"),
+    "not vX.Y.Z+BUILD",
+)
+expect(
+    "stale source tag refuses",
+    lambda: cit.validate_tag_matches_source("v1.2.2+3", version_root),
+    "does not match",
+)
+cit.validate_tag_matches_source("v1.2.3+4", version_root)
+print("ok [matching release tag accepted]: v1.2.3+4")
+old_root = cit.REPO_ROOT
+old_argv = sys.argv[:]
+cit.REPO_ROOT = version_root
+sys.argv = [str(root / "scripts/release/clean_install_test.py"), "--os", "linux",
+            "--tag", "v1.2.2+3", "--validate-source-tag"]
+stderr = io.StringIO()
+try:
+    with contextlib.redirect_stderr(stderr):
+        cli_exit = cit.main()
+finally:
+    cit.REPO_ROOT = old_root
+    sys.argv = old_argv
+if cli_exit != 2 or "does not match checked-out version metadata" not in stderr.getvalue():
+    print(f"FAIL [CLI rejects stale source tag before network/display]: exit={cli_exit} {stderr.getvalue()}")
+    sys.exit(1)
+print("ok [CLI rejects stale source tag before network/display]")
+expect(
+    "stale artifact refuses",
+    lambda: cit.validate_asset_matches_tag(
+        "Pistisai-Linux-1.2.2-x86_64.AppImage", "v1.2.3+4"
+    ),
+    "does not match",
+)
+cit.validate_asset_matches_tag(
+    "Pistisai-Linux-1.2.3-x86_64.AppImage", "v1.2.3+4"
+)
+cit.validate_asset_matches_tag("pistisai_1.2.3_amd64.deb", "v1.2.3+4")
+cit.validate_asset_matches_tag("Pistisai-Windows-1.2.3-x64-portable.zip", "v1.2.3+4")
+cit.validate_asset_matches_tag("Pistisai-Windows-1.2.3-x64-Setup.exe", "v1.2.3+4")
+cit.validate_asset_matches_tag("Pistisai-Linux-1.2.3-x64.tar.gz", "v1.2.3+4")
+cit.validate_asset_matches_tag("Pistisai-Linux-1.2.3-x86_64.AppImage.sha256", "v1.2.3+4")
+print("ok [matching release assets accepted]: v1.2.3")
+expect(
+    "unversioned release asset refuses",
+    lambda: cit.validate_asset_matches_tag("latest-linux.AppImage", "v1.2.3+4"),
+    "no recognized versioned package name",
+)
+
+# Check that the selected package, not just an arbitrary asset name, is tied
+# to the requested release tag before installation starts.
+asset_dir = tmp / "versioned-assets"
+asset_dir.mkdir()
+for name, data in [
+    ("pistisai_1.2.3_amd64.deb", b"deb"),
+    ("Pistisai-Linux-1.2.2-x86_64.AppImage", b"appimage"),
+    ("Pistisai-Windows-1.2.3-x64-portable.zip", b"zip"),
+    ("Pistisai-Windows-1.2.3-x64-Setup.exe", b"installer"),
+]:
+    (asset_dir / name).write_bytes(data)
+assets = sorted(asset_dir.iterdir())
+selected = cit.selected_install_asset(assets, "linux")
+cit.validate_asset_matches_tag(selected.name, "v1.2.3+4", "linux")
+if selected.name != "pistisai_1.2.3_amd64.deb":
+    print(f"FAIL [Linux selected asset]: {selected.name}")
+    sys.exit(1)
+print("ok [Linux selected asset version checked before install]: " + selected.name)
+selected = cit.selected_install_asset(assets, "windows")
+cit.validate_asset_matches_tag(selected.name, "v1.2.3+4", "windows")
+if selected.name != "Pistisai-Windows-1.2.3-x64-portable.zip":
+    print(f"FAIL [Windows selected asset]: {selected.name}")
+    sys.exit(1)
+print("ok [Windows selected asset version checked before install]: " + selected.name)
+
+# The selected asset must match the package that each installer actually uses.
+if cit.selected_linux_asset(assets) != cit.pick(assets, ["*amd64.deb", "*.deb"]):
+    print("FAIL [Linux installer and version check select the same package]")
+    sys.exit(1)
+if cit.selected_windows_asset(assets) != cit.pick(assets, ["*portable*.zip", "*portable*.ZIP"]):
+    print("FAIL [Windows installer and version check select the same package]")
+    sys.exit(1)
+print("ok [installers and version checks share asset selection]")
+
+# A Linux launch is permitted only when DISPLAY is served by Xvfb.
+proc_root = tmp / "proc-fixture"
+proc_root.mkdir()
+xvfb_proc = proc_root / "321"
+xvfb_proc.mkdir()
+(xvfb_proc / "cmdline").write_bytes(b"/usr/bin/Xvfb\0:99\0-screen\0")
+cit.require_private_xvfb(":99", proc_root)
+print("ok [private Xvfb accepted]: :99")
+expect(
+    "live desktop display refuses",
+    lambda: cit.require_private_xvfb(":0", proc_root),
+    "not served by Xvfb",
+)
+expect(
+    "remote display refuses",
+    lambda: cit.require_private_xvfb("host.example:99", proc_root),
+    "not a local private Xvfb",
+)
+
+# Linux GUI launches must receive an isolated X11 environment, even when the
+# invoking agent inherited a live Wayland desktop session.
+probe = tmp / "capture-app-env.sh"
+probe.write_text(
+    "#!/bin/sh\n"
+    "printf '%s\\n' \"DISPLAY=$DISPLAY\" "
+    "\"WAYLAND_DISPLAY=${WAYLAND_DISPLAY-}\" \"WAYLAND_SOCKET=${WAYLAND_SOCKET-}\" "
+    "\"XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR-}\" "
+    "\"DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS-}\" "
+    "\"XAUTHORITY=${XAUTHORITY-}\" "
+    "\"GDK_BACKEND=${GDK_BACKEND-}\"\n"
+)
+probe.chmod(0o755)
+launch_log = tmp / "app-env.log"
+ambient = {
+    "WAYLAND_DISPLAY": os.environ.get("WAYLAND_DISPLAY"),
+    "WAYLAND_SOCKET": os.environ.get("WAYLAND_SOCKET"),
+    "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR"),
+    "DBUS_SESSION_BUS_ADDRESS": os.environ.get("DBUS_SESSION_BUS_ADDRESS"),
+    "GDK_BACKEND": os.environ.get("GDK_BACKEND"),
+}
+try:
+    os.environ.update({
+        "WAYLAND_DISPLAY": "wayland-live-session",
+        "WAYLAND_SOCKET": "live-wayland-socket",
+        "XDG_RUNTIME_DIR": "/run/user/live-session",
+        "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/live-session/bus",
+        "GDK_BACKEND": "wayland",
+    })
+    child_env = cit.clean_env(tmp / "isolated-child")
+    child_env.update({
+        "DISPLAY": ":0",
+        "WAYLAND_DISPLAY": "wayland-live-session",
+        "WAYLAND_SOCKET": "live-wayland-socket",
+        "XDG_RUNTIME_DIR": "/run/user/live-session",
+        "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/live-session/bus",
+        "SESSION_MANAGER": "local/live-session",
+        "XAUTHORITY": "/tmp/private-xvfb-authority",
+        "GDK_BACKEND": "wayland",
+    })
+    child = cit.launch_app(str(probe), child_env, ":99", launch_log)
+    child.wait(timeout=10)
+finally:
+    for key, value in ambient.items():
+        if value is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = value
+observed = dict(line.split("=", 1) for line in launch_log.read_text().splitlines())
+expected = {
+    "DISPLAY": ":99",
+    "WAYLAND_DISPLAY": "",
+    "WAYLAND_SOCKET": "",
+    "XDG_RUNTIME_DIR": "",
+    "DBUS_SESSION_BUS_ADDRESS": "",
+    "XAUTHORITY": "/tmp/private-xvfb-authority",
+    "GDK_BACKEND": "x11",
+}
+if observed != expected:
+    print(f"FAIL [isolated GUI environment]: expected {expected}, got {observed}")
+    sys.exit(1)
+print("ok [isolated GUI environment]: Wayland/desktop bus not inherited; X11 forced")
+
+# The clean-install entry point must create its own isolated display even
+# when the caller already has DISPLAY=:0 and a live Wayland session.
+# It must reject a stale artifact version before attempting to install or run it.
 stub_bin = tmp / "bin"
 stub_bin.mkdir()
+stub_xvfb = stub_bin / "xvfb-run"
+stub_xvfb.write_text(
+    "#!/usr/bin/env bash\n"
+    "printf '%s\\n' \"DISPLAY=${DISPLAY-}\" \"WAYLAND_DISPLAY=${WAYLAND_DISPLAY-}\" "
+    "\"WAYLAND_SOCKET=${WAYLAND_SOCKET-}\" \"XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR-}\" "
+    "\"DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS-}\" "
+    "\"SESSION_MANAGER=${SESSION_MANAGER-}\" \"XAUTHORITY=${XAUTHORITY-}\" "
+    "\"GDK_BACKEND=${GDK_BACKEND-}\" > \"$XVFB_ENV_CAPTURE\"\n"
+    "while [[ $# -gt 0 ]]; do\n"
+    "  case \"$1\" in\n"
+    "    -a) shift ;;\n"
+    "    -s) shift 2 ;;\n"
+    "    *) break ;;\n"
+    "  esac\n"
+    "done\n"
+    "DISPLAY=:99; export DISPLAY\n"
+    "exec \"$@\"\n"
+)
+stub_xvfb.chmod(0o755)
+stub_xdotool = stub_bin / "xdotool"
+stub_xdotool.write_text("#!/usr/bin/env bash\nexit 0\n")
+stub_xdotool.chmod(0o755)
 stub_py = stub_bin / "python3"
 stub_py.write_text(
     "#!/usr/bin/env bash\nprintf '%s\\n' \"$@\" > \"$STUB_ARGS\"\nexit 0\n"
 )
 stub_py.chmod(0o755)
+
 args_file = tmp / "args.env"
 env = {**os.environ, "PATH": f"{stub_bin}:{os.environ['PATH']}", "STUB_ARGS": str(args_file),
-       "CLEAN_INSTALL_EVIDENCE_DIR": str(tmp / "ev"), "DISPLAY": ":99"}
+       "CLEAN_INSTALL_EVIDENCE_DIR": str(tmp / "ev"), "DISPLAY": ":0",
+       "WAYLAND_DISPLAY": "wayland-live-session", "WAYLAND_SOCKET": "live-wayland-socket",
+       "XDG_RUNTIME_DIR": "/run/user/live-session",
+       "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/live-session/bus",
+       "SESSION_MANAGER": "local/live-session", "XAUTHORITY": "/tmp/live-xauthority",
+       "GDK_BACKEND": "wayland", "XVFB_ENV_CAPTURE": str(tmp / "xvfb-env.log")}
 proc = subprocess.run(
-    [str(os.environ["WRAP"]), "deadbeef", "linux", "--tag", "v1.7.0+99"],
+    [str(os.environ["WRAP"]), "deadbeef", "linux", "--tag", "v1.7.0+99",
+     "--validate-source-tag"],
     capture_output=True, text=True, env=env,
 )
 if proc.returncode != 0:
     print(f"FAIL [wrapper forwards tag]: exit={proc.returncode} {proc.stderr[-400:]}")
     sys.exit(1)
 args = args_file.read_text()
-if "--tag" not in args or "v1.7.0+99" not in args or "--os" not in args or "linux" not in args:
+if ("--tag" not in args or "v1.7.0+99" not in args or "--os" not in args
+        or "linux" not in args or "--validate-source-tag" not in args):
     print(f"FAIL [wrapper forwards tag]: args were:\n{args}")
     sys.exit(1)
 print("ok [wrapper forwards tag/os]: " + " ".join(args.split()))
+xvfb_env = dict(line.split("=", 1) for line in (tmp / "xvfb-env.log").read_text().splitlines())
+if any(value for value in xvfb_env.values()):
+    print(f"FAIL [wrapper isolates before Xvfb]: host display/session vars leaked: {xvfb_env}")
+    sys.exit(1)
+print("ok [wrapper isolates before Xvfb]: live display/session variables removed")
 PY
 
 if [[ "$fail" -ne 0 ]]; then

@@ -54,7 +54,12 @@ jobs:
       - name: Clean install from the published artifact
         env:
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-        run: bash scripts/release/clean_install_test.sh "$GITHUB_SHA" linux --tag "$TAG"
+        run: |
+          args=(--tag "$TAG")
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            args+=(--validate-source-tag)
+          fi
+          bash scripts/release/clean_install_test.sh "$GITHUB_SHA" linux "${args[@]}"
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -78,7 +83,12 @@ jobs:
       - name: Clean install from the published artifact
         env:
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-        run: bash scripts/release/clean_install_test.sh "$GITHUB_SHA" windows --tag "$TAG"
+        run: |
+          args=(--tag "$TAG")
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            args+=(--validate-source-tag)
+          fi
+          bash scripts/release/clean_install_test.sh "$GITHUB_SHA" windows "${args[@]}"
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4

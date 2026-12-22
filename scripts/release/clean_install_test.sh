@@ -29,6 +29,7 @@ Usage: clean_install_test.sh <sha|tag> <linux|windows> [--tag <tag>] [--keep]
   <sha>     commit the release tag points at (resolved to a v* tag)
   <os>      linux | windows
   --tag     release tag to install (skips the sha -> tag lookup)
+  --validate-source-tag  require tag version/build to match checked-out source
   --keep    keep the install/temp directory for inspection
 USAGE
 }
@@ -41,7 +42,8 @@ shift 2
 TAG_ARGS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --tag)  TAG_ARGS=(--tag "$2"); shift 2 ;;
+    --tag)  TAG_ARGS+=(--tag "$2"); shift 2 ;;
+    --validate-source-tag) TAG_ARGS+=(--validate-source-tag); shift ;;
     --keep) TAG_ARGS+=(--keep); shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "::error::unknown option: $1" >&2; usage; exit 2 ;;
@@ -68,7 +70,7 @@ EVIDENCE="$EVIDENCE_DIR/evidence-${OS}.json"
 
 common=(--sha "$REF" --os "$OS" --evidence "$EVIDENCE" "${TAG_ARGS[@]}")
 
-if [[ "$OS" == "linux" && -z "${DISPLAY:-}" ]]; then
+if [[ "$OS" == "linux" ]]; then
   command -v xvfb-run >/dev/null 2>&1 || {
     echo "::error::xvfb-run is required for the Linux leg (run under a virtual display)" >&2
     exit 1
@@ -77,7 +79,12 @@ if [[ "$OS" == "linux" && -z "${DISPLAY:-}" ]]; then
     echo "::error::xdotool is required for the Linux leg" >&2
     exit 1
   }
-  exec xvfb-run -a -s "-screen 0 1280x900x24" "$PY_BIN" "$PY" "${common[@]}"
+  if [[ -n "${DISPLAY:-}" ]]; then
+    echo "::warning::ignoring inherited DISPLAY; starting a private Xvfb for clean-install GUI work" >&2
+  fi
+  exec env -u DISPLAY -u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u XDG_RUNTIME_DIR \
+    -u DBUS_SESSION_BUS_ADDRESS -u SESSION_MANAGER -u XAUTHORITY -u GDK_BACKEND \
+    xvfb-run -a -s "-screen 0 1280x900x24" "$PY_BIN" "$PY" "${common[@]}"
 fi
 
 exec "$PY_BIN" "$PY" "${common[@]}"

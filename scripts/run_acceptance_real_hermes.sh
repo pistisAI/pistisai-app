@@ -93,6 +93,18 @@ export PISTISAI_LOCAL_BRAIN_KEY
 # the setup wizard cannot finish without one. A CI runner has none, so the run
 # gets a throwaway session keyring: a private D-Bus session with an unlocked
 # gnome-keyring whose data lives in the temporary XDG_DATA_HOME above.
+# Run one command on a private Xvfb server, clearing the Wayland and session
+# bus variables that xvfb-run otherwise inherits from a logged-in desktop.
+run_isolated_linux_gui() {
+  command -v xvfb-run >/dev/null 2>&1 || {
+    echo "::error::xvfb-run is required to isolate Linux GUI tests from the desktop" >&2
+    return 1
+  }
+  env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u XDG_RUNTIME_DIR \
+    -u DBUS_SESSION_BUS_ADDRESS -u SESSION_MANAGER -u GDK_BACKEND \
+    xvfb-run -a -s "-screen 0 1280x900x24" \
+      env GDK_BACKEND=x11 "$@"
+}
 keyring_wrap() {
   if command -v dbus-run-session >/dev/null 2>&1 &&
     command -v gnome-keyring-daemon >/dev/null 2>&1; then
@@ -109,11 +121,7 @@ export KEYRING_UNLOCK
 
 run_flutter() {
   local cmd=(flutter test integration_test/acceptance/all_test.dart -d linux "${defines[@]}")
-  if [[ -n "${DISPLAY:-}" ]]; then
-    keyring_wrap "${cmd[@]}"
-  else
-    xvfb-run -a bash -c "$(declare -f keyring_wrap); keyring_wrap \"\$@\"" keyring_wrap "${cmd[@]}"
-  fi
+  run_isolated_linux_gui bash -c "$(declare -f keyring_wrap); keyring_wrap \"\$@\"" keyring_wrap "${cmd[@]}"
 }
 
 summary "### Acceptance against real Hermes $HERMES_VERSION, profile: $profile, model path: $model_path"
