@@ -357,6 +357,77 @@ if any(value for value in xvfb_env.values()):
 print("ok [wrapper isolates before Xvfb]: live display/session variables removed")
 PY
 
+# --- the workflow provisions every tool the driver requires ----------------
+# The driver exits 2 without xdotool/import/tesseract on Linux and tesseract
+# on Windows. A workflow that installs the app but omits those tools would
+# gate a release that can never pass, so pin the provisioning here.
+WORKFLOW="$ROOT/.github/workflows/clean-install.yml"
+
+# Print the run block of a named step inside a named job. The workflow uses
+# `run: |` block scalars; comments are stripped before matching so a commented
+# out package cannot satisfy the check.
+job_step_run() {
+  awk -v job="$1" -v want="$2" '
+    $0 ~ "^  " job ":" { injob = 1; next }
+    injob && /^  [A-Za-z0-9_-]+:/ { injob = 0 }
+    injob && /^[[:space:]]*- name:/ {
+      is = ($0 ~ ("- name:[[:space:]]*" want "[[:space:]]*$"))
+      inrun = 0
+      next
+    }
+    injob && is && /^[[:space:]]*run:[[:space:]]*\|/ { inrun = 1; next }
+    injob && is && inrun { print }
+  ' "$WORKFLOW"
+}
+
+strip_comments() { sed -E 's/[[:space:]]#.*$//'; }
+
+linux_run="$(job_step_run linux "Provision toolchain")"
+windows_run="$(job_step_run windows "Provision toolchain")"
+if [[ -z "$linux_run" || -z "$windows_run" ]]; then
+  echo "FAIL [workflow provision step per job]: missing or empty"
+  fail=1
+else
+  echo "ok [workflow provision step per job]"
+fi
+
+linux_check="$(printf '%s\n' "$linux_run" | strip_comments)"
+for pkg in xvfb xdotool tesseract-ocr imagemagick; do
+  if grep -qE "(^|[[:space:]])${pkg}([[:space:]]|$)" <<<"$linux_check"; then
+    echo "ok [linux provision installs $pkg]"
+  else
+    echo "FAIL [linux provision installs $pkg]"
+    fail=1
+  fi
+done
+
+windows_check="$(printf '%s\n' "$windows_run" | strip_comments)"
+if grep -qiE "choco install tesseract" <<<"$windows_check" \
+   && grep -q "GITHUB_PATH" <<<"$windows_check" \
+   && grep -q "tesseract --version" <<<"$windows_check"; then
+  echo "ok [windows provision installs tesseract and verifies it on PATH]"
+else
+  echo "FAIL [windows provision installs tesseract and verifies it on PATH]"
+  fail=1
+fi
+
+# AC4: neither a continue-on-error nor a path filter may leave the leg
+# unsatisfied or skipped. Comments are stripped so the header note that says
+# "no continue-on-error" does not count as a key.
+workflow_no_comments="$(strip_comments < "$WORKFLOW")"
+if grep -qE "^[[:space:]]*continue-on-error:" <<<"$workflow_no_comments"; then
+  echo "FAIL [no continue-on-error]"
+  fail=1
+else
+  echo "ok [no continue-on-error]"
+fi
+if grep -qE "^[[:space:]]*paths:" <<<"$workflow_no_comments"; then
+  echo "FAIL [no path filter]"
+  fail=1
+else
+  echo "ok [no path filter]"
+fi
+
 if [[ "$fail" -ne 0 ]]; then
   echo "test_clean_install_gate: FAILED"
   exit 1
