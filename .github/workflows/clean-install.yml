@@ -11,8 +11,9 @@ name: "Clean install (Q95 gate)"
 #             runner, drive the same onboarding->chat path and fail unless the
 #             app reaches chat and the fake Hermes logs the probe message.
 #
-# The Windows wizard/model-ready witness stays a real-machine step (issue
-# #1638, item 5); this leg proves the shipped installer produces a running app.
+# The Windows residual is a Windows VM clean install of the published artifact,
+# witnessed by an agent (issue #1638; owner decision 2026-12-20); this leg
+# proves the shipped installer produces a running app on a clean runner.
 #
 # Triggers: a tag push fires this on the tagged commit — the run
 # scripts/release/verify_tier_b.sh requires (it ignores workflow_dispatch

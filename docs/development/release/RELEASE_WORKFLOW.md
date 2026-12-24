@@ -146,15 +146,17 @@ git status
 > residual is tracked as witnessed evidence, per validated OS (Linux, Windows;
 > macOS is not validated and is not in the gate):
 >
-> - one witnessed clean install on real Linux hardware and one on real Windows
->   hardware, per validated OS;
+> - one witnessed clean install on real Linux hardware;
+> - a Windows VM clean install of the published artifact, witnessed by an
+>   agent, counts as the real-machine evidence for Windows (owner decision of
+>   2026-12-20); there is no separate manual Windows slot;
 > - each recorded on the release issue (or its PR) as one line — `command`,
 >   `commit`, `result`, and the date;
 > - the CI leg and the witnessed install are not the same evidence. CI proves
 >   the shipped installer produces a running app that reaches chat on a clean
->   runner; the witness covers real hardware. A green CI leg does not close
->   Q95 item 3 on its own, and the gap is stated here so it is not read as if
->   it did.
+>   runner; the witness covers real hardware or a real VM. A green CI leg does
+>   not close Q95 item 3 on its own, and the gap is stated here so it is not
+>   read as if it did.
 
 1. **Create Release via GitHub CLI**:
 
