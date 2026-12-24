@@ -1,0 +1,28 @@
+<!--
+  French chrome for the terms of service. Baked into web/terms.html when
+  the brand's default locale is `fr` and the brand does not supply a
+  `terms_body`.
+
+  Only the chrome (title, headings, intro paragraph, footer notice) is
+  translated here. The legal body prose is the upstream English source.
+  A French translation requires a legally reviewed rewrite — that is
+  owner-owned work and out of scope for this PR.
+
+  See tool/brand_emit.dart `renderLegalPage` for how this file is
+  selected. The matching English fallback remains
+  `tool/brand/templates/terms_en.html`.
+-->
+<section class="lang-notice">
+  <p>
+    <strong>Cette page est en cours de traduction.</strong> Le titre, les
+    en-têtes et l'avis ci-dessous sont en français&nbsp;; le texte
+    juridique qui suit est l'original anglais des conditions générales de
+    service de {{product_name}}. Une traduction officielle sera publiée
+    ici après revue juridique. En attendant, le texte anglais fait foi.
+  </p>
+  <p class="updated">Dernière mise à jour&nbsp;: 4 septembre 2026</p>
+</section>
+
+<!-- The body below is the upstream English legal prose, rendered from
+     tool/brand/templates/terms_en.html. Owner-owned content. -->
+{{english_body_fallback}}
