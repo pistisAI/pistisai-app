@@ -32,7 +32,7 @@ of the list mostly re-runs what they exercise:
 
 - **J1** — install to model ready (gates everything else; skip if already up).
 - **J3** — IMAP mailbox, triage, drafts. The "drafts never send" check is the privacy claim in one click.
-- **J5** — scanned invoice → receipt, with one Approve and one Deny.
+- **J5** — scanned invoice → draft → Confirm → CSV export.
 - **J6** — backup, wipe, restore. Proves nothing is held hostage by local disk.
 
 ---
@@ -187,35 +187,72 @@ copy the row to a bug report with the receipt image attached.
 
 ---
 
-## J5 — scanned invoice → receipt, one approval  [#1336](https://github.com/pistisAI/pistisai-app/issues/1336)
+## J5 — scanned invoice → confirmed receipt → CSV export  [#1336](https://github.com/pistisAI/pistisai-app/issues/1336)
 
-Behaviour, code references, test coverage and known limits:
-[J5 journey page](journey-j5-scanned-invoice.md).
+v1 scope (owner decision of 2026-12-20): scan, review, confirm in the app,
+CSV export, with one human approval (the *Confirm* button). The real desktop
+action (typing or clicking in another application) moves to a later minor and
+is not part of this run. Behaviour, code references, test coverage and known
+limits: [J5 journey page](journey-j5-scanned-invoice.md).
 
-**Open:** the chat hub (after J1). Then **Settings → Bookkeeping**.
+**Who runs it:** an agent or a person, on the **published** build (not a dev
+build), on Linux, and on a Windows VM for Windows. Take one screenshot per
+step and post them on #1336 with the build version, commit and result.
+
+**Before you start:** the app reads receipt images with a `tesseract` binary on
+the PATH of the machine (`linux/runner/platform_channels.cc`,
+`windows/runner/platform_channels.cpp`). Run `tesseract --version` first and
+put the output in the evidence. If it is missing, step 2 produces no draft; that
+is a failure of this run, not a pass. You need one image of an invoice or
+receipt with a legible date and total (a 300 DPI scan or photo; no
+handwriting). Note its file name.
+
+**Open:** the chat hub (after J1), then **Settings → Bookkeeping**
+(page title *Bookkeeping drafts*; route `/settings/bookkeeping`).
 
 **Do:**
 
-1. Drop a real scanned invoice into the *Import receipts* picker — a
-   photo of a paper invoice from your phone, or a flatbed scan. Low
-   DPI is fine if the OCR can read the totals.
-2. The receipt becomes a draft row with date / payee / total filled in
-   from the OCR text. Review the row.
-3. Click *Approve* on the draft. The row moves from *Drafts* to
-   *Confirmed*.
-4. Open a second invoice. This time click *Deny*. The row stays in
-   *Drafts* (or is removed, depending on the version) — it does **not**
-   become a confirmed entry.
+1. Screenshot the page before importing. It shows *No drafts yet. Import
+   receipt images or a bank CSV.* and the button *Export confirmed (0)* is
+   disabled.
+2. Click **Import receipts** and pick the image. Screenshot the result: a
+   snackbar *1 drafts added* and one row with the vendor, date and total read
+   from the image, the chip **Needs review**, and the buttons **Confirm**,
+   **Edit** and **Delete**.
+3. Check the row against the paper: vendor, date, total, GST (TPS), QST (TVQ).
+   If a value is wrong, click **Edit**, correct it, **Save**, and screenshot
+   the dialog and the row. An edit always returns the row to **Needs review**.
+4. If the row has no category, **Edit** and choose one; **Confirm** refuses a
+   draft with no category or a zero total and shows *Choose a category and
+   enter a non-zero total before confirming.* Screenshot that message if you
+   see it.
+5. Click **Confirm** (this is the one human approval). Screenshot the row: the
+   chip becomes **Confirmed** and the button becomes **Reopen**. The export
+   button now reads *Export confirmed (1)*.
+6. Click **Export confirmed (1)** and save the file (suggested name
+   `bookkeeping-confirmed.csv`). Screenshot the snackbar *Exported 1 confirmed
+   drafts as bookkeeping-confirmed.csv*.
+7. Open the saved CSV and screenshot it. Check: one header row, one data row,
+   with the date, the vendor, the category, the subtotal, GST, QST, total and
+   the currency, matching the row on screen.
+8. Back in the app, click **Reopen**. Screenshot: the chip returns to **Needs
+   review** and the export button is disabled again (*Export confirmed (0)*).
+   Nothing is exported unless the person confirms.
 
-**Good:** one Approve commits one row, one Deny commits zero rows, and
-no invoice is auto-confirmed without the click. The audit log
-(**Settings → About → Audit log**) shows one entry per approval with
-the invoice's file name and timestamp.
+**Good:** no row is confirmed until you click **Confirm**; the CSV contains
+exactly the confirmed row and nothing else; **Reopen** takes it out again.
 
-**Most likely failure:** OCR returns gibberish on a low-DPI scan and no
-draft is produced. Cause: the image was below ~150 DPI or the text was
-handwritten. Fix: re-scan at 300 DPI; if the receipt is handwritten,
-type the totals in by hand — the parser cannot read handwriting.
+**What this run does not cover:** a desktop action on another application
+(later minor). **Confirm** does not write an audit-log row today, so there is
+no audit entry to check for this journey (the audit log is under Admin Center
+→ Audit Logs, not Settings → About).
+
+**Most likely failure:** no draft is added and the snackbar says text
+recognition is not available on this device, or that no text was found. Cause:
+`tesseract` is not installed or not on the PATH, or the image is below about
+150 DPI or handwritten. Fix: install Tesseract, re-scan at 300 DPI; if the
+receipt is handwritten, enter the values with **Edit** (the parser cannot read
+handwriting).
 
 ---
 
