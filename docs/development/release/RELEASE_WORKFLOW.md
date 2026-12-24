@@ -157,6 +157,11 @@ git status
 >   runner; the witness covers real hardware or a real VM. A green CI leg does
 >   not close Q95 item 3 on its own, and the gap is stated here so it is not
 >   read as if it did.
+>
+> Status as of 2026-12-24 (#1638): the CI legs are defined and regression-tested
+> but have not run on a GitHub runner, and the Windows VM witness has not been run
+> or recorded. This change lands the automation half only; Q95 item 3 stays open
+> until both witnessed installs exist.
 
 1. **Create Release via GitHub CLI**:
 
