@@ -1,0 +1,285 @@
+name: "J1 WITNESS (headless wizard)"
+
+# Journey J1 (#1332): install to model ready in 30 minutes, witnessed on
+# a real Linux AppImage under Xvfb + xdotool. A relevance-gated `witness`
+# job builds the AppImage from the PR, launches it on a virtual 1280x800
+# display inside a private D-Bus session with a throwaway gnome-keyring,
+# walks the setup wizard step by step, and captures one PNG per step.
+# The job fails when the wizard never reaches the chat hub or a step
+# screenshot is blank/empty.
+#
+# Coordinates and step order come from the standalone pi2 witness
+# (2026-12-15), where the recipe was proven end-to-end and surfaced a
+# real regression where the "Install Hermes" button does not respond to
+# a click at (136,254). The witness does not skip the broken step: it
+# records the click, captures step04_install.png, and reports FAIL on
+# that row so the regression is visible in CI and not just on a developer's
+# box. Honest observation is the point of this workflow (#1332).
+#
+# The companion `witness-gate` job is the always-reporting check whose
+# name branch protection can require. It runs on every PR; on a PR that
+# does not touch the J1 paths, it reports success with a "not affected"
+# line; on a PR that touches them, it waits for the heavy witness job
+# and reflects its result. See #1483.
+#
+# Cost: one job of about 25 to 35 minutes when relevant (the install
+# step alone can take ~10 minutes for the Hermes runtime to come up),
+# well under the J1 promise of 30 minutes. A docs/README-only PR does
+# not trigger the heavy job — the relevance gate keeps CI green and
+# cheap for unrelated work.
+#
+# Outbound hosts, CI only (the app gains none, nothing is deployed):
+# the apt mirror (xvfb, xdotool, ImageMagick, gnome-keyring, dbus,
+# python3-pil); PyPI for nothing in this job (the witness scripts are
+# stdlib + Pillow); the AppImage is built in this job, so no release
+# asset download is needed.
+
+on:
+  pull_request:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: j1-witness-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changed:
+    name: "Detect relevant changes"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    outputs:
+      relevant: ${{ steps.check.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
+
+      - name: Decide relevance from the PR diff
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA:   ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "${BASE_SHA:-}" ]; then
+            changed="$(git diff --name-only "${BASE_SHA}...HEAD" || true)"
+          else
+            # schedule or workflow_dispatch — no PR diff, the operator /
+            # cron explicitly asked for the heavy job.
+            changed="__MANUAL__"
+          fi
+          echo "Changed files:"
+          printf '%s\n' "$changed"
+          # J1 paths: anything that could plausibly change the install
+          # journey (the Hermes install scripts, the wizard screens, the
+          # packaging that produces the AppImage). Mirrors the J1 cold
+          # start gate (acceptance-j1-cold-start.yml) and adds the wizard
+          # screen and packaging paths.
+          patterns=(
+            '^assets/pistisai/hermes/supported-hermes\.json$'
+            '^scripts/hermes/'
+            '^scripts/acceptance/j1_cold_start\.sh$'
+            '^scripts/acceptance/j1_witness.*\.sh$'
+            '^scripts/acceptance/j1_witness.*\.py$'
+            '^scripts/spikes/install/fixtures/ocr-sample\.png$'
+            '^scripts/packaging/'
+            '^lib/screens/onboarding/'
+            '^lib/services/onboarding/'
+            '^lib/database/local_brain_key_store\.dart$'
+            '^build-tools/packaging/appimage/'
+            '^linux/'
+            '^tool/brand\.sh$'
+            '^pubspec\.yaml$'
+            '^pubspec\.lock$'
+            '^\.github/workflows/j1-witness\.yml$'
+          )
+          relevant="false"
+          for p in "${patterns[@]}"; do
+            if printf '%s\n' "$changed" | grep -Eq "$p"; then
+              relevant="true"
+              break
+            fi
+          done
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+
+  witness:
+    name: "J1 wizard witness (AppImage, Xvfb, xdotool)"
+    needs: changed
+    if: needs.changed.outputs.relevant == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # No secrets are read in this job; the AppImage is built from the
+      # PR and the witness uses only a throwaway gnome-keyring.
+      BRAND: pistisai
+      # SENTRY_DSN would ship a release DSN; the witness must not phone
+      # home. Setting it empty mirrors the desktop-e2e pattern.
+      SENTRY_DSN: ""
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Ensure cnativeapi native sources
+        shell: bash
+        run: bash scripts/ci/ensure_cnativeapi_sources.sh
+
+      - name: Resolve the AppImage version
+        id: version
+        run: |
+          set -euo pipefail
+          version="$(python3 scripts/release/release_version.py resolve \
+            --json assets/version.json --pubspec pubspec.yaml \
+            | sed -n 's/^version=//p')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "J1 witness: building Pistisai ${version} AppImage"
+
+      - name: Install Linux dependencies (Flutter + Xvfb + wizard tools)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            clang cmake ninja-build pkg-config zip \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev \
+            libayatana-appindicator3-dev libsecret-1-dev \
+            libcurl4-openssl-dev libnotify-dev libjsoncpp-dev \
+            libsqlite3-dev libgstreamer1.0-dev \
+            libgstreamer-plugins-base1.0-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+            gstreamer1.0-libav libfuse2 dpkg-dev \
+            xvfb xdotool imagemagick x11-utils \
+            dbus gnome-keyring python3-pil
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      # A transient egress error while the sqlite3 build hook downloads its
+      # prebuilt SQLite library fails the job, and the hook does not retry
+      # (#1303). Restore the verified download instead of fetching it again.
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
+      - name: Build the Flutter Linux bundle
+        run: |
+          bash tool/brand.sh "$BRAND"
+          flutter build linux --release --dart-define=BRAND="$BRAND"
+
+      - name: Package the AppImage
+        id: package
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist/linux
+          # Mirror the package build in build-desktop.yml so the
+          # witness tests what the installer ships.
+          STAGING_DIR="$(mktemp -d)"
+          mkdir -p "$STAGING_DIR/pistisai"
+          cp -r build/linux/x64/release/bundle/* "$STAGING_DIR/pistisai/"
+          tar -czf dist/linux/Pistisai-Linux-${VERSION}-x64.tar.gz -C "$STAGING_DIR" pistisai
+          chmod +x scripts/packaging/build_appimage.sh
+          ./scripts/packaging/build_appimage.sh
+          ls -lh dist/linux/
+          APPIMAGE="$(ls dist/linux/Pistisai-Linux-${VERSION}-x86_64.AppImage | head -1)"
+          test -x "$APPIMAGE"
+          echo "appimage=$APPIMAGE" >> "$GITHUB_OUTPUT"
+          sha256sum "$APPIMAGE" | tee dist/linux/witness-appimage.sha256
+
+      - name: Drive the wizard headlessly
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+          APPIMAGE_PATH: ${{ steps.package.outputs.appimage }}
+          APPIMAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -uo pipefail
+          bash scripts/acceptance/j1_witness.sh \
+            --appimage "$APPIMAGE_PATH" \
+            --work "$RUNNER_TEMP/j1-witness" \
+            --hard-cap 1800 \
+            --display 99
+
+      - name: Stop any leftover AppImage
+        if: always()
+        run: |
+          pkill -f 'Pistisai-Linux-' 2>/dev/null || true
+          pkill -f 'squashfs-root'   2>/dev/null || true
+          pkill -f 'gnome-keyring'   2>/dev/null || true
+          pkill -f 'dbus-daemon'     2>/dev/null || true
+          pkill -f 'Xvfb :99'        2>/dev/null || true
+
+      - name: Upload per-step screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: j1-witness-screens
+          path: |
+            ${{ runner.temp }}/j1-witness/screens/step*.png
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload witness logs + rows
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: j1-witness-logs
+          path: |
+            ${{ runner.temp }}/j1-witness/logs/
+            ${{ runner.temp }}/j1-witness/rows.tsv
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload the AppImage that was driven
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: j1-witness-appimage
+          path: |
+            dist/linux/Pistisai-Linux-*.AppImage
+            dist/linux/*.sha256
+          if-no-files-found: ignore
+          retention-days: 14
+
+  witness-gate:
+    name: "J1 WITNESS (headless wizard, Linux)"
+    needs: [changed, witness]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - name: Always-reporting J1 witness gate (#1483)
+        env:
+          CHANGED_RESULT: ${{ needs.changed.result }}
+          HEAVY_RESULT:   ${{ needs.witness.result }}
+          RELEVANT:       ${{ needs.changed.outputs.relevant }}
+        run: |
+          # The required branch-protection check name is "J1 WITNESS
+          # (headless wizard, Linux)". This job decides that check
+          # from the heavy witness result; when the change is not
+          # relevant, it succeeds with a one-line "not affected" reason
+          # so the check is always reported (#1483).
+          if [ "$CHANGED_RESULT" != "success" ]; then
+            echo "J1 witness: relevance check did not pass (result=$CHANGED_RESULT)."
+            exit 1
+          fi
+          if [ "$HEAVY_RESULT" = "success" ]; then
+            echo "J1 witness: headless wizard walked all steps and reached the chat hub."
+            exit 0
+          fi
+          if [ "$HEAVY_RESULT" = "skipped" ] && [ "$RELEVANT" = "false" ]; then
+            echo "J1 witness not affected: no J1 paths changed."
+            exit 0
+          fi
+          echo "J1 witness: headless wizard did not pass (result=$HEAVY_RESULT)."
+          exit 1
