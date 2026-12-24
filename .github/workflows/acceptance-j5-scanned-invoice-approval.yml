@@ -1,25 +1,23 @@
 name: "Acceptance (J5 scanned invoice to receipt, one approval)"
 
-# Journey J5 (#1336): a scanned invoice goes in, the app reads it (OCR) and
-# turns it into a receipt, and a desktop action that commits it runs only
-# after exactly one human approval; a denied approval stops it. This workflow
-# runs the headless acceptance test for the automatable half — real OCR code
-# path (with the native Tesseract method channel stubbed at its narrowest
-# seam), the real receipt parser, the real bookkeeping confirm/export, and the
-# real DesktopControlService + ApprovalGateService one-approval pipeline —
-# with no network, no model, and no real OS desktop input. The human-witnessed
-# half (a person holding the physical invoice against a real macOS/Windows OCR
-# read and pressing Approve) is tracked in #1336 and exercised separately by
-# acceptance-real-hermes.yml + integration_test/acceptance.
+# Journey J5 (#1336), v1 scope (owner decision of 2026-12-20): a scanned
+# invoice goes in, the app reads it (OCR) and turns it into a draft marked
+# "Needs review", a person confirms it (the one human approval), and the
+# confirmed receipt appears in the CSV export. This workflow runs the headless
+# acceptance test for that path: real OCR code path (with the native Tesseract
+# method channel stubbed at its narrowest seam), the real receipt parser, and
+# the real bookkeeping import, confirm and CSV export, with no network, no
+# model, and no desktop input. The real desktop action moved out of v1. The
+# witnessed run (published build, a screenshot per step) is tracked in #1336.
 #
 # The headless test also runs inside the required "🧪 Flutter — smoke" check
-# (scripts/ci/flutter_security_basic_tests.sh), so the journey's exactly-one-
-# approval guarantee is required on main. This workflow exists so the journey
+# (scripts/ci/flutter_security_basic_tests.sh), so the journey's confirm-before-export
+# guarantee is required on main. This workflow exists so the journey
 # has a clearly-named, witnessable check of its own; enable it as a required
 # status check on main (branch protection) in addition, if desired.
 #
-# No xvfb: the fixture is rendered with dart:ui's software canvas and the
-# desktop backend is a recording stub, so no display server is needed.
+# No xvfb: the fixture is rendered with dart:ui's software canvas, so no
+# display server is needed.
 
 on:
   pull_request:
