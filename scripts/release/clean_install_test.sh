@@ -30,6 +30,7 @@ Usage: clean_install_test.sh <sha|tag> <linux|windows> [--tag <tag>] [--keep]
   <os>      linux | windows
   --tag     release tag to install (skips the sha -> tag lookup)
   --validate-source-tag  require tag version/build to match checked-out source
+  --validate-tag-commit  require tag commit and source metadata to match <sha>
   --keep    keep the install/temp directory for inspection
 USAGE
 }
@@ -44,6 +45,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --tag)  TAG_ARGS+=(--tag "$2"); shift 2 ;;
     --validate-source-tag) TAG_ARGS+=(--validate-source-tag); shift ;;
+    --validate-tag-commit) TAG_ARGS+=(--validate-tag-commit); shift ;;
     --keep) TAG_ARGS+=(--keep); shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "::error::unknown option: $1" >&2; usage; exit 2 ;;

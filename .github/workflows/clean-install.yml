@@ -56,10 +56,11 @@ jobs:
       - name: Clean install from the published artifact
         env:
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           args=(--tag "$TAG")
-          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            args+=(--validate-source-tag)
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            args+=(--validate-tag-commit)
           fi
           bash scripts/release/clean_install_test.sh "$GITHUB_SHA" linux "${args[@]}"
       - name: Upload evidence
@@ -91,12 +92,14 @@ jobs:
           if (Test-Path "$dir\tesseract.exe") { $dir | Out-File -Append $env:GITHUB_PATH }
           tesseract --version
       - name: Clean install from the published artifact
+        shell: bash
         env:
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           args=(--tag "$TAG")
-          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
-            args+=(--validate-source-tag)
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            args+=(--validate-tag-commit)
           fi
           bash scripts/release/clean_install_test.sh "$GITHUB_SHA" windows "${args[@]}"
       - name: Upload evidence

@@ -395,6 +395,7 @@ def clean_env(root: Path) -> dict[str, str]:
     home = root / "home"
     for sub in ("config", "data", "cache", "tmp"):
         (home / sub).mkdir(parents=True, exist_ok=True)
+    xvfb_xauthority = os.environ.get("XAUTHORITY")
     return {
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / "config"),
@@ -404,7 +405,7 @@ def clean_env(root: Path) -> dict[str, str]:
         "PATH": "/usr/local/bin:/usr/bin:/bin",
         "LANG": "C.UTF-8",
         "PISTISAI_LOCAL_BRAIN_KEY": brain_key,
-        **({"XAUTHORITY": os.environ["XAUTHORITY"]} if os.environ.get("XAUTHORITY") else {}),
+        **({"XAUTHORITY": xvfb_xauthority} if xvfb_xauthority else {}),
     }
 
 

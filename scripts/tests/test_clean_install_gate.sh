@@ -30,6 +30,9 @@ expect_exit "unknown os exits 2" 2 "$?"
 "$WRAP" deadbeef linux --bogus >"$TMP/bad-flag.out" 2>&1
 expect_exit "unknown option exits 2" 2 "$?"
 
+"$WRAP" deadbeef linux --validate-tag-commit --bogus >"$TMP/bad-tag-option.out" 2>&1
+expect_exit "tag commit validation option is parsed" 2 "$?"
+
 if ! grep -q "Usage: clean_install_test.sh" "$TMP/noargs.out"; then
   echo "FAIL [usage text printed]: no usage line on stdout/stderr"
   fail=1
@@ -119,7 +122,7 @@ expect(
 )
 
 # A clean-install run must be tied to the version files in the checked-out
-# source. It must not quietly relabel an old published artifact as this build.
+# source on a tag trigger, and the release tag must point at the tested commit.
 version_root = tmp / "version-check"
 (version_root / "assets").mkdir(parents=True)
 (version_root / "pubspec.yaml").write_text("version: 1.2.3+4\n")
@@ -141,6 +144,30 @@ expect(
 )
 cit.validate_tag_matches_source("v1.2.3+4", version_root)
 print("ok [matching release tag accepted]: v1.2.3+4")
+expect(
+    "tag commit check requires sha",
+    lambda: cit.validate_tag_matches_release_commit("v1.2.3+4", "", root),
+    "requires GITHUB_SHA",
+)
+subprocess.run(["git", "init", str(version_root)], check=True, capture_output=True)
+subprocess.run(["git", "-C", str(version_root), "config", "user.name", "Clean Install Test"], check=True)
+subprocess.run(["git", "-C", str(version_root), "config", "user.email", "test@example.com"], check=True)
+subprocess.run(["git", "-C", str(version_root), "add", "pubspec.yaml", "assets/version.json"], check=True)
+subprocess.run(["git", "-C", str(version_root), "commit", "-m", "test fixture"], check=True, capture_output=True)
+subprocess.run(["git", "-C", str(version_root), "tag", "v1.2.3+4"], check=True)
+fixture_sha = subprocess.run(
+    ["git", "-C", str(version_root), "rev-parse", "HEAD"],
+    check=True,
+    capture_output=True,
+    text=True,
+).stdout.strip()
+expect(
+    "tag commit mismatch refuses",
+    lambda: cit.validate_tag_matches_release_commit("v1.2.3+4", "0" * 40, version_root),
+    "not tested commit",
+)
+cit.validate_tag_matches_release_commit("v1.2.3+4", fixture_sha, version_root)
+print("ok [tag commit and source metadata match]")
 old_root = cit.REPO_ROOT
 old_argv = sys.argv[:]
 cit.REPO_ROOT = version_root
@@ -213,7 +240,7 @@ if cit.selected_windows_asset(assets) != cit.pick(assets, ["*portable*.zip", "*p
     sys.exit(1)
 print("ok [installers and version checks share asset selection]")
 
-# A Linux launch is permitted only when DISPLAY is served by Xvfb.
+# Verify the guard against a controlled /proc fixture.
 proc_root = tmp / "proc-fixture"
 proc_root.mkdir()
 xvfb_proc = proc_root / "321"
@@ -234,6 +261,8 @@ expect(
 
 # Linux GUI launches must receive an isolated X11 environment, even when the
 # invoking agent inherited a live Wayland desktop session.
+# `xvfb-run` supplies its own XAUTHORITY file; preserve that cookie rather than
+# leaking the host authority or dropping the virtual display's cookie.
 probe = tmp / "capture-app-env.sh"
 probe.write_text(
     "#!/bin/sh\n"
@@ -260,8 +289,10 @@ try:
         "XDG_RUNTIME_DIR": "/run/user/live-session",
         "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/live-session/bus",
         "GDK_BACKEND": "wayland",
+        "XAUTHORITY": "/tmp/host-xauthority",
     })
     child_env = cit.clean_env(tmp / "isolated-child")
+    child_env["XAUTHORITY"] = "/tmp/xvfb-run-xauthority"
     child_env.update({
         "DISPLAY": ":0",
         "WAYLAND_DISPLAY": "wayland-live-session",
@@ -269,7 +300,7 @@ try:
         "XDG_RUNTIME_DIR": "/run/user/live-session",
         "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/live-session/bus",
         "SESSION_MANAGER": "local/live-session",
-        "XAUTHORITY": "/tmp/private-xvfb-authority",
+        "XAUTHORITY": "/tmp/xvfb-run-xauthority",
         "GDK_BACKEND": "wayland",
     })
     child = cit.launch_app(str(probe), child_env, ":99", launch_log)
@@ -287,7 +318,7 @@ expected = {
     "WAYLAND_SOCKET": "",
     "XDG_RUNTIME_DIR": "",
     "DBUS_SESSION_BUS_ADDRESS": "",
-    "XAUTHORITY": "/tmp/private-xvfb-authority",
+    "XAUTHORITY": "/tmp/xvfb-run-xauthority",
     "GDK_BACKEND": "x11",
 }
 if observed != expected:
@@ -303,11 +334,13 @@ stub_bin.mkdir()
 stub_xvfb = stub_bin / "xvfb-run"
 stub_xvfb.write_text(
     "#!/usr/bin/env bash\n"
+    "XAUTHORITY=\"$STUB_XAUTHORITY\"; export XAUTHORITY\n"
     "printf '%s\\n' \"DISPLAY=${DISPLAY-}\" \"WAYLAND_DISPLAY=${WAYLAND_DISPLAY-}\" "
     "\"WAYLAND_SOCKET=${WAYLAND_SOCKET-}\" \"XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR-}\" "
     "\"DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS-}\" "
-    "\"SESSION_MANAGER=${SESSION_MANAGER-}\" \"XAUTHORITY=${XAUTHORITY-}\" "
-    "\"GDK_BACKEND=${GDK_BACKEND-}\" > \"$XVFB_ENV_CAPTURE\"\n"
+    "\"SESSION_MANAGER=${SESSION_MANAGER-}\" "
+    "\"XAUTHORITY=${XAUTHORITY-}\" \"GDK_BACKEND=${GDK_BACKEND-}\" "
+    "\"STUB_XAUTHORITY=${STUB_XAUTHORITY-}\" > \"$XVFB_ENV_CAPTURE\"\n"
     "while [[ $# -gt 0 ]]; do\n"
     "  case \"$1\" in\n"
     "    -a) shift ;;\n"
@@ -335,10 +368,11 @@ env = {**os.environ, "PATH": f"{stub_bin}:{os.environ['PATH']}", "STUB_ARGS": st
        "XDG_RUNTIME_DIR": "/run/user/live-session",
        "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/live-session/bus",
        "SESSION_MANAGER": "local/live-session", "XAUTHORITY": "/tmp/live-xauthority",
-       "GDK_BACKEND": "wayland", "XVFB_ENV_CAPTURE": str(tmp / "xvfb-env.log")}
+       "GDK_BACKEND": "wayland", "XVFB_ENV_CAPTURE": str(tmp / "xvfb-env.log"),
+       "STUB_XAUTHORITY": "/tmp/xvfb-run-xauthority"}
 proc = subprocess.run(
     [str(os.environ["WRAP"]), "deadbeef", "linux", "--tag", "v1.7.0+99",
-     "--validate-source-tag"],
+     "--validate-tag-commit"],
     capture_output=True, text=True, env=env,
 )
 if proc.returncode != 0:
@@ -346,11 +380,16 @@ if proc.returncode != 0:
     sys.exit(1)
 args = args_file.read_text()
 if ("--tag" not in args or "v1.7.0+99" not in args or "--os" not in args
-        or "linux" not in args or "--validate-source-tag" not in args):
+        or "linux" not in args or "--validate-tag-commit" not in args):
     print(f"FAIL [wrapper forwards tag]: args were:\n{args}")
     sys.exit(1)
 print("ok [wrapper forwards tag/os]: " + " ".join(args.split()))
 xvfb_env = dict(line.split("=", 1) for line in (tmp / "xvfb-env.log").read_text().splitlines())
+if xvfb_env.get("XAUTHORITY") != env["STUB_XAUTHORITY"]:
+    print(f"FAIL [wrapper preserves Xvfb cookie]: {xvfb_env.get('XAUTHORITY')}")
+    sys.exit(1)
+del xvfb_env["XAUTHORITY"]
+xvfb_env.pop("STUB_XAUTHORITY", None)
 if any(value for value in xvfb_env.values()):
     print(f"FAIL [wrapper isolates before Xvfb]: host display/session vars leaked: {xvfb_env}")
     sys.exit(1)
@@ -409,6 +448,21 @@ if grep -qiE "choco install tesseract" <<<"$windows_check" \
 else
   echo "FAIL [windows provision installs tesseract and verifies it on PATH]"
   fail=1
+fi
+
+linux_clean="$(job_step_run linux "Clean install from the published artifact")"
+windows_clean="$(job_step_run windows "Clean install from the published artifact")"
+if ! grep -q -- "--validate-tag-commit" <<<"$linux_clean" || ! grep -q -- "--validate-tag-commit" <<<"$windows_clean"; then
+  echo "FAIL [release-tag runs validate tag commit in both OS legs]"
+  fail=1
+else
+  echo "ok [release-tag runs validate tag commit in both OS legs]"
+fi
+if ! grep -qE "^[[:space:]]*shell:[[:space:]]*bash[[:space:]]*$" "$WORKFLOW"; then
+  echo "FAIL [Windows Bash workflow step declares Bash shell]"
+  fail=1
+else
+  echo "ok [Windows Bash workflow step declares Bash shell]"
 fi
 
 # AC4: neither a continue-on-error nor a path filter may leave the leg
