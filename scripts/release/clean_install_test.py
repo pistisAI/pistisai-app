@@ -26,7 +26,6 @@ import json
 import os
 import secrets
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -432,8 +431,7 @@ def wait_for_window(title_regex: str, timeout: float, os_name: str) -> bool:
     deadline = time.time() + timeout
     while time.time() < deadline:
         if os_name == "nt":
-            import ctypes
-            from ctypes import wintypes
+            import ctypes.wintypes
 
             user = ctypes.WinDLL("user32")
             found = False

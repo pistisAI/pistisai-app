@@ -25,7 +25,6 @@ from __future__ import annotations
 import argparse
 import json
 import threading
-import sys
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -169,6 +168,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 self.wfile.close()
             except OSError:
+                # The client may have gone away before the stream finished;
+                # closing the socket is best-effort either way.
                 pass
             return
 
@@ -181,7 +182,6 @@ class Handler(BaseHTTPRequestHandler):
         self._send_json({"error": "not implemented by the fake"}, status=404)
 
     def do_DELETE(self) -> None:  # noqa: N802
-        path = urlparse(self.path).path
         self._record({"kind": "delete"})
         self._send_json({}, status=200)
 
@@ -253,6 +253,7 @@ def main() -> int:
                         server.shutdown()
                         return 0
         except FileNotFoundError:
+            # The log file is created on the first request; nothing to read yet.
             pass
         time.sleep(0.25)
 

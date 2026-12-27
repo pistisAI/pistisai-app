@@ -225,11 +225,10 @@ class WindowsUi:
     name = "windows"
 
     def __init__(self, title_regex: str) -> None:
-        import ctypes
-        from ctypes import wintypes
+        import ctypes.wintypes
 
         self.ctypes = ctypes
-        self.wintypes = wintypes
+        self.wintypes = ctypes.wintypes
         self.user = ctypes.WinDLL("user32", use_last_error=True)
         self.title_regex = title_regex
         self.hwnd: int | None = None
