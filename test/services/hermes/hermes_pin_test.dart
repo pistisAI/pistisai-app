@@ -43,6 +43,21 @@ void main() {
       },
     );
 
+    test(
+      'the bundled manifest pins the current stable release v1.1.2',
+      () {
+        final onDisk = HermesPin.fromJsonString(
+          File(kSupportedHermesAsset).readAsStringSync(),
+        );
+        expect(onDisk.version, '1.1.2');
+        expect(onDisk.tag, 'v1.1.2');
+        expect(
+          onDisk.source,
+          'https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.2',
+        );
+      },
+    );
+
     test('parses every field', () {
       final pin = HermesPin.fromJson(_manifest());
       expect(pin.package, 'hermes-agent');
