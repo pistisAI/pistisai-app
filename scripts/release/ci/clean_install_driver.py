@@ -481,6 +481,16 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
             return 2
 
         if step is None:
+            is_chat = bool(
+                re.search(
+                    r"Message\s*Agent|New\s*Chat|Send\s*a\s*message|No\s*Agent|Connected",
+                    last_text,
+                    re.IGNORECASE,
+                )
+            )
+            if not is_chat:
+                time.sleep(0.5)
+                continue
             print("driver: chat screen reached")
             if not typed:
                 boxes = ocr.find(r"Message Agent|Message\s*Agent|Send a message", max_results=2)
