@@ -298,10 +298,14 @@ class WindowsUi:
         time.sleep(0.5)
         return True
 
-    def size(self) -> tuple[int, int]:
+    def _window_rect(self) -> tuple[int, int, int, int]:
         rect = self.wintypes.RECT()
-        self.user.GetClientRect(self.hwnd, self.ctypes.byref(rect))
-        return rect.right - rect.left, rect.bottom - rect.top
+        self.user.GetWindowRect(self.hwnd, self.ctypes.byref(rect))
+        return rect.left, rect.top, rect.right, rect.bottom
+
+    def size(self) -> tuple[int, int]:
+        left, top, right, bottom = self._window_rect()
+        return right - left, bottom - top
 
     def set_size(self, w: int, h: int) -> None:
         self.user.ShowWindow(self.hwnd, 9)  # SW_RESTORE
@@ -311,16 +315,16 @@ class WindowsUi:
         )
         time.sleep(0.8)
 
-    def _client_to_screen(self, x: int, y: int) -> tuple[int, int]:
-        point = self.wintypes.POINT(x, y)
-        self.user.ClientToScreen(self.hwnd, self.ctypes.byref(point))
-        return point.x, point.y
+    def _window_to_screen(self, x: int, y: int) -> tuple[int, int]:
+        left, top, _, _ = self._window_rect()
+        return left + x, top + y
 
     def click_box(self, box: Box) -> None:
         self.click_xy(box.cx, box.cy)
 
     def click_xy(self, x: int, y: int) -> None:
-        sx, sy = self._client_to_screen(x, y)
+        sx, sy = self._window_to_screen(x, y)
+        self.user.SetForegroundWindow(self.hwnd)
         self.user.SetCursorPos(sx, sy)
         time.sleep(0.2)
         self.user.mouse_event(0x0002, 0, 0, 0, 0)  # LEFTDOWN
@@ -425,18 +429,24 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
                 return 0
             continue
 
-        if step[0] == 1 and not setup_clicked:
+        if step[0] == 1:
             boxes = ocr.find(r"Set up later", max_results=1)
             if boxes:
                 ui.click_box(boxes[0])
-            else:
+                print(f"driver: pressed Set up later at {boxes[0]}")
+            elif not setup_clicked:
                 # Verified on the 1280x800 wizard: the ghost "Set up later"
-                # button is bottom-left. (A 0.12-width fallback lands on the
-                # primary button in some builds.)
-                ui.click_xy(120, 760)
+                # button is bottom-left.
+                ui.click_xy(120, 740)
+                print("driver: pressed Set up later (fallback)")
+            else:
+                boxes = ocr.find(r"Get Started|Next", max_results=1)
+                if boxes:
+                    ui.click_box(boxes[0])
+                    print(f"driver: pressed {boxes[0]}")
             setup_clicked = True
-            print("driver: pressed Set up later")
             last_step = step
+            time.sleep(1.5)
             continue
 
         if step != last_step:
