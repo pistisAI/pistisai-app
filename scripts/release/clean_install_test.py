@@ -404,6 +404,7 @@ def clean_env(root: Path) -> dict[str, str]:
         "TMPDIR": str(home / "tmp"),
         "PATH": "/usr/local/bin:/usr/bin:/bin",
         "LANG": "C.UTF-8",
+        "LIBGL_ALWAYS_SOFTWARE": "1",
         "PISTISAI_LOCAL_BRAIN_KEY": brain_key,
         **({"XAUTHORITY": xvfb_xauthority} if xvfb_xauthority else {}),
     }
@@ -428,16 +429,27 @@ def launch_app(binary: str, env: dict[str, str], display: str | None, log_path: 
     )
 
 
-def wait_for_window(title_regex: str, timeout: float, os_name: str) -> bool:
+def wait_for_window(
+    title_regex: str,
+    timeout: float,
+    os_name: str,
+    app_proc: subprocess.Popen | None = None,
+) -> bool:
     deadline = time.time() + timeout
     while time.time() < deadline:
-        if os_name == "nt":
+        if app_proc is not None and app_proc.poll() is not None:
+            return False
+        if os_name in ("nt", "windows"):
             import ctypes
             from ctypes import wintypes
 
             user = ctypes.WinDLL("user32")
             found = False
+            enum_proc_type = ctypes.WINFUNCTYPE(
+                wintypes.BOOL, wintypes.HWND, wintypes.LPARAM
+            )
 
+            @enum_proc_type
             def _cb(hwnd, _lparam):
                 nonlocal found
                 if user.IsWindowVisible(hwnd) and user.GetWindowTextLengthW(hwnd):
@@ -576,8 +588,15 @@ def main() -> int:
             env["DISPLAY"] = display
 
         app_proc = launch_app(installed["binary"], env, display, app_log)
-        if not wait_for_window("Pistisai", 90, args.os):
-            raise RuntimeError("the installed app did not create a window within 90s")
+        if not wait_for_window("Pistisai", 90, args.os, app_proc=app_proc):
+            exit_code = app_proc.poll()
+            tail = ""
+            if app_log.exists():
+                tail = app_log.read_text(errors="replace")[-1000:].strip()
+            detail = f" (app exited {exit_code})" if exit_code is not None else ""
+            if tail:
+                detail += f"; app_log tail: {tail}"
+            raise RuntimeError(f"the installed app did not create a window within 90s{detail}")
         log("app window is up; driving onboarding -> chat")
 
         driver_cmd = [
@@ -619,6 +638,8 @@ def main() -> int:
         log(f"FAIL: {exc}")
         return 1
     finally:
+        if app_proc is not None:
+            evidence["app_exit"] = app_proc.poll()
         for proc in (app_proc, fake_proc):
             if proc and proc.poll() is None:
                 proc.terminate()
@@ -626,6 +647,8 @@ def main() -> int:
                     proc.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     proc.kill()
+        if app_log.exists():
+            evidence["app_log"] = app_log.read_text(errors="replace")[-4000:]
         if display:
             pass  # the caller owns the virtual display (xvfb-run)
         evidence["finished"] = time.time()

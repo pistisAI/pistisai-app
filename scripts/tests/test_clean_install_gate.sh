@@ -394,6 +394,23 @@ if any(value for value in xvfb_env.values()):
     print(f"FAIL [wrapper isolates before Xvfb]: host display/session vars leaked: {xvfb_env}")
     sys.exit(1)
 print("ok [wrapper isolates before Xvfb]: live display/session variables removed")
+
+# wait_for_window must recognize "windows" (not just "nt") and fail fast when
+# the app exits before creating a window.
+class _DeadProc:
+    def poll(self):
+        return 127
+
+if cit.wait_for_window("Pistisai", 5.0, "linux", app_proc=_DeadProc()) is not False:
+    print("FAIL [wait_for_window early exit]: expected False for exited process")
+    sys.exit(1)
+print("ok [wait_for_window fails fast on exited process]")
+
+src = (root / "scripts/release/clean_install_test.py").read_text()
+if 'if os_name in ("nt", "windows"):' not in src or "ctypes.WINFUNCTYPE" not in src:
+    print("FAIL [wait_for_window windows dispatch]: expected windows/nt check with WINFUNCTYPE")
+    sys.exit(1)
+print("ok [wait_for_window supports windows with WINFUNCTYPE]")
 PY
 
 # --- the workflow provisions every tool the driver requires ----------------
