@@ -401,7 +401,7 @@ $bmp.Dispose()
 
 def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
     deadline = time.time() + timeout
-    setup_clicked = False
+    setup_attempts = 0
     sized = False
     typed = False
     last_step: tuple[int, int] | None = None
@@ -452,16 +452,17 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
             if boxes:
                 ui.click_box(boxes[0])
                 print(f"driver: pressed Set up later at {boxes[0]}")
-            elif not setup_clicked:
-                # Verified on the onboarding wizard: "Set up later" is bottom-left.
-                ui.click_xy(80, int(ui.size()[1] * 0.94))
-                print("driver: pressed Set up later (fallback)")
             else:
-                boxes = ocr.find(r"Get Started|Next", max_results=1)
-                if boxes:
-                    ui.click_box(boxes[0])
-                    print(f"driver: pressed {boxes[0]}")
-            setup_clicked = True
+                # Cycle candidate coordinates in the bottom-left "Set up later"
+                # button area in case faint ghost text is missed by OCR.
+                w, h = ui.size()
+                fracs = (0.952, 0.940, 0.962, 0.925)
+                fy = fracs[setup_attempts % len(fracs)]
+                fx = int(w * 0.078)
+                cy = int(h * fy)
+                ui.click_xy(fx, cy)
+                print(f"driver: pressed Set up later (fallback {setup_attempts + 1} at {fx},{cy})")
+            setup_attempts += 1
             last_step = step
             time.sleep(1.5)
             continue
