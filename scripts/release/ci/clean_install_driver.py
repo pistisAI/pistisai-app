@@ -308,10 +308,11 @@ class WindowsUi:
         return right - left, bottom - top
 
     def set_size(self, w: int, h: int) -> None:
-        # On headless windows-latest (1024x768 virtual display), maximize the
-        # window so the bottom onboarding footer ("Set up later" / "Next") is
-        # never clipped below the taskbar.
-        self.user.ShowWindow(self.hwnd, 3)  # SW_MAXIMIZE
+        self.user.ShowWindow(self.hwnd, 9)  # SW_RESTORE
+        self.user.SetWindowPos(
+            self.hwnd, None, 0, 0, w, h,
+            0x0002 | 0x0004,  # NOMOVE | NOZORDER
+        )
         time.sleep(0.8)
 
     def _window_to_screen(self, x: int, y: int) -> tuple[int, int]:
