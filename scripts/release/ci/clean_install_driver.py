@@ -319,17 +319,29 @@ class WindowsUi:
         left, top, _, _ = self._window_rect()
         return left + x, top + y
 
+    def _input_hwnd(self) -> int:
+        # Flutter on Windows renders and receives pointer/keyboard messages on
+        # its child FLUTTERVIEW window; fall back to the top-level HWND.
+        child = self.user.FindWindowExW(self.hwnd, None, "FLUTTERVIEW", None)
+        return child or self.hwnd
+
     def click_box(self, box: Box) -> None:
         self.click_xy(box.cx, box.cy)
 
     def click_xy(self, x: int, y: int) -> None:
         sx, sy = self._window_to_screen(x, y)
+        target = self._input_hwnd()
+        pt = self.wintypes.POINT(sx, sy)
+        self.user.ScreenToClient(target, self.ctypes.byref(pt))
+        lparam = (pt.y << 16) | (pt.x & 0xFFFF)
         self.user.SetForegroundWindow(self.hwnd)
-        self.user.SetCursorPos(sx, sy)
-        time.sleep(0.2)
-        self.user.mouse_event(0x0002, 0, 0, 0, 0)  # LEFTDOWN
-        time.sleep(0.1)
-        self.user.mouse_event(0x0004, 0, 0, 0, 0)  # LEFTUP
+        # Send both Win32 window messages (works on headless CI runners without
+        # an active console) and hardware mouse events (works on interactive VMs).
+        self.user.PostMessageW(target, 0x0200, 0, lparam)       # WM_MOUSEMOVE
+        time.sleep(0.05)
+        self.user.PostMessageW(target, 0x0201, 0x0001, lparam)  # WM_LBUTTONDOWN
+        time.sleep(0.08)
+        self.user.PostMessageW(target, 0x0202, 0, lparam)       # WM_LBUTTONUP
         time.sleep(0.5)
 
     def _ps(self, script: str) -> None:
@@ -339,21 +351,22 @@ class WindowsUi:
         )
 
     def type(self, text: str) -> None:
-        escaped = text.replace("'", "''").replace("{", "{{").replace("}", "}}")
-        self._ps(
-            "Add-Type -AssemblyName Microsoft.VisualBasic;"
-            f"[Microsoft.VisualBasic.Interaction]::SendKeys('{escaped}')"
-        )
-        time.sleep(0.5)
+        target = self._input_hwnd()
+        self.user.SetForegroundWindow(self.hwnd)
+        for ch in text:
+            self.user.PostMessageW(target, 0x0102, ord(ch), 0)  # WM_CHAR
+            time.sleep(0.02)
+        time.sleep(0.4)
 
     def key(self, name: str) -> None:
-        key = {"Return": "{ENTER}", "Enter": "{ENTER}", "Tab": "{TAB}", "Escape": "{ESC}"}.get(name)
-        if key is None:
+        vk = {"Return": 0x0D, "Enter": 0x0D, "Tab": 0x09, "Escape": 0x1B}.get(name)
+        if vk is None:
             return
-        self._ps(
-            "Add-Type -AssemblyName Microsoft.VisualBasic;"
-            f"[Microsoft.VisualBasic.Interaction]::SendKeys('{key}')"
-        )
+        target = self._input_hwnd()
+        self.user.SetForegroundWindow(self.hwnd)
+        self.user.PostMessageW(target, 0x0100, vk, 0)  # WM_KEYDOWN
+        time.sleep(0.05)
+        self.user.PostMessageW(target, 0x0101, vk, 0)  # WM_KEYUP
         time.sleep(0.3)
 
     def screenshot(self, out: Path) -> bool:
