@@ -345,10 +345,13 @@ class WindowsUi:
         time.sleep(0.5)
 
     def _ps(self, script: str) -> None:
-        subprocess.run(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
-            capture_output=True, timeout=60,
-        )
+        try:
+            subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
+                capture_output=True, timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            pass
 
     def type(self, text: str) -> None:
         target = self._input_hwnd()
