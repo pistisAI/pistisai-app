@@ -237,7 +237,11 @@ class WindowsUi:
     def _enum(self) -> list[int]:
         found: list[int] = []
         user = self.user
+        enum_proc_type = self.ctypes.WINFUNCTYPE(
+            self.wintypes.BOOL, self.wintypes.HWND, self.wintypes.LPARAM
+        )
 
+        @enum_proc_type
         def _cb(hwnd, _lparam):
             if not user.IsWindowVisible(hwnd):
                 return True
@@ -257,7 +261,7 @@ class WindowsUi:
         best, best_area = None, -1
         for hwnd in self._enum():
             rect = self.wintypes.RECT()
-            self.user.GetWindowRect(hwnd, ctypes.byref(rect))
+            self.user.GetWindowRect(hwnd, self.ctypes.byref(rect))
             area = (rect.right - rect.left) * (rect.bottom - rect.top)
             if area > best_area:
                 best, best_area = hwnd, area
@@ -270,20 +274,20 @@ class WindowsUi:
 
     def size(self) -> tuple[int, int]:
         rect = self.wintypes.RECT()
-        self.user.GetClientRect(self.hwnd, ctypes.byref(rect))
+        self.user.GetClientRect(self.hwnd, self.ctypes.byref(rect))
         return rect.right - rect.left, rect.bottom - rect.top
 
     def set_size(self, w: int, h: int) -> None:
         self.user.ShowWindow(self.hwnd, 9)  # SW_RESTORE
         self.user.SetWindowPos(
             self.hwnd, None, 0, 0, w, h,
-            0x0001 | 0x0002 | 0x0004,  # NOSIZE | NOMOVE | NOZORDER
+            0x0002 | 0x0004,  # NOMOVE | NOZORDER
         )
         time.sleep(0.8)
 
     def _client_to_screen(self, x: int, y: int) -> tuple[int, int]:
         point = self.wintypes.POINT(x, y)
-        self.user.ClientToScreen(self.hwnd, ctypes.byref(point))
+        self.user.ClientToScreen(self.hwnd, self.ctypes.byref(point))
         return point.x, point.y
 
     def click_box(self, box: Box) -> None:
