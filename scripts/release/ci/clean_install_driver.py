@@ -371,26 +371,76 @@ class WindowsUi:
         time.sleep(0.3)
 
     def screenshot(self, out: Path) -> bool:
+        import struct
+        import zlib
+
         w, h = self.size()
-        ps = """
-Add-Type -AssemblyName System.Drawing
-Add-Type @"
-using System;
-using System.Runtime.InteropServices;
-public class PW {
-  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hDC, uint flags);
-}
-"@
-$bmp = New-Object System.Drawing.Bitmap(__W__, __H__)
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$dc = $g.GetHdc()
-[PW]::PrintWindow(__HWND__, $dc, 2) | Out-Null
-$g.ReleaseHdc($dc)
-$g.Dispose()
-$bmp.Save('__OUT__')
-$bmp.Dispose()
-""".replace("__W__", str(w)).replace("__H__", str(h)).replace("__HWND__", str(self.hwnd)).replace("__OUT__", str(out))
-        self._ps(ps)
+        if w <= 0 or h <= 0:
+            return False
+        gdi = self.ctypes.WinDLL("gdi32", use_last_error=True)
+        hdc = self.user.GetWindowDC(self.hwnd)
+        if not hdc:
+            return False
+        mem_dc = gdi.CreateCompatibleDC(hdc)
+        bmp = gdi.CreateCompatibleBitmap(hdc, w, h)
+        old = gdi.SelectObject(mem_dc, bmp)
+        try:
+            # SRCCOPY (0x00CC0020) | CAPTUREBLT (0x40000000)
+            ok = gdi.BitBlt(mem_dc, 0, 0, w, h, hdc, 0, 0, 0x40CC0020)
+            if not ok:
+                return False
+
+            class BITMAPINFOHEADER(self.ctypes.Structure):
+                _fields_ = [
+                    ("biSize", self.wintypes.DWORD),
+                    ("biWidth", self.wintypes.LONG),
+                    ("biHeight", self.wintypes.LONG),
+                    ("biPlanes", self.wintypes.WORD),
+                    ("biBitCount", self.wintypes.WORD),
+                    ("biCompression", self.wintypes.DWORD),
+                    ("biSizeImage", self.wintypes.DWORD),
+                    ("biXPelsPerMeter", self.wintypes.LONG),
+                    ("biYPelsPerMeter", self.wintypes.LONG),
+                    ("biClrUsed", self.wintypes.DWORD),
+                    ("biClrImportant", self.wintypes.DWORD),
+                ]
+
+            bmi = BITMAPINFOHEADER()
+            bmi.biSize = self.ctypes.sizeof(BITMAPINFOHEADER)
+            bmi.biWidth = w
+            bmi.biHeight = -h  # top-down
+            bmi.biPlanes = 1
+            bmi.biBitCount = 32
+            bmi.biCompression = 0  # BI_RGB
+            buf = (self.ctypes.c_ubyte * (w * h * 4))()
+            rows = gdi.GetDIBits(mem_dc, bmp, 0, h, buf, self.ctypes.byref(bmi), 0)
+            if rows == 0:
+                return False
+            raw_bgra = bytes(buf)
+        finally:
+            gdi.SelectObject(mem_dc, old)
+            gdi.DeleteObject(bmp)
+            gdi.DeleteDC(mem_dc)
+            self.user.ReleaseDC(self.hwnd, hdc)
+
+        # Convert BGRA -> RGB scanlines with PNG filter byte 0 per row
+        stride = w * 4
+        scanlines = bytearray()
+        for y in range(h):
+            row = raw_bgra[y * stride:(y + 1) * stride]
+            scanlines.append(0)
+            rgb = bytearray(w * 3)
+            rgb[0::3] = row[2::4]
+            rgb[1::3] = row[1::4]
+            rgb[2::3] = row[0::4]
+            scanlines.extend(rgb)
+
+        def chunk(tag: bytes, data: bytes) -> bytes:
+            return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+        ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+        png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(scanlines), 1)) + chunk(b"IEND", b"")
+        out.write_bytes(png)
         return out.exists() and out.stat().st_size > 1000
 
 
