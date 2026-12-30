@@ -363,11 +363,16 @@ class WindowsUi:
         vk = {"Return": 0x0D, "Enter": 0x0D, "Tab": 0x09, "Escape": 0x1B}.get(name)
         if vk is None:
             return
+        scan = {0x0D: 0x1C, 0x09: 0x0F, 0x1B: 0x01}.get(vk, 0)
+        lparam_down = 1 | (scan << 16)
+        lparam_up = 1 | (scan << 16) | (1 << 30) | (1 << 31)
         target = self._input_hwnd()
         self.user.SetForegroundWindow(self.hwnd)
-        self.user.PostMessageW(target, 0x0100, vk, 0)  # WM_KEYDOWN
+        self.user.PostMessageW(target, 0x0100, vk, lparam_down)  # WM_KEYDOWN
+        if vk == 0x0D:
+            self.user.PostMessageW(target, 0x0102, vk, lparam_down)  # WM_CHAR
         time.sleep(0.05)
-        self.user.PostMessageW(target, 0x0101, vk, 0)  # WM_KEYUP
+        self.user.PostMessageW(target, 0x0101, vk, lparam_up)    # WM_KEYUP
         time.sleep(0.3)
 
     def screenshot(self, out: Path) -> bool:
@@ -483,7 +488,7 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
         if step is None:
             is_chat = bool(
                 re.search(
-                    r"Message\s*Agent|New\s*Chat|Send\s*a\s*message|No\s*Agent|Connected",
+                    r"Message\s*Agent|New\s*Chat|Send\s*a\s*message|No\s*Agent|Connected|Welcome\s*to\s*Pistisai|ready\s*to\s*help|Avatar.*Tools",
                     last_text,
                     re.IGNORECASE,
                 )
