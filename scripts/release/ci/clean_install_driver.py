@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""Drive the installed app to the chat and send one message to the fake Hermes.
+
+The clean-install gate proves the installed app starts and reaches the
+chat/model-ready state by sending a real chat turn to the loopback fake Hermes.
+This driver only drives the UI; the orchestrator (clean_install_test.py) is the
+authority on the fake side and fails unless the fake logs a chat stream
+containing the probe message. A click that lands nowhere is therefore a
+failure, not a silent pass.
+
+Flow (both platforms):
+  1. wait for the onboarding wizard's first step ("Step 1 of 8")
+  2. press "Set up later" (the user reaches chat now; the app then uses the
+     default Hermes URL 127.0.0.1:8642, where the fake listens)
+  3. on the chat screen, click the message field, type the probe message and
+     press Enter
+
+Linux uses xdotool + ImageMagick + tesseract. Windows uses Win32 window
+lookup/clicks plus a PowerShell PrintWindow screenshot and SendKeys, and needs
+tesseract on PATH.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+
+# ---------------------------------------------------------------------------
+# OCR
+# ---------------------------------------------------------------------------
+
+
+def _run(cmd: list[str], timeout: float = 30) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+
+
+@dataclass
+class Box:
+    x: int
+    y: int
+    w: int
+    h: int
+
+    @property
+    def cx(self) -> int:
+        return self.x + self.w // 2
+
+    @property
+    def cy(self) -> int:
+        return self.y + self.h // 2
+
+
+class Ocr:
+    """Wrapper around `tesseract ... tsv`, 2x upscaled for 12-14px UI text."""
+
+    def __init__(self, image: Path) -> None:
+        self.image = image
+        self._words: list[tuple[str, Box]] | None = None
+
+    def _prepare(self) -> Path:
+        big = self.image.with_name(self.image.stem + "@2x.png")
+        if not big.exists() or big.stat().st_mtime < self.image.stat().st_mtime:
+            proc = _run(["convert", str(self.image), "-resize", "200%", str(big)], timeout=60)
+            if proc.returncode != 0:
+                big = self.image
+        return big
+
+    def load(self) -> list[tuple[str, Box]]:
+        if self._words is not None:
+            return self._words
+        img = self._prepare()
+        proc = _run(["tesseract", str(img), "-", "--psm", "11", "tsv"], timeout=90)
+        if proc.returncode != 0:
+            raise RuntimeError(f"tesseract failed: {proc.stderr.strip()}")
+        words: list[tuple[str, Box]] = []
+        for line in proc.stdout.splitlines()[1:]:
+            cols = line.split("\t")
+            if len(cols) < 12:
+                continue
+            text = cols[11].strip()
+            if not text:
+                continue
+            try:
+                left, top, width, height = (int(float(cols[i])) for i in (6, 7, 8, 9))
+            except ValueError:
+                continue
+            if width <= 0 or height <= 0:
+                continue
+            text = text.replace("0f", "of").replace("0F", "of")
+            words.append((text, Box(left // 2, top // 2, width // 2, height // 2)))
+        self._words = words
+        return words
+
+    def text(self) -> str:
+        return " ".join(w for w, _ in self.load())
+
+    def find(self, pattern: str, max_results: int = 3) -> list[Box]:
+        rx = re.compile(pattern, re.IGNORECASE)
+        boxes: list[Box] = []
+        for word, box in self.load():
+            if rx.search(word):
+                boxes.append(box)
+                if len(boxes) >= max_results:
+                    break
+        return boxes
+
+    def step(self) -> tuple[int, int] | None:
+        m = re.search(r"Step\s*(\d+)\s*(?:of|0f)\s*(\d+)", self.text(), re.IGNORECASE)
+        return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+# ---------------------------------------------------------------------------
+# Linux UI (X11)
+# ---------------------------------------------------------------------------
+
+
+class LinuxUi:
+    name = "linux"
+
+    def __init__(self, title_regex: str) -> None:
+        self.title_regex = title_regex
+        self.window_id = ""
+
+    def _x(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["xdotool", *args], capture_output=True, text=True, timeout=20)
+
+    def find_window(self) -> bool:
+        # Not --onlyvisible: under a bare X server the window can be iconic
+        # (minimized to tray) while still holding the wizard; map/focus it.
+        proc = subprocess.run(
+            ["xdotool", "search", "--name", self.title_regex],
+            capture_output=True, text=True, timeout=20,
+        )
+        if proc.returncode != 0:
+            return False
+        best, best_area = "", -1
+        for line in proc.stdout.split():
+            if not line.strip().isdigit():
+                continue
+            geo = subprocess.run(
+                ["xdotool", "getwindowgeometry", "--shell", line.strip()],
+                capture_output=True, text=True, timeout=20,
+            )
+            size = dict(kv.split("=", 1) for kv in geo.stdout.splitlines() if "=" in kv)
+            try:
+                w, h = int(size.get("WIDTH", 0)), int(size.get("HEIGHT", 0))
+            except ValueError:
+                continue
+            if w < 200 or h < 200:
+                continue
+            if w * h > best_area:
+                best, best_area = line.strip(), w * h
+        if not best:
+            return False
+        self.window_id = best
+        subprocess.run(["xdotool", "windowmap", best], capture_output=True, timeout=20)
+        subprocess.run(["xdotool", "windowfocus", best], capture_output=True, timeout=20)
+        return True
+
+    def size(self) -> tuple[int, int]:
+        geo = subprocess.run(
+            ["xdotool", "getwindowgeometry", "--shell", self.window_id],
+            capture_output=True, text=True, timeout=20,
+        )
+        size = dict(kv.split("=", 1) for kv in geo.stdout.splitlines() if "=" in kv)
+        return int(size.get("WIDTH", 0)), int(size.get("HEIGHT", 0))
+
+    def set_size(self, w: int, h: int) -> None:
+        subprocess.run(
+            ["xdotool", "windowsize", self.window_id, str(w), str(h)],
+            capture_output=True, timeout=20,
+        )
+        time.sleep(0.6)
+
+    def click_box(self, box: Box) -> None:
+        self._x("mousemove", "--window", self.window_id, str(box.cx), str(box.cy))
+        self._x("click", "1")
+        time.sleep(0.5)
+
+    def click_xy(self, x: int, y: int) -> None:
+        self._x("mousemove", "--window", self.window_id, str(x), str(y))
+        self._x("click", "1")
+        time.sleep(0.5)
+
+    def type(self, text: str) -> None:
+        subprocess.run(
+            ["xdotool", "type", "--window", self.window_id, "--delay", "30", text],
+            capture_output=True, timeout=30,
+        )
+
+    def key(self, name: str) -> None:
+        subprocess.run(
+            ["xdotool", "key", "--window", self.window_id, name],
+            capture_output=True, timeout=20,
+        )
+
+    def screenshot(self, out: Path) -> bool:
+        proc = subprocess.run(
+            ["import", "-window", self.window_id, str(out)],
+            capture_output=True, timeout=30,
+        )
+        if proc.returncode != 0 or not out.exists() or out.stat().st_size < 1000:
+            subprocess.run(["import", "-window", "root", str(out)], capture_output=True, timeout=30)
+        return out.exists() and out.stat().st_size >= 1000
+
+
+# ---------------------------------------------------------------------------
+# Windows UI (Win32 + PowerShell helpers)
+# ---------------------------------------------------------------------------
+
+
+class WindowsUi:
+    """Win32 window lookup/clicks, PowerShell PrintWindow screenshot and
+    SendKeys typing. The windows-latest job exercises this leg; the Linux
+    workspace used to author it cannot run Windows."""
+
+    name = "windows"
+
+    def __init__(self, title_regex: str) -> None:
+        import ctypes
+        from ctypes import wintypes
+
+        self.ctypes = ctypes
+        self.wintypes = wintypes
+        self.user = ctypes.WinDLL("user32", use_last_error=True)
+        self.title_regex = title_regex
+        self.hwnd: int | None = None
+
+    def _enum(self) -> list[int]:
+        found: list[int] = []
+        user = self.user
+
+        def _cb(hwnd, _lparam):
+            if not user.IsWindowVisible(hwnd):
+                return True
+            length = user.GetWindowTextLengthW(hwnd)
+            if length == 0:
+                return True
+            buf = self.ctypes.create_unicode_buffer(length + 1)
+            user.GetWindowTextW(hwnd, buf, length + 1)
+            if re.search(self.title_regex, buf.value, re.IGNORECASE):
+                found.append(hwnd)
+            return True
+
+        user.EnumWindows(_cb, 0)
+        return found
+
+    def find_window(self) -> bool:
+        best, best_area = None, -1
+        for hwnd in self._enum():
+            rect = self.wintypes.RECT()
+            self.user.GetWindowRect(hwnd, ctypes.byref(rect))
+            area = (rect.right - rect.left) * (rect.bottom - rect.top)
+            if area > best_area:
+                best, best_area = hwnd, area
+        if best is None:
+            return False
+        self.hwnd = best
+        self.user.SetForegroundWindow(best)
+        time.sleep(0.5)
+        return True
+
+    def size(self) -> tuple[int, int]:
+        rect = self.wintypes.RECT()
+        self.user.GetClientRect(self.hwnd, ctypes.byref(rect))
+        return rect.right - rect.left, rect.bottom - rect.top
+
+    def set_size(self, w: int, h: int) -> None:
+        self.user.ShowWindow(self.hwnd, 9)  # SW_RESTORE
+        self.user.SetWindowPos(
+            self.hwnd, None, 0, 0, w, h,
+            0x0001 | 0x0002 | 0x0004,  # NOSIZE | NOMOVE | NOZORDER
+        )
+        time.sleep(0.8)
+
+    def _client_to_screen(self, x: int, y: int) -> tuple[int, int]:
+        point = self.wintypes.POINT(x, y)
+        self.user.ClientToScreen(self.hwnd, ctypes.byref(point))
+        return point.x, point.y
+
+    def click_box(self, box: Box) -> None:
+        self.click_xy(box.cx, box.cy)
+
+    def click_xy(self, x: int, y: int) -> None:
+        sx, sy = self._client_to_screen(x, y)
+        self.user.SetCursorPos(sx, sy)
+        time.sleep(0.2)
+        self.user.mouse_event(0x0002, 0, 0, 0, 0)  # LEFTDOWN
+        time.sleep(0.1)
+        self.user.mouse_event(0x0004, 0, 0, 0, 0)  # LEFTUP
+        time.sleep(0.5)
+
+    def _ps(self, script: str) -> None:
+        subprocess.run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
+            capture_output=True, timeout=60,
+        )
+
+    def type(self, text: str) -> None:
+        escaped = text.replace("'", "''").replace("{", "{{").replace("}", "}}")
+        self._ps(
+            "Add-Type -AssemblyName Microsoft.VisualBasic;"
+            f"[Microsoft.VisualBasic.Interaction]::SendKeys('{escaped}')"
+        )
+        time.sleep(0.5)
+
+    def key(self, name: str) -> None:
+        key = {"Return": "{ENTER}", "Enter": "{ENTER}", "Tab": "{TAB}", "Escape": "{ESC}"}.get(name)
+        if key is None:
+            return
+        self._ps(
+            "Add-Type -AssemblyName Microsoft.VisualBasic;"
+            f"[Microsoft.VisualBasic.Interaction]::SendKeys('{key}')"
+        )
+        time.sleep(0.3)
+
+    def screenshot(self, out: Path) -> bool:
+        w, h = self.size()
+        ps = """
+Add-Type -AssemblyName System.Drawing
+Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class PW {
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hDC, uint flags);
+}
+"@
+$bmp = New-Object System.Drawing.Bitmap(__W__, __H__)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$dc = $g.GetHdc()
+[PW]::PrintWindow(__HWND__, $dc, 2) | Out-Null
+$g.ReleaseHdc($dc)
+$g.Dispose()
+$bmp.Save('__OUT__')
+$bmp.Dispose()
+""".replace("__W__", str(w)).replace("__H__", str(h)).replace("__HWND__", str(self.hwnd)).replace("__OUT__", str(out))
+        self._ps(ps)
+        return out.exists() and out.stat().st_size > 1000
+
+
+# ---------------------------------------------------------------------------
+# Driver
+# ---------------------------------------------------------------------------
+
+
+def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
+    deadline = time.time() + timeout
+    setup_clicked = False
+    typed = False
+    last_step: tuple[int, int] | None = None
+
+    while time.time() < deadline:
+        if not ui.find_window():
+            time.sleep(1)
+            continue
+        if ui.size() != (1280, 800):
+            ui.set_size(1280, 800)
+
+        shot = shot_dir / f"screen_{int(time.time())}.png"
+        if not ui.screenshot(shot):
+            time.sleep(1)
+            continue
+        try:
+            ocr = Ocr(shot)
+            step = ocr.step()
+        except RuntimeError as exc:
+            print(f"driver: OCR unavailable: {exc}", file=sys.stderr)
+            return 2
+
+        if step is None:
+            print("driver: chat screen reached")
+            if not typed:
+                boxes = ocr.find(r"Message Agent|Message\s*Agent|Send a message", max_results=2)
+                if boxes:
+                    ui.click_box(boxes[0])
+                else:
+                    ui.click_xy(ui.size()[0] // 2, int(ui.size()[1] * 0.94))
+                time.sleep(0.5)
+                ui.type(message)
+                ui.key("Return")
+                typed = True
+                print(f"driver: sent {message!r}")
+            else:
+                return 0
+            continue
+
+        if step[0] == 1 and not setup_clicked:
+            boxes = ocr.find(r"Set up later", max_results=1)
+            if boxes:
+                ui.click_box(boxes[0])
+            else:
+                # Verified on the 1280x800 wizard: the ghost "Set up later"
+                # button is bottom-left. (A 0.12-width fallback lands on the
+                # primary button in some builds.)
+                ui.click_xy(120, 760)
+            setup_clicked = True
+            print("driver: pressed Set up later")
+            last_step = step
+            continue
+
+        if step != last_step:
+            last_step = step
+            print(f"driver: step {step[0]}/{step[1]}")
+
+        boxes = ocr.find(r"^Next$", max_results=1) or ocr.find(r"Next", max_results=1)
+        if boxes:
+            ui.click_box(boxes[0])
+        else:
+            ui.click_xy(int(ui.size()[0] * 0.88), int(ui.size()[1] * 0.95))
+        time.sleep(1.0)
+
+    print("driver: timed out waiting for the chat", file=sys.stderr)
+    return 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--message", required=True)
+    parser.add_argument("--window-title", default="Pistisai")
+    parser.add_argument("--timeout", type=float, default=180)
+    parser.add_argument("--screenshot-dir", default="build/clean-install")
+    args = parser.parse_args()
+
+    shot_dir = Path(args.screenshot_dir)
+    shot_dir.mkdir(parents=True, exist_ok=True)
+
+    if os.name == "nt":
+        if not shutil.which("tesseract"):
+            print("driver: Windows needs tesseract on PATH", file=sys.stderr)
+            return 2
+        ui = WindowsUi(args.window_title)
+    else:
+        missing = [tool for tool in ("xdotool", "import", "tesseract") if not shutil.which(tool)]
+        if missing:
+            print(f"driver: missing tools: {', '.join(missing)}", file=sys.stderr)
+            return 2
+        ui = LinuxUi(args.window_title)
+
+    return drive(ui, args.message, shot_dir, args.timeout)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
