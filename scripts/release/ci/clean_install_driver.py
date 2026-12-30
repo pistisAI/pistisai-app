@@ -64,19 +64,26 @@ class Ocr:
     def __init__(self, image: Path) -> None:
         self.image = image
         self._words: list[tuple[str, Box]] | None = None
+        self._scale: int = 1
 
     def _prepare(self) -> Path:
         big = self.image.with_name(self.image.stem + "@2x.png")
-        if not big.exists() or big.stat().st_mtime < self.image.stat().st_mtime:
+        if big.exists() and big.stat().st_mtime >= self.image.stat().st_mtime:
+            self._scale = 2
+            return big
+        if shutil.which("convert"):
             proc = _run(["convert", str(self.image), "-resize", "200%", str(big)], timeout=60)
-            if proc.returncode != 0:
-                big = self.image
-        return big
+            if proc.returncode == 0 and big.exists():
+                self._scale = 2
+                return big
+        self._scale = 1
+        return self.image
 
     def load(self) -> list[tuple[str, Box]]:
         if self._words is not None:
             return self._words
         img = self._prepare()
+        scale = self._scale
         proc = _run(["tesseract", str(img), "-", "--psm", "11", "tsv"], timeout=90)
         if proc.returncode != 0:
             raise RuntimeError(f"tesseract failed: {proc.stderr.strip()}")
@@ -95,7 +102,7 @@ class Ocr:
             if width <= 0 or height <= 0:
                 continue
             text = text.replace("0f", "of").replace("0F", "of")
-            words.append((text, Box(left // 2, top // 2, width // 2, height // 2)))
+            words.append((text, Box(left // scale, top // scale, width // scale, height // scale)))
         self._words = words
         return words
 
@@ -104,11 +111,30 @@ class Ocr:
 
     def find(self, pattern: str, max_results: int = 3) -> list[Box]:
         rx = re.compile(pattern, re.IGNORECASE)
+        words = self.load()
         boxes: list[Box] = []
-        for word, box in self.load():
-            if rx.search(word):
-                boxes.append(box)
+        # Match multi-word phrases across consecutive words on the same line,
+        # as well as single words.
+        for i in range(len(words)):
+            w0, b0 = words[i]
+            if rx.search(w0):
+                boxes.append(b0)
                 if len(boxes) >= max_results:
+                    return boxes
+                continue
+            phrase = w0
+            x1, y1, x2, y2 = b0.x, b0.y, b0.x + b0.w, b0.y + b0.h
+            for j in range(i + 1, min(i + 5, len(words))):
+                wj, bj = words[j]
+                if abs(bj.cy - b0.cy) > max(b0.h, bj.h, 24):
+                    break
+                phrase = f"{phrase} {wj}"
+                x1, y1 = min(x1, bj.x), min(y1, bj.y)
+                x2, y2 = max(x2, bj.x + bj.w), max(y2, bj.y + bj.h)
+                if rx.search(phrase):
+                    boxes.append(Box(x1, y1, x2 - x1, y2 - y1))
+                    if len(boxes) >= max_results:
+                        return boxes
                     break
         return boxes
 
@@ -360,12 +386,14 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
     setup_clicked = False
     typed = False
     last_step: tuple[int, int] | None = None
+    last_text = ""
 
     while time.time() < deadline:
         if not ui.find_window():
             time.sleep(1)
             continue
-        if ui.size() != (1280, 800):
+        cur_w, cur_h = ui.size()
+        if abs(cur_w - 1280) > 40 or abs(cur_h - 800) > 60:
             ui.set_size(1280, 800)
 
         shot = shot_dir / f"screen_{int(time.time())}.png"
@@ -375,6 +403,7 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
         try:
             ocr = Ocr(shot)
             step = ocr.step()
+            last_text = ocr.text()
         except RuntimeError as exc:
             print(f"driver: OCR unavailable: {exc}", file=sys.stderr)
             return 2
@@ -421,7 +450,7 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
             ui.click_xy(int(ui.size()[0] * 0.88), int(ui.size()[1] * 0.95))
         time.sleep(1.0)
 
-    print("driver: timed out waiting for the chat", file=sys.stderr)
+    print(f"driver: timed out waiting for the chat (last OCR: {last_text[:400]!r})", file=sys.stderr)
     return 1
 
 
