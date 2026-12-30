@@ -308,11 +308,10 @@ class WindowsUi:
         return right - left, bottom - top
 
     def set_size(self, w: int, h: int) -> None:
-        self.user.ShowWindow(self.hwnd, 9)  # SW_RESTORE
-        self.user.SetWindowPos(
-            self.hwnd, None, 0, 0, w, h,
-            0x0002 | 0x0004,  # NOMOVE | NOZORDER
-        )
+        # On headless windows-latest (1024x768 virtual display), maximize the
+        # window so the bottom onboarding footer ("Set up later" / "Next") is
+        # never clipped below the taskbar.
+        self.user.ShowWindow(self.hwnd, 3)  # SW_MAXIMIZE
         time.sleep(0.8)
 
     def _window_to_screen(self, x: int, y: int) -> tuple[int, int]:
@@ -325,93 +324,21 @@ class WindowsUi:
         child = self.user.FindWindowExW(self.hwnd, None, "FLUTTERVIEW", None)
         return child or self.hwnd
 
-    def _focus(self) -> None:
-        kernel = self.ctypes.WinDLL("kernel32", use_last_error=True)
-        fg = self.user.GetForegroundWindow()
-        fg_tid = self.user.GetWindowThreadProcessId(fg, None) if fg else 0
-        cur_tid = kernel.GetCurrentThreadId()
-        attached = bool(fg_tid and fg_tid != cur_tid and self.user.AttachThreadInput(fg_tid, cur_tid, True))
-        try:
-            self.user.ShowWindow(self.hwnd, 9)  # SW_RESTORE
-            self.user.SetForegroundWindow(self.hwnd)
-            self.user.SetActiveWindow(self.hwnd)
-        finally:
-            if attached:
-                self.user.AttachThreadInput(fg_tid, cur_tid, False)
-
-    def _send_input(self, inputs: list) -> int:
-        ctypes = self.ctypes
-        wintypes = self.wintypes
-
-        class MOUSEINPUT(ctypes.Structure):
-            _fields_ = [
-                ("dx", wintypes.LONG),
-                ("dy", wintypes.LONG),
-                ("mouseData", wintypes.DWORD),
-                ("dwFlags", wintypes.DWORD),
-                ("time", wintypes.DWORD),
-                ("dwExtraInfo", ctypes.c_size_t),
-            ]
-
-        class KEYBDINPUT(ctypes.Structure):
-            _fields_ = [
-                ("wVk", wintypes.WORD),
-                ("wScan", wintypes.WORD),
-                ("dwFlags", wintypes.DWORD),
-                ("time", wintypes.DWORD),
-                ("dwExtraInfo", ctypes.c_size_t),
-            ]
-
-        class HARDWAREINPUT(ctypes.Structure):
-            _fields_ = [
-                ("uMsg", wintypes.DWORD),
-                ("wParamL", wintypes.WORD),
-                ("wParamH", wintypes.WORD),
-            ]
-
-        class _INPUT_UNION(ctypes.Union):
-            _fields_ = [("mi", MOUSEINPUT), ("ki", KEYBDINPUT), ("hi", HARDWAREINPUT)]
-
-        class INPUT(ctypes.Structure):
-            _fields_ = [("type", wintypes.DWORD), ("u", _INPUT_UNION)]
-
-        arr = (INPUT * len(inputs))()
-        for idx, (kind, payload) in enumerate(inputs):
-            arr[idx].type = kind
-            if kind == 0:
-                arr[idx].u.mi = MOUSEINPUT(**payload)
-            else:
-                arr[idx].u.ki = KEYBDINPUT(**payload)
-        return int(self.user.SendInput(len(inputs), arr, ctypes.sizeof(INPUT)))
-
     def click_box(self, box: Box) -> None:
         self.click_xy(box.cx, box.cy)
 
     def click_xy(self, x: int, y: int) -> None:
         sx, sy = self._window_to_screen(x, y)
-        self._focus()
-        vx = self.user.GetSystemMetrics(76)  # SM_XVIRTUALSCREEN
-        vy = self.user.GetSystemMetrics(77)  # SM_YVIRTUALSCREEN
-        vw = self.user.GetSystemMetrics(78) or self.user.GetSystemMetrics(0) or 1280
-        vh = self.user.GetSystemMetrics(79) or self.user.GetSystemMetrics(1) or 800
-        ax = int((sx - vx) * 65535 / max(1, vw - 1))
-        ay = int((sy - vy) * 65535 / max(1, vh - 1))
-        # MOUSEEVENTF_MOVE|ABSOLUTE|VIRTUALDESK = 0x0001|0x8000|0x4000
-        sent = self._send_input([
-            (0, {"dx": ax, "dy": ay, "mouseData": 0, "dwFlags": 0xC001, "time": 0, "dwExtraInfo": 0}),
-            (0, {"dx": ax, "dy": ay, "mouseData": 0, "dwFlags": 0xC002, "time": 0, "dwExtraInfo": 0}),
-            (0, {"dx": ax, "dy": ay, "mouseData": 0, "dwFlags": 0xC004, "time": 0, "dwExtraInfo": 0}),
-        ])
-        if sent == 0:
-            target = self._input_hwnd()
-            pt = self.wintypes.POINT(sx, sy)
-            self.user.ScreenToClient(target, self.ctypes.byref(pt))
-            lparam = (pt.y << 16) | (pt.x & 0xFFFF)
-            self.user.PostMessageW(target, 0x0200, 0, lparam)
-            time.sleep(0.05)
-            self.user.PostMessageW(target, 0x0201, 0x0001, lparam)
-            time.sleep(0.08)
-            self.user.PostMessageW(target, 0x0202, 0, lparam)
+        target = self._input_hwnd()
+        pt = self.wintypes.POINT(sx, sy)
+        self.user.ScreenToClient(target, self.ctypes.byref(pt))
+        lparam = (pt.y << 16) | (pt.x & 0xFFFF)
+        self.user.SetForegroundWindow(self.hwnd)
+        self.user.PostMessageW(target, 0x0200, 0, lparam)       # WM_MOUSEMOVE
+        time.sleep(0.05)
+        self.user.PostMessageW(target, 0x0201, 0x0001, lparam)  # WM_LBUTTONDOWN
+        time.sleep(0.08)
+        self.user.PostMessageW(target, 0x0202, 0, lparam)       # WM_LBUTTONUP
         time.sleep(0.5)
 
     def _ps(self, script: str) -> None:
@@ -424,34 +351,22 @@ class WindowsUi:
             pass
 
     def type(self, text: str) -> None:
-        self._focus()
-        inputs = []
+        target = self._input_hwnd()
+        self.user.SetForegroundWindow(self.hwnd)
         for ch in text:
-            code = ord(ch)
-            # KEYEVENTF_UNICODE = 0x0004, KEYEVENTF_KEYUP = 0x0002
-            inputs.append((1, {"wVk": 0, "wScan": code, "dwFlags": 0x0004, "time": 0, "dwExtraInfo": 0}))
-            inputs.append((1, {"wVk": 0, "wScan": code, "dwFlags": 0x0006, "time": 0, "dwExtraInfo": 0}))
-        if not inputs or self._send_input(inputs) == 0:
-            target = self._input_hwnd()
-            for ch in text:
-                self.user.PostMessageW(target, 0x0102, ord(ch), 0)
-                time.sleep(0.02)
+            self.user.PostMessageW(target, 0x0102, ord(ch), 0)  # WM_CHAR
+            time.sleep(0.02)
         time.sleep(0.4)
 
     def key(self, name: str) -> None:
         vk = {"Return": 0x0D, "Enter": 0x0D, "Tab": 0x09, "Escape": 0x1B}.get(name)
         if vk is None:
             return
-        self._focus()
-        sent = self._send_input([
-            (1, {"wVk": vk, "wScan": 0, "dwFlags": 0, "time": 0, "dwExtraInfo": 0}),
-            (1, {"wVk": vk, "wScan": 0, "dwFlags": 0x0002, "time": 0, "dwExtraInfo": 0}),
-        ])
-        if sent == 0:
-            target = self._input_hwnd()
-            self.user.PostMessageW(target, 0x0100, vk, 0)
-            time.sleep(0.05)
-            self.user.PostMessageW(target, 0x0101, vk, 0)
+        target = self._input_hwnd()
+        self.user.SetForegroundWindow(self.hwnd)
+        self.user.PostMessageW(target, 0x0100, vk, 0)  # WM_KEYDOWN
+        time.sleep(0.05)
+        self.user.PostMessageW(target, 0x0101, vk, 0)  # WM_KEYUP
         time.sleep(0.3)
 
     def screenshot(self, out: Path) -> bool:
@@ -486,6 +401,7 @@ $bmp.Dispose()
 def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
     deadline = time.time() + timeout
     setup_clicked = False
+    sized = False
     typed = False
     last_step: tuple[int, int] | None = None
     last_text = ""
@@ -494,9 +410,11 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
         if not ui.find_window():
             time.sleep(1)
             continue
-        cur_w, cur_h = ui.size()
-        if abs(cur_w - 1280) > 40 or abs(cur_h - 800) > 60:
-            ui.set_size(1280, 800)
+        if not sized:
+            cur_w, cur_h = ui.size()
+            if abs(cur_w - 1280) > 40 or abs(cur_h - 800) > 60:
+                ui.set_size(1280, 800)
+            sized = True
 
         shot = shot_dir / f"screen_{int(time.time())}.png"
         if not ui.screenshot(shot):
