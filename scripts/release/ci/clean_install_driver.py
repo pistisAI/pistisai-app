@@ -311,7 +311,7 @@ class WindowsUi:
         self.user.ShowWindow(self.hwnd, 9)  # SW_RESTORE
         self.user.SetWindowPos(
             self.hwnd, None, 0, 0, w, h,
-            0x0002 | 0x0004,  # NOMOVE | NOZORDER
+            0x0004,  # NOZORDER (allow moving to 0,0 so bottom footer is not clipped)
         )
         time.sleep(0.8)
 
@@ -415,6 +415,7 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
             cur_w, cur_h = ui.size()
             if abs(cur_w - 1280) > 40 or abs(cur_h - 800) > 60:
                 ui.set_size(1280, 800)
+            print(f"driver: window size={ui.size()}")
             sized = True
 
         shot = shot_dir / f"screen_{int(time.time())}.png"
@@ -452,9 +453,8 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
                 ui.click_box(boxes[0])
                 print(f"driver: pressed Set up later at {boxes[0]}")
             elif not setup_clicked:
-                # Verified on the 1280x800 wizard: the ghost "Set up later"
-                # button is bottom-left.
-                ui.click_xy(120, 740)
+                # Verified on the onboarding wizard: "Set up later" is bottom-left.
+                ui.click_xy(80, int(ui.size()[1] * 0.94))
                 print("driver: pressed Set up later (fallback)")
             else:
                 boxes = ocr.find(r"Get Started|Next", max_results=1)
