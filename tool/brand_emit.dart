@@ -688,8 +688,8 @@ String applyInstaller(String source, BrandConfig brand) {
     );
   }
   out = out.replaceFirst(
-    RegExp(r'#define MyAppExeName ".*"'),
-    '#define MyAppExeName "{#BRAND_EXE_NAME}"',
+    RegExp(r'#define MyAppExeName .*'),
+    '#define MyAppExeName BRAND_EXE_NAME',
   );
   return out;
 }
