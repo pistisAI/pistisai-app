@@ -681,7 +681,7 @@ String applyInstaller(String source, BrandConfig brand) {
   );
   // MyAppExeName follows the brand's executable name so a white-label build
   // emits `<brand>.exe`, not the upstream `Pistisai.exe` (#1586).
-  if (!out.contains(r'..\runner\brand.iss')) {
+  if (!out.contains('brand.iss')) {
     out = out.replaceFirst(
       RegExp(r'#define MyAppName ".*"'),
       '#include "..\\\\runner\\\\brand.iss"\n\n#define MyAppName "${brand.productName}"',
