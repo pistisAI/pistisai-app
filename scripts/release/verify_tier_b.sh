@@ -2,17 +2,17 @@
 # Tier B release-gate verifier.
 #
 # The release may not be tagged (or, equivalently, the GitHub release may not
-# be published) until the five Tier B workflows are green on the tag's
+# be published) until the three Tier B workflows are green on the tag's
 # commit. Tier B is intentionally off every-PR CI and lives on nightly +
-# release-tag triggers only; see .github/workflows/{clean-install.yml,
-# desktop-e2e.yml, visual-regression-device.yml, acceptance-real-hermes.yml}
-# and docs/development/release/RELEASE_WORKFLOW.md.
+# release-tag triggers only; see .github/workflows/{desktop-e2e.yml,
+# visual-regression-device.yml, acceptance-real-hermes.yml} and
+# docs/development/release/RELEASE_WORKFLOW.md.
 #
 # Usage:
 #   verify_tier_b.sh <commit-sha> [--repo OWNER/NAME]
 #
 # Exit codes:
-#   0  - all five Tier B workflows are green on the commit (status: success).
+#   0  - all four Tier B workflows are green on the commit (status: success).
 #   1  - usage / argument error.
 #   2  - one or more Tier B workflows are not green (missing, in progress,
 #        failed, or cancelled).
@@ -23,24 +23,21 @@
 # workflow_dispatch can be queued manually while the tag push is in flight;
 # this script will not proceed until the requested run reports success.
 #
-# The five include the Q95 full Flutter suite (#1639): a red or missing full
-# suite now blocks the release too, not just the older Tier B legs. And the
-# clean-install leg (#1638): the published desktop artifact installed on a
-# clean Linux runner and proven to reach chat, and on a clean Windows runner
-# and proven to launch.
+# The four include the Q95 full Flutter suite (#1639): a red or missing full
+# suite now blocks the release too, not just the three older Tier B legs.
 
 set -euo pipefail
 
-# The five Tier B workflows. The display name is what we print; the file
+# The four Tier B workflows. The display name is what we print; the file
 # name is what `gh run list --workflow` matches. Keep this list in one place
 # so docs and tooling stay in sync. The first entry is the Q95 full-suite
 # gate (#1639): one job that runs every Flutter test under test/.
 TIER_B_WORKFLOWS=(
     "full-suite.yml|Full Flutter suite (Q95 gate)"
+    "clean-install.yml|Clean Install (Q95 item 3)"
     "desktop-e2e.yml|Desktop E2E (J6)"
     "visual-regression-device.yml|Visual Regression (device, Tier B)"
     "acceptance-real-hermes.yml|Acceptance (real Hermes)"
-    "clean-install.yml|Clean install (Q95 gate)"
 )
 
 # Capped wait: 60 minutes. The full suite is the slowest new leg (~30 min
@@ -65,7 +62,7 @@ while [[ $# -gt 0 ]]; do
 Usage: verify_tier_b.sh <commit-sha> [--repo OWNER/NAME]
 
 Exit codes:
-  0  - all five Tier B workflows are green on the commit (status: success).
+  0  - all three Tier B workflows are green on the commit (status: success).
   1  - usage / argument error.
   2  - one or more Tier B workflows are not green (missing, in progress,
       failed, or cancelled).

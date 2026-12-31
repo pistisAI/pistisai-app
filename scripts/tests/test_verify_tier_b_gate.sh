@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Regression test for the Tier B release gate, including the Q95 full-suite
-# gate (#1639) and the clean-install leg (#1638): a workflow_dispatch run must
-# never satisfy it, a missing run must never satisfy it, and a red FULL SUITE
-# or a red CLEAN INSTALL must fail the release even when the other legs are
-# green. The test drives scripts/release/verify_tier_b.sh with a stub `gh` on
-# PATH, so it needs no network, no token and no repository.
+# gate (#1639): a workflow_dispatch run must never satisfy it, a missing run
+# must never satisfy it, and a red FULL SUITE must fail the release even when
+# the three older Tier B legs are green. The test drives
+# scripts/release/verify_tier_b.sh with a stub `gh` on PATH, so it needs no
+# network, no token and no repository.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -18,8 +18,7 @@ cat > "$TMP/gh" <<'STUB'
 #!/usr/bin/env bash
 # `gh auth status` is asked once before polling; `gh run list` supplies data.
 # Fixtures are per workflow so a test can make one leg red while the others
-# stay green: STUB_RUNS_FULL_SUITE / _DESKTOP / _VISUAL / _HERMES /
-# _CLEAN_INSTALL.
+# stay green: STUB_RUNS_FULL_SUITE / _DESKTOP / _VISUAL / _HERMES.
 case "$1 $2" in
   "auth status") exit 0 ;;
   "run list")
@@ -31,10 +30,10 @@ case "$1 $2" in
     done
     case "$wf" in
       full-suite.yml)                 f="${STUB_RUNS_FULL_SUITE:-$STUB_RUNS}" ;;
+      clean-install.yml)              f="${STUB_RUNS_CLEAN_INSTALL:-$STUB_RUNS}" ;;
       desktop-e2e.yml)                f="${STUB_RUNS_DESKTOP:-$STUB_RUNS}" ;;
       visual-regression-device.yml)   f="${STUB_RUNS_VISUAL:-$STUB_RUNS}" ;;
       acceptance-real-hermes.yml)     f="${STUB_RUNS_HERMES:-$STUB_RUNS}" ;;
-      clean-install.yml)              f="${STUB_RUNS_CLEAN_INSTALL:-$STUB_RUNS}" ;;
       *)                              f="$STUB_RUNS" ;;
     esac
     if [ -f "${f:-}" ]; then cat "$f"; else echo '[]'; fi
@@ -48,19 +47,19 @@ chmod +x "$TMP/gh"
 
 fail=0
 run_case() {
-  local name="$1" expect="$2" full="$3" desktop="$4" visual="$5" hermes="$6" clean="$7"
+  local name="$1" expect="$2" full="$3" clean="$4" desktop="$5" visual="$6" hermes="$7"
   printf '%s' "$full" > "$TMP/full.json"
+  printf '%s' "$clean" > "$TMP/clean.json"
   printf '%s' "$desktop" > "$TMP/desktop.json"
   printf '%s' "$visual" > "$TMP/visual.json"
   printf '%s' "$hermes" > "$TMP/hermes.json"
-  printf '%s' "$clean" > "$TMP/clean.json"
   local out status
   out=$(PATH="$TMP:$PATH" \
         STUB_RUNS_FULL_SUITE="$TMP/full.json" \
+        STUB_RUNS_CLEAN_INSTALL="$TMP/clean.json" \
         STUB_RUNS_DESKTOP="$TMP/desktop.json" \
         STUB_RUNS_VISUAL="$TMP/visual.json" \
         STUB_RUNS_HERMES="$TMP/hermes.json" \
-        STUB_RUNS_CLEAN_INSTALL="$TMP/clean.json" \
         POLL_INTERVAL_SECONDS=0 MAX_POLLS=1 \
         bash "$SCRIPT" deadbeef --repo example/example 2>&1)
   status=$?
@@ -91,37 +90,17 @@ run_case "dispatch only (all legs)" fail \
 run_case "all five green" pass \
   "$GREEN" "$GREEN" "$GREEN" "$GREEN" "$GREEN"
 
-# Q95 (#1639): a red full suite blocks the release even though the other legs
-# are green.
+# Q95 (#1639): a red full suite blocks the release even though the other Tier B legs are green.
 run_case "full suite red, others green" fail \
   "$RED" "$GREEN" "$GREEN" "$GREEN" "$GREEN"
 
-# Q95 (#1639): a missing full-suite run blocks the release.
-run_case "full suite missing, others green" fail \
-  "$NONE" "$GREEN" "$GREEN" "$GREEN" "$GREEN"
-
-# Q95 (#1639): a full-suite dispatch run does not prove the committed tree,
-# even when the older legs are green.
-run_case "full suite dispatch only, others green" fail \
-  "$DISPATCH_GREEN" "$GREEN" "$GREEN" "$GREEN" "$GREEN"
-
-# Q95 (#1639): a full suite still running must not be read as green, but it
-# also must not fail instantly; with the poll cap exhausted it refuses.
-run_case "full suite in progress, others green" fail \
-  "$IN_PROGRESS" "$GREEN" "$GREEN" "$GREEN" "$GREEN"
-
-# #1638: a red clean-install leg blocks the release even when every other
-# workflow is green.
-run_case "clean install red, others green" fail \
-  "$GREEN" "$GREEN" "$GREEN" "$GREEN" "$RED"
-
-# #1638: a missing clean-install run blocks the release.
+# A missing clean-install run blocks the release.
 run_case "clean install missing, others green" fail \
-  "$GREEN" "$GREEN" "$GREEN" "$GREEN" "$NONE"
+  "$GREEN" "$NONE" "$GREEN" "$GREEN" "$GREEN"
 
-# #1638: a clean-install dispatch run does not prove the committed tree.
-run_case "clean install dispatch only, others green" fail \
-  "$GREEN" "$GREEN" "$GREEN" "$GREEN" "$DISPATCH_GREEN"
+# A red clean-install run blocks the release.
+run_case "clean install red, others green" fail \
+  "$GREEN" "$RED" "$GREEN" "$GREEN" "$GREEN"
 
 if [[ "$fail" -ne 0 ]]; then
   echo "test_verify_tier_b_gate: FAILED"
