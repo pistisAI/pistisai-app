@@ -14,6 +14,8 @@ class DebianDependenciesTest(unittest.TestCase):
         self.assertIsNotNone(match)
         dependencies = {part.strip() for part in match.group(1).split(",")}
         self.assertIn("libgstreamer-plugins-base1.0-0", dependencies)
+        self.assertIn("libegl1", dependencies)
+        self.assertIn("libgles2", dependencies)
 
 
 if __name__ == "__main__":
