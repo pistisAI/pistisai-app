@@ -649,8 +649,6 @@ def main() -> int:
                     proc.kill()
         if app_log.exists():
             evidence["app_log"] = app_log.read_text(errors="replace")[-4000:]
-        if display:
-            pass  # the caller owns the virtual display (xvfb-run)
         evidence["finished"] = time.time()
         evidence["temp_dir"] = str(work)
         if args.keep:
