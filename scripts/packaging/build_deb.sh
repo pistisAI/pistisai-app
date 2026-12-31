@@ -11,6 +11,7 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 BUILD_DIR="$PROJECT_ROOT/build/linux/x64/release/bundle"
 VERSION=$(grep '^version:' "$PROJECT_ROOT/pubspec.yaml" | sed 's/version: *//g' | cut -d'+' -f1)
 PACKAGE_NAME="Pistisai"
+BINARY_NAME="pistisai"
 MAINTAINER="Pistisai Team <team@pistisai.app>"
 DESCRIPTION="Manage and run powerful Large Language Models locally, orchestrated via a cloud interface."
 
@@ -30,12 +31,16 @@ mkdir -p "$PKG_ROOT/usr/share/icons/hicolor/128x128/apps"
 mkdir -p "$PKG_ROOT/DEBIAN"
 
 # Copy bundle files
+if [ ! -x "$BUILD_DIR/$BINARY_NAME" ]; then
+    echo "ERROR: expected Flutter executable at $BUILD_DIR/$BINARY_NAME" >&2
+    exit 1
+fi
 cp -r "$BUILD_DIR/"* "$PKG_ROOT/usr/lib/$PACKAGE_NAME/"
 
 # Create executable wrapper
 cat > "$PKG_ROOT/usr/bin/$PACKAGE_NAME" << EOF
 #!/bin/bash
-/usr/lib/$PACKAGE_NAME/$PACKAGE_NAME "\$@"
+exec /usr/lib/$PACKAGE_NAME/$BINARY_NAME "\$@"
 EOF
 chmod +x "$PKG_ROOT/usr/bin/$PACKAGE_NAME"
 
