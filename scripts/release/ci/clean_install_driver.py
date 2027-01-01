@@ -139,7 +139,9 @@ class Ocr:
         return boxes
 
     def step(self) -> tuple[int, int] | None:
-        m = re.search(r"Step\s*(\d+)\s*(?:of|0f)\s*(\d+)", self.text(), re.IGNORECASE)
+        # Tesseract can fuse the first step's digit into "lof" or "Iof".
+        text = re.sub(r"\bStep\s*[lI](?=\s*of\s*\d)", "Step 1", self.text(), flags=re.I)
+        m = re.search(r"Step\s*(\d+)\s*(?:of|0f)\s*(\d+)", text, re.IGNORECASE)
         return (int(m.group(1)), int(m.group(2))) if m else None
 
 
@@ -479,7 +481,7 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
         if step is None:
             is_chat = bool(
                 re.search(
-                    r"Message\s*Agent|New\s*Chat|Send\s*a\s*message|No\s*Agent|Connected|Welcome\s*to\s*Pistisai|ready\s*to\s*help|Avatar.*Tools",
+                    r"Message\s*Agent|New\s*Chat|Send\s*a\s*message|No\s*Agent|ready\s*to\s*help|Avatar.*Tools",
                     last_text,
                     re.IGNORECASE,
                 )

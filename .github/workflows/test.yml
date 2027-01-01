@@ -508,6 +508,12 @@ jobs:
         working-directory: .
         run: bash scripts/tests/test_start_hermes_config_merge.sh
 
+      - name: "Debian package and clean-install driver regressions (#1638)"
+        working-directory: .
+        run: >-
+          python3 -m unittest scripts.tests.test_deb_dependencies
+          scripts.tests.test_clean_install_driver scripts.tests.test_clean_install_early_failure
+
       - name: "Hermes Python range is enforced (#1461)"
         working-directory: .
         run: bash scripts/tests/test_check_python_version.sh
