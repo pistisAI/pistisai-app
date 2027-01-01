@@ -22,6 +22,12 @@ name: "Clean install (Q95 gate)"
 #
 # No continue-on-error and no path filters: a red or missing leg must fail the
 # job, and the release must not publish while it is red or missing.
+#
+# A tag push also fires build-desktop.yml, which creates the release as a
+# draft and publishes only after this leg is green. The leg therefore waits
+# for the draft to exist (it downloads the draft's assets, which needs
+# contents: write) instead of failing on a 404 while the release is being
+# created.
 
 on:
   push:
@@ -34,23 +40,50 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
+  # build-desktop.yml creates the draft on the same tag push; wait for it so
+  # this leg never races the release creation.
+  release-ready:
+    name: "Wait for the release draft"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Wait for the release to be downloadable
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          deadline=$(( $(date +%s) + 900 ))
+          until gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; do
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::release $TAG not found after 15 minutes"
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "release $TAG is available (draft or published)"
+
   linux:
     name: "Linux clean install (published artifact -> chat)"
+    needs: release-ready
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Provision toolchain
         run: |
           sudo apt-get update
           # The driver needs xdotool, ImageMagick's `import`, and tesseract.
-          sudo apt-get install -y xvfb xdotool tesseract-ocr imagemagick
-      - uses: actions/setup-python@v5
+          # The Flutter Linux app dlopens libEGL.so.1/libGL.so.1/libGLESv2.so.2
+          # at launch; a clean runner has none of them and the app exits -6
+          # ("Couldn't open libEGL.so.1"). See #1638 (red on v1.7.4+779).
+          sudo apt-get install -y xvfb xdotool tesseract-ocr imagemagick \
+            libegl1 libgl1 libgles2
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Clean install from the published artifact
@@ -74,13 +107,14 @@ jobs:
 
   windows:
     name: "Windows clean install (published installer -> window)"
+    needs: release-ready
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Provision toolchain

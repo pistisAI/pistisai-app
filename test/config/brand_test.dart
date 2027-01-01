@@ -325,10 +325,10 @@ void main() {
       () {
     final template = File('windows/installer/Pistisai.iss').readAsStringSync();
     final rewritten = applyInstaller(template, example);
-    expect(rewritten, contains('#define MyAppExeName "{#BRAND_EXE_NAME}"'));
+    expect(rewritten, contains('#define MyAppExeName BRAND_EXE_NAME'));
     // Upstream bake still rewrites the same line.
     final upstream = applyInstaller(template, pistisai);
-    expect(upstream, contains('#define MyAppExeName "{#BRAND_EXE_NAME}"'));
+    expect(upstream, contains('#define MyAppExeName BRAND_EXE_NAME'));
   });
 
   test('applyMetainfo rewrites id, launchable and binary so AppStream matches the brand',

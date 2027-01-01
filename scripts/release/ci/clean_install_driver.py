@@ -64,19 +64,26 @@ class Ocr:
     def __init__(self, image: Path) -> None:
         self.image = image
         self._words: list[tuple[str, Box]] | None = None
+        self._scale: int = 1
 
     def _prepare(self) -> Path:
         big = self.image.with_name(self.image.stem + "@2x.png")
-        if not big.exists() or big.stat().st_mtime < self.image.stat().st_mtime:
+        if big.exists() and big.stat().st_mtime >= self.image.stat().st_mtime:
+            self._scale = 2
+            return big
+        if shutil.which("convert"):
             proc = _run(["convert", str(self.image), "-resize", "200%", str(big)], timeout=60)
-            if proc.returncode != 0:
-                big = self.image
-        return big
+            if proc.returncode == 0 and big.exists():
+                self._scale = 2
+                return big
+        self._scale = 1
+        return self.image
 
     def load(self) -> list[tuple[str, Box]]:
         if self._words is not None:
             return self._words
         img = self._prepare()
+        scale = self._scale
         proc = _run(["tesseract", str(img), "-", "--psm", "11", "tsv"], timeout=90)
         if proc.returncode != 0:
             raise RuntimeError(f"tesseract failed: {proc.stderr.strip()}")
@@ -95,7 +102,7 @@ class Ocr:
             if width <= 0 or height <= 0:
                 continue
             text = text.replace("0f", "of").replace("0F", "of")
-            words.append((text, Box(left // 2, top // 2, width // 2, height // 2)))
+            words.append((text, Box(left // scale, top // scale, width // scale, height // scale)))
         self._words = words
         return words
 
@@ -104,16 +111,37 @@ class Ocr:
 
     def find(self, pattern: str, max_results: int = 3) -> list[Box]:
         rx = re.compile(pattern, re.IGNORECASE)
+        words = self.load()
         boxes: list[Box] = []
-        for word, box in self.load():
-            if rx.search(word):
-                boxes.append(box)
+        # Match multi-word phrases across consecutive words on the same line,
+        # as well as single words.
+        for i in range(len(words)):
+            w0, b0 = words[i]
+            if rx.search(w0):
+                boxes.append(b0)
                 if len(boxes) >= max_results:
+                    return boxes
+                continue
+            phrase = w0
+            x1, y1, x2, y2 = b0.x, b0.y, b0.x + b0.w, b0.y + b0.h
+            for j in range(i + 1, min(i + 5, len(words))):
+                wj, bj = words[j]
+                if abs(bj.cy - b0.cy) > max(b0.h, bj.h, 24):
+                    break
+                phrase = f"{phrase} {wj}"
+                x1, y1 = min(x1, bj.x), min(y1, bj.y)
+                x2, y2 = max(x2, bj.x + bj.w), max(y2, bj.y + bj.h)
+                if rx.search(phrase):
+                    boxes.append(Box(x1, y1, x2 - x1, y2 - y1))
+                    if len(boxes) >= max_results:
+                        return boxes
                     break
         return boxes
 
     def step(self) -> tuple[int, int] | None:
-        m = re.search(r"Step\s*(\d+)\s*(?:of|0f)\s*(\d+)", self.text(), re.IGNORECASE)
+        # Tesseract can fuse the first step's digit into "lof" or "Iof".
+        text = re.sub(r"\bStep\s*[lI](?=\s*of\s*\d)", "Step 1", self.text(), flags=re.I)
+        m = re.search(r"Step\s*(\d+)\s*(?:of|0f)\s*(\d+)", text, re.IGNORECASE)
         return (int(m.group(1)), int(m.group(2))) if m else None
 
 
@@ -237,7 +265,11 @@ class WindowsUi:
     def _enum(self) -> list[int]:
         found: list[int] = []
         user = self.user
+        enum_proc_type = self.ctypes.WINFUNCTYPE(
+            self.wintypes.BOOL, self.wintypes.HWND, self.wintypes.LPARAM
+        )
 
+        @enum_proc_type
         def _cb(hwnd, _lparam):
             if not user.IsWindowVisible(hwnd):
                 return True
@@ -257,7 +289,7 @@ class WindowsUi:
         best, best_area = None, -1
         for hwnd in self._enum():
             rect = self.wintypes.RECT()
-            self.user.GetWindowRect(hwnd, ctypes.byref(rect))
+            self.user.GetWindowRect(hwnd, self.ctypes.byref(rect))
             area = (rect.right - rect.left) * (rect.bottom - rect.top)
             if area > best_area:
                 best, best_area = hwnd, area
@@ -268,81 +300,145 @@ class WindowsUi:
         time.sleep(0.5)
         return True
 
-    def size(self) -> tuple[int, int]:
+    def _window_rect(self) -> tuple[int, int, int, int]:
         rect = self.wintypes.RECT()
-        self.user.GetClientRect(self.hwnd, ctypes.byref(rect))
-        return rect.right - rect.left, rect.bottom - rect.top
+        self.user.GetWindowRect(self.hwnd, self.ctypes.byref(rect))
+        return rect.left, rect.top, rect.right, rect.bottom
+
+    def size(self) -> tuple[int, int]:
+        left, top, right, bottom = self._window_rect()
+        return right - left, bottom - top
 
     def set_size(self, w: int, h: int) -> None:
         self.user.ShowWindow(self.hwnd, 9)  # SW_RESTORE
         self.user.SetWindowPos(
             self.hwnd, None, 0, 0, w, h,
-            0x0001 | 0x0002 | 0x0004,  # NOSIZE | NOMOVE | NOZORDER
+            0x0004,  # NOZORDER (allow moving to 0,0 so bottom footer is not clipped)
         )
         time.sleep(0.8)
 
-    def _client_to_screen(self, x: int, y: int) -> tuple[int, int]:
-        point = self.wintypes.POINT(x, y)
-        self.user.ClientToScreen(self.hwnd, ctypes.byref(point))
-        return point.x, point.y
+    def _window_to_screen(self, x: int, y: int) -> tuple[int, int]:
+        left, top, _, _ = self._window_rect()
+        return left + x, top + y
+
+    def _input_hwnd(self) -> int:
+        # Flutter on Windows renders and receives pointer/keyboard messages on
+        # its child FLUTTERVIEW window; fall back to the top-level HWND.
+        child = self.user.FindWindowExW(self.hwnd, None, "FLUTTERVIEW", None)
+        return child or self.hwnd
 
     def click_box(self, box: Box) -> None:
         self.click_xy(box.cx, box.cy)
 
     def click_xy(self, x: int, y: int) -> None:
-        sx, sy = self._client_to_screen(x, y)
-        self.user.SetCursorPos(sx, sy)
-        time.sleep(0.2)
-        self.user.mouse_event(0x0002, 0, 0, 0, 0)  # LEFTDOWN
-        time.sleep(0.1)
-        self.user.mouse_event(0x0004, 0, 0, 0, 0)  # LEFTUP
+        sx, sy = self._window_to_screen(x, y)
+        target = self._input_hwnd()
+        pt = self.wintypes.POINT(sx, sy)
+        self.user.ScreenToClient(target, self.ctypes.byref(pt))
+        lparam = (pt.y << 16) | (pt.x & 0xFFFF)
+        self.user.SetForegroundWindow(self.hwnd)
+        self.user.PostMessageW(target, 0x0200, 0, lparam)       # WM_MOUSEMOVE
+        time.sleep(0.05)
+        self.user.PostMessageW(target, 0x0201, 0x0001, lparam)  # WM_LBUTTONDOWN
+        time.sleep(0.08)
+        self.user.PostMessageW(target, 0x0202, 0, lparam)       # WM_LBUTTONUP
         time.sleep(0.5)
-
-    def _ps(self, script: str) -> None:
-        subprocess.run(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
-            capture_output=True, timeout=60,
-        )
 
     def type(self, text: str) -> None:
-        escaped = text.replace("'", "''").replace("{", "{{").replace("}", "}}")
-        self._ps(
-            "Add-Type -AssemblyName Microsoft.VisualBasic;"
-            f"[Microsoft.VisualBasic.Interaction]::SendKeys('{escaped}')"
-        )
-        time.sleep(0.5)
+        target = self._input_hwnd()
+        self.user.SetForegroundWindow(self.hwnd)
+        for ch in text:
+            self.user.PostMessageW(target, 0x0102, ord(ch), 0)  # WM_CHAR
+            time.sleep(0.02)
+        time.sleep(0.4)
 
     def key(self, name: str) -> None:
-        key = {"Return": "{ENTER}", "Enter": "{ENTER}", "Tab": "{TAB}", "Escape": "{ESC}"}.get(name)
-        if key is None:
+        vk = {"Return": 0x0D, "Enter": 0x0D, "Tab": 0x09, "Escape": 0x1B}.get(name)
+        if vk is None:
             return
-        self._ps(
-            "Add-Type -AssemblyName Microsoft.VisualBasic;"
-            f"[Microsoft.VisualBasic.Interaction]::SendKeys('{key}')"
-        )
+        scan = {0x0D: 0x1C, 0x09: 0x0F, 0x1B: 0x01}.get(vk, 0)
+        lparam_down = 1 | (scan << 16)
+        lparam_up = 1 | (scan << 16) | (1 << 30) | (1 << 31)
+        target = self._input_hwnd()
+        self.user.SetForegroundWindow(self.hwnd)
+        self.user.PostMessageW(target, 0x0100, vk, lparam_down)  # WM_KEYDOWN
+        if vk == 0x0D:
+            self.user.PostMessageW(target, 0x0102, vk, lparam_down)  # WM_CHAR
+        time.sleep(0.05)
+        self.user.PostMessageW(target, 0x0101, vk, lparam_up)    # WM_KEYUP
         time.sleep(0.3)
 
     def screenshot(self, out: Path) -> bool:
+        import struct
+        import zlib
+
         w, h = self.size()
-        ps = """
-Add-Type -AssemblyName System.Drawing
-Add-Type @"
-using System;
-using System.Runtime.InteropServices;
-public class PW {
-  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hDC, uint flags);
-}
-"@
-$bmp = New-Object System.Drawing.Bitmap(__W__, __H__)
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$dc = $g.GetHdc()
-[PW]::PrintWindow(__HWND__, $dc, 2) | Out-Null
-$g.ReleaseHdc($dc)
-$g.Dispose()
-$bmp.Save('__OUT__')
-$bmp.Dispose()
-""".replace("__W__", str(w)).replace("__H__", str(h)).replace("__HWND__", str(self.hwnd)).replace("__OUT__", str(out))
-        self._ps(ps)
+        if w <= 0 or h <= 0:
+            return False
+        gdi = self.ctypes.WinDLL("gdi32", use_last_error=True)
+        hdc = self.user.GetWindowDC(self.hwnd)
+        if not hdc:
+            return False
+        mem_dc = gdi.CreateCompatibleDC(hdc)
+        bmp = gdi.CreateCompatibleBitmap(hdc, w, h)
+        old = gdi.SelectObject(mem_dc, bmp)
+        try:
+            # SRCCOPY (0x00CC0020) | CAPTUREBLT (0x40000000)
+            ok = gdi.BitBlt(mem_dc, 0, 0, w, h, hdc, 0, 0, 0x40CC0020)
+            if not ok:
+                return False
+
+            class BITMAPINFOHEADER(self.ctypes.Structure):
+                _fields_ = [
+                    ("biSize", self.wintypes.DWORD),
+                    ("biWidth", self.wintypes.LONG),
+                    ("biHeight", self.wintypes.LONG),
+                    ("biPlanes", self.wintypes.WORD),
+                    ("biBitCount", self.wintypes.WORD),
+                    ("biCompression", self.wintypes.DWORD),
+                    ("biSizeImage", self.wintypes.DWORD),
+                    ("biXPelsPerMeter", self.wintypes.LONG),
+                    ("biYPelsPerMeter", self.wintypes.LONG),
+                    ("biClrUsed", self.wintypes.DWORD),
+                    ("biClrImportant", self.wintypes.DWORD),
+                ]
+
+            bmi = BITMAPINFOHEADER()
+            bmi.biSize = self.ctypes.sizeof(BITMAPINFOHEADER)
+            bmi.biWidth = w
+            bmi.biHeight = -h  # top-down
+            bmi.biPlanes = 1
+            bmi.biBitCount = 32
+            bmi.biCompression = 0  # BI_RGB
+            buf = (self.ctypes.c_ubyte * (w * h * 4))()
+            rows = gdi.GetDIBits(mem_dc, bmp, 0, h, buf, self.ctypes.byref(bmi), 0)
+            if rows == 0:
+                return False
+            raw_bgra = bytes(buf)
+        finally:
+            gdi.SelectObject(mem_dc, old)
+            gdi.DeleteObject(bmp)
+            gdi.DeleteDC(mem_dc)
+            self.user.ReleaseDC(self.hwnd, hdc)
+
+        # Convert BGRA -> RGB scanlines with PNG filter byte 0 per row
+        stride = w * 4
+        scanlines = bytearray()
+        for y in range(h):
+            row = raw_bgra[y * stride:(y + 1) * stride]
+            scanlines.append(0)
+            rgb = bytearray(w * 3)
+            rgb[0::3] = row[2::4]
+            rgb[1::3] = row[1::4]
+            rgb[2::3] = row[0::4]
+            scanlines.extend(rgb)
+
+        def chunk(tag: bytes, data: bytes) -> bytes:
+            return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+        ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+        png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(scanlines), 1)) + chunk(b"IEND", b"")
+        out.write_bytes(png)
         return out.exists() and out.stat().st_size > 1000
 
 
@@ -353,16 +449,22 @@ $bmp.Dispose()
 
 def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
     deadline = time.time() + timeout
-    setup_clicked = False
+    setup_attempts = 0
+    sized = False
     typed = False
     last_step: tuple[int, int] | None = None
+    last_text = ""
 
     while time.time() < deadline:
         if not ui.find_window():
             time.sleep(1)
             continue
-        if ui.size() != (1280, 800):
-            ui.set_size(1280, 800)
+        if not sized:
+            cur_w, cur_h = ui.size()
+            if abs(cur_w - 1280) > 40 or abs(cur_h - 800) > 60:
+                ui.set_size(1280, 800)
+            print(f"driver: window size={ui.size()}")
+            sized = True
 
         shot = shot_dir / f"screen_{int(time.time())}.png"
         if not ui.screenshot(shot):
@@ -371,11 +473,22 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
         try:
             ocr = Ocr(shot)
             step = ocr.step()
+            last_text = ocr.text()
         except RuntimeError as exc:
             print(f"driver: OCR unavailable: {exc}", file=sys.stderr)
             return 2
 
         if step is None:
+            is_chat = bool(
+                re.search(
+                    r"Message\s*Agent|New\s*Chat|Send\s*a\s*message|No\s*Agent|ready\s*to\s*help|Avatar.*Tools",
+                    last_text,
+                    re.IGNORECASE,
+                )
+            )
+            if not is_chat:
+                time.sleep(0.5)
+                continue
             print("driver: chat screen reached")
             if not typed:
                 boxes = ocr.find(r"Message Agent|Message\s*Agent|Send a message", max_results=2)
@@ -392,18 +505,24 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
                 return 0
             continue
 
-        if step[0] == 1 and not setup_clicked:
+        if step[0] == 1:
             boxes = ocr.find(r"Set up later", max_results=1)
             if boxes:
                 ui.click_box(boxes[0])
+                print(f"driver: pressed Set up later at {boxes[0]}")
             else:
-                # Verified on the 1280x800 wizard: the ghost "Set up later"
-                # button is bottom-left. (A 0.12-width fallback lands on the
-                # primary button in some builds.)
-                ui.click_xy(120, 760)
-            setup_clicked = True
-            print("driver: pressed Set up later")
+                # Cycle candidate coordinates in the bottom-left "Set up later"
+                # button area in case faint ghost text is missed by OCR.
+                w, h = ui.size()
+                fracs = (0.952, 0.940, 0.962, 0.925)
+                fy = fracs[setup_attempts % len(fracs)]
+                fx = int(w * 0.078)
+                cy = int(h * fy)
+                ui.click_xy(fx, cy)
+                print(f"driver: pressed Set up later (fallback {setup_attempts + 1} at {fx},{cy})")
+            setup_attempts += 1
             last_step = step
+            time.sleep(1.5)
             continue
 
         if step != last_step:
@@ -417,7 +536,7 @@ def drive(ui, message: str, shot_dir: Path, timeout: float) -> int:
             ui.click_xy(int(ui.size()[0] * 0.88), int(ui.size()[1] * 0.95))
         time.sleep(1.0)
 
-    print("driver: timed out waiting for the chat", file=sys.stderr)
+    print(f"driver: timed out waiting for the chat (last OCR: {last_text[:400]!r})", file=sys.stderr)
     return 1
 
 

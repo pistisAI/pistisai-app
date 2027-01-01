@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import threading
 import sys
 import time
@@ -251,7 +252,10 @@ def main() -> int:
                             flush=True,
                         )
                         server.shutdown()
-                        return 0
+                        server.server_close()
+                        sys.stdout.flush()
+                        sys.stderr.flush()
+                        os._exit(0)
         except FileNotFoundError:
             pass
         time.sleep(0.25)
@@ -260,7 +264,11 @@ def main() -> int:
         json.dumps({"event": "timeout", "expect_message": STATE["expect_message"]}),
         flush=True,
     )
-    return 1
+    server.shutdown()
+    server.server_close()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(1)
 
 
 if __name__ == "__main__":

@@ -8,14 +8,18 @@ set -e
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-BUILD_DIR="$PROJECT_ROOT/build/linux/x64/release/bundle"
+BUILD_DIR="${BUILD_DIR:-$PROJECT_ROOT/build/linux/x64/release/bundle}"
 VERSION=$(grep '^version:' "$PROJECT_ROOT/pubspec.yaml" | sed 's/version: *//g' | cut -d'+' -f1)
 PACKAGE_NAME="Pistisai"
+# The install directory and executable have different casing. Keep them
+# separate so the wrapper cannot generate /usr/lib/Pistisai/Pistisai.
+BINARY_NAME="pistisai"
+BINARY_PATH="/usr/lib/$PACKAGE_NAME/$BINARY_NAME"
 MAINTAINER="Pistisai Team <team@pistisai.app>"
 DESCRIPTION="Manage and run powerful Large Language Models locally, orchestrated via a cloud interface."
 
 # Output Directory
-DIST_DIR="$PROJECT_ROOT/dist/linux"
+DIST_DIR="${DIST_DIR:-$PROJECT_ROOT/dist/linux}"
 mkdir -p "$DIST_DIR"
 
 # Temporary packaging directory
@@ -30,12 +34,16 @@ mkdir -p "$PKG_ROOT/usr/share/icons/hicolor/128x128/apps"
 mkdir -p "$PKG_ROOT/DEBIAN"
 
 # Copy bundle files
+if [ ! -x "$BUILD_DIR/$BINARY_NAME" ]; then
+    echo "ERROR: expected Flutter executable at $BUILD_DIR/$BINARY_NAME" >&2
+    exit 1
+fi
 cp -r "$BUILD_DIR/"* "$PKG_ROOT/usr/lib/$PACKAGE_NAME/"
 
 # Create executable wrapper
 cat > "$PKG_ROOT/usr/bin/$PACKAGE_NAME" << EOF
 #!/bin/bash
-/usr/lib/$PACKAGE_NAME/$PACKAGE_NAME "\$@"
+exec "$BINARY_PATH" "\$@"
 EOF
 chmod +x "$PKG_ROOT/usr/bin/$PACKAGE_NAME"
 
@@ -68,7 +76,7 @@ Package: $PACKAGE_NAME
 Version: $VERSION
 Architecture: amd64
 Maintainer: $MAINTAINER
-Depends: libgtk-3-0, libglib2.0-0, libayatana-appindicator3-1, liblzma5, libsecret-1-0, libcurl4, wmctrl
+Depends: libgtk-3-0, libglib2.0-0, libayatana-appindicator3-1, liblzma5, libsecret-1-0, libcurl4, libgstreamer-plugins-base1.0-0, libegl1, libgles2, wmctrl
 Section: utils
 Priority: optional
 Description: $DESCRIPTION

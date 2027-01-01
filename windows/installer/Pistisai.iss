@@ -16,10 +16,12 @@
   #define MyVCRedistPath "..\\..\\build\\windows\\vcredist\\VC_redist.x64.exe"
 #endif
 
+#include "..\\runner\\brand.iss"
+
 #define MyAppName "Pistisai"
 #define MyAppPublisher "Pistisai"
 #define MyAppURL "https://pistisai.app"
-#define MyAppExeName "{#BRAND_EXE_NAME}"
+#define MyAppExeName BRAND_EXE_NAME
 #define MyAppProtocol "pistisai"
 #define MyAppAssocName MyAppName + " Protocol"
 
