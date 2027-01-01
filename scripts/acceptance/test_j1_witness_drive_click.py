@@ -355,5 +355,136 @@ class WizardLoopTest(unittest.TestCase):
         self.assertIn("screen-not-reached", step_rows[1])
 
 
+class AccentButtonAndStepsTest(unittest.TestCase):
+    def setUp(self):
+        self._saved = {k: getattr(drive, k) for k in (
+            "screenshot", "click", "ocr_words", "find_accent_buttons",
+            "_now", "_sleep", "OCR_ENABLED")}
+
+    def tearDown(self):
+        for k, v in self._saved.items():
+            setattr(drive, k, v)
+
+    def test_find_accent_buttons_rgb(self):
+        import tempfile
+        try:
+            from PIL import Image, ImageDraw
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "btn.png"
+            im = Image.new("RGB", (1280, 800), (20, 20, 20))
+            d = ImageDraw.Draw(im)
+            d.rectangle([32, 238, 223, 269], fill=(245, 195, 20))
+            d.rectangle([313, 752, 1255, 783], fill=(245, 195, 20))  # footer, outside max_y
+            im.save(p)
+            boxes = drive.find_accent_buttons(p, min_y=180, max_y=600)
+            self.assertEqual(len(boxes), 1)
+            self.assertAlmostEqual(boxes[0].cx, 128, delta=2)
+            self.assertAlmostEqual(boxes[0].cy, 254, delta=2)
+
+    def test_prepare_install_ignores_prose_installing_and_clicks_accent(self):
+        clock = Clock()
+        state = {"phase": "idle", "clicks": []}
+
+        def words():
+            if state["phase"] == "idle":
+                return [
+                    ("Step", drive.Box(600, 30, 30, 14)),
+                    ("4", drive.Box(635, 30, 10, 14)),
+                    ("of", drive.Box(650, 30, 15, 14)),
+                    ("10", drive.Box(670, 30, 15, 14)),
+                    ("Installing", drive.Box(1036, 132, 65, 15)),
+                    ("downloads", drive.Box(1105, 132, 60, 15)),
+                    ("not", drive.Box(100, 204, 20, 12)),
+                    ("installed", drive.Box(125, 204, 50, 12)),
+                ]
+            if state["phase"] == "running":
+                return [
+                    ("Step", drive.Box(600, 30, 30, 14)),
+                    ("4", drive.Box(635, 30, 10, 14)),
+                    ("of", drive.Box(650, 30, 15, 14)),
+                    ("10", drive.Box(670, 30, 15, 14)),
+                    ("Cancel", drive.Box(100, 240, 40, 16)),
+                ]
+            return [
+                ("Step", drive.Box(600, 30, 30, 14)),
+                ("4", drive.Box(635, 30, 10, 14)),
+                ("of", drive.Box(650, 30, 15, 14)),
+                ("10", drive.Box(670, 30, 15, 14)),
+                ("Hermes", drive.Box(100, 204, 40, 12)),
+                ("is", drive.Box(145, 204, 10, 12)),
+                ("ready", drive.Box(160, 204, 30, 12)),
+            ]
+
+        def fake_click(x, y, **_k):
+            state["clicks"].append((x, y))
+            state["phase"] = "running"
+            return None
+
+        def fake_shot(path):
+            Path(path).write_bytes(b"x")
+            if state["phase"] == "running" and clock.t >= 5.0:
+                state["phase"] = "done"
+
+        drive.screenshot = fake_shot
+        drive.click = fake_click
+        drive.ocr_words = lambda _p: words()
+        drive.find_accent_buttons = lambda _p, **_k: (
+            [drive.Box(32, 238, 192, 32)] if state["phase"] == "idle" else []
+        )
+        drive._now = clock.now
+        drive._sleep = clock.sleep
+        drive.OCR_ENABLED = True
+
+        ctx = drive.Ctx(nav_cap_s=30, install_cap_s=60)
+        _ocr, fail = drive.prepare_install(ctx, drive.STEPS[3], Path("/tmp/s4.png"))
+        self.assertIsNone(fail)
+        self.assertEqual(state["clicks"], [(128, 254)])
+        self.assertEqual(state["phase"], "done")
+
+    def test_prepare_connection_test_clicks_accent_and_reports_failure(self):
+        clock = Clock()
+        state = {"tested": False, "clicks": []}
+
+        def words():
+            if not state["tested"]:
+                return [
+                    ("Step", drive.Box(600, 30, 30, 14)),
+                    ("6", drive.Box(635, 30, 10, 14)),
+                    ("of", drive.Box(650, 30, 15, 14)),
+                    ("10", drive.Box(670, 30, 15, 14)),
+                    ("Connection", drive.Box(530, 410, 80, 14)),
+                    ("not", drive.Box(615, 410, 20, 14)),
+                    ("tested", drive.Box(640, 410, 40, 14)),
+                ]
+            return [
+                ("Step", drive.Box(600, 30, 30, 14)),
+                ("6", drive.Box(635, 30, 10, 14)),
+                ("of", drive.Box(650, 30, 15, 14)),
+                ("10", drive.Box(670, 30, 15, 14)),
+                ("Connection", drive.Box(530, 410, 80, 14)),
+                ("Failed", drive.Box(615, 410, 40, 14)),
+            ]
+
+        def fake_click(x, y, **_k):
+            state["clicks"].append((x, y))
+            state["tested"] = True
+            return None
+
+        drive.screenshot = lambda p: Path(p).write_bytes(b"x")
+        drive.click = fake_click
+        drive.ocr_words = lambda _p: words()
+        drive.find_accent_buttons = lambda _p, **_k: [drive.Box(532, 444, 216, 35)]
+        drive._now = clock.now
+        drive._sleep = clock.sleep
+        drive.OCR_ENABLED = True
+
+        ctx = drive.Ctx(nav_cap_s=30, install_cap_s=60)
+        _ocr, fail = drive.prepare_connection_test(ctx, drive.STEPS[5], Path("/tmp/s6.png"))
+        self.assertEqual(state["clicks"], [(640, 461)])
+        self.assertEqual(fail, "connection-test-failed")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

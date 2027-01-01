@@ -49,7 +49,8 @@ from typing import Callable, Optional, Tuple
 
 NEXT_X, NEXT_Y = 951, 769
 THIS_DEVICE_FALLBACK = (640, 320)
-INSTALL_FALLBACK = (180, 260)
+INSTALL_FALLBACK = (127, 253)
+TEST_CONNECTION_FALLBACK = (639, 461)
 SCROLL_POINT = (640, 420)
 # "Tailscale device or VPS" sits at y >= 430; never click there on step 3.
 STEP3_MAX_Y = 430
@@ -276,6 +277,54 @@ def frame_hash(path: Path) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def find_accent_buttons(path: Path, *, min_y: int = 120, max_y: int = 720,
+                        min_width: int = 80, min_height: int = 20) -> list[Box]:
+    """Locate Pistisai's bright amber/yellow primary buttons in RGB pixels.
+
+    Tesseract frequently skips white text on the yellow accent fill, so
+    prepare_install / prepare_connection_test / prepare_access_profile use
+    this detector alongside OCR. Returns [] when Pillow is unavailable or
+    the image cannot be read.
+    """
+    try:
+        from PIL import Image  # type: ignore
+        with Image.open(path) as im:
+            rgb = im.convert("RGB")
+            w, h = rgb.size
+            px = rgb.load()
+    except Exception:
+        return []
+    y_lo = max(0, min_y)
+    y_hi = min(h, max_y)
+    rows: dict[int, tuple[int, int]] = {}
+    for y in range(y_lo, y_hi):
+        x0: Optional[int] = None
+        x1 = 0
+        count = 0
+        for x in range(w):
+            r, g, b = px[x, y]
+            if r > 180 and g > 140 and b < 80:
+                if x0 is None:
+                    x0 = x
+                x1 = x
+                count += 1
+        if count >= min_width and x0 is not None:
+            rows[y] = (x0, x1)
+    groups: list[list[int]] = []
+    for y in sorted(rows):
+        if not groups or y > groups[-1][-1] + 4:
+            groups.append([y])
+        else:
+            groups[-1].append(y)
+    boxes: list[Box] = []
+    for g in groups:
+        if len(g) >= min_height:
+            gx0 = min(rows[y][0] for y in g)
+            gx1 = max(rows[y][1] for y in g)
+            boxes.append(Box(gx0, g[0], gx1 - gx0 + 1, g[-1] - g[0] + 1))
+    return boxes
+
+
 def activate_window() -> None:
     subprocess.run(
         ["xdotool", "search", "--onlyvisible", "--name", "Pistisai",
@@ -423,6 +472,22 @@ def prepare_this_device(ctx: Ctx, step: Step, out: Path) -> Tuple[Ocr, Optional[
 
 
 _FAILED_RX = r"\b(failed|failure|error|could not|unable|retry)\b"
+# Note: never match bare "Installing" — Step 4's static prose says
+# "Installing downloads Hermes from its GitHub release, and only after you click Install."
+_INSTALL_ACTIVE_RX = r"\b(cancel|downloading|cloning|setting up|verifying|starting|installing\s+hermes)\b"
+
+
+def _find_install_button(ocr: Ocr, out: Path) -> Optional[Box]:
+    # Prefer the RGB accent-button detector (white-on-yellow text is often
+    # invisible to Tesseract). Restrict to the body area below the prose.
+    accent = find_accent_buttons(out, min_y=180, max_y=600)
+    if accent:
+        return accent[0]
+    # Next prefer OCR that includes a version number ("Install Hermes 1.1.2").
+    box = _button(ocr, r"Install\s+Hermes\s+\d", min_y=180, max_y=600)
+    if box is not None:
+        return box
+    return None
 
 
 def prepare_install(ctx: Ctx, step: Step, out: Path) -> Tuple[Ocr, Optional[str]]:
@@ -431,16 +496,36 @@ def prepare_install(ctx: Ctx, step: Step, out: Path) -> Tuple[Ocr, Optional[str]
         return ocr, fail
     if OCR_ENABLED:
         ocr, _ = poll(out, lambda o: not o.has(r"\bChecking\b"), cap_s=60)
-        box = _button(ocr, r"Install\s+Hermes", min_y=200, max_y=600)
-        if box is None and ocr.has(r"Install\s+Hermes") and not ocr.has(r"Installing|Cancel"):
-            box = Box(INSTALL_FALLBACK[0] - 1, INSTALL_FALLBACK[1] - 1, 2, 2)
-        if box is not None:
-            err = click(box.cx, box.cy)
-            if err:
-                return ocr, f"install-click-error={err}"
-            _sleep(3.0)
-            ocr, done = poll(out, lambda o: not o.has(r"Installing|Cancel"),
-                             cap_s=ctx.install_cap_s, interval_s=5.0)
+        already_ready = ocr.has(r"up to date|already installed|is ready|ready to use")
+        btn = None if already_ready else _find_install_button(ocr, out)
+        if btn is None and not already_ready and ocr.has(r"not installed") and not ocr.has(_INSTALL_ACTIVE_RX):
+            btn = Box(INSTALL_FALLBACK[0] - 1, INSTALL_FALLBACK[1] - 1, 2, 2)
+        if btn is not None:
+            started = False
+            for attempt in range(3):
+                err = click(btn.cx, btn.cy)
+                if err:
+                    return ocr, f"install-click-error={err}"
+                _sleep(2.0)
+                ocr = observe(out)
+                if ocr.has(_INSTALL_ACTIVE_RX) or not find_accent_buttons(out, min_y=180, max_y=600):
+                    started = True
+                    break
+                log(f"step 4: install button still present after click {attempt + 1} at ({btn.cx},{btn.cy})")
+                refreshed = _find_install_button(ocr, out)
+                if refreshed is not None:
+                    btn = refreshed
+            if not started:
+                return ocr, "install-button-did-not-start"
+            ocr, done = poll(
+                out,
+                lambda o: (
+                    not o.has(_INSTALL_ACTIVE_RX)
+                    and not o.has(r"\bChecking\b")
+                ),
+                cap_s=ctx.install_cap_s,
+                interval_s=5.0,
+            )
             if not done:
                 return ocr, "install-timeout"
     else:
@@ -468,6 +553,19 @@ def prepare_connection_test(ctx: Ctx, step: Step, out: Path) -> Tuple[Ocr, Optio
     if fail:
         return ocr, fail
     if OCR_ENABLED:
+        # Step 6 opens on "Connection not tested yet" with a yellow
+        # "Test connection" button; white-on-yellow text is often missed by OCR.
+        needs_click = ocr.has(r"not tested|\bRetry\b")
+        accent = find_accent_buttons(out, min_y=350, max_y=650)
+        btn = accent[0] if accent else _button(ocr, r"Test\s+connection|Retry\s+Test", min_y=350, max_y=650)
+        if btn is None and needs_click:
+            btn = Box(TEST_CONNECTION_FALLBACK[0] - 1, TEST_CONNECTION_FALLBACK[1] - 1, 2, 2)
+        if btn is not None:
+            err = click(btn.cx, btn.cy)
+            if err:
+                return ocr, f"test-connection-click-error={err}"
+            _sleep(2.0)
+            ocr = observe(out)
         ocr, done = poll(out, lambda o: not o.has(r"\bTesting\b|\bConnecting\b"), cap_s=120, interval_s=2.0)
         if not done:
             return ocr, "connection-test-timeout"
@@ -500,6 +598,10 @@ def prepare_access_profile(ctx: Ctx, step: Step, out: Path) -> Tuple[Ocr, Option
     for _ in range(12):
         apply_box = _button(ocr, r"^Apply$")
         if apply_box is not None:
+            break
+        accent = find_accent_buttons(out, min_y=200, max_y=700)
+        if accent:
+            apply_box = accent[-1]
             break
         err = scroll_down()
         if err:
