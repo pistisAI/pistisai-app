@@ -135,6 +135,12 @@ class SettingsPreferenceService {
   static const String _appRoleKey = 'settings_app_role';
   static const String _setupWizardDeferredKey =
       'settings_setup_wizard_deferred';
+  // Separate LAN / Tailscale opt-ins (#1579). Each lives in prefs as a
+  // visible consent choice; the bearer token is shared with the legacy
+  // remote-hub-access setting (one token, two switches).
+  static const String _lanAccessKey = 'settings_lan_access_enabled';
+  static const String _tailscaleAccessKey =
+      'settings_tailscale_access_enabled';
 
   // Mobile Settings
   static const String _biometricAuthKey = 'settings_biometric_auth_enabled';
@@ -719,6 +725,33 @@ class SettingsPreferenceService {
   Future<void> setRemoteHubAccessEnabled(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_remoteHubAccessKey, value);
+  }
+
+  /// LAN opt-in for the embedded router (#1579). Off by default: the
+  /// embedded router stays on loopback until the user explicitly allows
+  /// other devices on the LAN. Takes effect on the next app restart.
+  Future<bool> isLanAccessEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_lanAccessKey) ?? false;
+  }
+
+  Future<void> setLanAccessEnabled(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_lanAccessKey, value);
+  }
+
+  /// Tailscale opt-in for the embedded router (#1579). Off by default:
+  /// enabling LAN does not also expose the router on the tailnet, and
+  /// enabling Tailscale does not also expose it on the LAN. Takes effect
+  /// on the next app restart.
+  Future<bool> isTailscaleAccessEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_tailscaleAccessKey) ?? false;
+  }
+
+  Future<void> setTailscaleAccessEnabled(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_tailscaleAccessKey, value);
   }
 
   /// Stable bearer token for the router when remote access is enabled.

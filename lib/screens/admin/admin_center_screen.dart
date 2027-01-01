@@ -162,6 +162,20 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
 
   /// Check if the current user has admin privileges
   Future<void> _checkAdminAuthorization() async {
+    // The admin endpoint may have been marked unavailable at startup by
+    // the AdminEndpointResolver (#1580). Render the unavailable state
+    // immediately so the user sees what is missing instead of an
+    // "Access Denied" screen that pretends their role is the problem.
+    if (!_adminService.isAvailable) {
+      setState(() {
+        _isCheckingAuth = false;
+        _isAuthorized = false;
+        _errorMessage = 'Admin Center is unavailable on this machine. '
+            'Start the admin backend (or the Hermes runtime it co-hosts) '
+            'and reopen this page.';
+      });
+      return;
+    }
     try {
       final authService = di.serviceLocator.get<AuthService>();
       final userEmail = authService.currentUser?.email;
@@ -190,7 +204,7 @@ class _AdminCenterScreenState extends State<AdminCenterScreen> {
       debugPrint(
           '[AdminCenterScreen] Authorization check complete: $isAuthorized');
     } catch (e) {
-      debugPrint('[AdminCenterScreen] Error checking admin authorization: $e');
+      debugPrint('[AdminCenterScreen] Error checking admin authorization: ***');
       setState(() {
         _isCheckingAuth = false;
         _isAuthorized = false;

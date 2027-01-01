@@ -1,7 +1,7 @@
 import { describe, it, expect, jest } from '@jest/globals';
 
 // Use unstable_mockModule for ESM (jest.mock doesn't hoist before await import)
-jest.unstable_mockModule('../../services/api-backend/database/db-pool.js', () => ({
+jest.unstable_mockModule('../../../services/api-backend/database/db-pool.js', () => ({
   initializePool: jest.fn(),
   getPool: jest.fn(() => ({
     query: jest.fn(),
@@ -25,7 +25,7 @@ jest.unstable_mockModule('../../services/api-backend/database/db-pool.js', () =>
   getClient: jest.fn(),
 }));
 
-jest.unstable_mockModule('../../services/api-backend/auth/auth-service.js', () => {
+jest.unstable_mockModule('../../../services/api-backend/auth/auth-service.js', () => {
   return {
     AuthService: jest.fn().mockImplementation(() => ({
       validateToken: jest.fn(async (token) => {
@@ -49,7 +49,7 @@ jest.unstable_mockModule('../../services/api-backend/auth/auth-service.js', () =
   };
 });
 
-const { adminAuth } = await import('../../services/api-backend/middleware/admin-auth.js');
+const { adminAuth } = await import('../../../services/api-backend/middleware/admin-auth.js');
 // jsonwebtoken is CommonJS: under ESM the named exports live on `.default`.
 const jwt = (await import('jsonwebtoken')).default;
 

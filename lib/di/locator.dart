@@ -46,6 +46,7 @@ import 'package:pistisai/services/knowledge/knowledge_base_service.dart';
 import 'package:pistisai/services/knowledge/knowledge_embedding_detector.dart';
 import 'package:pistisai/services/local_conversation_storage.dart';
 import 'package:pistisai/services/agent_session/drift_channel_store.dart';
+import 'package:pistisai/services/admin/admin_endpoint_resolver.dart';
 import 'package:pistisai/models/conversation.dart' as models;
 import 'package:pistisai/services/provider_configuration_manager.dart';
 import 'package:pistisai/services/admin_center_service.dart';
@@ -66,6 +67,7 @@ import 'package:pistisai/services/providers/base_provider.dart' as llm;
 import 'package:pistisai/services/providers/zhipu_adapter.dart';
 import 'package:pistisai/services/providers/google_adapter.dart';
 import 'package:pistisai/services/providers/moonshot_adapter.dart';
+import 'package:pistisai/services/providers/hermes_adapter.dart';
 import 'package:pistisai/services/hermes/hermes_local_agent_api.dart';
 import 'package:pistisai/services/hermes/hermes_streaming_service.dart';
 import 'package:pistisai/models/provider_configuration.dart';
@@ -355,7 +357,22 @@ Future<void> setupCoreServices() async {
         geminiKey: geminiKey,
         kimiKey: kimiKey,
       );
-      final cloudProviders = <String, llm.LlmProvider>{
+      // Discover the local gateway key before building the router: the hub
+      // proxy must send Hermes its own API_SERVER_KEY, never the caller's
+      // remote-access token (#981).
+      final hermesUrl = await settingsPreferenceService.getHermesUrl();
+      final hermesApiKey = await settingsPreferenceService.getHermesApiKey();
+      // The co-resident Hermes gateway is a local provider, so it registers
+      // without cloud consent: the router really serves it, and
+      // `/v1/models` must advertise what it can serve rather than an empty
+      // list (#1579). The cloud adapters below stay opt-in (#647).
+      final routerProviders = <String, llm.LlmProvider>{
+        if (hermesUrl != null && hermesUrl.isNotEmpty)
+          'hermes': HermesProviderAdapter(
+            baseUrl: AppConfig.normalizeHermesUrl(hermesUrl),
+            apiKey: hermesApiKey,
+          ),
+
         if (cloudKeys.containsKey('zhipu'))
           'zhipu': ZhipuAdapter(apiKey: cloudKeys['zhipu']!),
         if (cloudKeys.containsKey('google'))
@@ -364,27 +381,35 @@ Future<void> setupCoreServices() async {
           'moonshot': MoonshotAdapter(apiKey: cloudKeys['moonshot']!),
       };
       // Remote hub access is opt-in (#861, #805). The build-time flag stays
-      // for custom builds; normal desktop users get a visible setting. Both
+      // for custom builds; normal desktop users get visible settings. Both
       // paths are token-protected by RouterServer; a toggle needs a restart
       // because the router binds at service setup.
-      final remoteHubAccessEnabled =
+      //
+      // The single remote-hub-access flag is preserved for backward
+      // compatibility; new code reads the two opt-ins directly (#1579).
+      // Toggling the legacy flag on enables both, so the previous behavior
+      // (bind on every interface, accept any non-loopback caller) keeps
+      // working until the settings UI migrates to two switches.
+      final legacyRemoteOn = await settingsPreferenceService
+          .isRemoteHubAccessEnabled();
+      final lanAccessEnabled =
           const bool.fromEnvironment('ROUTER_ALLOW_REMOTE_ACCESS') ||
-              await settingsPreferenceService.isRemoteHubAccessEnabled();
+              legacyRemoteOn ||
+              await settingsPreferenceService.isLanAccessEnabled();
+      final tailscaleAccessEnabled =
+          const bool.fromEnvironment('ROUTER_ALLOW_REMOTE_ACCESS') ||
+              legacyRemoteOn ||
+              await settingsPreferenceService.isTailscaleAccessEnabled();
       String? remoteHubToken;
-      if (remoteHubAccessEnabled) {
+      if (lanAccessEnabled || tailscaleAccessEnabled) {
         remoteHubToken = await settingsPreferenceService.ensureRemoteHubToken(
           generate: RouterServer.generateAuthSecret,
         );
       }
-      // Discover the local gateway key before building the router: the hub
-      // proxy must send Hermes its own API_SERVER_KEY, never the caller's
-      // remote-access token (#981).
-      final hermesUrl = await settingsPreferenceService.getHermesUrl();
-      final hermesApiKey = await settingsPreferenceService.getHermesApiKey();
       final routerServer = RouterServer(
         port: routerPortForTest,
         rateLimitManager: rateLimitManager,
-        providers: cloudProviders,
+        providers: routerProviders,
         personalityEngine: personalityEngine,
         evolutionTracker: evolutionTracker,
         conscienceStorage: conscienceStorageService,
@@ -399,14 +424,26 @@ Future<void> setupCoreServices() async {
         deploymentProfile: settingsPreferenceService.getDeploymentProfile,
         microsoftSpeechAllowed:
             settingsPreferenceService.isMicrosoftSpeechOutboundAllowed,
-        // Remote access (LAN/Tailscale mobile) is opt-in; default is loopback (#645).
-        // RouterServer generates an authSecret when the setting is on (#804).
-        // If the keystore could not be read, fail closed: no remote bind and
-        // no in-memory secret that disagrees with Settings (#981).
-        allowRemoteAccess: RouterServer.shouldAllowRemoteAccess(
-          enabled: remoteHubAccessEnabled,
+        // Remote access (LAN/Tailscale mobile) is opt-in; default is loopback (#645, #1579).
+        // RouterServer.generateAuthSecret is used only when the keystore
+        // returned a token (#804). If the keystore could not be read, fail
+        // closed: no remote bind and no in-memory secret that disagrees with
+        // Settings (#981).
+        lanAccessEnabled: RouterServer.hasRemoteAccessWithToken(
+          lanAccessEnabled: lanAccessEnabled,
+          tailscaleAccessEnabled: tailscaleAccessEnabled,
           token: remoteHubToken,
-        ),
+        )
+            ? lanAccessEnabled
+            : false,
+        tailscaleAccessEnabled:
+            RouterServer.hasRemoteAccessWithToken(
+          lanAccessEnabled: lanAccessEnabled,
+          tailscaleAccessEnabled: tailscaleAccessEnabled,
+          token: remoteHubToken,
+        )
+                ? tailscaleAccessEnabled
+                : false,
         authSecret: remoteHubToken,
         hermesApiKey: hermesApiKey,
         channelStore: DriftChannelStore(localBrain),
@@ -1144,13 +1181,41 @@ Future<void> setupAuthenticatedServices() async {
       }),
     );
 
-    // Connection Manager - requires authentication for tunnel/cloud connections
+    // Resolve the admin endpoint once at startup, before any admin service
+    // is constructed (#1580). Loopback is the first candidate; the shipped
+    // Hermes discovery is the fallback. When nothing answered anywhere the
+    // admin services start with `isAvailable = false` so the screens can
+    // show an unavailable state without ever firing the noisy
+    // "Connection refused" log.
+    final adminEndpointResolver = AdminEndpointResolver();
+    AdminEndpointResolution adminResolution;
+    try {
+      adminResolution = await adminEndpointResolver
+          .resolve()
+          .timeout(const Duration(seconds: 5));
+    } catch (e) {
+      AppConfig.verboseLog(
+          '[ServiceLocator] AdminEndpointResolver failed: $e');
+      adminResolution = AdminEndpointResolution.unreachable;
+    }
+    AppConfig.verboseLog(
+        '[ServiceLocator] Admin endpoint resolved: '
+        'isReachable=${adminResolution.isReachable} '
+        'url=${adminResolution.url} '
+        'source=${adminResolution.source.name}');
+    serviceLocator
+        .registerSingleton<AdminEndpointResolver>(adminEndpointResolver);
+
+    // Connection Manager - requires authentication for tunnel/cloud connections.
+    // The admin endpoint resolver is injected so loadGatewayToken shares the
+    // same loopback-first / Hermes-fallback probe as the Admin Center (#1580).
     final hermesStreamingService = serviceLocator.get<HermesStreamingService>();
     final connectionManager = ConnectionManagerService(
       hermesStreamingService: hermesStreamingService,
       settingsPreferenceService:
           serviceLocator.get<SettingsPreferenceService>(),
     );
+    connectionManager.setAdminEndpointResolver(adminEndpointResolver);
     try {
       await connectionManager.initialize().timeout(const Duration(seconds: 10));
       final providerConfigurations = await serviceLocator
@@ -1227,11 +1292,18 @@ Future<void> setupAuthenticatedServices() async {
     serviceLocator
         .registerSingleton<AgentLifecycleService>(agentLifecycleService);
 
-    // Subagent Registry Service - manages subagent lifecycle via API
+    // Subagent Registry Service - manages subagent lifecycle via API.
+    // The admin endpoint was resolved once at startup before the
+    // Connection Manager was constructed (above). When the resolver said
+    // nothing answered anywhere the registry short-circuits instead of
+    // firing the noisy "Error listing subagents: Connection refused" log
+    // (#1580).
     AppConfig.verboseLog(
         '[ServiceLocator] Initializing SubagentRegistryService...');
     final subagentRegistryService = SubagentRegistryService(
       accessToken: authService.getAccessToken,
+      apiBaseUrl: adminResolution.url,
+      isAvailable: adminResolution.isReachable,
     );
     serviceLocator
         .registerSingleton<SubagentRegistryService>(subagentRegistryService);
@@ -1277,6 +1349,7 @@ Future<void> setupAuthenticatedServices() async {
     final adminCenterService = AdminCenterService(
       authService: authService,
       cloudAllowed: cloudAllowed,
+      isAvailable: adminResolution.isReachable,
     );
     serviceLocator.registerSingleton<AdminCenterService>(adminCenterService);
 

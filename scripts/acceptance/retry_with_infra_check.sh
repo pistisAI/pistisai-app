@@ -75,12 +75,26 @@ _retry_summary() {
 # calls run_flutter once more. Returns 0 on success, the final flutter
 # test exit code on failure (so a permanent product failure still fails
 # the script the same way it would have without the wrapper).
+#
+# Issue #1523 acceptance criterion 1: the log/summary line names both the
+# provider status (HTTP 402 / HTTP 429) AND the model id, so an operator
+# reading the CI summary can tell at a glance which route failed. The
+# model id is read from ACCEPTANCE_MODEL_ID, which scripts/hermes/
+# merge_model_config.py exports from the CI variables. When the variable
+# is empty (local model leg, fork PR without the secret) the suffix is
+# omitted and the original "HTTP <code> — …" line is preserved verbatim,
+# so older log scrapers and the existing tests still match.
 retry_run_flutter() {
   local log_path="$1"
   local max_attempts=2
   local attempt=1
   local rc=0
   local infra_hit=""
+  local model_id="${ACCEPTANCE_MODEL_ID:-}"
+  local model_suffix=""
+  if [ -n "$model_id" ]; then
+    model_suffix=" (model: ${model_id})"
+  fi
 
   while [ $attempt -le $max_attempts ]; do
     # Capture run_flutter's exit code BEFORE any if-fi block. The exit
@@ -97,7 +111,7 @@ retry_run_flutter() {
       # attempt number (1-based, <= max_attempts).
       if [ -n "$infra_hit" ]; then
         local recovered
-        recovered="model route unavailable: ${infra_hit} — recovered on retry (attempt $attempt/$max_attempts)"
+        recovered="model route unavailable: ${infra_hit}${model_suffix} — recovered on retry (attempt $attempt/$max_attempts)"
         printf '%s\n' "$recovered"
         _retry_summary "- **${recovered}** — reporting as transient infrastructure."
       fi
@@ -117,7 +131,7 @@ retry_run_flutter() {
     fi
     infra_hit="$hit"
     local msg
-    msg="model route unavailable: ${hit} — retrying once (attempt $attempt/$max_attempts)"
+    msg="model route unavailable: ${hit}${model_suffix} — retrying once (attempt $attempt/$max_attempts)"
     printf '%s\n' "$msg"
     _retry_summary "- **${msg}**"
     attempt=$((attempt + 1))
@@ -128,7 +142,7 @@ retry_run_flutter() {
     # infrastructure signal one more time so the CI summary reports the
     # cause by name, not as an empty model answer.
     local final
-    final="model route unavailable: ${infra_hit} — retry exhausted after $max_attempts attempts"
+    final="model route unavailable: ${infra_hit}${model_suffix} — retry exhausted after $max_attempts attempts"
     printf '%s\n' "$final"
     _retry_summary "- **${final}** — reporting as infrastructure, not product."
   fi

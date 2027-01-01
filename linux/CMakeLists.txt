@@ -19,9 +19,19 @@ else()
   set(BRAND_ARTIFACT_PREFIX "Pistisai")
 endif()
 
-# The name of the executable created for the application. Change this to change
-# the on-disk name of your application.
-set(BINARY_NAME "${BRAND_BINARY_NAME}")
+# The name of the executable created for the application. This MUST stay a
+# string literal: the Flutter tool locates the bundle executable with a regex
+# over this file (first match wins, so do not quote that line in comments) and
+# never expands CMake variables, so a variable reference here makes
+# `flutter test -d linux` launch the unexpanded path. tool/brand.sh rewrites the literal from the brand's
+# executable_name; the check below fails the configure if it drifts from the
+# brand include.
+set(BINARY_NAME "pistisai")
+if(NOT BINARY_NAME STREQUAL BRAND_BINARY_NAME)
+  message(FATAL_ERROR
+    "BINARY_NAME \"${BINARY_NAME}\" does not match BRAND_BINARY_NAME "
+    "\"${BRAND_BINARY_NAME}\". Run `bash tool/brand.sh <brand>`.")
+endif()
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
 set(APPLICATION_ID "${BRAND_APPLICATION_ID}")

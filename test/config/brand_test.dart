@@ -282,6 +282,30 @@ void main() {
         contains('set(BRAND_DESKTOP_FILE_NAME "pistisai.desktop")'));
   });
 
+  // The Flutter tool finds the Linux executable by matching the literal
+  // `set(BINARY_NAME "...")` line in linux/CMakeLists.txt; it never expands
+  // CMake variables. A `${BRAND_BINARY_NAME}` reference there made
+  // `flutter test -d linux` try to launch the unexpanded path.
+  test('linux CMakeLists keeps a literal BINARY_NAME the Flutter tool can read',
+      () {
+    final cmake = File('linux/CMakeLists.txt').readAsStringSync();
+    final match = RegExp(r'set\(BINARY_NAME "(.*)"\)').firstMatch(cmake);
+    expect(match, isNotNull);
+    // The tool takes the first match, so exactly one such line may exist
+    // (a commented copy of it would be read instead).
+    expect(RegExp(r'set\(BINARY_NAME ').allMatches(cmake).length, 1);
+    expect(match!.group(1), isNot(contains(r'$')));
+    expect(match.group(1), pistisai.executableName);
+  });
+
+  test('applyLinuxCMake rewrites the literal BINARY_NAME for a brand', () {
+    final source = File('linux/CMakeLists.txt').readAsStringSync();
+    final rewritten = applyLinuxCMake(source, example);
+    expect(rewritten, contains('set(BINARY_NAME "example")'));
+    expect(rewritten, isNot(contains('set(BINARY_NAME "pistisai")')));
+    expect(applyLinuxCMake(source, pistisai), source);
+  });
+
   test('windows header exposes BRAND_EXE_NAME so the installer reads it',
       () {
     final header = renderWindowsHeader(example);
@@ -301,10 +325,10 @@ void main() {
       () {
     final template = File('windows/installer/Pistisai.iss').readAsStringSync();
     final rewritten = applyInstaller(template, example);
-    expect(rewritten, contains('#define MyAppExeName "{#BRAND_EXE_NAME}"'));
+    expect(rewritten, contains('#define MyAppExeName BRAND_EXE_NAME'));
     // Upstream bake still rewrites the same line.
     final upstream = applyInstaller(template, pistisai);
-    expect(upstream, contains('#define MyAppExeName "{#BRAND_EXE_NAME}"'));
+    expect(upstream, contains('#define MyAppExeName BRAND_EXE_NAME'));
   });
 
   test('applyMetainfo rewrites id, launchable and binary so AppStream matches the brand',
@@ -373,6 +397,38 @@ void main() {
     final upstream = applyInstallerTemplate(template, pistisai);
     expect(upstream, template,
         reason: 'upstream pistisai bake must produce a byte-identical installer');
+  });
+
+  test(
+      'applyDesktopName rewrites MimeType=x-scheme-handler/<scheme>; so the '
+      'launcher registers the brand URL scheme, not the upstream one (#1598)',
+      () {
+    // The linux/CMakeLists.txt install rule ships `linux/app.pistisai.desktop`
+    // renamed to `<brand>.desktop` into the bundle's
+    // `share/applications/`. Without this rewrite a baked brand keeps
+    // advertising `x-scheme-handler/pistisai;` so `<brand>://...` URLs do
+    // not open the app while `pistisai://...` still does.
+    final template = File('linux/app.pistisai.desktop').readAsStringSync();
+    final rewritten = applyDesktopName(template, example);
+    expect(rewritten, contains('MimeType=x-scheme-handler/example;'),
+        reason: 'example brand must register its own URL scheme');
+    expect(rewritten, isNot(contains('x-scheme-handler/pistisai;')),
+        reason: 'a baked brand must not advertise the upstream URL scheme');
+    // Upstream bake must keep the line byte-identical so existing CI that
+    // diffs against origin/main does not flag a clean pistisai bake.
+    final upstream = applyDesktopName(template, pistisai);
+    expect(upstream, template,
+        reason: 'upstream pistisai bake must produce a byte-identical desktop entry');
+  });
+
+  test(
+      'renderLinuxConfig exposes BRAND_URL_SCHEME so the AppImage script '
+      'can bind the brand URL scheme without a Dart round-trip (#1598)',
+      () {
+    final cmake = renderLinuxConfig(example);
+    expect(cmake, contains('set(BRAND_URL_SCHEME "example")'));
+    final upstream = renderLinuxConfig(pistisai);
+    expect(upstream, contains('set(BRAND_URL_SCHEME "pistisai")'));
   });
 
   group('legal page rendering', () {

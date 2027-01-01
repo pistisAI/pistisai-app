@@ -15,6 +15,12 @@ on:
   # reports them, so it can never merge. The change detection below already
   # runs the suites when no known path matches, which covers docs-only changes.
   pull_request:
+  # Manual trigger so a maintainer can run the brand-naming check on demand
+  # without pushing to main (#1596 acceptance: workflow_dispatch). The `gate`
+  # step falls through to the "Uncovered paths; running Flutter and backend
+  # suites" branch on dispatch, so the brand_naming_check_linux job runs even
+  # when no path filter matches the dispatch ref.
+  workflow_dispatch:
 
 concurrency:
   group: ci-test-${{ github.ref }}
@@ -130,7 +136,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2
         with:
           flutter-version-file: pubspec.yaml
           channel: "stable"
@@ -152,7 +158,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2
         with:
           flutter-version-file: pubspec.yaml
           channel: "stable"
@@ -200,7 +206,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2
         with:
           flutter-version-file: pubspec.yaml
           channel: "stable"
@@ -250,7 +256,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2
         with:
           flutter-version-file: pubspec.yaml
           channel: "stable"
@@ -324,7 +330,7 @@ jobs:
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
             gstreamer1.0-libav libfuse2
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2
         with:
           flutter-version-file: pubspec.yaml
           channel: "stable"
@@ -383,7 +389,19 @@ jobs:
       - name: Assert reversibility of the brand bake
         run: |
           bash tool/brand.sh pistisai
-          git diff --exit-code -- web lib linux windows macos android scripts brand tool || {
+          # Flutter regenerates its plugin registrants on every pub get /
+          # build (a release build drops dev-only plugins such as
+          # integration_test). They are not brand bake output, so they are
+          # excluded; any other drift still fails this step.
+          GEN=(
+            ':(exclude)android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java'
+            ':(exclude)linux/flutter/generated_plugin_registrant.*'
+            ':(exclude)linux/flutter/generated_plugins.cmake'
+            ':(exclude)macos/Flutter/GeneratedPluginRegistrant.swift'
+            ':(exclude)windows/flutter/generated_plugin_registrant.*'
+            ':(exclude)windows/flutter/generated_plugins.cmake'
+          )
+          git diff --exit-code -- web lib linux windows macos android scripts brand tool "${GEN[@]}" || {
             echo "::error::brand bake is not reversible — re-baking with the same brand must restore the tracked source byte-for-byte."
             exit 1
           }
@@ -401,7 +419,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2
         with:
           flutter-version-file: pubspec.yaml
           channel: "stable"
@@ -490,6 +508,12 @@ jobs:
         working-directory: .
         run: bash scripts/tests/test_start_hermes_config_merge.sh
 
+      - name: "Debian package and clean-install driver regressions (#1638)"
+        working-directory: .
+        run: >-
+          python3 -m unittest scripts.tests.test_deb_dependencies
+          scripts.tests.test_clean_install_driver scripts.tests.test_clean_install_early_failure
+
       - name: "Hermes Python range is enforced (#1461)"
         working-directory: .
         run: bash scripts/tests/test_check_python_version.sh
@@ -497,6 +521,10 @@ jobs:
       - name: "Tier B release gate ignores dispatch runs (#1443)"
         working-directory: .
         run: bash scripts/tests/test_verify_tier_b_gate.sh
+
+      - name: "Release publish gate waits for a green clean-install leg (#1638)"
+        working-directory: .
+        run: bash scripts/tests/test_clean_install_publish_gate.sh
 
       - name: "🔒 npm run test:ci:security"
         run: npm run test:ci:security
@@ -546,6 +574,10 @@ jobs:
       - whitelabel_leak_check
       - build_linux
       - backend
+      # The brand-naming leg must be able to fail the merge (#1596). It is
+      # conditional on the path filter, and this gate treats `skipped` as
+      # pass, so an unrelated PR still reports the required context.
+      - brand_naming_check_linux
     if: always()
     steps:
       - name: "Require every needed job to succeed or skip"
@@ -558,9 +590,10 @@ jobs:
           WHITELABEL: ${{ needs.whitelabel_leak_check.result }}
           LINUX: ${{ needs.build_linux.result }}
           BACKEND: ${{ needs.backend.result }}
+          BRAND_NAMING: ${{ needs.brand_naming_check_linux.result }}
         run: |
           fail=0
-          for result in "$CHANGES" "$ACTIONLINT" "$ANALYZE" "$SMOKE" "$WEB" "$WHITELABEL" "$LINUX" "$BACKEND"; do
+          for result in "$CHANGES" "$ACTIONLINT" "$ANALYZE" "$SMOKE" "$WEB" "$WHITELABEL" "$LINUX" "$BACKEND" "$BRAND_NAMING"; do
             case "$result" in
               success|skipped) ;;
               *)
@@ -570,7 +603,7 @@ jobs:
             esac
           done
           if [ "$fail" -ne 0 ]; then
-            echo "CHANGES=$CHANGES ACTIONLINT=$ACTIONLINT ANALYZE=$ANALYZE SMOKE=$SMOKE WEB=$WEB WHITELABEL=$WHITELABEL LINUX=$LINUX BACKEND=$BACKEND"
+            echo "CHANGES=$CHANGES ACTIONLINT=$ACTIONLINT ANALYZE=$ANALYZE SMOKE=$SMOKE WEB=$WEB WHITELABEL=$WHITELABEL LINUX=$LINUX BACKEND=$BACKEND BRAND_NAMING=$BRAND_NAMING"
             exit 1
           fi
           echo "All needed jobs succeeded or were skipped."

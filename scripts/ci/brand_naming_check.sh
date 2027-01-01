@@ -33,6 +33,7 @@ BRAND_DESKTOP_FILE_NAME="${BRAND_DESKTOP_FILE_NAME:-pistisai.desktop}"
 BRAND_ICON_NAME="${BRAND_ICON_NAME:-pistisai}"
 BRAND_PRODUCT_NAME="${BRAND_PRODUCT_NAME:-Pistisai}"
 BRAND_ARTIFACT_PREFIX="${BRAND_ARTIFACT_PREFIX:-Pistisai}"
+BRAND_URL_SCHEME="${BRAND_URL_SCHEME:-pistisai}"
 
 # If the bake generated brand_config.cmake, prefer those values so the
 # check reflects the actual bake even when the env vars were not exported.
@@ -52,6 +53,7 @@ if [[ -f "$CMAKE_FILE" ]]; then
   v="$(_cmake_value BRAND_ICON_NAME)";          [[ -n "$v" ]] && BRAND_ICON_NAME="$v"
   v="$(_cmake_value BRAND_PRODUCT_NAME)";       [[ -n "$v" ]] && BRAND_PRODUCT_NAME="$v"
   v="$(_cmake_value BRAND_ARTIFACT_PREFIX)";    [[ -n "$v" ]] && BRAND_ARTIFACT_PREFIX="$v"
+  v="$(_cmake_value BRAND_URL_SCHEME)";         [[ -n "$v" ]] && BRAND_URL_SCHEME="$v"
   unset -f _cmake_value
 fi
 
@@ -116,6 +118,11 @@ if [[ -n "$appimage_path" && -x "$appimage_path" ]]; then
     name_value="$(awk -F= '/^Name=/{print $2; exit}' "$desktop_path" || true)"
     exec_value="$(awk -F= '/^Exec=/{print $2; exit}' "$desktop_path" | awk '{print $1}' || true)"
     icon_value="$(awk -F= '/^Icon=/{print $2; exit}' "$desktop_path" || true)"
+    # The MimeType line binds `<brand>://...` to this launcher. Without it
+    # the AppImage installs as a desktop entry but xdg-mime does not
+    # register the URL scheme, so `<brand>://...` opens nothing while the
+    # upstream scheme still does — the exact regression filed in #1598.
+    mime_value="$(awk -F= '/^MimeType=/{print $2; exit}' "$desktop_path" || true)"
     if [[ "$name_value" != "$BRAND_PRODUCT_NAME" ]]; then
       fail "desktop Name=$name_value does not match BRAND_PRODUCT_NAME=$BRAND_PRODUCT_NAME"
     else
@@ -130,6 +137,12 @@ if [[ -n "$appimage_path" && -x "$appimage_path" ]]; then
       fail "desktop Icon=$icon_value does not match BRAND_ICON_NAME=$BRAND_ICON_NAME"
     else
       echo "✓ desktop Icon=$icon_value"
+    fi
+    expected_mime="x-scheme-handler/$BRAND_URL_SCHEME;"
+    if [[ "$mime_value" != "$expected_mime" ]]; then
+      fail "desktop MimeType=$mime_value does not match MimeType=$expected_mime"
+    else
+      echo "✓ desktop MimeType=$mime_value"
     fi
   fi
   rm -rf "$extract_dir"

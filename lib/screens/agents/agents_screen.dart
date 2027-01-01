@@ -153,6 +153,18 @@ class _AgentsScreenState extends State<AgentsScreen>
     } catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context);
+        if (e is SubagentRegistryUnavailableException) {
+          // The admin service is offline; the resolver said nothing
+          // answered anywhere (#1580). Quietly mark the registry empty
+          // and tell the user what is missing — no error log.
+          setState(() {
+            _isLoading = false;
+            _agents = [];
+            _activityFeed = [];
+            _errorMessage = l10n.agentsRegistryUnavailable;
+          });
+          return;
+        }
         final status = e is SubagentRegistryException ? e.statusCode : null;
         setState(() {
           _isLoading = false;

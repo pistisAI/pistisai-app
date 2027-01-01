@@ -3,7 +3,7 @@ description: Local-first agent companion for Hermes and compatible agent runtime
 publish_to: none
 homepage: https://pistisai.app
 repository: https://github.com/pistisAI/pistisai-app
-version: 1.6.53+773
+version: 1.7.4+779
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -203,10 +203,6 @@ flutter:
     - assets/pistisai/hermes/plugins/pistisai/
     - assets/pistisai/hermes/plugins/pistisai/desktop/
     - assets/pistisai/hermes/skills/pistisai-pillars/
-    - assets/pistisai/hermes/skills/aiman-face/
-    - assets/pistisai/hermes/skills/aigent-engine/
-    - assets/pistisai/hermes/skills/aidration-flow/
-    - assets/pistisai/hermes/skills/aimotions-heart/
     - assets/pistisai/hermes/profiles/aigent-watch/
     - assets/pistisai/hermes/profiles/aigent-watch/scripts/
     - assets/pistisai/hermes/profiles/aigent-watch/skills/drift-scan/

@@ -1,0 +1,146 @@
+name: "Clean install (Q95 gate)"
+
+# Q95 item 3 (issue #1638): install the PUBLISHED release asset on a clean
+# runner — never a dev build — and prove it comes up.
+#
+#   linux   : install the .deb (or extract the AppImage) into a clean runner
+#             and a throwaway HOME/XDG, point the app at a loopback fake
+#             Hermes, drive onboarding -> chat, and fail unless the fake
+#             received the probe message.
+#   windows : run the published silent installer (or portable zip) on a clean
+#             runner, drive the same onboarding->chat path and fail unless the
+#             app reaches chat and the fake Hermes logs the probe message.
+#
+# The Windows residual is a Windows VM clean install of the published artifact,
+# witnessed by an agent (issue #1638; owner decision 2026-12-20); this leg
+# proves the shipped installer produces a running app on a clean runner.
+#
+# Triggers: a tag push fires this on the tagged commit — the run
+# scripts/release/verify_tier_b.sh requires (it ignores workflow_dispatch
+# runs, because a dispatch proves nothing about the committed tree). A manual
+# dispatch exists for debugging one tag.
+#
+# No continue-on-error and no path filters: a red or missing leg must fail the
+# job, and the release must not publish while it is red or missing.
+#
+# A tag push also fires build-desktop.yml, which creates the release as a
+# draft and publishes only after this leg is green. The leg therefore waits
+# for the draft to exist (it downloads the draft's assets, which needs
+# contents: write) instead of failing on a 404 while the release is being
+# created.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to clean-install (e.g. v1.7.0+99)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  # build-desktop.yml creates the draft on the same tag push; wait for it so
+  # this leg never races the release creation.
+  release-ready:
+    name: "Wait for the release draft"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Wait for the release to be downloadable
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          deadline=$(( $(date +%s) + 900 ))
+          until gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; do
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::release $TAG not found after 15 minutes"
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "release $TAG is available (draft or published)"
+
+  linux:
+    name: "Linux clean install (published artifact -> chat)"
+    needs: release-ready
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Provision toolchain
+        run: |
+          sudo apt-get update
+          # The driver needs xdotool, ImageMagick's `import`, and tesseract.
+          # The Flutter Linux app dlopens libEGL.so.1/libGL.so.1/libGLESv2.so.2
+          # at launch; a clean runner has none of them and the app exits -6
+          # ("Couldn't open libEGL.so.1"). See #1638 (red on v1.7.4+779).
+          sudo apt-get install -y xvfb xdotool tesseract-ocr imagemagick \
+            libegl1 libgl1 libgles2
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Clean install from the published artifact
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          args=(--tag "$TAG")
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            args+=(--validate-tag-commit)
+          fi
+          bash scripts/release/clean_install_test.sh "$GITHUB_SHA" linux "${args[@]}"
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-install-linux-evidence
+          path: build/clean-install/evidence-linux.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  windows:
+    name: "Windows clean install (published installer -> window)"
+    needs: release-ready
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Provision toolchain
+        run: |
+          choco install tesseract --no-progress -y
+          # Chocolatey adds the install directory to PATH, but refresh the
+          # runner's process PATH explicitly so the driver finds tesseract.
+          $dir = "C:\Program Files\Tesseract-OCR"
+          if (Test-Path "$dir\tesseract.exe") { $dir | Out-File -Append $env:GITHUB_PATH }
+          tesseract --version
+      - name: Clean install from the published artifact
+        shell: bash
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          args=(--tag "$TAG")
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            args+=(--validate-tag-commit)
+          fi
+          bash scripts/release/clean_install_test.sh "$GITHUB_SHA" windows "${args[@]}"
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-install-windows-evidence
+          path: build/clean-install/evidence-windows.json
+          if-no-files-found: warn
+          retention-days: 30

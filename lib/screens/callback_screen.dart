@@ -522,6 +522,7 @@ class _CallbackScreenState extends State<CallbackScreen> {
                 maxWidth: isMobile ? double.infinity : 500,
               ),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [

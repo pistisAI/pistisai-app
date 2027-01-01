@@ -2,17 +2,17 @@
 # Tier B release-gate verifier.
 #
 # The release may not be tagged (or, equivalently, the GitHub release may not
-# be published) until the three Tier B workflows are green on the tag's
+# be published) until the five Tier B workflows are green on the tag's
 # commit. Tier B is intentionally off every-PR CI and lives on nightly +
-# release-tag triggers only; see .github/workflows/{desktop-e2e.yml,
-# visual-regression-device.yml, acceptance-real-hermes.yml} and
-# docs/development/release/RELEASE_WORKFLOW.md.
+# release-tag triggers only; see .github/workflows/{clean-install.yml,
+# desktop-e2e.yml, visual-regression-device.yml, acceptance-real-hermes.yml}
+# and docs/development/release/RELEASE_WORKFLOW.md.
 #
 # Usage:
 #   verify_tier_b.sh <commit-sha> [--repo OWNER/NAME]
 #
 # Exit codes:
-#   0  - all three Tier B workflows are green on the commit (status: success).
+#   0  - all five Tier B workflows are green on the commit (status: success).
 #   1  - usage / argument error.
 #   2  - one or more Tier B workflows are not green (missing, in progress,
 #        failed, or cancelled).
@@ -22,26 +22,36 @@
 # every run on that commit to be completed with conclusion success. A
 # workflow_dispatch can be queued manually while the tag push is in flight;
 # this script will not proceed until the requested run reports success.
+#
+# The five include the Q95 full Flutter suite (#1639): a red or missing full
+# suite now blocks the release too, not just the older Tier B legs. And the
+# clean-install leg (#1638): the published desktop artifact installed on a
+# clean Linux runner and proven to reach chat, and on a clean Windows runner
+# and proven to launch.
 
 set -euo pipefail
 
-# The three Tier B workflows. The display name is what we print; the file
+# The five Tier B workflows. The display name is what we print; the file
 # name is what `gh run list --workflow` matches. Keep this list in one place
-# so docs and tooling stay in sync.
+# so docs and tooling stay in sync. The first entry is the Q95 full-suite
+# gate (#1639): one job that runs every Flutter test under test/.
 TIER_B_WORKFLOWS=(
+    "full-suite.yml|Full Flutter suite (Q95 gate)"
     "desktop-e2e.yml|Desktop E2E (J6)"
     "visual-regression-device.yml|Visual Regression (device, Tier B)"
     "acceptance-real-hermes.yml|Acceptance (real Hermes)"
+    "clean-install.yml|Clean install (Q95 gate)"
 )
 
-# Capped wait: 25 minutes. Desktop E2E alone is ~25 min cold-cache on a fresh
-# runner (visual-regression-device ~25 min; acceptance-real-hermes up to 60).
+# Capped wait: 60 minutes. The full suite is the slowest new leg (~30 min
+# cold-cache on a fresh runner, 60-minute job timeout); desktop-e2e ~25 min
+# cold; visual-regression-device ~25 min; acceptance-real-hermes up to 60.
 # Once any one of them reports a final conclusion we stop; the cap is only
 # the "nothing has reported yet" backstop. Both knobs are env-overridable so
 # the script can be exercised quickly in tests (the release caller does not
 # override them).
 POLL_INTERVAL_SECONDS=${POLL_INTERVAL_SECONDS:-30}
-MAX_POLLS=${MAX_POLLS:-50}                # default 50 * 30 s = 25 min
+MAX_POLLS=${MAX_POLLS:-120}                # default 120 * 30 s = 60 min
 
 REPO_FLAG=""
 while [[ $# -gt 0 ]]; do
@@ -55,7 +65,7 @@ while [[ $# -gt 0 ]]; do
 Usage: verify_tier_b.sh <commit-sha> [--repo OWNER/NAME]
 
 Exit codes:
-  0  - all three Tier B workflows are green on the commit (status: success).
+  0  - all five Tier B workflows are green on the commit (status: success).
   1  - usage / argument error.
   2  - one or more Tier B workflows are not green (missing, in progress,
       failed, or cancelled).
@@ -105,7 +115,10 @@ print_green() { printf '\033[0;32m%s\033[0m\n' "$*"; }
 print_blue()  { printf '\033[0;34m%s\033[0m\n' "$*"; }
 
 # Returns 0 if all runs of `wf_file` on `COMMIT_SHA` are completed with
-# conclusion success. Prints one summary line per call. The output of
+# conclusion success. Returns 2 if a run finished with any other conclusion
+# (a red that must fail the release now, not after the full poll cap), and 3
+# if nothing has finished yet (no run, or still in progress). Prints one
+# summary line per call. The output of
 # `gh run list --json status,conclusion,displayTitle,name` is a JSON array;
 # jq reduces it to one line per run, and we look for any non-success row.
 check_workflow_green() {
@@ -117,7 +130,7 @@ check_workflow_green() {
                   --limit 20 \
                   --json status,conclusion,displayTitle,name,event 2>&1); then
         echo "::error::$wf_label: gh run list failed: $json" >&2
-        return 2
+        return 3
     fi
     # A `workflow_dispatch` run proves nothing about the committed tree: the
     # visual-regression-device workflow regenerates goldens when dispatched with
@@ -130,7 +143,7 @@ check_workflow_green() {
     total=$(printf '%s' "$counted" | jq 'length')
     if [[ "$total" == "0" ]]; then
         echo "$wf_label: no push/schedule run on $COMMIT_SHA (dispatch runs do not count)"
-        return 2
+        return 3
     fi
     # Render one line per run so the operator can see exactly what finished
     # and what is still pending. "in_progress"/"queued"/"waiting" rows count
@@ -155,6 +168,7 @@ print_blue "Repo: ${REPO_FLAG:-current (gh default)}"
 
 overall=0
 remaining=("${TIER_B_WORKFLOWS[@]}")
+red=()
 for attempt in $(seq 1 "$MAX_POLLS"); do
     still_pending=()
     for entry in "${remaining[@]}"; do
@@ -163,9 +177,21 @@ for attempt in $(seq 1 "$MAX_POLLS"); do
         if check_workflow_green "$wf_file" "$wf_label"; then
             :
         else
-            still_pending+=("$entry")
+            rc=$?
+            if [[ "$rc" -eq 2 ]]; then
+                # A finished non-success run is final: fail now instead of
+                # burning the poll cap on a known-red gate.
+                red+=("$entry")
+            else
+                still_pending+=("$entry")
+            fi
         fi
     done
+    if [[ ${#red[@]} -gt 0 ]]; then
+        print_red "Tier B release gate FAILED for $COMMIT_SHA: ${red[*]%%|*} reported a finished non-success run."
+        overall=2
+        break
+    fi
     remaining=("${still_pending[@]}")
     if [[ ${#remaining[@]} -eq 0 ]]; then
         print_green "All Tier B workflows green on $COMMIT_SHA"

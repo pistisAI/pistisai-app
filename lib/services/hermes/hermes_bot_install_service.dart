@@ -63,13 +63,25 @@ typedef HermesAssetLoader = Future<List<int>> Function(String relativePath);
 
 typedef HermesProcessHome = Future<String?> Function(int port);
 
-/// Copies the pistisai package, four pillar skills plus one router skill
-/// (five files, four pillars), and the aigent-watch profile into a Hermes
-/// home, enables the plugin, and creates the profile-owned drift-scan
-/// routine once.
+/// Outcome of running an external helper (lsof, ps, netstat, etc.).
 ///
-/// `pistisai-pillars` is the router skill. `aiman-face`, `aigent-engine`,
-/// `aidration-flow`, and `aimotions-heart` are the four pillars.
+/// Mirrors [ProcessResult] closely enough that production code can pass
+/// [Process.run] through a thin adapter; tests can pass a fixed [HermesCommandResult]
+/// to drive each branch without spawning a child process.
+typedef HermesProcessRunner = Future<HermesCommandResult> Function(
+  String executable,
+  List<String> args,
+);
+
+/// Copies the pistisai package, one router skill, and the aigent-watch
+/// profile into a Hermes home, enables the plugin, and creates the
+/// profile-owned drift-scan routine once.
+///
+/// `pistisai-pillars` is the router skill. The four retired split pillar
+/// skills (`aiman-face`, `aigent-engine`, `aidration-flow`,
+/// `aimotions-heart`) are not bundled and not installed; an existing install
+/// that still has them has them removed on the next run so the install is
+/// idempotent and converges to one state.
 ///
 /// The home is the Hermes the wizard connected to. A directory that merely
 /// matches a Windows default install is not used in its place. [install]
@@ -110,14 +122,21 @@ class HermesBotInstallService {
     'plugins/pistisai/desktop/plugin.js',
   ];
 
-  /// Four pillar skills plus one router skill (five files, four pillars).
-  /// `pistisai-pillars` is the router skill. The other four are the pillars.
+  /// One router skill. The four retired split pillar skills are no longer
+  /// bundled or installed; they live in [retiredSkillDirs] and are pruned
+  /// from an existing home on the next install so the result converges.
   static const List<String> skillFiles = <String>[
     'skills/pistisai-pillars/SKILL.md',
-    'skills/aiman-face/SKILL.md',
-    'skills/aigent-engine/SKILL.md',
-    'skills/aidration-flow/SKILL.md',
-    'skills/aimotions-heart/SKILL.md',
+  ];
+
+  /// Skill directories retired from the bundle. A previous install may have
+  /// created them on disk; the install step removes them so an existing home
+  /// converges to the current bundle instead of accumulating retired skills.
+  static const List<String> retiredSkillDirs = <String>[
+    'skills/aiman-face',
+    'skills/aigent-engine',
+    'skills/aidration-flow',
+    'skills/aimotions-heart',
   ];
 
   static const List<String> profileFiles = <String>[
@@ -165,7 +184,12 @@ class HermesBotInstallService {
           upgradeOlder: true,
         ),
         await _copyGroup(name: desktopStep, files: desktopFiles, home: home),
-        await _copyGroup(name: skillsStep, files: skillFiles, home: home),
+        await _copyGroup(
+          name: skillsStep,
+          files: skillFiles,
+          home: home,
+          pruneDirs: retiredSkillDirs,
+        ),
         await _copyGroup(name: profileStep, files: profileFiles, home: home),
         await _enablePlugin(home),
         await _ensureRoutine(home),
@@ -202,6 +226,7 @@ class HermesBotInstallService {
     required List<String> files,
     required String home,
     bool upgradeOlder = false,
+    List<String> pruneDirs = const <String>[],
   }) async {
     int wrote = 0;
     final notes = <String>[];
@@ -238,10 +263,27 @@ class HermesBotInstallService {
         return _failed(name, '$relative: $error');
       }
     }
-    if (wrote > 0) {
-      final detail = notes.isEmpty
-          ? 'Wrote $wrote file(s).'
-          : 'Wrote $wrote file(s). ${notes.join('; ')}';
+    int pruned = 0;
+    for (final relative in pruneDirs) {
+      try {
+        final dir = Directory(_join(home, relative));
+        if (!await dir.exists()) {
+          continue;
+        }
+        await dir.delete(recursive: true);
+        notes.add('$relative pruned');
+        pruned++;
+      } catch (error) {
+        return _failed(name, '$relative: $error');
+      }
+    }
+    if (wrote > 0 || pruned > 0) {
+      final summary = <String>[
+        if (wrote > 0) 'Wrote $wrote file(s)',
+        if (pruned > 0) 'pruned $pruned retired dir(s)',
+      ].join('; ');
+      final detail =
+          notes.isEmpty ? '$summary.' : '$summary. ${notes.join('; ')}';
       return HermesBotInstallStep(
         name: name,
         status: HermesBotInstallStatus.installed,
@@ -480,25 +522,25 @@ class HermesBotInstallService {
 /// exists on disk.
 String? hermesHomeFromProcessText(String text) {
   final windowsAgent = RegExp(
-    r'([A-Za-z]:\\(?:[^\\\r\n"]+\\)*?)hermes-agent(?:\\|"|\s|$)',
+    r'''([A-Za-z]:\\(?:[^\\\r\n"]+\\)*?)hermes-agent(?:\\|"|\s|$|\)|')''',
   ).firstMatch(text);
   if (windowsAgent != null) {
     return _trimHome(windowsAgent.group(1));
   }
   final posixAgent = RegExp(
-    r'((?:/[^/\s"]+)+)/hermes-agent(?:/|"|\s|$)',
+    r'''((?:/[^/\s"]+)+)/hermes-agent(?:/|"|\s|$|\)|')''',
   ).firstMatch(text);
   if (posixAgent != null) {
     return _trimHome(posixAgent.group(1));
   }
   final windowsDot = RegExp(
-    r'([A-Za-z]:\\(?:[^\\\r\n"]+\\)*?\.hermes)(?:\\|"|\s|$)',
+    r'''([A-Za-z]:\\(?:[^\\\r\n"]+\\)*?\.hermes)(?:\\|"|\s|$|\)|')''',
   ).firstMatch(text);
   if (windowsDot != null) {
     return _trimHome(windowsDot.group(1));
   }
   final posixDot = RegExp(
-    r'((?:/[^/\s"]+)+/\.hermes)(?:/|"|\s|$)',
+    r'''((?:/[^/\s"]+)+/\.hermes)(?:/|"|\s|$|\)|')''',
   ).firstMatch(text);
   return _trimHome(posixDot?.group(1));
 }
@@ -518,38 +560,247 @@ String? _trimHome(String? raw) {
 }
 
 /// Home of the Hermes process listening on [port], or null when it cannot be seen.
-Future<String?> listeningHermesHome(int port) async {
+///
+/// On Linux, the listening PID is resolved with `lsof` when present and falls
+/// back to `/proc/net/tcp` (and `tcp6`) → `/proc/<pid>/fd` socket-inode scan
+/// when `lsof` is absent (a stock ubuntu 24.04 container has no `lsof`).
+/// The home directory is then read from `/proc/<pid>/environ` (the canonical
+/// `HERMES_HOME` the gateway was launched with), with the existing
+/// `hermesHomeFromProcessText` parse of `ps` output kept as a fallback for
+/// installs where `HERMES_HOME` is not propagated into the environment.
+///
+/// On Windows, behaviour is unchanged: netstat + WMI. The WMI path is not
+/// updated because no Windows machine is wired into the rig this fix was
+/// verified on.
+Future<String?> listeningHermesHome(
+  int port, {
+  HermesProcessRunner? runner,
+  String procRoot = '/proc',
+}) async {
+  final r = runner ?? _defaultProcessRunner;
   try {
     if (Platform.isWindows) {
-      final net = await Process.run('netstat', <String>['-ano', '-p', 'tcp']);
-      final pid = listeningPidFromNetstat('${net.stdout}', port);
-      if (pid == null) {
+      final net = await r('netstat', <String>['-ano', '-p', 'tcp']);
+      final pidString = listeningPidFromNetstat(net.stdout, port);
+      if (pidString == null) {
         return null;
       }
-      final info = await Process.run(
-        'powershell',
-        <String>[
-          '-NoProfile',
-          '-Command',
-          '\$p = Get-CimInstance Win32_Process -Filter "ProcessId=$pid"; '
-              'Write-Output \$p.ExecutablePath; Write-Output \$p.CommandLine',
-        ],
-      );
+      final info = await r('powershell', <String>[
+        '-NoProfile',
+        '-Command',
+        '\$p = Get-CimInstance Win32_Process -Filter "ProcessId=$pidString"; '
+            'Write-Output \$p.ExecutablePath; Write-Output \$p.CommandLine',
+      ]);
       return hermesHomeFromProcessText('${info.stdout}\n${info.stderr}');
     }
-    final net = await Process.run(
-      'lsof',
-      <String>['-nP', '-iTCP:$port', '-sTCP:LISTEN', '-Fn'],
-    );
-    final pid = _lsofPid('${net.stdout}');
+    // Linux: prefer `lsof`, then /proc fallback when it is missing or fails.
+    int? pid;
+    try {
+      final lsof = await r('lsof', <String>['-nP', '-iTCP:$port', '-sTCP:LISTEN', '-Fn']);
+      if (lsof.exitCode == 0) {
+        pid = int.tryParse(_lsofPid(lsof.stdout) ?? '');
+      }
+    } catch (_) {
+      // `lsof` is not installed (or cannot be executed). Fall through.
+      pid = null;
+    }
+    pid ??= _pidFromProc(port, procRoot: procRoot);
     if (pid == null) {
       return null;
     }
-    final info = await Process.run('ps', <String>['-p', pid, '-o', 'command=']);
-    return hermesHomeFromProcessText('${info.stdout}');
+    return await homeFromLinuxPid(pid, runner: r, procRoot: procRoot);
   } catch (_) {
     return null;
   }
+}
+
+/// Default [HermesProcessRunner] that shells out to `Process.run`.
+///
+/// Wraps [Process.run] so an absent executable (e.g. `lsof`) surfaces as a
+/// [HermesCommandResult] with a negative exit code rather than a thrown
+/// [ProcessException]; the lookup helpers catch the non-zero exit and fall
+/// back to the next strategy.
+Future<HermesCommandResult> _defaultProcessRunner(
+  String executable,
+  List<String> args,
+) async {
+  try {
+    final result = await Process.run(executable, args);
+    return HermesCommandResult(
+      exitCode: result.exitCode,
+      stdout: result.stdout.toString(),
+      stderr: result.stderr.toString(),
+    );
+  } on ProcessException catch (error) {
+    return HermesCommandResult(
+      exitCode: -1,
+      stdout: '',
+      stderr: error.message,
+    );
+  }
+}
+
+/// Resolves the home directory of a Linux PID from `/proc/<pid>/environ`.
+///
+/// Reads the null-separated environment, picks `HERMES_HOME`, and trims
+/// surrounding whitespace. Falls back to the command-line parse (via `ps`)
+/// when the env var is absent so the regex-based heuristic still works on
+/// installs that drop the var. Returns null when neither path yields a home.
+@visibleForTesting
+Future<String?> homeFromLinuxPid(
+  int pid, {
+  HermesProcessRunner? runner,
+  String procRoot = '/proc',
+}) async {
+  final r = runner ?? _defaultProcessRunner;
+  final environFile = File('$procRoot/$pid/environ');
+  if (environFile.existsSync()) {
+    final bytes = environFile.readAsBytesSync();
+    int start = 0;
+    while (start <= bytes.length) {
+      int end = bytes.indexOf(0, start);
+      if (end < 0) {
+        end = bytes.length;
+      }
+      if (end > start) {
+        final entry = bytes.sublist(start, end);
+        final text = utf8.decode(entry, allowMalformed: true);
+        final eq = text.indexOf('=');
+        if (eq > 0 && text.substring(0, eq) == 'HERMES_HOME') {
+          final value = text.substring(eq + 1).trim();
+          if (value.isNotEmpty) {
+            return value;
+          }
+        }
+      }
+      start = end + 1;
+      if (end == bytes.length) {
+        break;
+      }
+    }
+  }
+  // Fallback: parse `ps` output through the regex helper.
+  try {
+    final ps = await r('ps', <String>['-p', '$pid', '-o', 'command=']);
+    if (ps.exitCode != 0) {
+      return null;
+    }
+    return hermesHomeFromProcessText(ps.stdout);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Inodes (in /proc/net/tcp and tcp6) of sockets in LISTEN state on [port].
+@visibleForTesting
+List<String> listeningInodes(int port, {String procRoot = '/proc'}) {
+  final hex = port.toRadixString(16).toUpperCase().padLeft(4, '0');
+  const files = <String>['net/tcp', 'net/tcp6'];
+  final inodes = <String>[];
+  for (final name in files) {
+    final file = File('$procRoot/$name');
+    if (!file.existsSync()) {
+      continue;
+    }
+    for (final line in file.readAsLinesSync()) {
+      // Header line is "  sl  local_address ..."; the columns start at index 0.
+      final parts = line.trim().split(RegExp(r'\s+'));
+      if (parts.length < 10) {
+        continue;
+      }
+      final local = parts[1];
+      final colon = local.lastIndexOf(':');
+      if (colon < 0) {
+        continue;
+      }
+      if (local.substring(colon + 1).toUpperCase() != hex) {
+        continue;
+      }
+      // State 0A = LISTEN.
+      if (parts[3] != '0A') {
+        continue;
+      }
+      final inode = parts[9];
+      if (inode.isNotEmpty) {
+        inodes.add(inode);
+      }
+    }
+  }
+  return inodes;
+}
+
+/// PIDs that own any of [targetInodes] per `/proc/<pid>/fd` symlinks.
+///
+/// Walks every numeric subdirectory of [procRoot], reads each `fd` link, and
+/// matches against `socket:[N]` targets. Symlinks the process is not allowed
+/// to read (e.g. another user's pid) are skipped silently.
+@visibleForTesting
+List<int> pidsOwningInodes(
+  Iterable<String> targetInodes, {
+  String procRoot = '/proc',
+}) {
+  final targets = targetInodes.toSet();
+  if (targets.isEmpty) {
+    return const <int>[];
+  }
+  final root = Directory(procRoot);
+  if (!root.existsSync()) {
+    return const <int>[];
+  }
+  final pids = <int>[];
+  // /proc/<pid>/fd symlinks for sockets resolve to `socket:[N]` (the
+  // anonymous-inode label); the inode is the bracketed integer at the end.
+  final socketRe = RegExp(r'\[(\d+)\]$');
+  for (final entry in root.listSync(followLinks: false)) {
+    if (entry is! Directory) {
+      continue;
+    }
+    // entry.uri.pathSegments drops the trailing element for a directory URI
+    // (it ends with '/'); use the on-disk path's basename instead.
+    final name = entry.path.split('/').where((part) => part.isNotEmpty).last;
+    final pid = int.tryParse(name);
+    if (pid == null) {
+      continue;
+    }
+    final fdDir = Directory('${entry.path}/fd');
+    if (!fdDir.existsSync()) {
+      continue;
+    }
+    try {
+      for (final fd in fdDir.listSync(followLinks: false)) {
+        if (fd is! Link) {
+          continue;
+        }
+        String target;
+        try {
+          target = fd.targetSync();
+        } on FileSystemException {
+          continue;
+        }
+        final match = socketRe.firstMatch(target);
+        if (match == null) {
+          continue;
+        }
+        if (targets.contains(match.group(1))) {
+          pids.add(pid);
+          break;
+        }
+      }
+    } on FileSystemException {
+      // /proc/<pid>/fd may vanish while we are reading; skip the pid.
+      continue;
+    }
+  }
+  return pids;
+}
+
+int? _pidFromProc(int port, {required String procRoot}) {
+  final inodes = listeningInodes(port, procRoot: procRoot);
+  if (inodes.isEmpty) {
+    return null;
+  }
+  final pids = pidsOwningInodes(inodes, procRoot: procRoot);
+  return pids.isEmpty ? null : pids.first;
 }
 
 /// PID of the process listening on exactly [port] in `netstat -ano` output.

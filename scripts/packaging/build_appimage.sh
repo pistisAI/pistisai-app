@@ -41,9 +41,11 @@ get_version() {
 # Read brand values from the cmake include that `tool/brand.sh` regenerates
 # every bake. The script used to hardcode `pistisai` everywhere; for a
 # white-label build the brand drives the binary path, desktop file name,
-# AppImage artifact name, AppDir name and the `Name=` field of the inline
-# desktop entry. For the upstream `pistisai` brand the values are identical
-# to what the hardcoded strings used to be (#1586).
+# AppImage artifact name, AppDir name, the `Name=` field of the inline
+# desktop entry, and the `MimeType=x-scheme-handler/<brand>;` line that
+# binds `<brand>://...` URLs to the launcher (#1586, #1598). For the
+# upstream `pistisai` brand the values are identical to what the hardcoded
+# strings used to be.
 #
 # When `tool/brand.sh` has not been run (or has been wiped) the script falls
 # back to the upstream literals below — the documented defaults. That way a
@@ -63,6 +65,12 @@ load_brand_config() {
     BRAND_ICON_NAME="${BRAND_ICON_NAME:-pistisai}"
     BRAND_PRODUCT_NAME="${BRAND_PRODUCT_NAME:-Pistisai}"
     BRAND_ARTIFACT_PREFIX="${BRAND_ARTIFACT_PREFIX:-Pistisai}"
+    # BRAND_URL_SCHEME drives the `MimeType=x-scheme-handler/<scheme>;` line
+    # the launcher binds. Falling back to `pistisai` keeps the upstream bake
+    # byte-identical and gives the no-bake `flutter build linux &&
+    # ./build_appimage.sh` path the same scheme the launcher's `<launchable>`
+    # declares in the metainfo (#1598).
+    BRAND_URL_SCHEME="${BRAND_URL_SCHEME:-pistisai}"
     if [[ -f "$cmake_file" ]]; then
         # `set(BRAND_FOO "bar")` → `export BRAND_FOO="bar"`. The default
         # assignments above ensure unset entries fall back to the upstream
@@ -167,7 +175,13 @@ copy_appimage_files() {
         mkdir -p "$BUILD_DIR/$BRAND_APP_DIR/usr/share/applications"
         mkdir -p "$BUILD_DIR/$BRAND_APP_DIR/usr/share/icons/hicolor/128x128/apps"
 
-        # Create a basic desktop file if template missing
+        # Create a basic desktop file if template missing. The MimeType line
+        # binds `<brand>://...` URLs to this launcher via `xdg-mime default`;
+        # without it the AppImage installs as a desktop entry but does not
+        # register the URL scheme, so `<brand>://...` opens nothing while
+        # the upstream `pistisai://...` still does (#1598). Falling back to
+        # $BRAND_URL_SCHEME (set in load_brand_config) keeps the no-bake
+        # path byte-identical with what `tool/brand.sh pistisai` produces.
         cat > "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_DESKTOP_FILE_NAME" << EOF
 [Desktop Entry]
 Name=$BRAND_PRODUCT_NAME
@@ -175,6 +189,7 @@ Exec=$BRAND_BINARY_NAME
 Icon=$BRAND_ICON_NAME
 Type=Application
 Categories=Utility;
+MimeType=x-scheme-handler/$BRAND_URL_SCHEME;
 EOF
     else
         # Copy AppImage directory structure
@@ -196,8 +211,29 @@ EOF
 update_appimage_metadata() {
     log_info "Updating AppImage metadata..."
 
+    local desktop_file="$BUILD_DIR/$BRAND_APP_DIR/$BRAND_DESKTOP_FILE_NAME"
+
     # Remove Version line from desktop file (it's optional and causes validation issues)
-    sed -i '/^Version=/d' "$BUILD_DIR/$BRAND_APP_DIR/$BRAND_DESKTOP_FILE_NAME"
+    sed -i '/^Version=/d' "$desktop_file"
+
+    # The AppDir template (when present) ships upstream literals; rewrite the
+    # URL-scheme-handler MimeType to the brand's scheme so `xdg-mime default`
+    # binds `<brand>://...` to this launcher. The line is otherwise absent on
+    # the basic-entry path because `copy_appimage_files` only added it when
+    # the template was missing — re-sedding it here means both paths converge
+    # on the same line regardless of which template was copied. The
+    # `replace_first` is byte-stable for upstream `pistisai` because
+    # $BRAND_URL_SCHEME defaults to `pistisai` (#1598).
+    sed -i "s|^MimeType=x-scheme-handler/[A-Za-z0-9.+-]*;|MimeType=x-scheme-handler/$BRAND_URL_SCHEME;|" "$desktop_file"
+    if ! grep -q "^MimeType=x-scheme-handler/$BRAND_URL_SCHEME;" "$desktop_file"; then
+        # `xdg-mime default` only binds a URL scheme when the desktop entry
+        # advertises it. A missing or stale MimeType line means the AppImage
+        # installs but `<brand>://...` opens nothing — the exact symptom
+        # filed in #1598. Refuse to build instead of shipping a regression.
+        log_error "AppImage desktop entry $desktop_file is missing MimeType=x-scheme-handler/$BRAND_URL_SCHEME;"
+        log_error "Without it, xdg-mime default does not bind <$BRAND_URL_SCHEME://...> to this launcher."
+        exit 1
+    fi
 
     # Update AppRun script to use current Flutter build structure
     cat > "$BUILD_DIR/$BRAND_APP_DIR/AppRun" << 'EOF'
