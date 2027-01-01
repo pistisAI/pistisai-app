@@ -180,14 +180,53 @@ def existing_tracking_issue() -> dict | None:
     return None
 
 
+def tracking_closure_comment(window_hours: int, dry_output: str, commit: str) -> str:
+    """The closure comment must itself carry the command, commit and result.
+
+    The daily check closes its own report; if that comment lacks the evidence
+    line, the next run flags the report it just closed and opens a new one.
+    """
+    return (
+        "Re-ran the check over the last %d h:\n\n"
+        "$ python3 scripts/ci/check_issue_evidence.py --dry-run --window-hours %d\n"
+        "%s\n\n"
+        "Commit: `%s`\n\n"
+        "— Zoid (Hermes agent)"
+        % (window_hours, window_hours, dry_output.strip(), commit)
+    )
+
+
 def close_tracking_issue(issue: dict, window_hours: int) -> None:
     """The check owns this issue in both directions.
 
     It only ever opened one: a tracking issue stayed open forever after the
     flagged issues were resolved, so the tracker showed a failure that no
     longer existed and the next reader had to re-run the check by hand to
-    learn it was clear (#1485).
+    learn it was clear (#1485). The closure comment is itself evidence, so it
+    runs the check and quotes the commit and result.
     """
+    dry = subprocess.run(
+        [
+            "python3",
+            "scripts/ci/check_issue_evidence.py",
+            "--dry-run",
+            "--window-hours",
+            str(window_hours),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if dry.returncode != 0:
+        raise RuntimeError("dry-run failed: %s" % dry.stderr.strip())
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
+    if not commit:
+        raise RuntimeError("git rev-parse HEAD returned nothing")
     gh(
         "issue",
         "close",
@@ -197,9 +236,7 @@ def close_tracking_issue(issue: dict, window_hours: int) -> None:
         "--reason",
         "completed",
         "--comment",
-        "Re-ran the check over the last %d h: every closed issue has an "
-        "evidence comment, so this superseded report is closed.\n\n— Zoid (Hermes agent)"
-        % window_hours,
+        tracking_closure_comment(window_hours, dry.stdout, commit),
     )
 
 
@@ -315,6 +352,12 @@ SELF_TEST_CASES = [
         "```\n\n"
         "No literal `pistisai.png` remains in either file, so a branded build "
         "installs `example.png` and the runner looks up the same name.",
+        True,
+    ),
+    # The closure comment itself must carry the evidence line; without it the
+    # next run flags the report the check just closed.
+    (
+        tracking_closure_comment(24, "Closed in the last 24 h: 12 / Missing evidence: 0", "b1712cd8"),
         True,
     ),
 ]
