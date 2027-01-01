@@ -98,7 +98,7 @@ jobs:
           bash scripts/release/clean_install_test.sh "$GITHUB_SHA" linux "${args[@]}"
       - name: Upload evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: clean-install-linux-evidence
           path: build/clean-install/evidence-linux.json
@@ -138,7 +138,7 @@ jobs:
           bash scripts/release/clean_install_test.sh "$GITHUB_SHA" windows "${args[@]}"
       - name: Upload evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: clean-install-windows-evidence
           path: build/clean-install/evidence-windows.json
