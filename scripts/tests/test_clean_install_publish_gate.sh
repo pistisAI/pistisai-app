@@ -24,6 +24,17 @@ cat > "$TMP/gh" <<'STUB'
 # cancelled | progress (first call in_progress, then STUB_TERM).
 case "$1 $2" in
   "run list")
+    if [ -n "${STUB_JSON:-}" ]; then
+      # Run the caller's --jq filter over canned JSON, like the real gh.
+      jq_expr=""
+      prev=""
+      for a in "$@"; do
+        [ "$prev" = "--jq" ] && jq_expr="$a"
+        prev="$a"
+      done
+      printf '%s' "$STUB_JSON" | jq -r "$jq_expr"
+      exit 0
+    fi
     nfile="${STUB_COUNTER:-$TMP/n}"
     n=1
     [ -f "$nfile" ] && n=$(cat "$nfile")
@@ -73,6 +84,22 @@ code=$(run_gate 3 env STUB_MODE=progress STUB_TERM=in_progress)
 [ "$code" -eq 1 ] && ok "timeout -> 1" || bad "timeout -> $code (expected 1)"
 grep -q "has not reported within" "$TMP/out" && ok "timeout message says has not reported" \
   || bad "timeout message missing: $(cat "$TMP/out")"
+
+echo "green workflow_dispatch run is ignored while no push run has completed:"
+code=$(run_gate 3 env STUB_JSON='[{"event":"workflow_dispatch","status":"completed","conclusion":"success"}]')
+[ "$code" -eq 1 ] && ok "dispatch-only green -> 1" || bad "dispatch-only green -> $code (expected 1): $(cat "$TMP/out")"
+
+code=$(run_gate 3 env STUB_JSON='[{"event":"workflow_dispatch","status":"completed","conclusion":"success"},{"event":"push","status":"in_progress","conclusion":null}]')
+[ "$code" -eq 1 ] && ok "dispatch green + push in progress -> 1" || bad "dispatch green + push in progress -> $code (expected 1)"
+
+echo "green workflow_dispatch run does not mask a failed push run:"
+code=$(run_gate 5 env STUB_JSON='[{"event":"workflow_dispatch","status":"completed","conclusion":"success"},{"event":"push","status":"completed","conclusion":"failure"}]')
+[ "$code" -eq 1 ] && ok "dispatch green + push failure -> 1" || bad "dispatch green + push failure -> $code (expected 1)"
+grep -q "refusing to publish" "$TMP/out" && ok "push failure reports refusing to publish" || bad "message missing: $(cat "$TMP/out")"
+
+echo "push success is honoured even with a newer dispatch run:"
+code=$(run_gate 5 env STUB_JSON='[{"event":"workflow_dispatch","status":"completed","conclusion":"failure"},{"event":"push","status":"completed","conclusion":"success"}]')
+[ "$code" -eq 0 ] && ok "push success -> 0" || bad "push success -> $code (expected 0)"
 
 echo
 echo "passed: $pass  failed: $fail"
