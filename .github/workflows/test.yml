@@ -526,6 +526,10 @@ jobs:
         working-directory: .
         run: bash scripts/tests/test_clean_install_publish_gate.sh
 
+      - name: "Release waits for fully uploaded installer assets (#1638)"
+        working-directory: .
+        run: bash scripts/tests/test_wait_for_release_assets.sh
+
       - name: "🔒 npm run test:ci:security"
         run: npm run test:ci:security
 

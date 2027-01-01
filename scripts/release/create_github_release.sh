@@ -139,29 +139,47 @@ check_existing_release() {
 }
 
 # Verify packages from Phase 3 builds
+# Echo the first existing path among the candidates (empty if none).
+first_existing() {
+    local f
+    for f in "$@"; do
+        if [[ -f "$f" ]]; then
+            printf '%s' "$f"
+            return 0
+        fi
+    done
+    return 0
+}
+
+find_deb() {
+    local v="$1" d="$PROJECT_ROOT/dist/linux"
+    first_existing "$d/Pistisai_${v}_amd64.deb" "$d/pistisai_${v}_amd64.deb" "$d/pistisai-$v-amd64.deb"
+}
+
+find_appimage() {
+    first_existing "$PROJECT_ROOT/dist/linux/Pistisai-Linux-$1-x86_64.AppImage"
+}
+
+find_setup() {
+    local v="$1" d="$PROJECT_ROOT/dist/windows"
+    first_existing "$d/Pistisai-Windows-$v-x64-Setup.exe" "$d/Pistisai-Windows-$v-Setup.exe"
+}
+
+find_portable() {
+    local v="$1" d="$PROJECT_ROOT/dist/windows"
+    first_existing "$d/Pistisai-Windows-$v-x64-portable.zip" "$d/pistisai-$v-portable.zip"
+}
+
 verify_packages() {
     local version="$1"
     local missing_packages=()
 
     print_status "Verifying Phase 3 build packages for version $version..."
 
-    # Check Windows packages
-    if [[ ! -f "$PROJECT_ROOT/dist/windows/pistisai-$version-portable.zip" ]]; then
-        missing_packages+=("Windows portable ZIP")
-    fi
-
-    if [[ ! -f "$PROJECT_ROOT/dist/windows/Pistisai-Windows-$version-Setup.exe" ]]; then
-        missing_packages+=("Windows installer")
-    fi
-
-    # Check Linux packages
-    if [[ ! -f "$PROJECT_ROOT/dist/linux/pistisai-$version-amd64.deb" ]]; then
-        missing_packages+=("Linux .deb package")
-    fi
-
-    if [[ ! -f "$PROJECT_ROOT/dist/linux/Pistisai-Linux-$version-x86_64.AppImage" ]]; then
-        missing_packages+=("Linux AppImage")
-    fi
+    [[ -n "$(find_portable "$version")" ]] || missing_packages+=("Windows portable ZIP")
+    [[ -n "$(find_setup "$version")" ]] || missing_packages+=("Windows installer")
+    [[ -n "$(find_deb "$version")" ]] || missing_packages+=("Linux .deb package")
+    [[ -n "$(find_appimage "$version")" ]] || missing_packages+=("Linux AppImage")
 
     if [[ ${#missing_packages[@]} -gt 0 ]]; then
         print_error "Missing packages from Phase 3 builds:"
@@ -326,62 +344,51 @@ create_release() {
         git push origin "$tag"
     fi
 
-    # Tier B release gate: the release may not be tagged (or, equivalently,
-    # the GitHub release may not be published) until the four Tier B
-    # workflows are green on the tag's commit — including the Q95 full
-    # Flutter suite (#1639). We just pushed the tag, so the runs exist (or
-    # will exist shortly); the verifier polls for them.
-    # Skip only with --skip-tier-b (the operator's explicit acknowledgement
-    # that they are cutting a release without the full Tier B signal —
-    # never the default).
-    if [[ "${SKIP_TIER_B:-false}" != "true" ]]; then
-        local tag_commit
-        tag_commit=$(resolve_tag_commit "$tag")
-        [[ -n "$tag_commit" ]] || { print_error "Could not resolve a commit for $tag"; exit 1; }
-        verify_tier_b "$tag_commit"
-    else
-        print_warning "--skip-tier-b set; NOT verifying Tier B release gate on $tag"
-    fi
+    # Collect release assets from Phase 3 builds (current and legacy names).
+    # A .sha256 sidecar is attached only when it exists on disk.
+    local assets=() pkg
+    for pkg in "$(find_portable "$version")" "$(find_setup "$version")" \
+               "$(find_deb "$version")" "$(find_appimage "$version")"; do
+        [[ -n "$pkg" ]] || continue
+        assets+=("$pkg")
+        if [[ -f "${pkg}.sha256" ]]; then
+            assets+=("${pkg}.sha256")
+        fi
+    done
 
-    # Collect all release assets from Phase 3 builds
-    local assets=()
-
-    # Windows packages
-    if [[ -f "$PROJECT_ROOT/dist/windows/pistisai-$version-portable.zip" ]]; then
-        assets+=("$PROJECT_ROOT/dist/windows/pistisai-$version-portable.zip")
-        assets+=("$PROJECT_ROOT/dist/windows/pistisai-$version-portable.zip.sha256")
-    fi
-
-    if [[ -f "$PROJECT_ROOT/dist/windows/Pistisai-Windows-$version-Setup.exe" ]]; then
-        assets+=("$PROJECT_ROOT/dist/windows/Pistisai-Windows-$version-Setup.exe")
-        assets+=("$PROJECT_ROOT/dist/windows/Pistisai-Windows-$version-Setup.exe.sha256")
-    fi
-
-    # Linux packages
-    if [[ -f "$PROJECT_ROOT/dist/linux/pistisai_${version}_amd64.deb" ]]; then
-        assets+=("$PROJECT_ROOT/dist/linux/pistisai_${version}_amd64.deb")
-        assets+=("$PROJECT_ROOT/dist/linux/pistisai_${version}_amd64.deb.sha256")
-    fi
-
-    if [[ -f "$PROJECT_ROOT/dist/linux/Pistisai-Linux-$version-x86_64.AppImage" ]]; then
-        assets+=("$PROJECT_ROOT/dist/linux/Pistisai-Linux-$version-x86_64.AppImage")
-        assets+=("$PROJECT_ROOT/dist/linux/Pistisai-Linux-$version-x86_64.AppImage.sha256")
-    fi
-
-    # Create release with multi-platform assets
-    print_status "Creating GitHub release with multi-platform assets..."
+    # Upload as a DRAFT first: clean-install.yml downloads the draft's
+    # assets, and nothing is published until Tier B + clean-install are green.
+    print_status "Creating draft GitHub release with multi-platform assets..."
     gh release create "$tag" \
+        --draft \
         --repo "$REPO_OWNER/$REPO_NAME" \
         --title "Pistisai v$version" \
         --notes-file "$notes_file" \
         "${assets[@]}"
 
-    print_success "GitHub release created successfully!"
-    print_success "Release URL: https://github.com/$REPO_OWNER/$REPO_NAME/releases/tag/$tag"
-    print_status "Uploaded ${#assets[@]} assets to the release"
-
-    # Clean up
+    print_status "Uploaded ${#assets[@]} assets to draft release $tag"
     rm -f "$notes_file"
+
+    if [[ "${SKIP_TIER_B:-false}" == "true" ]]; then
+        print_warning "--skip-tier-b set: release $tag stays an unpublished DRAFT."
+        print_warning "It is never published without Tier B + clean-install green;"
+        print_warning "publish it manually once the gates are verified."
+        return 0
+    fi
+
+    local tag_commit
+    tag_commit=$(resolve_tag_commit "$tag")
+    [[ -n "$tag_commit" ]] || { print_error "Could not resolve a commit for $tag"; exit 1; }
+
+    if ! "$SCRIPT_DIR/wait_for_clean_install_gate.sh" "$tag_commit"; then
+        print_error "Clean-install gate is NOT green on $tag_commit; release stays a draft."
+        exit 1
+    fi
+    verify_tier_b "$tag_commit"
+
+    gh release edit "$tag" --repo "$REPO_OWNER/$REPO_NAME" --draft=false --latest
+    print_success "GitHub release published successfully!"
+    print_success "Release URL: https://github.com/$REPO_OWNER/$REPO_NAME/releases/tag/$tag"
 }
 
 # Parse command line arguments
