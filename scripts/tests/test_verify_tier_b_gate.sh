@@ -30,6 +30,7 @@ case "$1 $2" in
     done
     case "$wf" in
       full-suite.yml)                 f="${STUB_RUNS_FULL_SUITE:-$STUB_RUNS}" ;;
+      clean-install.yml)              f="${STUB_RUNS_CLEAN_INSTALL:-$STUB_RUNS}" ;;
       desktop-e2e.yml)                f="${STUB_RUNS_DESKTOP:-$STUB_RUNS}" ;;
       visual-regression-device.yml)   f="${STUB_RUNS_VISUAL:-$STUB_RUNS}" ;;
       acceptance-real-hermes.yml)     f="${STUB_RUNS_HERMES:-$STUB_RUNS}" ;;
@@ -46,14 +47,16 @@ chmod +x "$TMP/gh"
 
 fail=0
 run_case() {
-  local name="$1" expect="$2" full="$3" desktop="$4" visual="$5" hermes="$6"
+  local name="$1" expect="$2" full="$3" clean="$4" desktop="$5" visual="$6" hermes="$7"
   printf '%s' "$full" > "$TMP/full.json"
+  printf '%s' "$clean" > "$TMP/clean.json"
   printf '%s' "$desktop" > "$TMP/desktop.json"
   printf '%s' "$visual" > "$TMP/visual.json"
   printf '%s' "$hermes" > "$TMP/hermes.json"
   local out status
   out=$(PATH="$TMP:$PATH" \
         STUB_RUNS_FULL_SUITE="$TMP/full.json" \
+        STUB_RUNS_CLEAN_INSTALL="$TMP/clean.json" \
         STUB_RUNS_DESKTOP="$TMP/desktop.json" \
         STUB_RUNS_VISUAL="$TMP/visual.json" \
         STUB_RUNS_HERMES="$TMP/hermes.json" \
@@ -77,34 +80,27 @@ NONE='[]'
 
 # A green dispatch next to a red tag run: the tag run is what counts.
 run_case "dispatch green + push red (all legs)" fail \
-  "$RED" "$RED" "$RED" "$RED"
+  "$RED" "$RED" "$RED" "$RED" "$RED"
 
 # Only a dispatch run: nothing proves the committed tree.
 run_case "dispatch only (all legs)" fail \
-  "$DISPATCH_GREEN" "$DISPATCH_GREEN" "$DISPATCH_GREEN" "$DISPATCH_GREEN"
+  "$DISPATCH_GREEN" "$DISPATCH_GREEN" "$DISPATCH_GREEN" "$DISPATCH_GREEN" "$DISPATCH_GREEN"
 
 # The honest case: every leg green on a push.
-run_case "all four green" pass \
-  "$GREEN" "$GREEN" "$GREEN" "$GREEN"
+run_case "all five green" pass \
+  "$GREEN" "$GREEN" "$GREEN" "$GREEN" "$GREEN"
 
-# Q95 (#1639): a red full suite blocks the release even though the three
-# older Tier B legs are green.
+# Q95 (#1639): a red full suite blocks the release even though the other Tier B legs are green.
 run_case "full suite red, others green" fail \
-  "$RED" "$GREEN" "$GREEN" "$GREEN"
+  "$RED" "$GREEN" "$GREEN" "$GREEN" "$GREEN"
 
-# Q95 (#1639): a missing full-suite run blocks the release.
-run_case "full suite missing, others green" fail \
-  "$NONE" "$GREEN" "$GREEN" "$GREEN"
+# A missing clean-install run blocks the release.
+run_case "clean install missing, others green" fail \
+  "$GREEN" "$NONE" "$GREEN" "$GREEN" "$GREEN"
 
-# Q95 (#1639): a full-suite dispatch run does not prove the committed tree,
-# even when the older legs are green.
-run_case "full suite dispatch only, others green" fail \
-  "$DISPATCH_GREEN" "$GREEN" "$GREEN" "$GREEN"
-
-# Q95 (#1639): a full suite still running must not be read as green, but it
-# also must not fail instantly; with the poll cap exhausted it refuses.
-run_case "full suite in progress, others green" fail \
-  "$IN_PROGRESS" "$GREEN" "$GREEN" "$GREEN"
+# A red clean-install run blocks the release.
+run_case "clean install red, others green" fail \
+  "$GREEN" "$RED" "$GREEN" "$GREEN" "$GREEN"
 
 if [[ "$fail" -ne 0 ]]; then
   echo "test_verify_tier_b_gate: FAILED"

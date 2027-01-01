@@ -34,6 +34,7 @@ set -euo pipefail
 # gate (#1639): one job that runs every Flutter test under test/.
 TIER_B_WORKFLOWS=(
     "full-suite.yml|Full Flutter suite (Q95 gate)"
+    "clean-install.yml|Clean Install (Q95 item 3)"
     "desktop-e2e.yml|Desktop E2E (J6)"
     "visual-regression-device.yml|Visual Regression (device, Tier B)"
     "acceptance-real-hermes.yml|Acceptance (real Hermes)"
