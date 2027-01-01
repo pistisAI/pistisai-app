@@ -353,7 +353,7 @@ jobs:
           retention-days: 7
 
   create_release:
-    timeout-minutes: 15
+    timeout-minutes: 75
     needs: [analyze, build_linux, build_windows, build_macos]
     # Only a version tag publishes a release; a manual dispatch on main
     # builds the artifacts and stops there.
@@ -367,6 +367,9 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    outputs:
+      tag: ${{ steps.release_tag.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
@@ -377,8 +380,10 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
 
       - name: Compute version
+        id: version
         run: |
           echo "VERSION=${{ needs.analyze.outputs.version }}" >> $GITHUB_ENV
+          echo "version=${{ needs.analyze.outputs.version }}" >> "$GITHUB_OUTPUT"
 
       - name: Organize artifacts for release
         run: |
@@ -477,18 +482,49 @@ jobs:
           bodyFile: release-notes.md
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # The release stays a draft until the clean-install leg on this commit is
+  # green. A red, cancelled, or missing leg leaves the draft unpublished and
+  # fails the job, so a release cannot publish while Q95 item 3 is unverified
+  # (#1638). The leg itself is clean-install.yml on the same tag push.
+  clean_install_gate:
+    name: "Gate: clean install green before publish"
+    needs: create_release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
+      - name: Wait for the clean-install leg
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/release/wait_for_clean_install_gate.sh "$GITHUB_SHA" 3600
+
+  publish_release:
+    name: "Publish the draft release"
+    needs: [create_release, clean_install_gate]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
+          RELEASE_TAG: ${{ needs.create_release.outputs.tag }}
         run: gh release edit "$RELEASE_TAG" --repo "${{ github.repository }}" --draft=false --latest
 
       - name: Verify GitHub release assets published
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          RELEASE_TAG: ${{ steps.release_tag.outputs.tag }}
-          VERSION: ${{ env.VERSION }}
+          RELEASE_TAG: ${{ needs.create_release.outputs.tag }}
+          VERSION: ${{ needs.create_release.outputs.version }}
           RETRY_ATTEMPTS: 12
           RETRY_DELAY_SECONDS: 10
         run: python3 scripts/release/verify_github_release_assets.py

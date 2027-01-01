@@ -516,6 +516,10 @@ jobs:
         working-directory: .
         run: bash scripts/tests/test_verify_tier_b_gate.sh
 
+      - name: "Release publish gate waits for a green clean-install leg (#1638)"
+        working-directory: .
+        run: bash scripts/tests/test_clean_install_publish_gate.sh
+
       - name: "🔒 npm run test:ci:security"
         run: npm run test:ci:security
 
