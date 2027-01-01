@@ -95,10 +95,16 @@ require_tool() {
 }
 require_tool xdotool
 require_tool import
+require_tool tesseract
 require_tool dbus-run-session
 require_tool gnome-keyring-daemon
 require_tool Xvfb
 require_tool python3
+
+# Force the X11 path: the GTK app must render on Xvfb, never on a Wayland
+# socket that may leak in from the runner session.
+unset WAYLAND_DISPLAY
+export GDK_BACKEND=x11
 
 # ---- Xvfb -------------------------------------------------------------------
 
@@ -230,7 +236,7 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "$table"
     echo "$verdict_line"
     echo '```'
-    echo "- **Screenshots:** \`j1-witness-screens\` artifact (\`step01..step09.png\`)"
+    echo "- **Screenshots:** \`j1-witness-screens\` artifact (\`step01..step11.png\`)"
     echo "- **AppImage:** \`$appimage\` (built in this job from \`origin/${GITHUB_SHA:-HEAD}\`)"
     echo "- **Display:** Xvfb :$display_num 1280x800x24, dbus + throwaway gnome-keyring"
     echo "- **Wizard seed:** PISTISAI_LOCAL_BRAIN_KEY (random, not printed)"

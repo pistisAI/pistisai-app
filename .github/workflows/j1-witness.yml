@@ -12,9 +12,12 @@ name: "J1 WITNESS (headless wizard)"
 # (2026-12-15), where the recipe was proven end-to-end and surfaced a
 # real regression where the "Install Hermes" button does not respond to
 # a click at (136,254). The witness does not skip the broken step: it
-# records the click, captures step04_install.png, and reports FAIL on
+# records the click, captures step04_install-hermes.png, and reports FAIL on
 # that row so the regression is visible in CI and not just on a developer's
 # box. Honest observation is the point of this workflow (#1332).
+#
+# The driver waits for each wizard screen (tesseract OCR of the "Step N of M"
+# header) and captures step01..step11.png BEFORE clicking to advance.
 #
 # The companion `witness-gate` job is the always-reporting check whose
 # name branch protection can require. It runs on every PR; on a PR that
@@ -154,7 +157,8 @@ jobs:
             gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
             gstreamer1.0-libav libfuse2 dpkg-dev \
             xvfb xdotool imagemagick x11-utils \
-            dbus gnome-keyring python3-pil
+            dbus gnome-keyring python3-pil \
+            tesseract-ocr libegl1 libgl1 libgles2 python3-venv curl git
 
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2  # v2
         with:
