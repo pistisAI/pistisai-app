@@ -310,6 +310,113 @@ class DesktopBridgeTest(unittest.TestCase):
         self.assertEqual(out["error"], "bridge_unavailable")
         self.assertEqual(self.server.requests, [])
 
+    # -- diagnostics ----------------------------------------------------------
+
+    def _bridge_path(self):
+        return Path(self.home.name) / "pistisai" / "desktop-bridge.json"
+
+    def test_diagnostic_missing_file_says_open_the_app(self):
+        config, reason = self.mod._bridge_diagnostic()
+        self.assertIsNone(config)
+        self.assertIn("Open the Pistisai desktop app", reason)
+        self.assertIn("desktop-bridge.json", reason)
+
+    def test_diagnostic_invalid_json(self):
+        path = self._write_bridge()
+        path.write_text("{not json " + TOKEN)
+        config, reason = self.mod._bridge_diagnostic()
+        self.assertIsNone(config)
+        self.assertIn("not valid JSON", reason)
+        self.assertNotIn(TOKEN, reason)
+
+    def test_diagnostic_unreadable_file(self):
+        path = self._write_bridge()
+        path.unlink()
+        path.mkdir()
+        config, reason = self.mod._bridge_diagnostic()
+        self.assertIsNone(config)
+        self.assertIn("could not be read", reason)
+
+    def test_diagnostic_non_loopback_and_invalid_urls(self):
+        for url in ("http://192.0.2.1:1337", "https://127.0.0.1:1337",
+                    "http://127.0.0.1", "http://127.0.0.1:1337/x", "nonsense", 5):
+            self._write_bridge(url=url)
+            config, reason = self.mod._bridge_diagnostic()
+            self.assertIsNone(config, msg=str(url))
+            self.assertIn("url/port", reason, msg=str(url))
+            self.assertNotIn(TOKEN, reason)
+
+    def test_diagnostic_missing_or_bad_token(self):
+        for token in (None, "short", " " + TOKEN, 123):
+            path = self._write_bridge(token=token)
+            config, reason = self.mod._bridge_diagnostic()
+            self.assertIsNone(config, msg=repr(token))
+            self.assertIn("token", reason, msg=repr(token))
+            if isinstance(token, str):
+                self.assertNotIn(token.strip() or "\0", reason)
+        data = json.loads(path.read_text())
+        del data["token"]
+        path.write_text(json.dumps(data))
+        self.assertIn("token", self.mod._bridge_diagnostic()[1])
+
+    def test_diagnostic_valid_config_and_unchanged_wrappers(self):
+        self._write_bridge()
+        config, reason = self.mod._bridge_diagnostic()
+        self.assertIsNone(reason)
+        self.assertEqual(config, (f"http://127.0.0.1:{self.port}", TOKEN))
+        self.assertEqual(self.mod._bridge_config(), config)
+        self.assertIs(self.mod._bridge_available(), True)
+
+    def test_unavailable_is_logged_once_per_reason_and_cleared_when_ok(self):
+        with self.assertLogs(self.mod._log, level="WARNING") as cm:
+            for _ in range(3):
+                self.assertFalse(self.mod._bridge_available())
+        self.assertEqual(len(cm.records), 1)
+        self.assertIn("Open the Pistisai desktop app", cm.output[0])
+        # A different reason logs again.
+        self._write_bridge().write_text("oops")
+        with self.assertLogs(self.mod._log, level="WARNING") as cm:
+            self.assertFalse(self.mod._bridge_available())
+            self.assertFalse(self.mod._bridge_available())
+        self.assertEqual(len(cm.records), 1)
+        self.assertIn("not valid JSON", cm.output[0])
+        # Available again: state clears, and the same reason logs anew.
+        self._write_bridge()
+        self.assertTrue(self.mod._bridge_available())
+        self.assertIsNone(self.mod._bridge_logged_reason)
+        self._bridge_path().unlink()
+        with self.assertLogs(self.mod._log, level="WARNING") as cm:
+            self.assertFalse(self.mod._bridge_available())
+        self.assertEqual(len(cm.records), 1)
+
+    def test_logs_and_diagnostics_never_contain_the_token(self):
+        cases = (
+            {"url": "http://192.0.2.1:1337"},
+            {"url": "ftp://127.0.0.1:1"},
+            {"version": 9},
+            {"version": 2, "clients": [{"name": "hermes", "token": "x" * 40}]},
+        )
+        for overrides in cases:
+            self._write_bridge(**overrides)
+            with self.assertLogs(self.mod._log, level="WARNING") as cm:
+                self.mod._bridge_logged_reason = None
+                self.assertFalse(self.mod._bridge_available())
+            self.assertNotIn(TOKEN, "\n".join(cm.output))
+            self.assertNotIn(TOKEN, self.mod._bridge_diagnostic()[1])
+            out = self.mod._tool_desktop_act({"kind": "click"})
+            self.assertNotIn(TOKEN, out)
+
+    def test_tool_call_returns_the_actionable_diagnostic(self):
+        out = json.loads(self.mod._tool_desktop_capabilities({}))
+        self.assertEqual(out["error"], "bridge_unavailable")
+        self.assertIn("Open the Pistisai desktop app", out["message"])
+        self._write_bridge(url="http://192.0.2.1:1337")
+        out = json.loads(self.mod._tool_desktop_read({"kind": "windows"}))
+        self.assertEqual(out["error"], "bridge_unavailable")
+        self.assertIn("url/port", out["message"])
+        self.assertNotIn(TOKEN, json.dumps(out))
+        self.assertEqual(self.server.requests, [])
+
 
 if __name__ == "__main__":
     unittest.main()
