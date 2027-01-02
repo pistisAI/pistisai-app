@@ -174,7 +174,11 @@ class FakeWizard:
             w += [("Install", B(140, 250, 60, 20)), ("Hermes", B(205, 250, 60, 20))]
         if self.step == 8:
             if self.scrolled and not self.applied:
-                w += [("Apply", B(600, 600, 50, 20))]
+                w += [
+                    ("Apply", B(560, 600, 50, 20)),
+                    ("these", B(615, 600, 45, 20)),
+                    ("settings", B(665, 600, 60, 20)),
+                ]
             if self.applied:
                 w += [("Applied", B(600, 600, 60, 20))]
         w += [("Next", B(930, 755, 50, 28))]
@@ -330,7 +334,7 @@ class WizardLoopTest(unittest.TestCase):
         s8 = [e for e in wiz.events if (e[0] == "scroll" and e[1] == 8) or
               (e[0] == "click" and e[3] == 8)]
         self.assertEqual(s8[0][0], "scroll")
-        self.assertEqual((s8[-2][1], s8[-2][2]), (625, 610))
+        self.assertEqual((s8[-2][1], s8[-2][2]), (642, 610))
         self.assertTrue(wiz.applied)
 
     def test_click_failure_does_not_abort_remaining_steps(self):
