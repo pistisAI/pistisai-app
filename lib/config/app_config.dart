@@ -266,7 +266,7 @@ class AppConfig {
   /// Returns runtime URL (env var or default)
   static String getGatewayUrlSync() => gatewayUrl;
 
-  // Cloud Relay Configuration (via OpenClaw)
+  // Cloud Relay Configuration
   static String get cloudGatewayUrl => '$apiBaseUrl/v1';
 
   // Admin Interface Configuration

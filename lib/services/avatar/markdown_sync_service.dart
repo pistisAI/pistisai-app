@@ -6,7 +6,7 @@ import 'package:pistisai/models/avatar/personality_models.dart';
 /// Service for synchronizing avatar data to markdown files.
 ///
 /// Provides portable backup of personality, memory, and context data
-/// that can be shared with OpenClaw Gateway and used as a fallback
+/// that can be shared with external tools and used as a fallback
 /// when Drift database is unavailable.
 class MarkdownSyncService {
   final LocalBrain _database;
