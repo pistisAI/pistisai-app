@@ -596,7 +596,8 @@ def prepare_access_profile(ctx: Ctx, step: Step, out: Path) -> Tuple[Ocr, Option
         return ocr, None
     apply_box: Optional[Box] = None
     for _ in range(12):
-        apply_box = _button(ocr, r"\bApply\b", min_y=120, max_y=740)
+        # Never match prose "before you apply." in the top subtitle (y ~ 115).
+        apply_box = _button(ocr, r"Apply\s+these\s+settings", min_y=200, max_y=740)
         if apply_box is not None:
             break
         accent = find_accent_buttons(out, min_y=200, max_y=740)
