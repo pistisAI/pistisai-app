@@ -567,6 +567,99 @@ En utilisant {{product_name}}, vous acceptez les présentes conditions.
       );
       expect(en, contains('lang="en"'));
     });
+
+    // #1676: an unlocked pistisai brand (default en, no legal bodies) must
+    // render a full French page when the runtime locale is French, not an
+    // English shell with a French notice inside it. The body stays the
+    // upstream English prose — legal text is owner-owned pending review.
+    test('unlocked en brand with runtime fr renders a full French privacy page', () {
+      final rendered = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: pistisai,
+        runtimeLocale: 'fr',
+      );
+      expect(rendered, contains('lang="fr"'));
+      expect(rendered, contains('<title>Politique de confidentialité — Pistisai</title>'));
+      expect(rendered, contains('<h1>Politique de confidentialité</h1>'));
+      expect(rendered, contains('Dernière mise à jour : 4 décembre 2026'));
+      expect(rendered, contains('Conditions d\'utilisation'));
+      expect(rendered, contains('Retour à pistisai.app'));
+      expect(rendered, contains('L\'IA qui respecte votre vie privée.'));
+      // The English body fallback is still spliced in (#1604): the prose is
+      // owner-owned, but it is not the English shell around it.
+      expect(rendered, contains('Local-first summary'));
+      expect(rendered, isNot(contains('<h1>Privacy Policy</h1>')));
+    });
+
+    test('unlocked en brand with runtime fr renders a full French terms page', () {
+      final rendered = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.terms,
+        brand: pistisai,
+        runtimeLocale: 'fr',
+      );
+      expect(rendered, contains('lang="fr"'));
+      expect(rendered, contains('<title>Conditions d\'utilisation — Pistisai</title>'));
+      expect(rendered, contains('<h1>Conditions d\'utilisation</h1>'));
+      expect(rendered, contains('Dernière mise à jour : 4 septembre 2026'));
+      // The English body fallback is still present, as in the privacy page.
+      expect(rendered, contains('Acceptance of Terms'));
+      expect(rendered, isNot(contains('<h1>Terms of Service</h1>')));
+    });
+
+    test('unlocked en brand with runtime en equals the default English page', () {
+      final runtimeEn = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: pistisai,
+        runtimeLocale: 'en',
+      );
+      final defaultEn = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: pistisai,
+      );
+      expect(runtimeEn, defaultEn);
+    });
+
+    test('default pistisai legal pages match the checked-in web files', () {
+      // Guards the generated web artifacts: a chrome or body change must be
+      // baked in, not left stale in web/.
+      expect(
+        renderLegalPage(
+          Directory.current.path,
+          kind: LegalPageKind.privacy,
+          brand: pistisai,
+        ),
+        File('web/privacy.html').readAsStringSync(),
+      );
+      expect(
+        renderLegalPage(
+          Directory.current.path,
+          kind: LegalPageKind.terms,
+          brand: pistisai,
+        ),
+        File('web/terms.html').readAsStringSync(),
+      );
+    });
+
+    test('locked fr brand ignores runtime en and keeps its French page', () {
+      final runtimeEn = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: example,
+        runtimeLocale: 'en',
+      );
+      final defaultFr = renderLegalPage(
+        Directory.current.path,
+        kind: LegalPageKind.privacy,
+        brand: example,
+      );
+      expect(runtimeEn, defaultFr);
+      expect(runtimeEn, contains('lang="fr"'));
+      expect(runtimeEn, contains('<title>Politique de confidentialité — Example</title>'));
+    });
   });
 
   group('checkLegalBodyWarnings', () {

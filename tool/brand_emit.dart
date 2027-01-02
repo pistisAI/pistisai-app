@@ -45,6 +45,37 @@ void writeBrand(String root, BrandConfig brand) {
     (_) => renderLegalPage(root, kind: LegalPageKind.terms, brand: brand),
     repoRoot: root,
   );
+  // Runtime French variant for unlocked brands whose default is not
+  // French. The canonical page stays the brand default; the variant is
+  // served when the request's Accept-Language is French (#1676). A locked
+  // brand has one pinned page and needs no variant. The reverse direction
+  // (French-default brand, English runtime) keeps the brand default.
+  if (!brand.lockLocale &&
+      !brand.defaultLocale.toLowerCase().startsWith('fr')) {
+    _write(
+      '$root/web/privacy_fr.html',
+      renderLegalPage(
+        root,
+        kind: LegalPageKind.privacy,
+        brand: brand,
+        runtimeLocale: 'fr',
+      ),
+    );
+    _write(
+      '$root/web/terms_fr.html',
+      renderLegalPage(
+        root,
+        kind: LegalPageKind.terms,
+        brand: brand,
+        runtimeLocale: 'fr',
+      ),
+    );
+  } else {
+    // Remove stale runtime variants (e.g. committed upstream pages) so a
+    // locked or French-default brand never ships another brand's HTML (#1676).
+    _deleteIfExists('$root/web/privacy_fr.html');
+    _deleteIfExists('$root/web/terms_fr.html');
+  }
   _patch(
     '$root/web/install.sh',
     (_) =>
@@ -317,23 +348,106 @@ extension on LegalPageKind {
 /// when supplied (rendered from Markdown), or from the upstream English
 /// fallback file `tool/brand/templates/<kind>_en.html` so the upstream
 /// Pistisai build is unchanged.
+///
+/// [runtimeLocale] is the locale the page is rendered for at runtime. On an
+/// unlocked brand it wins over [BrandConfig.defaultLocale]; a locked brand
+/// keeps its pinned locale. The shell chrome (title, heading, meta line,
+/// footer) follows the same locale, so a runtime French render is a French
+/// page, not an English shell with a French notice inside it.
 String renderLegalPage(
   String root, {
   required LegalPageKind kind,
   required BrandConfig brand,
+  String? runtimeLocale,
 }) {
+  final effectiveLocale = _effectiveLegalLocale(brand, runtimeLocale);
   final shell = File('$root/${kind.shellFile}').readAsStringSync();
-  final bodyHtml = _renderLegalBody(root, kind: kind, brand: brand);
-  final htmlLang = brand.defaultLocale.isEmpty ? 'en' : brand.defaultLocale;
-  return renderTemplate(shell, brand)
+  final bodyHtml = _renderLegalBody(
+    root,
+    kind: kind,
+    brand: brand,
+    locale: effectiveLocale,
+  );
+  final htmlLang = effectiveLocale.isEmpty ? 'en' : effectiveLocale;
+  final chrome = _legalChromeFor(brand, kind, effectiveLocale);
+  var html = renderTemplate(shell, brand);
+  for (final entry in chrome.entries) {
+    html = html.replaceAll('{{${entry.key}}}', entry.value);
+  }
+  return html
       .replaceAll('{{${kind.bodyToken}}}', bodyHtml)
       .replaceFirst('{{html_lang}}', htmlLang);
+}
+
+/// The locale a legal page is rendered for. A locked brand pins its locale;
+/// an unlocked brand honours the runtime locale when one is supplied.
+String _effectiveLegalLocale(BrandConfig brand, String? runtimeLocale) {
+  if (brand.lockLocale) return brand.defaultLocale;
+  final requested = runtimeLocale?.trim();
+  if (requested != null && requested.isNotEmpty) return requested;
+  return brand.defaultLocale;
+}
+
+String _languageTag(String locale) =>
+    locale.trim().split(RegExp(r'[_-]')).first.toLowerCase();
+
+/// Locale chrome for the page shell: title, heading, meta line and footer.
+///
+/// The English strings reproduce the previous hard-coded shell exactly, so
+/// the default bake is unchanged. French chrome is the translated label
+/// around the upstream English body, which stays owner-owned pending legal
+/// review (#1604).
+Map<String, String> _legalChromeFor(
+  BrandConfig brand,
+  LegalPageKind kind,
+  String locale,
+) {
+  final fr = _languageTag(locale) == 'fr';
+  if (kind == LegalPageKind.terms) {
+    return {
+      'meta_description': fr
+          ? 'Conditions d\'utilisation de ${brand.productName}.'
+          : 'Terms of Service for ${brand.productName}.',
+      'page_title': fr ? 'Conditions d\'utilisation' : 'Terms of Service',
+      'page_heading': fr ? 'Conditions d\'utilisation' : 'Terms of Service',
+      'page_meta': fr
+          ? 'Dernière mise à jour : 4 septembre 2026'
+          : 'Last updated: September 4, 2026',
+    };
+  }
+  return {
+    'meta_description': fr
+        ? 'Politique de confidentialité ${brand.productName} — ce que '
+              '${brand.productName} fait avec vos données, y compris les '
+              'informations de compte utilisées pour l\'authentification. '
+              'Conçu pour le local d\'abord.'
+        : '${brand.productName} Privacy Policy — how ${brand.productName} '
+              'handles your data, including account information used for '
+              'sign-in. Local-first by design.',
+    'page_title': fr ? 'Politique de confidentialité' : 'Privacy Policy',
+    'page_heading': fr ? 'Politique de confidentialité' : 'Privacy Policy',
+    'page_meta': fr
+        ? 'Dernière mise à jour : 4 décembre 2026 &middot; En vigueur : '
+              '4 décembre 2026'
+        : 'Last updated: 4 December 2026 &middot; Effective: 4 December 2026',
+    'footer_return': fr
+        ? '<a href="/terms">Conditions d\'utilisation</a> &middot; '
+              '<a class="home" href="${brand.websiteUrl}">&larr; Retour à '
+              '${brand.websiteDomain}</a>'
+        : '<a class="home" href="${brand.websiteUrl}">&larr; Return to '
+              '${brand.websiteDomain}</a>',
+    'footer_copyright': fr
+        ? '&copy; 2026 ${brand.productName}. L\'IA qui respecte votre '
+              'vie privée.'
+        : '&copy; 2026 ${brand.productName}. AI that respects your privacy.',
+  };
 }
 
 String _renderLegalBody(
   String root, {
   required LegalPageKind kind,
   required BrandConfig brand,
+  required String locale,
 }) {
   final markdown = switch (kind) {
     LegalPageKind.privacy => brand.privacyBody,
@@ -349,7 +463,7 @@ String _renderLegalBody(
     );
     return _trimTrailingBlankLines(rendered);
   }
-  final fallbackPath = _localizedFallbackPath(root, kind: kind, brand: brand);
+  final fallbackPath = _localizedFallbackPath(root, kind: kind, locale: locale);
   var fallback = File(fallbackPath).readAsStringSync();
   // The French templates carry a `{{english_body_fallback}}` token where
   // the upstream English prose should land. Substituting it here means the
@@ -358,33 +472,24 @@ String _renderLegalBody(
   if (fallback.contains('{{english_body_fallback}}')) {
     final enPath = '$root/${kind.fallbackFile}';
     final enBody = File(enPath).readAsStringSync();
-    fallback = fallback.replaceFirst(
-      '{{english_body_fallback}}',
-      enBody,
-    );
+    fallback = fallback.replaceFirst('{{english_body_fallback}}', enBody);
   }
   return _trimTrailingBlankLines(renderTemplate(fallback, brand));
 }
 
 /// Resolve the legal-body fallback file. Picks the locale-specific template
-/// (`privacy_fr.html` / `terms_fr.html`) when the brand's `default_locale`
-/// is French — even if the brand is unlocked and the user picks French in
-/// the runtime. The English fallback is the safe default. A French file
-/// that is missing is treated as if it were the English file: the warning
-/// in `checkLegalBodyWarnings` already names the gap, so a missing file
-/// is a hard error worth surfacing rather than silently swallowing.
+/// (`privacy_fr.html` / `terms_fr.html`) when the effective locale is French
+/// — the brand's default, or the runtime locale on an unlocked brand. The
+/// English fallback is the safe default. A missing French file falls back
+/// to English; `checkLegalBodyWarnings` names the gap so it is not silent.
 String _localizedFallbackPath(
   String root, {
   required LegalPageKind kind,
-  required BrandConfig brand,
+  required String locale,
 }) {
   final baseName = kind.fallbackFile; // privacy_en.html / terms_en.html
   final enPath = '$root/$baseName';
-  final language = brand.defaultLocale
-      .split(RegExp(r'[_-]'))
-      .first
-      .toLowerCase();
-  if (language == 'fr') {
+  if (_languageTag(locale) == 'fr') {
     final localized = '$root/${baseName.replaceFirst('_en', '_fr')}';
     if (File(localized).existsSync()) {
       return localized;
@@ -872,6 +977,13 @@ void _write(String path, String contents) {
     return;
   }
   file.writeAsStringSync(contents);
+}
+
+void _deleteIfExists(String path) {
+  final file = File(path);
+  if (file.existsSync()) {
+    file.deleteSync();
+  }
 }
 
 /// Patch [path] in place using [transform].

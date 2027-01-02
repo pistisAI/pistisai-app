@@ -1,15 +1,16 @@
 <!--
-  French chrome for the privacy policy. Baked into web/privacy.html when
-  the brand's default locale is `fr` and the brand does not supply a
-  `privacy_body`.
+  French chrome for the privacy policy. Used as the body when the effective
+  locale is French — the brand default on a locked or French-default brand,
+  or the runtime locale on an unlocked brand (#1676). The shell supplies the
+  page title, header and footer in the same locale.
 
   Only the chrome (title, top-level headings, intro paragraph, footer
-  notice) is translated here. The legal body prose is the upstream
-  English source. A French translation requires a legally reviewed
-  rewrite — that is owner-owned work and out of scope for this PR.
+  notice) is translated here. The legal body prose is the upstream English
+  source. A French translation requires a legally reviewed rewrite — that is
+  owner-owned work and out of scope for this PR.
 
-  See tool/brand_emit.dart `renderLegalPage` for how this file is
-  selected. The matching English fallback remains
+  See tool/brand_emit.dart `renderLegalPage` for how this file is selected.
+  The matching English fallback remains
   `tool/brand/templates/privacy_en.html`.
 -->
 <section class="lang-notice">
@@ -30,9 +31,3 @@
 <!-- The body below is the upstream English legal prose, rendered from
      tool/brand/templates/privacy_en.html. Owner-owned content. -->
 {{english_body_fallback}}
-
-<hr>
-<p style="color:#9aa4bf; font-size:0.9rem;">
-  <a href="/terms">Conditions d'utilisation</a> &middot;
-  <a href="{{website_url}}">&larr; Retour à {{website_domain}}</a>
-</p>

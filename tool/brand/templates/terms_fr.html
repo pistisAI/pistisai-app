@@ -1,7 +1,8 @@
 <!--
-  French chrome for the terms of service. Baked into web/terms.html when
-  the brand's default locale is `fr` and the brand does not supply a
-  `terms_body`.
+  French chrome for the terms of service. Used as the body when the
+  effective locale is French — the brand default on a locked or
+  French-default brand, or the runtime locale on an unlocked brand (#1676).
+  The shell supplies the page title, header and footer in the same locale.
 
   Only the chrome (title, headings, intro paragraph, footer notice) is
   translated here. The legal body prose is the upstream English source.
