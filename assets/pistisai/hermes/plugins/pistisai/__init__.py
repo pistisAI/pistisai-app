@@ -969,19 +969,19 @@ def _bridge_diagnostic() -> tuple[tuple[str, str] | None, str | None]:
             data = json.load(f)
     except FileNotFoundError:
         return None, ("Desktop bridge config not found (desktop-bridge.json). "
-                      "Open the Pistisai desktop app so it writes the bridge config.")
+                      "Open the desktop app so it writes the bridge config.")
     except OSError:
         return None, ("Desktop bridge config (desktop-bridge.json) could not be read. "
-                      "Check its file permissions, or reopen the Pistisai desktop app.")
+                      "Check its file permissions, or reopen the desktop app.")
     except ValueError:
         return None, ("Desktop bridge config (desktop-bridge.json) is not valid JSON. "
-                      "Reopen the Pistisai desktop app so it rewrites the file.")
+                      "Reopen the desktop app so it rewrites the file.")
     invalid_file = ("Desktop bridge config (desktop-bridge.json) has an unsupported "
-                    "format. Update or reopen the Pistisai desktop app.")
+                    "format. Update or reopen the desktop app.")
     invalid_token = ("Desktop bridge config (desktop-bridge.json) has a missing or "
-                     "invalid token. Reopen the Pistisai desktop app so it rewrites the file.")
+                     "invalid token. Reopen the desktop app so it rewrites the file.")
     invalid_url = ("Desktop bridge config (desktop-bridge.json) has an invalid or "
-                   "non-loopback url/port. Reopen the Pistisai desktop app so it "
+                   "non-loopback url/port. Reopen the desktop app so it "
                    "rewrites the file.")
     if not isinstance(data, dict) or data.get("version") not in (1, 2):
         return None, invalid_file
@@ -1051,7 +1051,7 @@ def _bridge_available() -> bool:
         return True
     if reason != _bridge_logged_reason:
         _bridge_logged_reason = reason
-        _log.warning("Pistisai desktop bridge unavailable: %s", reason)
+        _log.warning("Desktop bridge unavailable: %s", reason)
     return False
 
 

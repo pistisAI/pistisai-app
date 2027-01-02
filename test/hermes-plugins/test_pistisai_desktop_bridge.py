@@ -318,7 +318,7 @@ class DesktopBridgeTest(unittest.TestCase):
     def test_diagnostic_missing_file_says_open_the_app(self):
         config, reason = self.mod._bridge_diagnostic()
         self.assertIsNone(config)
-        self.assertIn("Open the Pistisai desktop app", reason)
+        self.assertIn("Open the desktop app", reason)
         self.assertIn("desktop-bridge.json", reason)
 
     def test_diagnostic_invalid_json(self):
@@ -372,7 +372,7 @@ class DesktopBridgeTest(unittest.TestCase):
             for _ in range(3):
                 self.assertFalse(self.mod._bridge_available())
         self.assertEqual(len(cm.records), 1)
-        self.assertIn("Open the Pistisai desktop app", cm.output[0])
+        self.assertIn("Open the desktop app", cm.output[0])
         # A different reason logs again.
         self._write_bridge().write_text("oops")
         with self.assertLogs(self.mod._log, level="WARNING") as cm:
@@ -409,7 +409,7 @@ class DesktopBridgeTest(unittest.TestCase):
     def test_tool_call_returns_the_actionable_diagnostic(self):
         out = json.loads(self.mod._tool_desktop_capabilities({}))
         self.assertEqual(out["error"], "bridge_unavailable")
-        self.assertIn("Open the Pistisai desktop app", out["message"])
+        self.assertIn("Open the desktop app", out["message"])
         self._write_bridge(url="http://192.0.2.1:1337")
         out = json.loads(self.mod._tool_desktop_read({"kind": "windows"}))
         self.assertEqual(out["error"], "bridge_unavailable")
