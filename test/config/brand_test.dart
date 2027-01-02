@@ -433,11 +433,13 @@ void main() {
 
   group('legal page rendering', () {
     test(
-        'locked French brand with no body still ships the upstream English '
-        'fallback and emits a warning', () {
+        'locked French brand with no body ships French chrome with the '
+        'upstream English prose and emits a warning', () {
       // example is the issue's reproducer: fr, lock_locale: true, no body.
-      // After the fix, the page is still English (the fallback) but the
-      // bake prints a warning so the gap is no longer silent.
+      // After #1603, the page is no longer pure English: it carries French
+      // chrome (the "translation pending" notice) at the top, the body
+      // prose is still the upstream English, and the bake still warns so
+      // the gap is not silent. (#1603 acceptance #3 mechanism.)
       expect(example.lockLocale, isTrue);
       expect(example.defaultLocale, 'fr');
       expect(example.privacyBody, isEmpty);
@@ -450,7 +452,10 @@ void main() {
         brand: example,
       );
       expect(rendered, contains('lang="fr"'));
-      // Fallback English body is still present.
+      // French chrome is rendered.
+      expect(rendered, contains('Cette page est en cours de traduction'));
+      // Upstream English prose is still present (legal text is
+      // owner-owned; translation is a follow-up).
       expect(rendered, contains('Privacy Policy'));
       expect(rendered, contains('Local-first summary'));
     });

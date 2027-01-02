@@ -45,6 +45,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceAccentColor => 'Accent Color';
 
   @override
+  String get appearanceLanguage => 'Language';
+
+  @override
+  String get appearanceLanguageSystem => 'Follow device';
+
+  @override
+  String get appearanceLanguageEnglish => 'English';
+
+  @override
+  String get appearanceLanguageFrench => 'Français';
+
+  @override
   String get commonBackToSettings => 'Back to Settings';
 
   @override

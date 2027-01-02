@@ -38,6 +38,7 @@ import 'package:pistisai/services/auto_update_service.dart';
 import 'package:pistisai/services/log_buffer_service.dart';
 import 'package:pistisai/services/logging/logging_manager.dart';
 import 'package:pistisai/services/theme_provider.dart';
+import 'package:pistisai/services/locale_provider.dart';
 import 'package:pistisai/services/platform_detection_service.dart';
 import 'package:camera_desktop/camera_desktop.dart'
     if (dart.library.html) 'camera_web_noop.dart';
@@ -450,6 +451,7 @@ class _PistisaiAppState extends State<PistisaiApp> {
       _addProviderIfAvailable<AppInitializationService>(
           providersList, 'AppInitializationService');
       _addProviderIfAvailable<ThemeProvider>(providersList, 'ThemeProvider');
+      _addProviderIfAvailable<LocaleProvider>(providersList, 'LocaleProvider');
       _addValueProviderIfAvailable<ProviderDiscoveryService>(
           providersList, 'ProviderDiscoveryService');
       _addValueProviderIfAvailable<ProviderConfigurationManager>(
@@ -755,6 +757,13 @@ class _AppRouterHostState extends State<_AppRouterHost> {
       // ThemeProvider may not be registered yet; handled by fallback below
     }
 
+    LocaleProvider? localeProvider;
+    try {
+      localeProvider = context.watch<LocaleProvider>();
+    } catch (_) {
+      // LocaleProvider may not be registered yet; handled by fallback below
+    }
+
     final brandLocale = Brand.current.materialLocale;
     Widget routerBuilder(BuildContext context, Widget? child) {
       if (child == null) {
@@ -779,15 +788,16 @@ class _AppRouterHostState extends State<_AppRouterHost> {
       );
     }
 
-    // Unlocked brands do not set locale or supportedLocales. That is the
-    // MaterialApp this app used before branding, so device resolution is
-    // unchanged (English). Only the app-string delegate is added so screens
-    // can read AppLocalizations. A locked brand sets its locale and includes
-    // French and English so Material localizations can load.
+    // Unlocked brands honour the user's `LocaleProvider` choice when one is
+    // set; otherwise the platform picks the locale, which is what the app
+    // did before the brand layer existed. A locked brand still pins its own
+    // locale and includes French and English so Material widgets can load.
     final MaterialApp app = brandLocale == null
         ? MaterialApp.router(
             title: AppConfig.appName,
-            localizationsDelegates: const [AppLocalizations.delegate],
+            locale: localeProvider?.locale,
+            localizationsDelegates: brandLocalizationsDelegates,
+            supportedLocales: kSupportedAppLocales,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,

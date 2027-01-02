@@ -158,11 +158,35 @@ abstract class AppLocalizations {
   /// **'System'**
   String get themeSystem;
 
-  /// Label of the brand accent color row.
+  /// Label of the accent color preview tile on the appearance settings screen.
   ///
   /// In en, this message translates to:
   /// **'Accent Color'**
   String get appearanceAccentColor;
+
+  /// Label of the app language picker on the appearance settings screen. Independent of the brand lock: a brand that does not lock its locale respects this choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get appearanceLanguage;
+
+  /// Option in the language picker meaning 'use the operating system locale'.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow device'**
+  String get appearanceLanguageSystem;
+
+  /// Explicit option to choose English in the language picker.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get appearanceLanguageEnglish;
+
+  /// Explicit option to choose French in the language picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Français'**
+  String get appearanceLanguageFrench;
 
   /// No description provided for @commonBackToSettings.
   ///

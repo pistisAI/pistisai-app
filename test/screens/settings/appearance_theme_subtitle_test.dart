@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pistisai/config/theme.dart';
 import 'package:pistisai/l10n/app_localizations.dart';
 import 'package:pistisai/screens/settings/appearance_settings_screen.dart';
+import 'package:pistisai/services/locale_provider.dart';
 import 'package:pistisai/services/theme_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -16,9 +17,12 @@ void main() {
         GoRoute(
           path: '/config/appearance',
           builder: (context, state) =>
-              ChangeNotifierProvider<ThemeProvider>.value(
-            value: ThemeProvider(skipLoad: true),
-            child: const AppearanceSettingsScreen(),
+              ChangeNotifierProvider<LocaleProvider>.value(
+            value: LocaleProvider(skipLoad: true),
+            child: ChangeNotifierProvider<ThemeProvider>.value(
+              value: ThemeProvider(skipLoad: true),
+              child: const AppearanceSettingsScreen(),
+            ),
           ),
         ),
       ],

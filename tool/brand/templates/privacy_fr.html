@@ -1,0 +1,38 @@
+<!--
+  French chrome for the privacy policy. Baked into web/privacy.html when
+  the brand's default locale is `fr` and the brand does not supply a
+  `privacy_body`.
+
+  Only the chrome (title, top-level headings, intro paragraph, footer
+  notice) is translated here. The legal body prose is the upstream
+  English source. A French translation requires a legally reviewed
+  rewrite — that is owner-owned work and out of scope for this PR.
+
+  See tool/brand_emit.dart `renderLegalPage` for how this file is
+  selected. The matching English fallback remains
+  `tool/brand/templates/privacy_en.html`.
+-->
+<section class="lang-notice">
+  <p>
+    <strong>Cette page est en cours de traduction.</strong> Le titre, les
+    en-têtes et l'avis ci-dessous sont en français&nbsp;; le texte
+    juridique qui suit est l'original anglais de la politique de
+    confidentialité de {{product_name}}. Une traduction officielle sera
+    publiée ici après revue juridique. En attendant, le texte anglais
+    fait foi.
+  </p>
+  <p class="updated">
+    Dernière mise à jour&nbsp;: 4 décembre 2026 &middot; En vigueur&nbsp;:
+    4 décembre 2026
+  </p>
+</section>
+
+<!-- The body below is the upstream English legal prose, rendered from
+     tool/brand/templates/privacy_en.html. Owner-owned content. -->
+{{english_body_fallback}}
+
+<hr>
+<p style="color:#9aa4bf; font-size:0.9rem;">
+  <a href="/terms">Conditions d'utilisation</a> &middot;
+  <a href="{{website_url}}">&larr; Retour à {{website_domain}}</a>
+</p>

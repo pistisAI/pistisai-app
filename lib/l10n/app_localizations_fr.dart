@@ -45,6 +45,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appearanceAccentColor => 'Couleur d\'accent';
 
   @override
+  String get appearanceLanguage => 'Langue';
+
+  @override
+  String get appearanceLanguageSystem => 'Suivre l\'appareil';
+
+  @override
+  String get appearanceLanguageEnglish => 'English';
+
+  @override
+  String get appearanceLanguageFrench => 'Français';
+
+  @override
   String get commonBackToSettings => 'Retour aux paramètres';
 
   @override
@@ -2850,7 +2862,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get debugHermesGateway => 'Passerelle Hermes';
 
   @override
-  String get debugActive => 'Active';
+  String get debugActive => 'Actif';
 
   @override
   String get debugUnreachable => 'Injoignable';
