@@ -11,13 +11,19 @@
 # installer (*.deb / *.AppImage) and one Windows installer (*Setup.exe /
 # *portable.zip) is present.
 #
-# Exit codes: 0 ready; 1 not ready before the deadline; 2 usage error.
+# Fail fast: unless CHECK_DESKTOP_WORKFLOW=0, a completed build-desktop.yml run
+# for the tag with conclusion failure/cancelled exits 1 immediately instead of
+# waiting out the timeout. If `gh run list` itself fails, the check is ignored.
+#
+# Exit codes: 0 ready; 1 not ready before the deadline (or desktop build failed);
+# 2 usage error.
 set -euo pipefail
 
 TAG="${1:?usage: wait_for_release_assets.sh <tag> [timeout-seconds]}"
 TIMEOUT="${2:-3300}"
 POLL_SECONDS="${POLL_SECONDS:-15}"
 REPO="${GITHUB_REPOSITORY:-pistisAI/pistisai-app}"
+CHECK_DESKTOP_WORKFLOW="${CHECK_DESKTOP_WORKFLOW:-1}"
 
 if ! [[ "$TIMEOUT" =~ ^[0-9]+$ ]]; then
   echo "::error::timeout must be seconds, got '$TIMEOUT'" >&2
@@ -40,7 +46,25 @@ evaluate() {
       else "ready" end'
 }
 
+# Exits 1 when the desktop build for $TAG already failed or was cancelled.
+# Any gh/jq failure or empty result is ignored (fall back to polling).
+check_desktop_workflow() {
+  [ "$CHECK_DESKTOP_WORKFLOW" != "0" ] || return 0
+  local runs info status conclusion id url
+  runs=$(gh run list --repo "$REPO" --workflow build-desktop.yml --branch "$TAG" \
+    --limit 1 --json status,conclusion,databaseId,url 2>/dev/null) || return 0
+  info=$(printf '%s' "$runs" | jq -r '.[0] // empty | [.status, .conclusion, (.databaseId // ""), (.url // "")] | @tsv' 2>/dev/null) || return 0
+  [ -n "$info" ] || return 0
+  IFS=$'\t' read -r status conclusion id url <<<"$info"
+  if [ "$status" = "completed" ] && { [ "$conclusion" = "failure" ] || [ "$conclusion" = "cancelled" ]; }; then
+    echo "::error::build-desktop.yml run ${id} for $TAG ended with ${conclusion} (${url}); not waiting for release assets" >&2
+    exit 1
+  fi
+  return 0
+}
+
 while :; do
+  check_desktop_workflow
   if json=$(gh release view "$TAG" --repo "$REPO" --json assets 2>/dev/null); then
     reason=$(printf '%s' "$json" | evaluate 2>/dev/null || echo "could not parse release assets")
     if [ "$reason" = "ready" ]; then
