@@ -38,7 +38,7 @@ class UnifiedConnectionService extends ChangeNotifier {
       _version = isConnected ? 'Hermes Agent' : null;
       _error = isConnected ? null : 'Hermes Agent disconnected';
     } else {
-      // OpenClaw and any other stale backend degrade to an unselected runtime.
+      // Any other (stale) backend degrades to an unselected runtime.
       _connectionType = 'none';
       _version = null;
       _error = 'No backend selected';

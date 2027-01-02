@@ -513,7 +513,7 @@ class CoordinatorVotes extends Table {
 // AVATAR PERSONALITY ENGINE TABLES
 // ============================================================================
 
-/// Avatar personality state (OpenClaw-owned)
+/// Avatar personality state
 @DataClassName('AvatarPersonalityProfile')
 class AvatarPersonalityProfiles extends Table {
   TextColumn get id => text().withDefault(const Constant('default'))();
