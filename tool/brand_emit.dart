@@ -70,6 +70,11 @@ void writeBrand(String root, BrandConfig brand) {
         runtimeLocale: 'fr',
       ),
     );
+  } else {
+    // Remove stale runtime variants (e.g. committed upstream pages) so a
+    // locked or French-default brand never ships another brand's HTML (#1676).
+    _deleteIfExists('$root/web/privacy_fr.html');
+    _deleteIfExists('$root/web/terms_fr.html');
   }
   _patch(
     '$root/web/install.sh',
@@ -972,6 +977,13 @@ void _write(String path, String contents) {
     return;
   }
   file.writeAsStringSync(contents);
+}
+
+void _deleteIfExists(String path) {
+  final file = File(path);
+  if (file.existsSync()) {
+    file.deleteSync();
+  }
 }
 
 /// Patch [path] in place using [transform].
