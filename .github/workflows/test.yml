@@ -427,8 +427,15 @@ jobs:
 
       - name: "🐧 Install Linux deps"
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq \
+          # Bound apt so a dead mirror fails in minutes, not 16+ minutes.
+          APT_OPTS=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          apt_bounded() {
+            sudo timeout 180 apt-get "${APT_OPTS[@]}" "$@" \
+              || { echo "apt-get $1 failed or timed out; retrying once"; sleep 5; \
+                   sudo timeout 180 apt-get "${APT_OPTS[@]}" "$@"; }
+          }
+          apt_bounded update -qq
+          apt_bounded install -y -qq \
             clang cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libstdc++-12-dev \
             libsecret-1-dev libjsoncpp-dev \
