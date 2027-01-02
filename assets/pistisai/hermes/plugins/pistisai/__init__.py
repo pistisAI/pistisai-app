@@ -956,6 +956,74 @@ _BRIDGE_HARNESS = "hermes"
 _BRIDGE_PLUGIN_CLIENT_NAME = "hermes"
 
 
+def _bridge_diagnostic() -> tuple[tuple[str, str] | None, str | None]:
+    """(config, None) when the bridge file is usable, else (None, reason).
+
+    The reason is an actionable sentence for the person or the model. It
+    never contains the token or any other file content.
+    """
+    home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
+    path = os.path.join(home, "pistisai", _BRIDGE_FILE)
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return None, ("Desktop bridge config not found (desktop-bridge.json). "
+                      "Open the desktop app so it writes the bridge config.")
+    except OSError:
+        return None, ("Desktop bridge config (desktop-bridge.json) could not be read. "
+                      "Check its file permissions, or reopen the desktop app.")
+    except ValueError:
+        return None, ("Desktop bridge config (desktop-bridge.json) is not valid JSON. "
+                      "Reopen the desktop app so it rewrites the file.")
+    invalid_file = ("Desktop bridge config (desktop-bridge.json) has an unsupported "
+                    "format. Update or reopen the desktop app.")
+    invalid_token = ("Desktop bridge config (desktop-bridge.json) has a missing or "
+                     "invalid token. Reopen the desktop app so it rewrites the file.")
+    invalid_url = ("Desktop bridge config (desktop-bridge.json) has an invalid or "
+                   "non-loopback url/port. Reopen the desktop app so it "
+                   "rewrites the file.")
+    if not isinstance(data, dict) or data.get("version") not in (1, 2):
+        return None, invalid_file
+    url, token = data.get("url"), data.get("token")
+    if not isinstance(token, str):
+        return None, invalid_token
+    if not isinstance(url, str):
+        return None, invalid_url
+    if len(token) < _BRIDGE_MIN_TOKEN or token != token.strip() or not token.isprintable():
+        return None, invalid_token
+    # Version 2 files name clients by token. The top-level `token` must
+    # match the plugin client in `clients`, otherwise an attacker who can
+    # rewrite the file (but not add a real registration) could swap the
+    # token the plugin sends. The plugin's bearer is the one the bridge
+    # knows as `hermes`.
+    if data.get("version") == 2:
+        clients = data.get("clients")
+        if not isinstance(clients, list):
+            return None, invalid_token
+        matched = False
+        for entry in clients:
+            if not isinstance(entry, dict):
+                continue
+            if entry.get("name") == _BRIDGE_PLUGIN_CLIENT_NAME and entry.get("token") == token:
+                matched = True
+                break
+        if not matched:
+            return None, invalid_token
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname
+        port = parts.port
+    except ValueError:
+        return None, invalid_url
+    if parts.scheme != "http" or host not in _BRIDGE_LOOPBACK_HOSTS or port is None:
+        return None, invalid_url
+    if parts.path not in ("", "/") or parts.query or parts.fragment or parts.username:
+        return None, invalid_url
+    host_part = f"[{host}]" if ":" in host else host
+    return (f"http://{host_part}:{port}", token), None
+
+
 def _bridge_config():
     """(base_url, token) from the app's file, or None. Fails closed.
 
@@ -968,53 +1036,23 @@ def _bridge_config():
     `hermes` client's token there. The plugin's identity comes from that
     token, not from a request header.
     """
-    home = _env("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
-    try:
-        with open(os.path.join(home, "pistisai", _BRIDGE_FILE), encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        return None
-    if not isinstance(data, dict) or data.get("version") not in (1, 2):
-        return None
-    url, token = data.get("url"), data.get("token")
-    if not isinstance(url, str) or not isinstance(token, str):
-        return None
-    if len(token) < _BRIDGE_MIN_TOKEN or token != token.strip() or not token.isprintable():
-        return None
-    # Version 2 files name clients by token. The top-level `token` must
-    # match the plugin client in `clients`, otherwise an attacker who can
-    # rewrite the file (but not add a real registration) could swap the
-    # token the plugin sends. The plugin's bearer is the one the bridge
-    # knows as `hermes`.
-    if data.get("version") == 2:
-        clients = data.get("clients")
-        if not isinstance(clients, list):
-            return None
-        matched = False
-        for entry in clients:
-            if not isinstance(entry, dict):
-                continue
-            if entry.get("name") == _BRIDGE_PLUGIN_CLIENT_NAME and entry.get("token") == token:
-                matched = True
-                break
-        if not matched:
-            return None
-    try:
-        parts = urllib.parse.urlsplit(url)
-        host = parts.hostname
-        port = parts.port
-    except ValueError:
-        return None
-    if parts.scheme != "http" or host not in _BRIDGE_LOOPBACK_HOSTS or port is None:
-        return None
-    if parts.path not in ("", "/") or parts.query or parts.fragment or parts.username:
-        return None
-    host_part = f"[{host}]" if ":" in host else host
-    return f"http://{host_part}:{port}", token
+    return _bridge_diagnostic()[0]
+
+
+# Last reason logged for an unavailable bridge; None while it is available.
+_bridge_logged_reason: str | None = None
 
 
 def _bridge_available() -> bool:
-    return _bridge_config() is not None
+    global _bridge_logged_reason
+    config, reason = _bridge_diagnostic()
+    if config is not None:
+        _bridge_logged_reason = None
+        return True
+    if reason != _bridge_logged_reason:
+        _bridge_logged_reason = reason
+        _log.warning("Desktop bridge unavailable: %s", reason)
+    return False
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -1029,11 +1067,11 @@ def _bridge_call(method: str, route: str, body: dict | None, timeout: float) -> 
 
     The token is never part of a result, a log line or an error message.
     """
-    config = _bridge_config()
+    config, reason = _bridge_diagnostic()
     if config is None:
         return {"ok": False, "error": "bridge_unavailable",
-                "message": "The desktop app is not connected on this "
-                           "computer, so desktop control is not available."}
+                "message": reason or "The desktop app is not connected on this "
+                                     "computer, so desktop control is not available."}
     base, token = config
     data = json.dumps(body).encode("utf-8") if body is not None else None
     request = urllib.request.Request(
