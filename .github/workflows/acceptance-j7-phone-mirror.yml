@@ -1,0 +1,66 @@
+name: "Acceptance (J7 phone mirror cited)"
+
+# Journey J7 (#1338): the mobile client reaches the same desktop hub, mirrors
+# the shared session conversation, asks a follow-up over the desktop's indexed
+# documents, and receives an answer citing the exact file and PDF page.
+#
+# Automated headless acceptance test (replaces the manual physical-phone
+# witness requirement per owner decision of 2027-01-02). Runs the real
+# RouterServer, KnowledgeBaseService, KnowledgeChatContext, and accessDecision
+# guards against an in-process loopback stand-in for the Hermes gateway.
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: acceptance-j7-phone-mirror-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: "Acceptance (J7 phone mirror cited, Linux)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          submodules: recursive
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc  # v2
+        with:
+          flutter-version-file: pubspec.yaml
+          channel: "stable"
+          cache: true
+
+      - name: "📦 flutter pub get"
+        run: flutter pub get
+
+      - uses: ./.github/actions/sqlite3-prebuilt-cache
+
+      - name: "📦 Native build deps (for build hooks)"
+        run: |
+          apt_opts="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get update -qq $apt_opts
+          sudo apt-get install -y -qq --no-install-recommends $apt_opts \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev libx11-dev libxi-dev liblzma-dev libstdc++-12-dev
+
+      - name: Bake Pistisai brand
+        run: bash tool/brand.sh pistisai
+
+      - name: "🧪 flutter test test/acceptance/j7_phone_mirror_cited_test.dart"
+        run: |
+          flutter test \
+            --dart-define=BRAND=pistisai \
+            test/acceptance/j7_phone_mirror_cited_test.dart \
+            --reporter expanded \
+            --timeout 30s
