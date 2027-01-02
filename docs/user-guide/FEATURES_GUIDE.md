@@ -2,7 +2,7 @@
 
 Product description: [README](../../README.md).
 
-Pistisai is a local-first companion shell and desktop capability layer for a user-selected agent runtime. The setup wizard connects to Hermes. OpenClaw stays an optional harness (skill package) and is not a wizard choice. The app gives Hermes a secure connection channel to your desktop, combined with structured permissions for GUI automation, voice conversation, vision capabilities, and multi-device Tailscale mesh coordination.
+Pistisai is a local-first companion shell and desktop capability layer for a user-selected agent runtime. The setup wizard connects to Hermes. OpenClaw is not a supported runtime; a legacy skill package remains in the repository but is not a wizard choice. The app gives Hermes a secure connection channel to your desktop, combined with structured permissions for GUI automation, voice conversation, vision capabilities, and multi-device Tailscale mesh coordination.
 
 ---
 
@@ -13,13 +13,13 @@ The current scope is a universal baseline that works for any business. It is not
 | Capability | Status today |
 |------------|--------------|
 | Local-first chat with business context | **Available:** chat with the selected agent runtime, with conversations stored on the device (section 1). **Planned:** a business profile that gives the agent standing context about your business. |
-| Business knowledge over your own documents | **Planned.** Indexing and searching your own documents is not wired yet. |
-| Email triage (a person sends) | **Planned.** The Admin Center email settings configure outgoing mail for a self-hosted server; they do not read or triage your mailbox. |
-| Bookkeeping basics (a person approves) | **Planned.** The Admin Center financial reports cover the service's own subscriptions, not your bookkeeping. |
-| Document intake and retrieval | **Partly available:** on-demand screen capture and OCR (section 4). **Planned:** taking documents into a searchable local store. |
+| Business knowledge over your own documents | **Available on desktop** (hidden on web): Settings > Knowledge indexes a folder of `.txt`, `.md`, `.markdown` and text-layer `.pdf` files on the device, with optional embeddings from a loopback embedding server. When "use documents in chat" is on, matching passages go to the agent with `[n]` markers and the chat shows the cited sources. Scanned PDFs without a text layer are not indexed. |
+| Email triage (a person sends) | **Partly available:** a connected mail account (IMAP or Google Workspace connector) is read-only; triage classifies messages, and a person can write an in-app draft reply when drafts are turned on for the account. Nothing is sent and nothing is written to the mailbox. **Planned:** sending. (The Admin Center email settings only configure outgoing mail for a self-hosted server.) |
+| Bookkeeping basics (a person approves) | **Partly available:** Settings > Bookkeeping imports receipts and scanned invoices (images through local OCR, PDFs) and bank CSV files, parses vendor, date, total, GST and QST as guesses, and a person reviews, edits and confirms each draft before the confirmed ones are exported as CSV. Nothing leaves the device. **Planned:** a ledger and invoice issuing. (The Admin Center financial reports cover the service's own subscriptions, not your bookkeeping.) |
+| Document intake and retrieval | **Available on desktop:** local folder indexing and cited retrieval (see business knowledge above), plus on-demand screen capture and OCR (section 4). |
 | Tasks and follow-ups | **Partly available:** scheduled agent jobs (section 5). **Planned:** a task and follow-up list. |
 | Digests | **Planned.** |
-| Approval, audit, export and delete | **Partly available:** a person approves sensitive actions taken in the app (exporting settings or audit logs, revoking a device); an audit log records agent tool use reported by the runtime, approval decisions and data deletion; local data export and deletion ([LOCAL_DATA_EXPORT_DELETION.md](LOCAL_DATA_EXPORT_DELETION.md)). **Planned:** approval of actions that the agent itself starts. |
+| Approval, audit, export and delete | **Partly available:** a person approves sensitive actions taken in the app (exporting settings or audit logs, revoking a device); an audit log records agent tool use reported by the runtime, approval decisions and data deletion; local data export and verified deletion ([LOCAL_DATA_EXPORT_DELETION.md](LOCAL_DATA_EXPORT_DELETION.md)); on desktop, an encrypted local backup and restore in Settings. **Planned:** approval of actions that the agent itself starts. |
 | Local model routing with explicit cloud consent | **Partly available:** the embedded router on port `1337` passes chat to the local Hermes gateway. Cloud model providers (Zhipu, Gemini, Moonshot) are off by default; they need your consent in Settings and an API key set when the app is built. Local model servers (Ollama, LM Studio) are detected during setup. **Planned:** routing requests to a local model first. |
 | Onboarding and admin | **Available:** the setup wizard and the Admin Center (section 9). |
 
