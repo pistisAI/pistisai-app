@@ -537,6 +537,22 @@ jobs:
         working-directory: services/tailscale-relay
         run: npm ci && npm run lint && npm test
 
+  l10n_parity:
+    name: "🌍 ARB parity (EN/FR)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # No path filter and no `if`: the gate must report on every pull request,
+    # including docs-only ones, and a red job must fail ci_gate (#1677).
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: "🌍 EN/FR key parity and @sameAs audit"
+        run: python3 scripts/l10n/check_arb_parity.py --json
+
+      - name: "🌍 ARB parity gate can fail (#1677)"
+        working-directory: .
+        run: bash scripts/tests/test_arb_parity_ci.sh
+
   actionlint:
     name: "🔎 actionlint"
     runs-on: ubuntu-24.04
@@ -578,6 +594,7 @@ jobs:
       - whitelabel_leak_check
       - build_linux
       - backend
+      - l10n_parity
       # The brand-naming leg must be able to fail the merge (#1596). It is
       # conditional on the path filter, and this gate treats `skipped` as
       # pass, so an unrelated PR still reports the required context.
@@ -594,10 +611,11 @@ jobs:
           WHITELABEL: ${{ needs.whitelabel_leak_check.result }}
           LINUX: ${{ needs.build_linux.result }}
           BACKEND: ${{ needs.backend.result }}
+          L10N_PARITY: ${{ needs.l10n_parity.result }}
           BRAND_NAMING: ${{ needs.brand_naming_check_linux.result }}
         run: |
           fail=0
-          for result in "$CHANGES" "$ACTIONLINT" "$ANALYZE" "$SMOKE" "$WEB" "$WHITELABEL" "$LINUX" "$BACKEND" "$BRAND_NAMING"; do
+          for result in "$CHANGES" "$ACTIONLINT" "$ANALYZE" "$SMOKE" "$WEB" "$WHITELABEL" "$LINUX" "$BACKEND" "$L10N_PARITY" "$BRAND_NAMING"; do
             case "$result" in
               success|skipped) ;;
               *)
@@ -607,7 +625,7 @@ jobs:
             esac
           done
           if [ "$fail" -ne 0 ]; then
-            echo "CHANGES=$CHANGES ACTIONLINT=$ACTIONLINT ANALYZE=$ANALYZE SMOKE=$SMOKE WEB=$WEB WHITELABEL=$WHITELABEL LINUX=$LINUX BACKEND=$BACKEND BRAND_NAMING=$BRAND_NAMING"
+            echo "CHANGES=$CHANGES ACTIONLINT=$ACTIONLINT ANALYZE=$ANALYZE SMOKE=$SMOKE WEB=$WEB WHITELABEL=$WHITELABEL LINUX=$LINUX BACKEND=$BACKEND L10N_PARITY=$L10N_PARITY BRAND_NAMING=$BRAND_NAMING"
             exit 1
           fi
           echo "All needed jobs succeeded or were skipped."

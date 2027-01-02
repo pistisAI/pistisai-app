@@ -20,9 +20,10 @@ Exit codes:
 
 Run from the repo root: ``python3 scripts/l10n/check_arb_parity.py``.
 
-CI: ``bash scripts/ci/flutter_security_basic_tests.sh`` already gates the
-unit suite; this script is a separate, focused gate. Wire it in
-``.github/workflows/l10n.yml`` or your existing l10n workflow.
+CI: wired as the ``l10n_parity`` job in ``.github/workflows/test.yml``,
+which aggregates into the required ``ci_gate`` job. ``scripts/tests/
+test_arb_parity_ci.sh`` runs the real ARBs and negative controls proving
+the gate fails on an unmarked identical string and passes once it is marked.
 
 Note: placeholders intentionally differ between EN and FR (e.g. EN uses
 ``{possessive}``, FR uses ``{name}``). The script does not cross-check
